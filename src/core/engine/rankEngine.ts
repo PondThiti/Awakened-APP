@@ -1,4 +1,5 @@
 import xpConfigJson from '../../../assets/config/xp_config.json';
+import { AppTheme, DynamicSurfaceTokens, resolveDynamicSurface } from '../../app/theme';
 import { LanguageCode, RankDef, RankDescriptions } from './types';
 
 export interface MonarchEligibility {
@@ -181,4 +182,15 @@ export function getRankForLevel(
     nextRank,
     monarchEligibility,
   };
+}
+
+/**
+ * Resolves a rank's dynamic hex color from xp_config.json into WCAG-compliant
+ * { bg, fg, border } tokens for the active theme.
+ */
+export function getRankSurface(
+  rank: Pick<RankDef, 'color'>,
+  theme: Pick<AppTheme, 'mode' | 'surface' | 'surfaceVariant' | 'outline' | 'ink' | 'cream'>
+): DynamicSurfaceTokens {
+  return resolveDynamicSurface(rank.color, theme);
 }

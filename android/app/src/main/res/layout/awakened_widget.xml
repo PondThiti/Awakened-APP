@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -40,7 +40,7 @@
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:text="Awakened"
-                    android:textColor="#F3F6FF"
+                    android:textColor="@color/widget_on_surface"
                     android:textSize="15sp"
                     android:textStyle="bold" />
 
@@ -50,8 +50,8 @@
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="Rank E · Lv.1"
-                    android:textColor="#5B8CFF"
+                    android:text="Rank E Â· Lv.1"
+                    android:textColor="@color/widget_primary"
                     android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
@@ -89,7 +89,7 @@
                     android:layout_height="wrap_content"
                     android:maxLines="1"
                     android:text="2/5"
-                    android:textColor="#3DDC97"
+                    android:textColor="@color/widget_success"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -99,7 +99,7 @@
                     android:layout_height="wrap_content"
                     android:maxLines="1"
                     android:text="Quests"
-                    android:textColor="#7884A8"
+                    android:textColor="@color/widget_on_surface_muted"
                     android:textSize="10sp" />
             </LinearLayout>
 
@@ -120,7 +120,7 @@
                     android:layout_height="wrap_content"
                     android:format12Hour="HH:mm"
                     android:format24Hour="HH:mm"
-                    android:textColor="#5B8CFF"
+                    android:textColor="@color/widget_primary"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -130,7 +130,7 @@
                     android:layout_height="wrap_content"
                     android:maxLines="1"
                     android:text="Clock"
-                    android:textColor="#7884A8"
+                    android:textColor="@color/widget_on_surface_muted"
                     android:textSize="10sp" />
             </LinearLayout>
 
@@ -151,7 +151,7 @@
                     android:layout_height="wrap_content"
                     android:maxLines="1"
                     android:text="1450"
-                    android:textColor="#FFB84D"
+                    android:textColor="@color/widget_warning"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -161,7 +161,7 @@
                     android:layout_height="wrap_content"
                     android:maxLines="1"
                     android:text="Calories"
-                    android:textColor="#7884A8"
+                    android:textColor="@color/widget_on_surface_muted"
                     android:textSize="10sp" />
             </LinearLayout>
 
@@ -181,8 +181,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:maxLines="1"
-                    android:text="0 🏆"
-                    android:textColor="#FFB84D"
+                    android:text="0 ðŸ†"
+                    android:textColor="@color/widget_warning"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -192,7 +192,7 @@
                     android:layout_height="wrap_content"
                     android:maxLines="1"
                     android:text="Trophies"
-                    android:textColor="#7884A8"
+                    android:textColor="@color/widget_on_surface_muted"
                     android:textSize="10sp" />
             </LinearLayout>
         </LinearLayout>
@@ -211,7 +211,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Awakened"
-            android:textColor="#F3F6FF"
+            android:textColor="@color/widget_on_surface"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -221,8 +221,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:gravity="center"
-            android:text="เปิดแอปเพื่อซิงก์ข้อมูล / Open the app to sync"
-            android:textColor="#7884A8"
+            android:text="à¹€à¸›à¸´à¸”à¹à¸­à¸›à¹€à¸žà¸·à¹ˆà¸­à¸‹à¸´à¸‡à¸à¹Œà¸‚à¹‰à¸­à¸¡à¸¹à¸¥ / Open the app to sync"
+            android:textColor="@color/widget_on_surface_muted"
             android:textSize="12sp" />
     </LinearLayout>
 </FrameLayout>

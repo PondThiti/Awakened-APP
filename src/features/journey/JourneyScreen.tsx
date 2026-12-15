@@ -7,7 +7,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { AppTheme, colors, radius, stroke } from '../../app/theme';
+import { AppTheme, radius, stroke } from '../../app/theme';
 import {
   SegmentedTabs,
   WeeklyCollectibleCardData,
@@ -37,7 +37,6 @@ import {
 
 const MOOD_LEVELS: ReadonlyArray<{
   level: number;
-  color: string;
   th: string;
   en: string;
   symbol: string;
@@ -49,7 +48,6 @@ const MOOD_LEVELS: ReadonlyArray<{
 }> = [
   {
     level: 1,
-    color: '#FFB88A',
     th: 'ล้ามาก',
     en: 'Exhausted',
     symbol: '🌧️',
@@ -61,7 +59,6 @@ const MOOD_LEVELS: ReadonlyArray<{
   },
   {
     level: 2,
-    color: '#FFB88A',
     th: 'เหนื่อย',
     en: 'Drained',
     symbol: '🌥️',
@@ -73,7 +70,6 @@ const MOOD_LEVELS: ReadonlyArray<{
   },
   {
     level: 3,
-    color: '#FFB88A',
     th: 'เฉย ๆ',
     en: 'Neutral',
     symbol: '⛅',
@@ -85,7 +81,6 @@ const MOOD_LEVELS: ReadonlyArray<{
   },
   {
     level: 4,
-    color: '#FFB88A',
     th: 'สงบ',
     en: 'Calm',
     symbol: '🌊',
@@ -97,7 +92,6 @@ const MOOD_LEVELS: ReadonlyArray<{
   },
   {
     level: 5,
-    color: '#FFB88A',
     th: 'ดี',
     en: 'Good',
     symbol: '🌿',
@@ -109,7 +103,6 @@ const MOOD_LEVELS: ReadonlyArray<{
   },
   {
     level: 6,
-    color: '#FFB88A',
     th: 'สดชื่น',
     en: 'Energetic',
     symbol: '⚡',
@@ -121,7 +114,6 @@ const MOOD_LEVELS: ReadonlyArray<{
   },
   {
     level: 7,
-    color: '#FFB88A',
     th: 'ยอดเยี่ยม',
     en: 'Inspired',
     symbol: '✨',
@@ -353,8 +345,8 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         style={[
                           styles.chip,
                           {
-                            backgroundColor: active ? `${theme.mind}25` : theme.bgSecondary,
-                            borderColor: active ? theme.mind : theme.border,
+                            backgroundColor: active ? theme.stateSelected : theme.bgSecondary,
+                            borderColor: active ? theme.outline : theme.border,
                           },
                         ]}
                         onPress={() => setJournalCat(c.id)}
@@ -363,11 +355,11 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                           <AppIcon
                             name={c.icon}
                             size={13}
-                            color={active ? theme.mind : theme.textSecondary}
+                            color={active ? theme.onStateSelected : theme.textSecondary}
                           />
                           <Text
                             style={{
-                              color: active ? theme.mind : theme.textSecondary,
+                              color: active ? theme.onStateSelected : theme.textSecondary,
                               fontWeight: '800',
                               fontSize: 12,
                             }}
@@ -384,7 +376,9 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   value={journalTitle}
                   onChangeText={setJournalTitle}
                   placeholder={isTh ? 'หัวข้อวันนี้ (ไม่บังคับ)...' : 'Entry title (optional)...'}
-                  placeholderTextColor={theme.textMuted}
+                  placeholderTextColor={theme.placeholder}
+                  selectionColor={theme.outlineFocus}
+                  cursorColor={theme.outlineFocus}
                   style={[
                     styles.input,
                     {
@@ -406,7 +400,9 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       ? 'วันนี้เกิดอะไรขึ้นบ้าง? คุณได้เรียนรู้อะไร หรืออยากขอบคุณตัวเองเรื่องอะไร...'
                       : 'What happened today? What small win are you proud of?'
                   }
-                  placeholderTextColor={theme.textMuted}
+                  placeholderTextColor={theme.placeholder}
+                  selectionColor={theme.outlineFocus}
+                  cursorColor={theme.outlineFocus}
                   style={[
                     styles.textArea,
                     {
@@ -421,7 +417,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   reduceMotion={reduceMotion}
                   style={[
                     styles.primaryBtn,
-                    { backgroundColor: theme.mind, marginTop: 12 },
+                    { backgroundColor: theme.primary, borderColor: theme.outline, marginTop: 12 },
                   ]}
                   onPress={() => {
                     if (!journalBody.trim()) return;
@@ -436,7 +432,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     setJournalBody('');
                   }}
                 >
-                  <Text style={styles.primaryBtnText}>
+                  <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>
                     {editingId
                       ? isTh
                         ? 'บันทึกการแก้ไข'
@@ -458,7 +454,9 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   value={searchText}
                   onChangeText={setSearchText}
                   placeholder={isTh ? 'ค้นหาข้อความหรือวันที่ (YYYY-MM-DD)...' : 'Search journal entries...'}
-                  placeholderTextColor={theme.textMuted}
+                  placeholderTextColor={theme.placeholder}
+                  selectionColor={theme.outlineFocus}
+                  cursorColor={theme.outlineFocus}
                   style={[
                     styles.input,
                     {
@@ -499,8 +497,8 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                           setJournalCat(j.category);
                         }}
                       >
-                        <AppIcon name="edit" size={13} color={theme.primary} />
-                        <Text style={{ color: theme.primary, fontSize: 12, fontWeight: '700' }}>
+                        <AppIcon name="edit" size={13} color={theme.secondary} />
+                        <Text style={{ color: theme.secondary, fontSize: 12, fontWeight: '700' }}>
                           {isTh ? 'แก้ไข' : 'Edit'}
                         </Text>
                       </Pressable>
@@ -537,7 +535,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   styles.card,
                   {
                     backgroundColor: theme.card,
-                    borderColor: `${activeMoodMeta.color}88`,
+                    borderColor: theme.outline,
                     borderWidth: 1.5,
                   },
                 ]}
@@ -545,7 +543,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 {/* Header & Status Pills */}
                 <View style={styles.headerRow}>
                   <View style={styles.inlineIconRow}>
-                    <AppIcon name="heart" size={18} color={activeMoodMeta.color} />
+                    <AppIcon name="heart" size={18} color={theme.secondary} />
                     <Text style={[styles.cardTitle, { color: theme.text }]}>
                       {isTh ? 'สำรวจคลื่นอารมณ์ตอนนี้' : 'Mood Pulse Check-in'}
                     </Text>
@@ -554,12 +552,12 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     style={[
                       styles.moodQuotaBadge,
                       {
-                        backgroundColor: `${activeMoodMeta.color}20`,
-                        borderColor: `${activeMoodMeta.color}66`,
+                        backgroundColor: theme.primaryContainer,
+                        borderColor: theme.secondary,
                       },
                     ]}
                   >
-                    <Text style={{ color: activeMoodMeta.color, fontSize: 11, fontWeight: '900' }}>
+                    <Text style={{ color: theme.onPrimaryContainer, fontSize: 11, fontWeight: '900' }}>
                       {todayMoodLogs.length < 2
                         ? isTh
                           ? '+5 XP · วันนี้ ' + todayMoodLogs.length + '/2'
@@ -586,8 +584,8 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   style={[
                     styles.moodHeroBanner,
                     {
-                      backgroundColor: `${activeMoodMeta.color}15`,
-                      borderColor: `${activeMoodMeta.color}66`,
+                      backgroundColor: theme.primaryContainer,
+                      borderColor: theme.secondary,
                     },
                   ]}
                 >
@@ -596,8 +594,8 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       style={[
                         styles.moodHeroOrb,
                         {
-                          backgroundColor: `${activeMoodMeta.color}28`,
-                          borderColor: activeMoodMeta.color,
+                          backgroundColor: theme.surface,
+                          borderColor: theme.outline,
                         },
                       ]}
                     >
@@ -608,16 +606,16 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         <View
                           style={[
                             styles.moodLvPill,
-                            { backgroundColor: activeMoodMeta.color },
+                            { backgroundColor: theme.primary },
                           ]}
                         >
-                          <Text style={{ color: '#0E1220', fontSize: 10, fontWeight: '900' }}>
+                          <Text style={{ color: theme.onPrimary, fontSize: 10, fontWeight: '900' }}>
                             LV.{activeMoodMeta.level}
                           </Text>
                         </View>
                         <Text
                           style={{
-                            color: activeMoodMeta.color,
+                            color: theme.onPrimaryContainer,
                             fontSize: 18,
                             fontWeight: '900',
                           }}
@@ -627,7 +625,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       </View>
                       <Text
                         style={{
-                          color: theme.text,
+                          color: theme.onPrimaryContainer,
                           fontSize: 12,
                           fontWeight: '700',
                           marginTop: 2,
@@ -649,9 +647,10 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                             styles.moodResonanceSeg,
                             {
                               backgroundColor: lit
-                                ? activeMoodMeta.color
-                                : `${theme.border}88`,
-                              opacity: lit ? 1 : 0.4,
+                                ? theme.accent
+                                : theme.surface,
+                              borderWidth: 1,
+                              borderColor: lit ? theme.outline : theme.outlineVariant,
                             },
                           ]}
                         />
@@ -661,7 +660,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
 
                   <Text
                     style={{
-                      color: theme.textSecondary,
+                      color: theme.onPrimaryContainer,
                       fontSize: 12,
                       lineHeight: 18,
                       marginTop: 8,
@@ -698,8 +697,8 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         style={[
                           styles.spectrumStep,
                           active && {
-                            backgroundColor: `${m.color}30`,
-                            borderColor: m.color,
+                            backgroundColor: theme.primaryContainer,
+                            borderColor: theme.secondary,
                           },
                         ]}
                         onPress={() => setSelectedMood(m.level)}
@@ -708,14 +707,14 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                           style={[
                             styles.spectrumDot,
                             {
-                              backgroundColor: active ? m.color : `${m.color}55`,
+                              backgroundColor: active ? theme.primary : theme.surfaceVariant,
                               transform: [{ scale: active ? 1.18 : 1 }],
                             },
                           ]}
                         >
                           <Text
                             style={{
-                              color: active ? '#0E1220' : theme.text,
+                              color: active ? theme.onPrimary : theme.onSurfaceVariant,
                               fontWeight: '900',
                               fontSize: 11,
                             }}
@@ -739,8 +738,8 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         style={[
                           styles.moodCardTile,
                           {
-                            backgroundColor: active ? `${m.color}22` : theme.bgSecondary,
-                            borderColor: active ? m.color : theme.border,
+                            backgroundColor: active ? theme.primaryContainer : theme.bgSecondary,
+                            borderColor: active ? theme.secondary : theme.border,
                             borderWidth: active ? 1.5 : 1,
                           },
                         ]}
@@ -752,14 +751,14 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                             style={[
                               styles.moodBadgeCircle,
                               {
-                                backgroundColor: active ? m.color : `${m.color}24`,
-                                borderColor: m.color,
+                                backgroundColor: active ? theme.primary : theme.surface,
+                                borderColor: active ? theme.outline : theme.outlineVariant,
                               },
                             ]}
                           >
                             <Text
                               style={{
-                                color: active ? '#0E1220' : m.color,
+                                color: active ? theme.onPrimary : theme.secondary,
                                 fontWeight: '900',
                                 fontSize: 11,
                               }}
@@ -772,7 +771,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                           numberOfLines={1}
                           ellipsizeMode="tail"
                           style={{
-                            color: active ? m.color : theme.text,
+                            color: active ? theme.onPrimaryContainer : theme.text,
                             fontSize: 12,
                             fontWeight: '900',
                             marginTop: 4,
@@ -783,7 +782,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         <Text
                           numberOfLines={1}
                           style={{
-                            color: theme.textMuted,
+                            color: active ? theme.onPrimaryContainer : theme.textMuted,
                             fontSize: 10,
                             marginTop: 2,
                           }}
@@ -801,54 +800,53 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   const active = selectedMood === m7.level;
                   return (
                     <AnimatedPressable
-                      reduceMotion={reduceMotion}
                       style={[
-                        styles.moodApexCard,
-                        {
-                          backgroundColor: active ? `${m7.color}24` : theme.bgSecondary,
-                          borderColor: active ? m7.color : theme.border,
-                          borderWidth: active ? 1.5 : 1,
-                        },
-                      ]}
-                      onPress={() => setSelectedMood(m7.level)}
-                    >
-                      <View style={styles.inlineIconRow}>
-                        <Text style={{ fontSize: 20 }}>{m7.symbol}</Text>
-                        <View>
-                          <Text
-                            style={{
-                              color: active ? m7.color : theme.text,
-                              fontSize: 14,
-                              fontWeight: '900',
-                            }}
-                          >
-                            Lv.7 {isTh ? `${m7.th} (${m7.en})` : m7.en}
-                          </Text>
-                          <Text style={{ color: theme.textSecondary, fontSize: 11 }}>
-                            {isTh ? m7.vibeTh : m7.vibeEn}
-                          </Text>
-                        </View>
-                      </View>
-                      <View
-                        style={[
-                          styles.moodBadgeCircle,
+                          styles.moodApexCard,
                           {
-                            backgroundColor: active ? m7.color : `${m7.color}25`,
-                            borderColor: m7.color,
+                            backgroundColor: active ? theme.primaryContainer : theme.bgSecondary,
+                            borderColor: active ? theme.secondary : theme.border,
+                            borderWidth: active ? 1.5 : 1,
                           },
                         ]}
+                        onPress={() => setSelectedMood(m7.level)}
                       >
-                        <Text
-                          style={{
-                            color: active ? '#0E1220' : m7.color,
-                            fontWeight: '900',
-                            fontSize: 12,
-                          }}
+                        <View style={styles.inlineIconRow}>
+                          <Text style={{ fontSize: 20 }}>{m7.symbol}</Text>
+                          <View>
+                            <Text
+                              style={{
+                                color: active ? theme.onPrimaryContainer : theme.text,
+                                fontSize: 14,
+                                fontWeight: '900',
+                              }}
+                            >
+                              Lv.7 {isTh ? `${m7.th} (${m7.en})` : m7.en}
+                            </Text>
+                            <Text style={{ color: active ? theme.onPrimaryContainer : theme.textSecondary, fontSize: 11 }}>
+                              {isTh ? m7.vibeTh : m7.vibeEn}
+                            </Text>
+                          </View>
+                        </View>
+                        <View
+                          style={[
+                            styles.moodBadgeCircle,
+                            {
+                              backgroundColor: active ? theme.primary : theme.surface,
+                              borderColor: active ? theme.outline : theme.outlineVariant,
+                            },
+                          ]}
                         >
-                          7
-                        </Text>
-                      </View>
-                    </AnimatedPressable>
+                          <Text
+                            style={{
+                              color: active ? theme.onPrimary : theme.secondary,
+                              fontWeight: '900',
+                              fontSize: 12,
+                            }}
+                          >
+                            7
+                          </Text>
+                        </View>
+                      </AnimatedPressable>
                   );
                 })()}
 
@@ -875,9 +873,9 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                           styles.chip,
                           {
                             backgroundColor: active
-                              ? `${activeMoodMeta.color}24`
+                              ? theme.primaryContainer
                               : theme.bgSecondary,
-                            borderColor: active ? activeMoodMeta.color : theme.border,
+                            borderColor: active ? theme.secondary : theme.border,
                           },
                         ]}
                         onPress={() => {
@@ -892,11 +890,11 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                           <AppIcon
                             name={tag.icon}
                             size={12}
-                            color={active ? activeMoodMeta.color : theme.textSecondary}
+                            color={active ? theme.onPrimaryContainer : theme.textSecondary}
                           />
                           <Text
                             style={{
-                              color: active ? activeMoodMeta.color : theme.textSecondary,
+                              color: active ? theme.onPrimaryContainer : theme.textSecondary,
                               fontSize: 12,
                               fontWeight: '800',
                             }}
@@ -956,7 +954,9 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       ? 'บันทึกความรู้สึกหรือสิ่งเล็ก ๆ ที่อยากบอกตัวเอง (ไม่บังคับ)...'
                       : 'Write a short note to yourself (optional)...'
                   }
-                  placeholderTextColor={theme.textMuted}
+                  placeholderTextColor={theme.placeholder}
+                  selectionColor={theme.outlineFocus}
+                  cursorColor={theme.outlineFocus}
                   style={[
                     styles.input,
                     {
@@ -972,14 +972,14 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   reduceMotion={reduceMotion}
                   style={[
                     styles.primaryBtn,
-                    { backgroundColor: activeMoodMeta.color, marginTop: 14 },
+                    { backgroundColor: theme.primary, borderColor: theme.outline, marginTop: 14 },
                   ]}
                   onPress={() => {
                     logMoodEntry(selectedMood, moodNote, selectedTags);
                     setMoodNote('');
                   }}
                 >
-                  <Text style={styles.primaryBtnText}>
+                  <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>
                     {isTh
                       ? `บันทึกอารมณ์ "${activeMoodMeta.th}" (${todayMoodLogs.length < 2 ? '+5 XP' : 'บันทึกเพิ่ม'})`
                       : `Log "${activeMoodMeta.en}" Mood (${todayMoodLogs.length < 2 ? '+5 XP' : 'Save'})`}
@@ -1018,7 +1018,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       <View key={dk} style={styles.moodWaveCol}>
                         <Text
                           style={{
-                            color: meta ? meta.color : theme.textMuted,
+                            color: meta ? theme.secondary : theme.textMuted,
                             fontSize: 11,
                             fontWeight: '800',
                             marginBottom: 4,
@@ -1031,7 +1031,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                             styles.moodWaveTrack,
                             {
                               backgroundColor: theme.bgSecondary,
-                              borderColor: isToday ? theme.primary : theme.border,
+                              borderColor: isToday ? theme.outlineFocus : theme.border,
                             },
                           ]}
                         >
@@ -1039,14 +1039,14 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                             style={{
                               width: '100%',
                               height: `${barHeightPct}%`,
-                              backgroundColor: meta ? meta.color : `${theme.border}55`,
+                              backgroundColor: meta ? theme.accent : theme.outlineVariant,
                               borderRadius: 6,
                             }}
                           />
                         </View>
                         <Text
                           style={{
-                            color: isToday ? theme.primary : theme.textSecondary,
+                            color: isToday ? theme.secondary : theme.textSecondary,
                             fontSize: 10,
                             fontWeight: isToday ? '900' : '600',
                             marginTop: 5,
@@ -1067,7 +1067,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}
               >
                 <View style={[styles.inlineIconRow, { marginBottom: 10 }]}>
-                  <AppIcon name="clock" size={18} color={theme.primary} />
+                  <AppIcon name="clock" size={18} color={theme.secondary} />
                   <Text style={[styles.cardTitle, { color: theme.text }]}>
                     {isTh ? 'ประวัติการสำรวจความรู้สึก' : 'Recent Mood Logs'}
                   </Text>
@@ -1091,7 +1091,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                           styles.moodHistoryCard,
                           {
                             backgroundColor: theme.bgSecondary,
-                            borderColor: `${meta.color}44`,
+                            borderColor: theme.outlineVariant,
                           },
                         ]}
                       >
@@ -1101,8 +1101,8 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                               style={[
                                 styles.moodBadgeCircle,
                                 {
-                                  backgroundColor: `${meta.color}25`,
-                                  borderColor: meta.color,
+                                  backgroundColor: theme.primaryContainer,
+                                  borderColor: theme.secondary,
                                 },
                               ]}
                             >
@@ -1111,7 +1111,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                             <View>
                               <Text
                                 style={{
-                                  color: meta.color,
+                                  color: theme.secondary,
                                   fontWeight: '900',
                                   fontSize: 13,
                                 }}
@@ -1168,14 +1168,14 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                                   style={[
                                     styles.historyTagPill,
                                     {
-                                      backgroundColor: `${meta.color}18`,
-                                      borderColor: `${meta.color}44`,
+                                      backgroundColor: theme.primaryContainer,
+                                      borderColor: theme.secondary,
                                     },
                                   ]}
                                 >
                                   <Text
                                     style={{
-                                      color: meta.color,
+                                      color: theme.onPrimaryContainer,
                                       fontSize: 10,
                                       fontWeight: '800',
                                     }}
@@ -1246,7 +1246,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     onPress={() => setShowCalendarPicker(!showCalendarPicker)}
                   >
                     <View style={styles.inlineIconRow}>
-                      <AppIcon name="calendar" size={15} color={theme.primary} />
+                      <AppIcon name="calendar" size={15} color={theme.secondary} />
                       <Text style={{ color: theme.text, fontSize: 15, fontWeight: '900' }}>
                         {getMonthName(calendarMonthIndex, isTh)} {formatCalendarYear(calendarYear, isTh)}
                       </Text>
@@ -1271,8 +1271,8 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     style={[
                       styles.todayJumpBtn,
                       {
-                        backgroundColor: `${theme.primary}22`,
-                        borderColor: theme.primary,
+                        backgroundColor: theme.primaryGlow,
+                        borderColor: theme.outline,
                       },
                     ]}
                     onPress={() => {
@@ -1281,7 +1281,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       setSelectedDayKey(todayKey);
                     }}
                   >
-                    <Text style={{ color: theme.primary, fontSize: 11, fontWeight: '800' }}>
+                    <Text style={{ color: theme.secondary, fontSize: 11, fontWeight: '800' }}>
                       {isTh ? 'วันนี้' : 'Today'}
                     </Text>
                   </AnimatedPressable>
@@ -1303,12 +1303,12 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                               styles.calendarYearChip,
                               {
                                 backgroundColor: active ? theme.primary : theme.card,
-                                borderColor: active ? theme.primary : theme.border,
+                                borderColor: active ? theme.outline : theme.border,
                               },
                             ]}
                             onPress={() => setCalendarYear(y)}
                           >
-                            <Text style={{ color: active ? '#0E1220' : theme.text, fontSize: 11, fontWeight: '800' }}>
+                            <Text style={{ color: active ? theme.onPrimary : theme.text, fontSize: 11, fontWeight: '800' }}>
                               {formatCalendarYear(y, isTh)}
                             </Text>
                           </Pressable>
@@ -1329,7 +1329,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                               styles.calendarMonthChip,
                               {
                                 backgroundColor: active ? theme.primary : theme.card,
-                                borderColor: active ? theme.primary : theme.border,
+                                borderColor: active ? theme.outline : theme.border,
                               },
                             ]}
                             onPress={() => {
@@ -1337,7 +1337,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                               setShowCalendarPicker(false);
                             }}
                           >
-                            <Text style={{ color: active ? '#0E1220' : theme.text, fontSize: 11, fontWeight: '800' }}>
+                            <Text style={{ color: active ? theme.onPrimary : theme.text, fontSize: 11, fontWeight: '800' }}>
                               {getMonthName(i, isTh, true)}
                             </Text>
                           </Pressable>
@@ -1377,12 +1377,17 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         const isRestDay = st === 'rest' || (isToday && db.profile.restModeToday === todayKey);
 
                         const circleBg = isActiveDay
-                          ? colors.peach
+                          ? theme.primary
                           : isRestDay
-                          ? colors.peachSoft
+                          ? theme.primaryContainer
                           : isSelected
-                          ? `${colors.peach}45`
+                          ? theme.primaryGlow
                           : theme.bgSecondary;
+                        const cellTextColor = isActiveDay
+                          ? theme.onPrimary
+                          : isRestDay
+                          ? theme.onPrimaryContainer
+                          : theme.text;
 
                         return (
                           <Pressable
@@ -1393,7 +1398,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                                 backgroundColor: circleBg,
                                 borderColor:
                                   isSelected || isToday || isActiveDay || isRestDay
-                                    ? colors.ink
+                                    ? theme.outline
                                     : theme.border,
                                 borderWidth:
                                   isSelected || isToday || isActiveDay || isRestDay
@@ -1406,10 +1411,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                           >
                             <Text
                               style={{
-                                color:
-                                  isActiveDay || isRestDay
-                                    ? colors.ink
-                                    : theme.text,
+                                color: cellTextColor,
                                 fontSize: 12,
                                 fontWeight:
                                   isSelected || isToday || isActiveDay || isRestDay
@@ -1422,7 +1424,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                             {isRestDay && !isActiveDay ? (
                               <Text
                                 style={{
-                                  color: colors.ink,
+                                  color: theme.onPrimaryContainer,
                                   fontSize: 7.5,
                                   fontWeight: '900',
                                   marginTop: -2,
@@ -1433,7 +1435,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                             ) : isActiveDay ? (
                               <Text
                                 style={{
-                                  color: colors.ink,
+                                  color: theme.onPrimary,
                                   fontSize: 7.5,
                                   fontWeight: '900',
                                   marginTop: -2,
@@ -1457,9 +1459,9 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         width: 14,
                         height: 14,
                         borderRadius: 7,
-                        backgroundColor: colors.peach,
+                        backgroundColor: theme.primary,
                         borderWidth: 2,
-                        borderColor: colors.ink,
+                        borderColor: theme.outline,
                       }}
                     />
                     <Text style={{ color: theme.text, fontSize: 11, fontWeight: '800' }}>
@@ -1472,9 +1474,9 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         width: 14,
                         height: 14,
                         borderRadius: 7,
-                        backgroundColor: colors.peachSoft,
+                        backgroundColor: theme.primaryContainer,
                         borderWidth: 2,
-                        borderColor: colors.ink,
+                        borderColor: theme.outline,
                       }}
                     />
                     <Text style={{ color: theme.text, fontSize: 11, fontWeight: '800' }}>
@@ -1489,7 +1491,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     styles.selectedDayDetailBox,
                     {
                       backgroundColor: theme.bgSecondary,
-                      borderColor: isSelectedToday ? theme.primary : theme.border,
+                      borderColor: isSelectedToday ? theme.outline : theme.border,
                       borderWidth: 1.5,
                       marginTop: 12,
                     },
@@ -1497,7 +1499,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 >
                   <View style={styles.headerRow}>
                     <View style={styles.inlineIconRow}>
-                      <AppIcon name="calendar" size={15} color={theme.primary} />
+                      <AppIcon name="calendar" size={15} color={theme.secondary} />
                       <Text style={{ color: theme.text, fontSize: 14, fontWeight: '900' }}>
                         {selectedDayKey} {isSelectedToday ? (isTh ? '(วันนี้)' : '(Today)') : ''}
                       </Text>
@@ -1508,14 +1510,14 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                           styles.streakTagBadge,
                           {
                             backgroundColor:
-                              selectedStreak === 'active' ? `${theme.success}25` : `${theme.primary}25`,
-                            borderColor: selectedStreak === 'active' ? theme.success : theme.primary,
+                              selectedStreak === 'active' ? theme.successContainer : theme.primaryContainer,
+                            borderColor: selectedStreak === 'active' ? theme.success : theme.outline,
                           },
                         ]}
                       >
                         <Text
                           style={{
-                            color: selectedStreak === 'active' ? theme.success : theme.primary,
+                            color: selectedStreak === 'active' ? theme.onSuccessContainer : theme.onPrimaryContainer,
                             fontSize: 10,
                             fontWeight: '900',
                           }}
@@ -1533,21 +1535,21 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   </View>
 
                   <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
-                    <View style={{ flex: 1, backgroundColor: `${theme.border}33`, padding: 8, borderRadius: 8 }}>
+                    <View style={{ flex: 1, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.outlineVariant, padding: 8, borderRadius: 8 }}>
                       <Text style={{ color: theme.textMuted, fontSize: 10 }}>{isTh ? 'กิจกรรม' : 'Activities'}</Text>
-                      <Text style={{ color: theme.text, fontSize: 13, fontWeight: '800', marginTop: 2 }}>
+                      <Text style={{ color: theme.onSurface, fontSize: 13, fontWeight: '800', marginTop: 2 }}>
                         {selectedActivities.length} {isTh ? 'รายการ' : 'logs'}
                       </Text>
                     </View>
-                    <View style={{ flex: 1, backgroundColor: `${theme.mind}18`, padding: 8, borderRadius: 8 }}>
-                      <Text style={{ color: theme.textMuted, fontSize: 10 }}>{isTh ? 'ไดอารี่' : 'Journals'}</Text>
-                      <Text style={{ color: theme.mind, fontSize: 13, fontWeight: '800', marginTop: 2 }}>
+                    <View style={{ flex: 1, backgroundColor: theme.primaryContainer, borderWidth: 1, borderColor: theme.outlineVariant, padding: 8, borderRadius: 8 }}>
+                      <Text style={{ color: theme.onPrimaryContainer, fontSize: 10, fontWeight: '700' }}>{isTh ? 'ไดอารี่' : 'Journals'}</Text>
+                      <Text style={{ color: theme.onPrimaryContainer, fontSize: 13, fontWeight: '900', marginTop: 2 }}>
                         {selectedJournals.length} {isTh ? 'บันทึก' : 'entries'}
                       </Text>
                     </View>
-                    <View style={{ flex: 1, backgroundColor: `${theme.warning}18`, padding: 8, borderRadius: 8 }}>
-                      <Text style={{ color: theme.textMuted, fontSize: 10 }}>{isTh ? 'อารมณ์' : 'Moods'}</Text>
-                      <Text style={{ color: theme.warning, fontSize: 13, fontWeight: '800', marginTop: 2 }}>
+                    <View style={{ flex: 1, backgroundColor: theme.warningContainer, borderWidth: 1, borderColor: theme.outlineVariant, padding: 8, borderRadius: 8 }}>
+                      <Text style={{ color: theme.onWarningContainer, fontSize: 10, fontWeight: '700' }}>{isTh ? 'อารมณ์' : 'Moods'}</Text>
+                      <Text style={{ color: theme.onWarningContainer, fontSize: 13, fontWeight: '900', marginTop: 2 }}>
                         {selectedMoods.length} {isTh ? 'ครั้ง' : 'logs'}
                       </Text>
                     </View>
@@ -1555,7 +1557,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
 
                   {/* Journal Excerpts for Selected Day */}
                   {selectedJournals.length > 0 && (
-                    <View style={{ marginTop: 8, paddingTop: 6, borderTopWidth: 1, borderTopColor: `${theme.border}44` }}>
+                    <View style={{ marginTop: 8, paddingTop: 6, borderTopWidth: 1, borderTopColor: theme.outlineVariant }}>
                       {selectedJournals.map((j) => (
                         <Text key={j.id} numberOfLines={1} style={{ color: theme.mind, fontSize: 11, marginTop: 2 }}>
                           📖 {j.title || j.body.slice(0, 30)}
@@ -1570,7 +1572,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       {selectedMoods.map((m) => {
                         const meta = MOOD_LEVELS.find((ml) => ml.level === m.moodLevel) ?? MOOD_LEVELS[3];
                         return (
-                          <Text key={m.id} numberOfLines={1} style={{ color: meta.color, fontSize: 11, marginTop: 2 }}>
+                          <Text key={m.id} numberOfLines={1} style={{ color: theme.secondary, fontSize: 11, marginTop: 2 }}>
                             {meta.symbol} Lv.{m.moodLevel} {isTh ? meta.th : meta.en} {m.note ? `— "${m.note}"` : ''}
                           </Text>
                         );
@@ -1590,7 +1592,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}
             >
               <View style={styles.inlineIconRow}>
-                <AppIcon name="activity" size={18} color={theme.primary} />
+                <AppIcon name="activity" size={18} color={theme.secondary} />
                 <Text style={[styles.cardTitle, { color: theme.text }]}>
                   {isTh ? 'สรุปการเดินทาง (Journey Recap)' : 'Journey Recap'}
                 </Text>
@@ -1633,7 +1635,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   <View style={{ flex: 1 }}>
                     <AnimatedProgressBar
                       percent={Math.min(100, m.count * 20)}
-                      fillColor={m.color}
+                      fillColor={theme.accent}
                       trackColor={theme.bgSecondary}
                       borderColor={theme.border}
                       height={10}
@@ -1647,7 +1649,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               ))}
 
               {/* Section 4.4: สรุปรายสัปดาห์แบบการ์ดสะสม (Weekly Collectible Ink Cards) */}
-              <View style={{ marginTop: 16, paddingTop: 14, borderTopWidth: 2, borderTopColor: colors.line }}>
+              <View style={{ marginTop: 16, paddingTop: 14, borderTopWidth: 2, borderTopColor: theme.outlineVariant }}>
                 <WeeklyInkCardShowcase
                   cards={weeklyCards}
                   rankId={currentRank.id}
@@ -1743,11 +1745,9 @@ const styles = StyleSheet.create({
     borderWidth: stroke,
     borderBottomWidth: stroke + 2,
     borderRightWidth: stroke + 2,
-    borderColor: colors.ink,
     alignItems: 'center',
   },
   primaryBtnText: {
-    color: colors.ink,
     fontWeight: '900',
     fontSize: 13,
   },
@@ -1988,7 +1988,6 @@ const styles = StyleSheet.create({
     marginBottom: 6,
     paddingBottom: 4,
     borderBottomWidth: 1,
-    borderBottomColor: '#FFFFFF15',
   },
   weekdayHeaderCell: {
     flex: 1,
@@ -2031,7 +2030,6 @@ const styles = StyleSheet.create({
     marginTop: 10,
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: '#FFFFFF10',
   },
   legendItem: {
     flexDirection: 'row',

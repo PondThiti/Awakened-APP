@@ -11,6 +11,8 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
+import { onColorFor, resolveDynamicSurface } from '../../app/theme';
+import { useTheme } from '../../app/ThemeContext';
 
 /**
  * 1. Tactile Spring Scale Pressable
@@ -326,7 +328,7 @@ export const AnimatedProgressBar: React.FC<{
             top: 0,
             bottom: 0,
             width: 24,
-            backgroundColor: '#FFFFFF',
+            backgroundColor: onColorFor(fillColor),
             opacity: pulseOpacity,
             borderRadius: 999,
           }}
@@ -488,6 +490,7 @@ export const FloatingXpToast: React.FC<{
   primaryColor: string;
   reduceMotion?: boolean;
 }> = ({ totalXp, primaryColor, reduceMotion = false }) => {
+  const theme = useTheme();
   const prevXp = useRef(totalXp);
   const [delta, setDelta] = useState<number | null>(null);
   const opacity = useRef(new Animated.Value(0)).current;
@@ -538,19 +541,24 @@ export const FloatingXpToast: React.FC<{
 
   if (!delta) return null;
 
+  const toastSurface = resolveDynamicSurface(primaryColor, theme);
+
   return (
     <Animated.View
       pointerEvents="none"
       style={[
         styles.xpToast,
         {
-          backgroundColor: primaryColor,
+          backgroundColor: toastSurface.bg,
+          borderColor: theme.outline,
+          borderWidth: 2,
+          shadowColor: theme.shadow,
           opacity,
           transform: [{ translateY }, { scale }],
         },
       ]}
     >
-      <Text style={styles.xpToastText}>+{delta} XP</Text>
+      <Text style={[styles.xpToastText, { color: toastSurface.fg }]}>+{delta} XP</Text>
     </Animated.View>
   );
 };
@@ -565,13 +573,11 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     zIndex: 999,
     elevation: 10,
-    shadowColor: '#38BDF8',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.45,
     shadowRadius: 8,
   },
   xpToastText: {
-    color: '#0B1020',
     fontWeight: '900',
     fontSize: 14,
     letterSpacing: 0.8,

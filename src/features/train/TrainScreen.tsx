@@ -8,7 +8,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { AppTheme, colors, radius, stroke } from '../../app/theme';
+import { AppTheme, radius, stroke } from '../../app/theme';
 import { SegmentedTabs } from '../components/InkComponents';
 import { useAwakened } from '../../data/repository';
 import { t } from '../../l10n/translations';
@@ -203,15 +203,15 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       style={[
                         styles.chip,
                         {
-                          backgroundColor: active ? `${theme.workout}25` : theme.bgSecondary,
-                          borderColor: active ? theme.workout : theme.border,
+                          backgroundColor: active ? theme.stateSelected : theme.bgSecondary,
+                          borderColor: active ? theme.outline : theme.border,
                         },
                       ]}
                       onPress={() => setSelectedExercise(ex.id)}
                     >
                       <Text
                         style={{
-                          color: active ? theme.workout : theme.textSecondary,
+                          color: active ? theme.onStateSelected : theme.textSecondary,
                           fontWeight: '800',
                           fontSize: 12,
                         }}
@@ -230,7 +230,9 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   if (txt.trim()) setSelectedExercise(txt.trim());
                 }}
                 placeholder={isTh ? 'หรือพิมพ์ชื่อท่าฝึกเอง...' : 'Or type custom exercise...'}
-                placeholderTextColor={theme.textMuted}
+                placeholderTextColor={theme.placeholder}
+                selectionColor={theme.outlineFocus}
+                cursorColor={theme.outlineFocus}
                 style={[
                   styles.input,
                   {
@@ -269,23 +271,23 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   </AnimatedPressable>
                   <AnimatedPressable
                     reduceMotion={reduceMotion}
-                    style={[styles.repControlBtn, { borderColor: theme.workout, backgroundColor: `${theme.workout}20` }]}
+                    style={[styles.repControlBtn, { borderColor: theme.outline, backgroundColor: theme.stateSelected }]}
                     onPress={() => setCurrentReps((r) => r + 1)}
                   >
-                    <Text style={[styles.repControlText, { color: theme.workout }]}>+1</Text>
+                    <Text style={[styles.repControlText, { color: theme.onStateSelected }]}>+1</Text>
                   </AnimatedPressable>
                   <AnimatedPressable
                     reduceMotion={reduceMotion}
-                    style={[styles.repControlBtn, { borderColor: theme.primary, backgroundColor: `${theme.primary}20` }]}
+                    style={[styles.repControlBtn, { borderColor: theme.outline, backgroundColor: theme.primaryContainer }]}
                     onPress={() => setCurrentReps((r) => r + 5)}
                   >
-                    <Text style={[styles.repControlText, { color: theme.primary }]}>+5</Text>
+                    <Text style={[styles.repControlText, { color: theme.onPrimaryContainer }]}>+5</Text>
                   </AnimatedPressable>
                 </View>
 
                 <AnimatedPressable
                   reduceMotion={reduceMotion}
-                  style={[styles.primaryBtn, { backgroundColor: theme.workout, width: 260, marginTop: 12 }]}
+                  style={[styles.primaryBtn, { backgroundColor: theme.primary, borderColor: theme.outline, width: 260, marginTop: 12 }]}
                   onPress={() => {
                     setLoggedSets((prev) => [
                       ...prev,
@@ -300,13 +302,13 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     playSystemFeedback('xp', db.profile.soundEnabled);
                   }}
                 >
-                  <Text style={styles.primaryBtnText}>
+                  <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>
                     {strings.train.finishSet} (Set #{loggedSets.length + 1}) & พัก 60 วินาที
                   </Text>
                 </AnimatedPressable>
 
                 {restCountdownSec > 0 && (
-                  <View style={styles.restBanner}>
+                  <View style={[styles.restBanner, { borderTopColor: theme.outlineVariant }]}>
                     <View style={styles.inlineIconRow}>
                       <AppIcon name="clock" size={14} color={theme.warning} />
                       <Text style={{ color: theme.warning, fontWeight: '800', fontSize: 14 }}>
@@ -347,20 +349,20 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         style={[
                           styles.chip,
                           {
-                            backgroundColor: feelingRating === f ? `${theme.success}25` : theme.bgSecondary,
+                            backgroundColor: feelingRating === f ? theme.successContainer : theme.bgSecondary,
                             borderColor: feelingRating === f ? theme.success : theme.border,
                           },
                         ]}
                         onPress={() => setFeelingRating(f)}
                       >
                         <View style={styles.inlineIconRow}>
-                          <Text style={{ color: feelingRating === f ? theme.success : theme.text, fontWeight: '800' }}>
+                          <Text style={{ color: feelingRating === f ? theme.onSuccessContainer : theme.text, fontWeight: '800' }}>
                             {f}
                           </Text>
                           <AppIcon
                             name="star"
                             size={12}
-                            color={feelingRating === f ? theme.success : theme.warning}
+                            color={feelingRating === f ? theme.onSuccessContainer : theme.warning}
                           />
                         </View>
                       </AnimatedPressable>
@@ -371,7 +373,7 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     reduceMotion={reduceMotion}
                     style={[
                       styles.primaryBtn,
-                      { backgroundColor: theme.success, marginTop: 12, alignItems: 'center' },
+                      { backgroundColor: theme.success, borderColor: theme.outline, marginTop: 12, alignItems: 'center' },
                     ]}
                     onPress={() => {
                       const estDurationSec = Math.max(300, loggedSets.length * 180);
@@ -391,8 +393,8 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     }}
                   >
                     <View style={styles.inlineIconRow}>
-                      <AppIcon name="trophy" size={16} color="#0E1220" />
-                      <Text style={styles.primaryBtnText}>
+                      <AppIcon name="trophy" size={16} color={theme.onSuccess} />
+                      <Text style={[styles.primaryBtnText, { color: theme.onSuccess }]}>
                         {strings.train.completeWorkout} {isTh ? '(+30 XP พื้นฐาน + โบนัส)' : '(+30 base XP + bonus)'}
                       </Text>
                     </View>
@@ -410,7 +412,7 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}
             >
               <View style={styles.inlineIconRow}>
-                <AppIcon name="clock" size={18} color={theme.primary} />
+                <AppIcon name="clock" size={18} color={theme.secondary} />
                 <Text style={[styles.cardTitle, { color: theme.text }]}>
                   {isTh ? 'จับเวลาออกกำลังกาย (Timestamp-Based)' : 'Workout Timer (Timestamp-Based)'}
                 </Text>
@@ -432,15 +434,15 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         style={[
                           styles.chip,
                           {
-                            backgroundColor: active ? `${theme.workout}25` : theme.bgSecondary,
-                            borderColor: active ? theme.workout : theme.border,
+                            backgroundColor: active ? theme.stateSelected : theme.bgSecondary,
+                            borderColor: active ? theme.outline : theme.border,
                           },
                         ]}
                         onPress={() => setWorkoutType(wt)}
                       >
                         <Text
                           style={{
-                            color: active ? theme.workout : theme.textSecondary,
+                            color: active ? theme.onStateSelected : theme.textSecondary,
                             fontWeight: '800',
                             fontSize: 12,
                           }}
@@ -463,7 +465,9 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     onChangeText={setDistanceKmInput}
                     keyboardType="numeric"
                     placeholder="2.5"
-                    placeholderTextColor={theme.textMuted}
+                    placeholderTextColor={theme.placeholder}
+                    selectionColor={theme.outlineFocus}
+                    cursorColor={theme.outlineFocus}
                     style={[
                       styles.input,
                       {
@@ -490,7 +494,7 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   maxScale={1.06}
                   duration={1000}
                 >
-                  <Text style={[styles.repNumber, { color: theme.primary }]}>
+                  <Text style={[styles.repNumber, { color: theme.secondary }]}>
                     {formatDurationMMSS(workoutElapsedSec)}
                   </Text>
                 </AnimatedPulseView>
@@ -504,7 +508,7 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   {!wTimer?.isRunning ? (
                     <AnimatedPressable
                       reduceMotion={reduceMotion}
-                      style={[styles.primaryBtn, { backgroundColor: theme.primary, flex: 1 }]}
+                      style={[styles.primaryBtn, { backgroundColor: theme.primary, borderColor: theme.outline, flex: 1 }]}
                       onPress={() =>
                         setWorkoutTimerState({
                           isRunning: true,
@@ -518,14 +522,14 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         })
                       }
                     >
-                      <Text style={styles.primaryBtnText}>
+                      <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>
                         {wTimer ? (isTh ? 'ทำต่อ (Resume)' : 'Resume') : isTh ? 'เริ่มจับเวลา' : 'Start Workout'}
                       </Text>
                     </AnimatedPressable>
                   ) : (
                     <AnimatedPressable
                       reduceMotion={reduceMotion}
-                      style={[styles.primaryBtn, { backgroundColor: theme.warning, flex: 1 }]}
+                      style={[styles.primaryBtn, { backgroundColor: theme.warning, borderColor: theme.outline, flex: 1 }]}
                       onPress={() =>
                         setWorkoutTimerState({
                           ...wTimer,
@@ -536,14 +540,14 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         })
                       }
                     >
-                      <Text style={styles.primaryBtnText}>{isTh ? 'พักชั่วคราว' : 'Pause'}</Text>
+                      <Text style={[styles.primaryBtnText, { color: theme.onWarning }]}>{isTh ? 'พักชั่วคราว' : 'Pause'}</Text>
                     </AnimatedPressable>
                   )}
 
                   {workoutElapsedSec > 0 && (
                     <AnimatedPressable
                       reduceMotion={reduceMotion}
-                      style={[styles.primaryBtn, { backgroundColor: theme.success, flex: 1 }]}
+                      style={[styles.primaryBtn, { backgroundColor: theme.success, borderColor: theme.outline, flex: 1 }]}
                       onPress={() => {
                         const distKm = parseFloat(distanceKmInput);
                         logWorkout(
@@ -560,7 +564,7 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         setDistanceKmInput('');
                       }}
                     >
-                      <Text style={styles.primaryBtnText}>
+                      <Text style={[styles.primaryBtnText, { color: theme.onSuccess }]}>
                         {isTh ? 'จบและรับ XP' : 'Finish & Claim XP'}
                       </Text>
                     </AnimatedPressable>
@@ -591,7 +595,9 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 value={pomoTaskName}
                 onChangeText={setPomoTaskName}
                 placeholder={isTh ? 'สิ่งที่กำลังโฟกัส เช่น อ่านบทที่ 3, เขียนโค้ด...' : 'Task name...'}
-                placeholderTextColor={theme.textMuted}
+                placeholderTextColor={theme.placeholder}
+                selectionColor={theme.outlineFocus}
+                cursorColor={theme.outlineFocus}
                 style={[
                   styles.input,
                   {
@@ -618,8 +624,8 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       style={[
                         styles.chip,
                         {
-                          backgroundColor: active ? `${theme.focus}25` : theme.bgSecondary,
-                          borderColor: active ? theme.focus : theme.border,
+                          backgroundColor: active ? theme.stateSelected : theme.bgSecondary,
+                          borderColor: active ? theme.outline : theme.border,
                         },
                       ]}
                       onPress={() => {
@@ -629,7 +635,7 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     >
                       <Text
                         style={{
-                          color: active ? theme.focus : theme.textSecondary,
+                          color: active ? theme.onStateSelected : theme.textSecondary,
                           fontWeight: '800',
                           fontSize: 12,
                         }}
@@ -666,7 +672,7 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   {!pTimer?.isRunning ? (
                     <AnimatedPressable
                       reduceMotion={reduceMotion}
-                      style={[styles.primaryBtn, { backgroundColor: theme.focus, flex: 1 }]}
+                      style={[styles.primaryBtn, { backgroundColor: theme.primary, borderColor: theme.outline, flex: 1 }]}
                       onPress={() =>
                         setPomodoroTimerState({
                           isRunning: true,
@@ -679,14 +685,14 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         })
                       }
                     >
-                      <Text style={styles.primaryBtnText}>
+                      <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>
                         {pTimer ? (isTh ? 'โฟกัสต่อ' : 'Resume') : isTh ? 'เริ่มโฟกัส' : 'Start Focus'}
                       </Text>
                     </AnimatedPressable>
                   ) : (
                     <AnimatedPressable
                       reduceMotion={reduceMotion}
-                      style={[styles.primaryBtn, { backgroundColor: theme.warning, flex: 1 }]}
+                      style={[styles.primaryBtn, { backgroundColor: theme.warning, borderColor: theme.outline, flex: 1 }]}
                       onPress={() =>
                         setPomodoroTimerState({
                           ...pTimer,
@@ -697,7 +703,7 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         })
                       }
                     >
-                      <Text style={styles.primaryBtnText}>{isTh ? 'พัก' : 'Pause'}</Text>
+                      <Text style={[styles.primaryBtnText, { color: theme.onWarning }]}>{isTh ? 'พัก' : 'Pause'}</Text>
                     </AnimatedPressable>
                   )}
 
@@ -718,7 +724,7 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   reduceMotion={reduceMotion}
                   style={[
                     styles.primaryBtn,
-                    { backgroundColor: theme.success, width: 260, marginTop: 12 },
+                    { backgroundColor: theme.success, borderColor: theme.outline, width: 260, marginTop: 12 },
                   ]}
                   onPress={() => {
                     playSystemFeedback('timerDone', db.profile.soundEnabled);
@@ -732,7 +738,7 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     setPomoTaskName('');
                   }}
                 >
-                  <Text style={styles.primaryBtnText}>
+                  <Text style={[styles.primaryBtnText, { color: theme.onSuccess }]}>
                     {isTh ? 'ยืนยันจบรอบโฟกัส (+15 XP)' : 'Complete Focus Round (+15 XP)'}
                   </Text>
                 </AnimatedPressable>
@@ -748,7 +754,7 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}
             >
               <View style={styles.inlineIconRow}>
-                <AppIcon name="calendar" size={18} color={theme.primary} />
+                <AppIcon name="calendar" size={18} color={theme.secondary} />
                 <Text style={[styles.cardTitle, { color: theme.text }]}>
                   {isTh ? 'ตารางฝึกซ้อมรายสัปดาห์ (วันพัก = ทำตามแผนสำเร็จ)' : 'Weekly Training Plan'}
                 </Text>
@@ -772,13 +778,13 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     reduceMotion={reduceMotion}
                     style={[
                       styles.chip,
-                      { backgroundColor: theme.bgSecondary, borderColor: theme.primary },
+                      { backgroundColor: theme.bgSecondary, borderColor: theme.outline },
                     ]}
                     onPress={() => applyTrainingPreset(pr.id)}
                   >
                     <View style={styles.inlineIconRow}>
-                      <AppIcon name={pr.icon} size={13} color={theme.primary} />
-                      <Text style={{ color: theme.primary, fontWeight: '800', fontSize: 12 }}>
+                      <AppIcon name={pr.icon} size={13} color={theme.secondary} />
+                      <Text style={{ color: theme.secondary, fontWeight: '800', fontSize: 12 }}>
                         {pr.label}
                       </Text>
                     </View>
@@ -807,18 +813,24 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       styles.planRow,
                       {
                         backgroundColor: isTodayWeekday
-                          ? `${theme.primary}15`
+                          ? theme.primaryContainer
                           : theme.bgSecondary,
-                        borderColor: isTodayWeekday ? theme.primary : theme.border,
+                        borderColor: isTodayWeekday ? theme.outline : theme.border,
                       },
                     ]}
                   >
                     <View style={{ width: 90 }}>
-                      <Text style={{ color: theme.text, fontWeight: '800', fontSize: 13 }}>
+                      <Text
+                        style={{
+                          color: isTodayWeekday ? theme.onPrimaryContainer : theme.text,
+                          fontWeight: '800',
+                          fontSize: 13,
+                        }}
+                      >
                         {dayNames[day.weekday - 1]}
                       </Text>
                       {isTodayWeekday && (
-                        <Text style={{ color: theme.primary, fontSize: 10, fontWeight: '800' }}>
+                        <Text style={{ color: theme.onPrimaryContainer, fontSize: 10, fontWeight: '800' }}>
                           {isTh ? 'วันนี้' : 'TODAY'}
                         </Text>
                       )}
@@ -845,7 +857,11 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                           >
                             <Text
                               style={{
-                                color: active ? '#0E1220' : theme.textSecondary,
+                                color: active
+                                  ? tp === 'rest'
+                                    ? theme.onSuccess
+                                    : theme.onPrimary
+                                  : theme.textSecondary,
                                 fontSize: 10,
                                 fontWeight: '800',
                               }}
@@ -864,13 +880,13 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 reduceMotion={reduceMotion}
                 style={[
                   styles.primaryBtn,
-                  { backgroundColor: theme.success, marginTop: 12, alignItems: 'center' },
+                  { backgroundColor: theme.success, borderColor: theme.outline, marginTop: 12, alignItems: 'center' },
                 ]}
                 onPress={() => logRestDayCheckin('Scheduled Rest Day Check-in')}
               >
                 <View style={styles.inlineIconRow}>
-                  <AppIcon name="leaf" size={14} color="#0E1220" />
-                  <Text style={styles.primaryBtnText}>
+                  <AppIcon name="leaf" size={14} color={theme.onSuccess} />
+                  <Text style={[styles.primaryBtnText, { color: theme.onSuccess }]}>
                     {isTh ? 'เช็กอินวันพักตามแผนวันนี้ (+25 XP)' : 'Check-in Planned Rest Day (+25 XP)'}
                   </Text>
                 </View>
@@ -1039,12 +1055,10 @@ const styles = StyleSheet.create({
     borderWidth: stroke,
     borderBottomWidth: stroke + 2,
     borderRightWidth: stroke + 2,
-    borderColor: colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
   },
   primaryBtnText: {
-    color: colors.ink,
     fontWeight: '900',
     fontSize: 13,
   },
@@ -1064,7 +1078,6 @@ const styles = StyleSheet.create({
     marginTop: 10,
     paddingTop: 10,
     borderTopWidth: 1.5,
-    borderTopColor: colors.line,
   },
   planRow: {
     flexDirection: 'row',

@@ -6,7 +6,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { AppTheme, colors, radius, stroke } from '../../app/theme';
+import { AppTheme, radius, stroke } from '../../app/theme';
 import { useAwakened } from '../../data/repository';
 import { t } from '../../l10n/translations';
 import { PlayerStatKey } from '../../core/engine/types';
@@ -247,8 +247,12 @@ export const HomeScreen: React.FC<{
       </View>
 
       {/* 1. Character & Mascot Hero Card (Mockup "Огурец" — Mascot on Ink + 3 Thick Stat Cards) */}
-      <AnimatedCard index={0} reduceMotion={reduceMotion} style={styles.heroCardOuter}>
-        <View style={styles.heroInkBanner}>
+      <AnimatedCard
+        index={0}
+        reduceMotion={reduceMotion}
+        style={[styles.heroCardOuter, { borderColor: theme.outline }]}
+      >
+        <View style={[styles.heroInkBanner, { backgroundColor: theme.headerSurface }]}>
           <View style={styles.systemTopRow}>
             <View style={{ flex: 1, marginRight: 8 }}>
               <RankBadge
@@ -258,14 +262,14 @@ export const HomeScreen: React.FC<{
                 reduceMotion={reduceMotion}
               />
               <Text
-                style={styles.playerNameInk}
+                style={[styles.playerNameInk, { color: theme.onHeaderSurface }]}
                 numberOfLines={1}
                 ellipsizeMode="tail"
               >
                 {db.profile.displayName}
               </Text>
               {db.onboarding && (
-                <Text style={{ color: colors.peach, fontSize: 11.5, fontWeight: '800', marginTop: 2 }}>
+                <Text style={{ color: theme.headerAccent, fontSize: 11.5, fontWeight: '800', marginTop: 2 }}>
                   {getStarterClassLabel(db.onboarding.starterClass, lang).name} ·{' '}
                   {getPathLabel(db.onboarding.path, lang)}
                 </Text>
@@ -274,12 +278,15 @@ export const HomeScreen: React.FC<{
 
             <AnimatedPressable
               reduceMotion={reduceMotion}
-              style={styles.customizeBtn}
+              style={[
+                styles.customizeBtn,
+                { backgroundColor: theme.headerChipBg, borderColor: theme.headerAccent },
+              ]}
               onPress={() => setShowCustomize(!showCustomize)}
             >
               <View style={styles.inlineIconRow}>
-                <AppIcon name="settings" size={13} color={colors.ink} />
-                <Text style={{ color: colors.ink, fontSize: 11.5, fontWeight: '900' }}>
+                <AppIcon name="settings" size={13} color={theme.onHeaderChip} />
+                <Text style={{ color: theme.onHeaderChip, fontSize: 11.5, fontWeight: '900' }}>
                   {strings.home.customizeCards}
                 </Text>
               </View>
@@ -323,7 +330,7 @@ export const HomeScreen: React.FC<{
 
         <DripEdge
           seed={11}
-          color={colors.ink}
+          color={theme.headerSurface}
           bgColor={theme.card}
           height={20}
         />
@@ -334,7 +341,10 @@ export const HomeScreen: React.FC<{
             <View
               style={[
                 styles.heroMiniStatBox,
-                { backgroundColor: isDark ? '#262246' : colors.cream },
+                {
+                  backgroundColor: isDark ? theme.surfaceVariant : theme.background,
+                  borderColor: theme.outline,
+                },
               ]}
             >
               <Text style={[styles.heroMiniStatLabel, { color: theme.textMuted }]}>
@@ -347,20 +357,23 @@ export const HomeScreen: React.FC<{
             <View
               style={[
                 styles.heroMiniStatBox,
-                { backgroundColor: colors.peachSoft },
+                { backgroundColor: theme.primaryContainer, borderColor: theme.outline },
               ]}
             >
-              <Text style={[styles.heroMiniStatLabel, { color: colors.ink }]}>
+              <Text style={[styles.heroMiniStatLabel, { color: theme.onPrimaryContainer }]}>
                 TOTAL XP
               </Text>
-              <Text style={[styles.heroMiniStatValue, { color: colors.ink }]}>
+              <Text style={[styles.heroMiniStatValue, { color: theme.onPrimaryContainer }]}>
                 {levelState.totalXp.toLocaleString()}
               </Text>
             </View>
             <View
               style={[
                 styles.heroMiniStatBox,
-                { backgroundColor: isDark ? '#262246' : colors.cream },
+                {
+                  backgroundColor: isDark ? theme.surfaceVariant : theme.background,
+                  borderColor: theme.outline,
+                },
               ]}
             >
               <Text style={[styles.heroMiniStatLabel, { color: theme.textMuted }]}>
@@ -444,9 +457,14 @@ export const HomeScreen: React.FC<{
               gap: 8,
             }}
           >
-            <View style={styles.shieldPill}>
-              <AppIcon name="shield" size={13} color={colors.ink} />
-              <Text style={{ color: colors.ink, fontSize: 11.5, fontWeight: '900' }}>
+            <View
+              style={[
+                styles.shieldPill,
+                { backgroundColor: theme.primaryContainer, borderColor: theme.outline },
+              ]}
+            >
+              <AppIcon name="shield" size={13} color={theme.onPrimaryContainer} />
+              <Text style={{ color: theme.onPrimaryContainer, fontSize: 11.5, fontWeight: '900' }}>
                 {isTh
                   ? `โล่กันพลาด: ${db.profile.penaltyShields ?? 0}/3`
                   : `Shields: ${db.profile.penaltyShields ?? 0}/3`}
@@ -457,10 +475,13 @@ export const HomeScreen: React.FC<{
               <AnimatedPressable
                 reduceMotion={reduceMotion}
                 onPress={() => setVacationMode(null)}
-                style={[styles.shieldPill, { backgroundColor: colors.peach }]}
+                style={[
+                  styles.shieldPill,
+                  { backgroundColor: theme.primary, borderColor: theme.outline },
+                ]}
               >
-                <AppIcon name="leaf" size={13} color={colors.ink} />
-                <Text style={{ color: colors.ink, fontSize: 11.5, fontWeight: '900' }}>
+                <AppIcon name="leaf" size={13} color={theme.onPrimary} />
+                <Text style={{ color: theme.onPrimary, fontSize: 11.5, fontWeight: '900' }}>
                   {isTh
                     ? `ลาพัก/ป่วย ถึง ${db.profile.vacationUntilDayKey} (แตะเพื่อปิด)`
                     : `Vacation until ${db.profile.vacationUntilDayKey} (Tap to end)`}
@@ -470,10 +491,13 @@ export const HomeScreen: React.FC<{
               <AnimatedPressable
                 reduceMotion={reduceMotion}
                 onPress={() => setShowVacationPicker((v) => !v)}
-                style={[styles.shieldPill, { backgroundColor: colors.white }]}
+                style={[
+                  styles.shieldPill,
+                  { backgroundColor: theme.surface, borderColor: theme.outline },
+                ]}
               >
-                <AppIcon name="calendar" size={13} color={colors.ink} />
-                <Text style={{ color: colors.ink, fontSize: 11.5, fontWeight: '800' }}>
+                <AppIcon name="calendar" size={13} color={theme.onSurface} />
+                <Text style={{ color: theme.onSurface, fontSize: 11.5, fontWeight: '800' }}>
                   {isTh ? 'โหมดลาพัก / ป่วย' : 'Vacation / Sick Mode'}
                 </Text>
               </AnimatedPressable>
@@ -482,8 +506,13 @@ export const HomeScreen: React.FC<{
 
           {showVacationPicker &&
             !(db.profile.vacationUntilDayKey && db.profile.vacationUntilDayKey >= todayKey) && (
-              <View style={styles.vacationDrawer}>
-                <Text style={{ color: colors.ink, fontSize: 11.5, fontWeight: '800' }}>
+              <View
+                style={[
+                  styles.vacationDrawer,
+                  { backgroundColor: theme.primaryContainer, borderColor: theme.outline },
+                ]}
+              >
+                <Text style={{ color: theme.onPrimaryContainer, fontSize: 11.5, fontWeight: '800' }}>
                   {isTh
                     ? 'ไม่สบายหรือเดินทาง พักระบบนับวันขาดไว้ก่อนได้เลย (ไม่เสีย EXP):'
                     : 'Pause missed-day tracking while sick or traveling (no EXP loss):'}
@@ -527,8 +556,8 @@ export const HomeScreen: React.FC<{
       {inactivityStatus.warningActive && (
         <InkCard theme={theme} variant="soft">
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <AppIcon name="fire" size={18} color={colors.ink} />
-            <Text style={{ color: colors.ink, fontSize: 14, fontWeight: '900', flex: 1 }}>
+            <AppIcon name="fire" size={18} color={theme.onPrimaryContainer} />
+            <Text style={{ color: theme.onPrimaryContainer, fontSize: 14, fontWeight: '900', flex: 1 }}>
               {isTh
                 ? `ไม่ได้แวะมา ${inactivityStatus.consecutiveMissedDays} วันติดแล้วนะ`
                 : `${inactivityStatus.consecutiveMissedDays} days away in a row`}
@@ -536,7 +565,7 @@ export const HomeScreen: React.FC<{
           </View>
           <Text
             style={{
-              color: colors.ink,
+              color: theme.onPrimaryContainer,
               fontSize: 12.5,
               fontWeight: '700',
               marginTop: 6,
@@ -567,21 +596,21 @@ export const HomeScreen: React.FC<{
               }}
             >
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
-                <AppIcon name="bolt" size={18} color={colors.ink} />
-                <Text style={{ color: colors.ink, fontSize: 14, fontWeight: '900' }}>
+                <AppIcon name="bolt" size={18} color={theme.onPrimaryContainer} />
+                <Text style={{ color: theme.onPrimaryContainer, fontSize: 14, fontWeight: '900' }}>
                   {isTh
                     ? `ภารกิจทวงคืนพลัง (+${db.profile.activeComebackQuest.refundableXp} EXP)`
                     : `Comeback Quest (+${db.profile.activeComebackQuest.refundableXp} EXP)`}
                 </Text>
               </View>
               <Pressable onPress={dismissComebackQuest} style={{ padding: 4 }}>
-                <Text style={{ color: colors.ink, fontSize: 15, fontWeight: '900' }}>✕</Text>
+                <Text style={{ color: theme.onPrimaryContainer, fontSize: 15, fontWeight: '900' }}>✕</Text>
               </Pressable>
             </View>
 
             <Text
               style={{
-                color: colors.ink,
+                color: theme.onPrimaryContainer,
                 fontSize: 12.5,
                 fontWeight: '700',
                 marginTop: 6,
@@ -633,18 +662,28 @@ export const HomeScreen: React.FC<{
                 <AnimatedPressable
                   key={item.key}
                   reduceMotion={reduceMotion}
-                  style={[
+                    style={[
                     styles.filterChip,
                     {
-                      backgroundColor: active ? colors.peach : colors.white,
-                      borderColor: colors.ink,
+                      backgroundColor: active ? theme.primary : theme.surface,
+                      borderColor: theme.outline,
                     },
                   ]}
                   onPress={() => toggleCardVisibility(item.key)}
                 >
                   <View style={styles.inlineIconRow}>
-                    <AppIcon name={item.icon} size={13} color={colors.ink} />
-                    <Text style={{ color: colors.ink, fontWeight: '900', fontSize: 12 }}>
+                    <AppIcon
+                      name={item.icon}
+                      size={13}
+                      color={active ? theme.onPrimary : theme.onSurface}
+                    />
+                    <Text
+                      style={{
+                        color: active ? theme.onPrimary : theme.onSurface,
+                        fontWeight: '900',
+                        fontSize: 12,
+                      }}
+                    >
                       {item.label}
                     </Text>
                   </View>
@@ -666,16 +705,26 @@ export const HomeScreen: React.FC<{
                 {selectedStatFilter !== 'ALL' ? ` (${selectedStatFilter})` : ''}
               </Text>
             </View>
-            <View style={styles.questCountBadge}>
-              <Text style={{ color: colors.ink, fontWeight: '900', fontSize: 12.5 }}>
+            <View
+              style={[
+                styles.questCountBadge,
+                { backgroundColor: theme.primary, borderColor: theme.outline },
+              ]}
+            >
+              <Text style={{ color: theme.onPrimary, fontWeight: '900', fontSize: 12.5 }}>
                 {completedQuestsCount} / {todayQuests.length}
               </Text>
             </View>
           </View>
 
           {workoutPenalty.active && (
-            <View style={styles.penaltyNotice}>
-              <Text style={{ color: colors.ink, fontSize: 11.5, fontWeight: '800', flex: 1 }}>
+            <View
+              style={[
+                styles.penaltyNotice,
+                { backgroundColor: theme.primaryContainer, borderColor: theme.outline },
+              ]}
+            >
+              <Text style={{ color: theme.onPrimaryContainer, fontSize: 11.5, fontWeight: '800', flex: 1 }}>
                 {isTh
                   ? '✦ วันนี้มีเควสต์ชดเชยจากรอบก่อน ทำเท่าที่ไหวหรือสลับเป็นวันพักได้เสมอนะ'
                   : '✦ Bonus catch-up intensity active today. Switch to Rest Day anytime if needed.'}
@@ -704,17 +753,13 @@ export const HomeScreen: React.FC<{
                 : 2;
 
               const rowBg = done
-                ? isDark
-                  ? '#262344'
-                  : colors.cream
+                ? theme.surfaceVariant
                 : isRecommended
-                ? colors.peachSoft
-                : isDark
-                ? '#211E3A'
-                : colors.white;
+                ? theme.primaryContainer
+                : theme.surface;
 
-              const textPrimaryCol = isRecommended && !done ? colors.ink : theme.text;
-              const textSubCol = isRecommended && !done ? '#3A3752' : theme.textMuted;
+              const textPrimaryCol = isRecommended && !done ? theme.onPrimaryContainer : theme.onSurface;
+              const textSubCol = isRecommended && !done ? theme.onPrimaryContainer : theme.textMuted;
 
               return (
                 <View
@@ -723,7 +768,7 @@ export const HomeScreen: React.FC<{
                     styles.questRow,
                     {
                       backgroundColor: rowBg,
-                      borderColor: isDark && !isRecommended ? colors.peach : colors.ink,
+                      borderColor: theme.outline,
                     },
                   ]}
                 >
@@ -733,12 +778,12 @@ export const HomeScreen: React.FC<{
                         style={[
                           styles.checkCircle,
                           {
-                            borderColor: colors.ink,
-                            backgroundColor: done ? colors.peach : colors.white,
+                            borderColor: theme.outline,
+                            backgroundColor: done ? theme.primary : theme.surface,
                           },
                         ]}
                       >
-                        {done && <AppIcon name="check" size={12} color={colors.ink} />}
+                        {done && <AppIcon name="check" size={12} color={theme.onPrimary} />}
                       </View>
                       <Text
                         style={[
@@ -768,15 +813,15 @@ export const HomeScreen: React.FC<{
                       {isRecommended && (
                         <View
                           style={{
-                            backgroundColor: colors.peach,
-                            borderColor: colors.ink,
+                            backgroundColor: theme.primary,
+                            borderColor: theme.outline,
                             borderWidth: 1.5,
                             borderRadius: 999,
                             paddingHorizontal: 7,
                             paddingVertical: 1,
                           }}
                         >
-                          <Text style={{ color: colors.ink, fontSize: 9.5, fontWeight: '900' }}>
+                          <Text style={{ color: theme.onPrimary, fontSize: 9.5, fontWeight: '900' }}>
                             {isTh ? 'แนะนำตอนนี้' : 'Suggested'}
                           </Text>
                         </View>
@@ -790,15 +835,21 @@ export const HomeScreen: React.FC<{
                   <View style={styles.questRightCol}>
                     <View
                       style={{
-                        backgroundColor: done ? colors.peach : colors.white,
-                        borderColor: colors.ink,
+                        backgroundColor: done ? theme.primary : theme.surface,
+                        borderColor: theme.outline,
                         borderWidth: 1.8,
                         borderRadius: 999,
                         paddingHorizontal: 8,
                         paddingVertical: 2,
                       }}
                     >
-                      <Text style={{ color: colors.ink, fontWeight: '900', fontSize: 12 }}>
+                      <Text
+                        style={{
+                          color: done ? theme.onPrimary : theme.onSurface,
+                          fontWeight: '900',
+                          fontSize: 12,
+                        }}
+                      >
                         +{q.template.reward_xp} XP
                       </Text>
                     </View>
@@ -811,15 +862,15 @@ export const HomeScreen: React.FC<{
                             style={[
                               styles.swapMiniBtn,
                               {
-                                backgroundColor: colors.peach,
-                                borderColor: colors.ink,
+                                backgroundColor: theme.primary,
+                                borderColor: theme.outline,
                               },
                             ]}
                             onPress={() => completeManualDailyQuest(q.id)}
                           >
                             <View style={styles.inlineIconRow}>
-                              <AppIcon name="check" size={11} color={colors.ink} />
-                              <Text style={{ color: colors.ink, fontSize: 10.5, fontWeight: '900' }}>
+                              <AppIcon name="check" size={11} color={theme.onPrimary} />
+                              <Text style={{ color: theme.onPrimary, fontSize: 10.5, fontWeight: '900' }}>
                                 {isTh ? 'ทำแล้ว' : 'Done'}
                               </Text>
                             </View>
@@ -831,15 +882,15 @@ export const HomeScreen: React.FC<{
                             style={[
                               styles.swapMiniBtn,
                               {
-                                backgroundColor: colors.white,
-                                borderColor: colors.ink,
+                                backgroundColor: theme.surface,
+                                borderColor: theme.outline,
                               },
                             ]}
                             onPress={() => swapDailyQuest(q.id)}
                           >
                             <View style={styles.inlineIconRow}>
-                              <AppIcon name="swap" size={11} color={colors.ink} />
-                              <Text style={{ color: colors.ink, fontSize: 10.5, fontWeight: '800' }}>
+                              <AppIcon name="swap" size={11} color={theme.onSurface} />
+                              <Text style={{ color: theme.onSurface, fontSize: 10.5, fontWeight: '800' }}>
                                 {isTh ? 'เปลี่ยน' : 'Swap'}
                               </Text>
                             </View>
@@ -885,9 +936,9 @@ export const HomeScreen: React.FC<{
 
           <AnimatedProgressBar
             percent={waterPct}
-            fillColor={colors.peach}
-            trackColor={isDark ? '#262246' : colors.cream}
-            borderColor={isDark ? colors.peach : colors.ink}
+            fillColor={theme.accent}
+            trackColor={isDark ? theme.surfaceVariant : theme.background}
+            borderColor={theme.outline}
             height={12}
             reduceMotion={reduceMotion}
             style={{ marginBottom: 12 }}
@@ -918,8 +969,13 @@ export const HomeScreen: React.FC<{
                 {isTh ? 'จังหวะความต่อเนื่อง 7 วัน' : strings.home.streakTitle}
               </Text>
             </View>
-            <View style={styles.questCountBadge}>
-              <Text style={{ color: colors.ink, fontWeight: '900', fontSize: 12.5 }}>
+            <View
+              style={[
+                styles.questCountBadge,
+                { backgroundColor: theme.primary, borderColor: theme.outline },
+              ]}
+            >
+              <Text style={{ color: theme.onPrimary, fontWeight: '900', fontSize: 12.5 }}>
                 {streakState.currentStreak} {isTh ? 'วันติด' : 'days'}
               </Text>
             </View>
@@ -958,7 +1014,7 @@ export const HomeScreen: React.FC<{
               marginTop: 10,
               paddingTop: 8,
               borderTopWidth: 1.5,
-              borderTopColor: colors.line,
+              borderTopColor: theme.outlineVariant,
             }}
           >
             <Text style={{ color: theme.textSecondary, fontSize: 11.5, fontWeight: '800' }}>
@@ -1026,39 +1082,39 @@ export const HomeScreen: React.FC<{
           <View style={styles.cardHeaderRow}>
             <View
               style={{
-                backgroundColor: colors.ink,
+                backgroundColor: theme.inverseSurface,
                 borderRadius: 999,
                 paddingHorizontal: 10,
                 paddingVertical: 3,
               }}
             >
-              <Text style={{ color: colors.white, fontSize: 10.5, fontWeight: '900' }}>
+              <Text style={{ color: theme.onInverseSurface, fontSize: 10.5, fontWeight: '900' }}>
                 {isTh ? currentTip.tagTh : currentTip.tagEn}
               </Text>
             </View>
             <Pressable
               onPress={() => setActiveTipIdx((i) => i + 1)}
               style={{
-                backgroundColor: colors.white,
-                borderColor: colors.ink,
+                backgroundColor: theme.surface,
+                borderColor: theme.outline,
                 borderWidth: 1.8,
                 borderRadius: 999,
                 paddingHorizontal: 10,
                 paddingVertical: 3,
               }}
             >
-              <Text style={{ color: colors.ink, fontSize: 11, fontWeight: '900' }}>
+              <Text style={{ color: theme.onSurface, fontSize: 11, fontWeight: '900' }}>
                 {isTh ? 'อ่านบทความถัดไป ›' : 'Next Tip ›'}
               </Text>
             </Pressable>
           </View>
 
-          <Text style={{ color: colors.ink, fontSize: 15.5, fontWeight: '900', marginTop: 2 }}>
+          <Text style={{ color: theme.onPrimaryContainer, fontSize: 15.5, fontWeight: '900', marginTop: 2 }}>
             {isTh ? currentTip.titleTh : currentTip.titleEn}
           </Text>
           <Text
             style={{
-              color: '#2A273E',
+              color: theme.onPrimaryContainer,
               fontSize: 12.5,
               fontWeight: '700',
               marginTop: 5,
@@ -1075,13 +1131,13 @@ export const HomeScreen: React.FC<{
                 marginTop: 10,
                 paddingTop: 10,
                 borderTopWidth: 1.5,
-                borderTopColor: colors.ink,
+                borderTopColor: theme.onPrimaryContainer,
               }}
             >
-              <Text style={{ color: colors.ink, fontWeight: '900', fontSize: 12.5 }}>
+              <Text style={{ color: theme.onPrimaryContainer, fontWeight: '900', fontSize: 12.5 }}>
                 ✦ {rec.title}
               </Text>
-              <Text style={{ color: '#2A273E', fontSize: 12, fontWeight: '700', marginTop: 2 }}>
+              <Text style={{ color: theme.onPrimaryContainer, fontSize: 12, fontWeight: '700', marginTop: 2 }}>
                 {rec.description}
               </Text>
             </View>
@@ -1126,11 +1182,9 @@ const styles = StyleSheet.create({
     borderWidth: stroke,
     borderBottomWidth: stroke + 3,
     borderRightWidth: stroke + 3,
-    borderColor: colors.ink,
     overflow: 'hidden',
   },
   heroInkBanner: {
-    backgroundColor: colors.ink,
     paddingHorizontal: 16,
     paddingTop: 14,
     paddingBottom: 6,
@@ -1146,7 +1200,6 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   playerNameInk: {
-    color: colors.cream,
     fontSize: 21,
     fontWeight: '900',
     marginTop: 6,
@@ -1155,9 +1208,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: radius.chip,
-    backgroundColor: colors.peachSoft,
     borderWidth: 2,
-    borderColor: colors.peach,
   },
   threeHeroStatsRow: {
     flexDirection: 'row',
@@ -1170,7 +1221,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     borderRadius: 14,
     borderWidth: stroke,
-    borderColor: colors.ink,
     alignItems: 'center',
   },
   heroMiniStatLabel: {
@@ -1195,17 +1245,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 11,
     paddingVertical: 6,
     borderRadius: radius.chip,
-    backgroundColor: colors.peachSoft,
     borderWidth: 2,
-    borderColor: colors.ink,
   },
   vacationDrawer: {
     marginTop: 8,
     padding: 12,
     borderRadius: 14,
-    backgroundColor: colors.peachSoft,
     borderWidth: 2,
-    borderColor: colors.ink,
   },
   cardHeaderRow: {
     flexDirection: 'row',
@@ -1225,13 +1271,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 11,
     paddingVertical: 4,
     borderRadius: radius.chip,
-    backgroundColor: colors.peach,
     borderWidth: 2,
-    borderColor: colors.ink,
   },
   penaltyNotice: {
-    backgroundColor: colors.peachSoft,
-    borderColor: colors.ink,
     borderWidth: 2,
     borderRadius: 12,
     padding: 10,

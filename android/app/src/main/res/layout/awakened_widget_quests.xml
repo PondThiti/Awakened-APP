@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_quests_root"
     android:layout_width="match_parent"
@@ -26,8 +26,8 @@
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="เควสประจำวัน"
-                android:textColor="#F3F6FF"
+                android:text="à¹€à¸„à¸§à¸ªà¸›à¸£à¸°à¸ˆà¸³à¸§à¸±à¸™"
+                android:textColor="@color/widget_on_surface"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -41,7 +41,7 @@
                 android:paddingEnd="8dp"
                 android:paddingBottom="3dp"
                 android:text="0/0"
-                android:textColor="#3DDC97"
+                android:textColor="@color/widget_success"
                 android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -51,8 +51,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="เปิดแอปเพื่อโหลดเควสวันนี้"
-            android:textColor="#7884A8"
+            android:text="à¹€à¸›à¸´à¸”à¹à¸­à¸›à¹€à¸žà¸·à¹ˆà¸­à¹‚à¸«à¸¥à¸”à¹€à¸„à¸§à¸ªà¸§à¸±à¸™à¸™à¸µà¹‰"
+            android:textColor="@color/widget_on_surface_muted"
             android:textSize="12sp"
             android:visibility="gone" />
 
@@ -75,8 +75,8 @@
                     android:id="@+id/quest_icon_1"
                     android:layout_width="18dp"
                     android:layout_height="wrap_content"
-                    android:text="⭕"
-                    android:textColor="#7884A8"
+                    android:text="â­•"
+                    android:textColor="@color/widget_on_surface_muted"
                     android:textSize="12sp" />
 
                 <TextView
@@ -86,8 +86,8 @@
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="ภารกิจที่ 1"
-                    android:textColor="#F3F6FF"
+                    android:text="à¸ à¸²à¸£à¸à¸´à¸ˆà¸—à¸µà¹ˆ 1"
+                    android:textColor="@color/widget_on_surface"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -103,8 +103,8 @@
                     android:id="@+id/quest_icon_2"
                     android:layout_width="18dp"
                     android:layout_height="wrap_content"
-                    android:text="⭕"
-                    android:textColor="#7884A8"
+                    android:text="â­•"
+                    android:textColor="@color/widget_on_surface_muted"
                     android:textSize="12sp" />
 
                 <TextView
@@ -114,8 +114,8 @@
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="ภารกิจที่ 2"
-                    android:textColor="#F3F6FF"
+                    android:text="à¸ à¸²à¸£à¸à¸´à¸ˆà¸—à¸µà¹ˆ 2"
+                    android:textColor="@color/widget_on_surface"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -131,8 +131,8 @@
                     android:id="@+id/quest_icon_3"
                     android:layout_width="18dp"
                     android:layout_height="wrap_content"
-                    android:text="⭕"
-                    android:textColor="#7884A8"
+                    android:text="â­•"
+                    android:textColor="@color/widget_on_surface_muted"
                     android:textSize="12sp" />
 
                 <TextView
@@ -142,8 +142,8 @@
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="ภารกิจที่ 3"
-                    android:textColor="#F3F6FF"
+                    android:text="à¸ à¸²à¸£à¸à¸´à¸ˆà¸—à¸µà¹ˆ 3"
+                    android:textColor="@color/widget_on_surface"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -158,8 +158,8 @@
                     android:id="@+id/quest_icon_4"
                     android:layout_width="18dp"
                     android:layout_height="wrap_content"
-                    android:text="⭕"
-                    android:textColor="#7884A8"
+                    android:text="â­•"
+                    android:textColor="@color/widget_on_surface_muted"
                     android:textSize="12sp" />
 
                 <TextView
@@ -169,8 +169,8 @@
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="ภารกิจที่ 4"
-                    android:textColor="#F3F6FF"
+                    android:text="à¸ à¸²à¸£à¸à¸´à¸ˆà¸—à¸µà¹ˆ 4"
+                    android:textColor="@color/widget_on_surface"
                     android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
@@ -187,8 +187,8 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Awakened: เควสประจำวัน"
-            android:textColor="#F3F6FF"
+            android:text="Awakened: à¹€à¸„à¸§à¸ªà¸›à¸£à¸°à¸ˆà¸³à¸§à¸±à¸™"
+            android:textColor="@color/widget_on_surface"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -196,8 +196,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="เปิดแอปเพื่อซิงก์เควส"
-            android:textColor="#7884A8"
+            android:text="à¹€à¸›à¸´à¸”à¹à¸­à¸›à¹€à¸žà¸·à¹ˆà¸­à¸‹à¸´à¸‡à¸à¹Œà¹€à¸„à¸§à¸ª"
+            android:textColor="@color/widget_on_surface_muted"
             android:textSize="11sp" />
     </LinearLayout>
 </FrameLayout>

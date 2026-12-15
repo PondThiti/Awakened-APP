@@ -1,5 +1,18 @@
 <resources>
-  <color name="splashscreen_background">#141C3D</color>
-  <color name="colorPrimary">#5B8CFF</color>
-  <color name="colorPrimaryDark">#141C3D</color>
+  <color name="splashscreen_background">#16142B</color>
+  <color name="colorPrimary">#FFB88A</color>
+  <color name="colorPrimaryDark">#16142B</color>
+  <color name="app_window_bg">#16142B</color>
+  <color name="app_hint_text">#A39EB8</color>
+
+  <!-- Centralized WCAG 2.1 AA Widget Semantic Tokens (aligned with Awakened Dark Theme) -->
+  <color name="widget_bg">#16142B</color>
+  <color name="widget_surface">#1D1A36</color>
+  <color name="widget_surface_variant">#262344</color>
+  <color name="widget_border">#7E799E</color>
+  <color name="widget_primary">#FFB88A</color>
+  <color name="widget_success">#6EE7B7</color>
+  <color name="widget_warning">#FFE3CC</color>
+  <color name="widget_on_surface">#FBF8F3</color>
+  <color name="widget_on_surface_muted">#ACA7C0</color>
 </resources>

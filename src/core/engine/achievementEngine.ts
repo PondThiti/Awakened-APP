@@ -1,4 +1,5 @@
 import achievementsJson from '../../../assets/config/achievements.json';
+import { AppTheme, DynamicSurfaceTokens, TIER_COLORS, resolveDynamicSurface } from '../../app/theme';
 import { computeLevelState } from './levelEngine';
 import { isMinorAgeBand } from './onboardingEngine';
 import { getRankForLevel } from './rankEngine';
@@ -56,7 +57,7 @@ export const TIER_METADATA: Record<
 > = {
   bronze: {
     xp: achievementsJson.tier_xp?.bronze ?? 25,
-    color: '#D97706',
+    color: TIER_COLORS.bronze,
     badgeEmoji: '🥉',
     label_th: 'ทองแดง',
     label_en: 'Bronze',
@@ -65,7 +66,7 @@ export const TIER_METADATA: Record<
   },
   silver: {
     xp: achievementsJson.tier_xp?.silver ?? 75,
-    color: '#94A3B8',
+    color: TIER_COLORS.silver,
     badgeEmoji: '🥈',
     label_th: 'เงิน',
     label_en: 'Silver',
@@ -74,7 +75,7 @@ export const TIER_METADATA: Record<
   },
   gold: {
     xp: achievementsJson.tier_xp?.gold ?? 200,
-    color: '#F59E0B',
+    color: TIER_COLORS.gold,
     badgeEmoji: '🥇',
     label_th: 'ทอง',
     label_en: 'Gold',
@@ -83,7 +84,7 @@ export const TIER_METADATA: Record<
   },
   legend: {
     xp: achievementsJson.tier_xp?.legend ?? 500,
-    color: '#38BDF8',
+    color: TIER_COLORS.legend,
     badgeEmoji: '💎',
     label_th: 'ตำนาน',
     label_en: 'Legend',
@@ -91,6 +92,18 @@ export const TIER_METADATA: Record<
     perk_en: 'Emblem + Profile Frame + Special Title',
   },
 };
+
+/**
+ * Resolves an achievement tier's accent color into WCAG-compliant { bg, fg, border, tintBg, onTintBg, accentText } tokens
+ * for the active theme.
+ */
+export function getTierSurface(
+  tier: AchievementTier,
+  theme: Pick<AppTheme, 'mode' | 'surface' | 'surfaceVariant' | 'outline' | 'ink' | 'cream'>
+): DynamicSurfaceTokens {
+  const meta = TIER_METADATA[tier] ?? TIER_METADATA.bronze;
+  return resolveDynamicSurface(meta.color, theme);
+}
 
 export interface CategoryMeta {
   id: AchievementCategory;

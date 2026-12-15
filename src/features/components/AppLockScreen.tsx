@@ -11,7 +11,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { AppTheme, colors, radius, stroke } from '../../app/theme';
+import { AppTheme, radius, stroke } from '../../app/theme';
 import { LanguageCode, UserProfile } from '../../core/engine/types';
 import {
   getLockoutDurationMs,
@@ -61,13 +61,11 @@ export const BankPinDots: React.FC<BankPinDotsProps> = ({
       {dots.map((index) => {
         const filled = filledCount > index;
         const fillCol = isError
-          ? colors.peachSoft
+          ? theme.primaryContainer
           : filled
-          ? colors.peach
-          : isDark
-          ? '#242042'
-          : colors.white;
-        const borderCol = isDark && !filled ? colors.peach : colors.ink;
+          ? theme.primary
+          : theme.surface;
+        const borderCol = theme.outline;
 
         return (
           <View
@@ -78,7 +76,7 @@ export const BankPinDots: React.FC<BankPinDotsProps> = ({
                 width: size + 10,
                 height: size + 10,
                 borderRadius: (size + 10) / 2,
-                backgroundColor: filled ? `${colors.peach}38` : 'transparent',
+                backgroundColor: filled ? theme.primaryGlow : 'transparent',
               },
             ]}
           >
@@ -105,7 +103,7 @@ export const BankPinDots: React.FC<BankPinDotsProps> = ({
                     width: 4,
                     height: 4,
                     borderRadius: 2,
-                    backgroundColor: colors.ink,
+                    backgroundColor: theme.onPrimary,
                   }}
                 />
               )}
@@ -177,16 +175,16 @@ export const BankPinPad: React.FC<BankPinPadProps> = ({
           width: btnSize,
           height: btnSize,
           borderRadius: btnSize / 2,
-          backgroundColor: pressed
-            ? colors.peach
-            : isDark
-            ? '#211E3A'
-            : colors.white,
-          borderColor: isDark ? colors.peach : colors.ink,
+          backgroundColor: disabled
+            ? theme.disabled
+            : pressed
+            ? theme.primary
+            : theme.surface,
+          borderColor: disabled ? theme.outlineVariant : theme.outline,
           borderWidth: stroke,
-          borderBottomWidth: pressed ? stroke : stroke + 2,
-          borderRightWidth: pressed ? stroke : stroke + 2,
-          transform: [{ translateY: pressed ? 1.5 : 0 }],
+          borderBottomWidth: pressed || disabled ? stroke : stroke + 2,
+          borderRightWidth: pressed || disabled ? stroke : stroke + 2,
+          transform: [{ translateY: pressed && !disabled ? 1.5 : 0 }],
         },
       ]}
     >
@@ -196,11 +194,11 @@ export const BankPinPad: React.FC<BankPinPadProps> = ({
             styles.bankKeyDigitText,
             {
               fontSize: numFontSize,
-              color: pressed
-                ? colors.ink
-                : isDark
-                ? colors.cream
-                : colors.ink,
+              color: disabled
+                ? theme.onDisabled
+                : pressed
+                ? theme.onPrimary
+                : theme.onSurface,
             },
           ]}
         >
@@ -215,7 +213,6 @@ export const BankPinPad: React.FC<BankPinPadProps> = ({
       style={[
         styles.bankKeypadWrap,
         { gap: rowGap },
-        disabled && { opacity: 0.45 },
       ]}
     >
       {KEYPAD_ROWS.map((row, rIdx) => (
@@ -239,48 +236,59 @@ export const BankPinPad: React.FC<BankPinPadProps> = ({
                 width: btnSize,
                 height: btnSize,
                 borderRadius: btnSize / 2,
-                backgroundColor: pressed
-                  ? colors.peach
+                backgroundColor: disabled
+                  ? theme.disabled
+                  : pressed
+                  ? theme.primary
                   : isDark
-                  ? '#211E3A'
-                  : colors.peachSoft,
+                  ? theme.surface
+                  : theme.primaryContainer,
                 borderWidth: stroke,
-                borderColor: isDark ? colors.peach : colors.ink,
+                borderColor: disabled ? theme.outlineVariant : theme.outline,
               },
             ]}
           >
-            {leftActionType === 'biometric' ? (
-              <View style={{ alignItems: 'center', justifyContent: 'center', gap: 2 }}>
-                <AppIcon
-                  name="scan"
-                  size={compact ? 20 : 24}
-                  color={isDark ? colors.peach : colors.ink}
-                />
-                {leftActionLabel ? (
-                  <Text
-                    style={{
-                      color: isDark ? colors.cream : colors.ink,
-                      fontSize: 9.5,
-                      fontWeight: '900',
-                    }}
-                    numberOfLines={1}
-                  >
-                    {leftActionLabel}
-                  </Text>
-                ) : null}
-              </View>
-            ) : (
-              <Text
-                style={{
-                  color: isDark ? colors.cream : colors.ink,
-                  fontSize: compact ? 12 : 13,
-                  fontWeight: '900',
-                  textAlign: 'center',
-                }}
-              >
-                {leftActionLabel || 'Clear'}
-              </Text>
-            )}
+            {({ pressed }) => {
+              const fg = disabled
+                ? theme.onDisabled
+                : pressed
+                ? theme.onPrimary
+                : isDark
+                ? theme.onSurface
+                : theme.onPrimaryContainer;
+              return leftActionType === 'biometric' ? (
+                <View style={{ alignItems: 'center', justifyContent: 'center', gap: 2 }}>
+                  <AppIcon
+                    name="scan"
+                    size={compact ? 20 : 24}
+                    color={fg}
+                  />
+                  {leftActionLabel ? (
+                    <Text
+                      style={{
+                        color: fg,
+                        fontSize: 9.5,
+                        fontWeight: '900',
+                      }}
+                      numberOfLines={1}
+                    >
+                      {leftActionLabel}
+                    </Text>
+                  ) : null}
+                </View>
+              ) : (
+                <Text
+                  style={{
+                    color: fg,
+                    fontSize: compact ? 12 : 13,
+                    fontWeight: '900',
+                    textAlign: 'center',
+                  }}
+                >
+                  {leftActionLabel || 'Clear'}
+                </Text>
+              );
+            }}
           </Pressable>
         ) : (
           <View style={{ width: btnSize, height: btnSize }} />
@@ -308,36 +316,52 @@ export const BankPinPad: React.FC<BankPinPadProps> = ({
               width: btnSize,
               height: btnSize,
               borderRadius: btnSize / 2,
-              backgroundColor: pressed
-                ? colors.peach
+              backgroundColor: disabled
+                ? theme.disabled
+                : pressed
+                ? theme.primary
                 : isDark
-                ? '#211E3A'
-                : colors.peachSoft,
+                ? theme.surfaceVariant
+                : theme.primaryContainer,
               borderWidth: stroke,
-              borderColor: isDark ? colors.peach : colors.ink,
+              borderColor: disabled ? theme.outlineVariant : theme.outline,
             },
           ]}
         >
-          <View
-            style={[
-              styles.backspaceIconBox,
-              {
-                borderColor: isDark ? colors.cream : colors.ink,
-                backgroundColor: isDark ? colors.ink : colors.white,
-              },
-            ]}
-          >
-            <Text
-              style={{
-                color: isDark ? colors.cream : colors.ink,
-                fontSize: compact ? 12 : 13,
-                fontWeight: '900',
-                lineHeight: compact ? 14 : 15,
-              }}
+          {({ pressed }) => (
+            <View
+              style={[
+                styles.backspaceIconBox,
+                {
+                  borderColor: disabled
+                    ? theme.outlineVariant
+                    : pressed
+                    ? theme.onPrimary
+                    : theme.outline,
+                  backgroundColor: disabled
+                    ? theme.disabled
+                    : pressed
+                    ? theme.primary
+                    : theme.surface,
+                },
+              ]}
             >
-              ⌫
-            </Text>
-          </View>
+              <Text
+                style={{
+                  color: disabled
+                    ? theme.onDisabled
+                    : pressed
+                    ? theme.onPrimary
+                    : theme.onSurface,
+                  fontSize: compact ? 12 : 13,
+                  fontWeight: '900',
+                  lineHeight: compact ? 14 : 15,
+                }}
+              >
+                ⌫
+              </Text>
+            </View>
+          )}
         </Pressable>
       </View>
     </View>
@@ -578,16 +602,16 @@ export const AppLockScreen: React.FC<AppLockScreenProps> = ({
   };
 
   const isDark = theme.mode === 'dark';
-  const surfaceBg = isDark ? colors.ink : colors.cream;
+  const surfaceBg = theme.background;
 
   return (
     <Modal visible animationType="fade" transparent={false}>
       <SafeAreaView style={[styles.container, { backgroundColor: surfaceBg }]}>
-        <StatusBar barStyle="light-content" backgroundColor={colors.ink} />
+        <StatusBar barStyle="light-content" backgroundColor={theme.headerSurface} />
 
         {/* Top Ink Header with Mascot & Organic DripEdge (Mockup Login "И снова привет!") */}
         <View>
-          <View style={styles.inkTopBanner}>
+          <View style={[styles.inkTopBanner, { backgroundColor: theme.headerSurface }]}>
             <View style={styles.mascotsAndAvatarRow}>
               <Animated.View style={{ transform: [{ translateX: shakeAnim }] }}>
                 <AwakenMascot
@@ -600,21 +624,24 @@ export const AppLockScreen: React.FC<AppLockScreenProps> = ({
               </Animated.View>
 
               {avatarUri ? (
-                <Image source={{ uri: avatarUri }} style={styles.avatarImage} />
+                <Image
+                  source={{ uri: avatarUri }}
+                  style={[styles.avatarImage, { borderColor: theme.headerAccent }]}
+                />
               ) : null}
             </View>
 
-            <Text style={styles.welcomeTitle}>
+            <Text style={[styles.welcomeTitle, { color: theme.onHeaderSurface }]}>
               {isTh ? 'กลับมาแล้วนะ!' : 'Welcome back!'}
             </Text>
-            <Text style={styles.hunterMeta} numberOfLines={1}>
+            <Text style={[styles.hunterMeta, { color: theme.headerAccent }]} numberOfLines={1}>
               {displayName || 'HUNTER'} · {rankName}
             </Text>
           </View>
 
           <DripEdge
             seed={1}
-            color={colors.ink}
+            color={theme.headerSurface}
             bgColor={surfaceBg}
             height={28}
           />
@@ -647,8 +674,13 @@ export const AppLockScreen: React.FC<AppLockScreenProps> = ({
           />
 
           {errorMsg ? (
-            <View style={styles.softErrorBadge}>
-              <Text style={styles.errorText}>{errorMsg}</Text>
+            <View
+              style={[
+                styles.softErrorBadge,
+                { backgroundColor: theme.primaryContainer, borderColor: theme.outline },
+              ]}
+            >
+              <Text style={[styles.errorText, { color: theme.onPrimaryContainer }]}>{errorMsg}</Text>
             </View>
           ) : (
             <View style={{ height: 28 }} />
@@ -686,10 +718,16 @@ export const AppLockScreen: React.FC<AppLockScreenProps> = ({
           />
 
           {/* Single Bottom Forgot PIN Button (Section 1.1: เก็บเฉพาะอันล่าง) */}
-          <Pressable style={styles.forgotBtn} onPress={openForgotModal}>
+          <Pressable
+            style={[
+              styles.forgotBtn,
+              { backgroundColor: theme.primaryContainer, borderColor: theme.outline },
+            ]}
+            onPress={openForgotModal}
+          >
             <Text
               style={{
-                color: isDark ? colors.peach : colors.ink,
+                color: theme.onPrimaryContainer,
                 fontSize: 13.5,
                 fontWeight: '900',
                 textDecorationLine: 'underline',
@@ -707,19 +745,19 @@ export const AppLockScreen: React.FC<AppLockScreenProps> = ({
           animationType="fade"
           onRequestClose={() => setForgotModalOpen(false)}
         >
-          <View style={styles.modalBackdrop}>
+          <View style={[styles.modalBackdrop, { backgroundColor: theme.scrim }]}>
             <View
               style={[
                 styles.recoveryCard,
                 {
-                  backgroundColor: isDark ? '#211E3A' : colors.white,
-                  borderColor: isDark ? colors.peach : colors.ink,
+                  backgroundColor: theme.surface,
+                  borderColor: theme.outline,
                 },
               ]}
             >
               <Text
                 style={{
-                  color: isDark ? colors.cream : colors.ink,
+                  color: theme.onSurface,
                   fontSize: 18,
                   fontWeight: '900',
                   marginBottom: 6,
@@ -778,21 +816,34 @@ export const AppLockScreen: React.FC<AppLockScreenProps> = ({
                   setRecoveryError(null);
                 }}
                 placeholder="AWK-XXXX-XXXX"
-                placeholderTextColor={theme.textMuted}
+                placeholderTextColor={theme.placeholder}
+                selectionColor={theme.outlineFocus}
+                cursorColor={theme.outlineFocus}
                 autoCapitalize="characters"
                 style={[
                   styles.recoveryInput,
                   {
-                    color: isDark ? colors.cream : colors.ink,
-                    backgroundColor: isDark ? colors.ink : colors.cream,
-                    borderColor: isDark ? colors.peach : colors.ink,
+                    color: theme.onSurface,
+                    backgroundColor: theme.surfaceVariant,
+                    borderColor: theme.outline,
                   },
                 ]}
               />
 
               {recoveryError && (
-                <View style={[styles.softErrorBadge, { marginTop: 8 }]}>
-                  <Text style={styles.errorText}>{recoveryError}</Text>
+                <View
+                  style={[
+                    styles.softErrorBadge,
+                    {
+                      marginTop: 8,
+                      backgroundColor: theme.primaryContainer,
+                      borderColor: theme.outline,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.errorText, { color: theme.onPrimaryContainer }]}>
+                    {recoveryError}
+                  </Text>
                 </View>
               )}
 
@@ -834,7 +885,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   inkTopBanner: {
-    backgroundColor: colors.ink,
     paddingTop: 16,
     paddingBottom: 8,
     paddingHorizontal: 20,
@@ -851,17 +901,14 @@ const styles = StyleSheet.create({
     height: 54,
     borderRadius: 27,
     borderWidth: stroke,
-    borderColor: colors.peach,
   },
   welcomeTitle: {
-    color: colors.cream,
     fontSize: 24,
     fontWeight: '900',
     marginTop: 4,
     letterSpacing: 0.4,
   },
   hunterMeta: {
-    color: colors.peach,
     fontSize: 12.5,
     fontWeight: '800',
     marginTop: 2,
@@ -889,15 +936,12 @@ const styles = StyleSheet.create({
   },
   softErrorBadge: {
     marginTop: 6,
-    backgroundColor: colors.peachSoft,
-    borderColor: colors.ink,
     borderWidth: 1.8,
     borderRadius: 999,
     paddingHorizontal: 12,
     paddingVertical: 4,
   },
   errorText: {
-    color: colors.ink,
     fontSize: 11.5,
     fontWeight: '900',
     textAlign: 'center',
@@ -941,13 +985,10 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 18,
     borderRadius: radius.chip,
-    backgroundColor: colors.peachSoft,
     borderWidth: 2,
-    borderColor: colors.ink,
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(22, 20, 43, 0.82)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,

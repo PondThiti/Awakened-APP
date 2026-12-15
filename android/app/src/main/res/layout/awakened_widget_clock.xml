@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_clock_root"
     android:layout_width="match_parent"
@@ -18,7 +18,7 @@
             android:layout_height="wrap_content"
             android:format12Hour="hh:mm a"
             android:format24Hour="HH:mm"
-            android:textColor="#5B8CFF"
+            android:textColor="@color/widget_primary"
             android:textSize="32sp"
             android:textStyle="bold" />
 
@@ -29,8 +29,8 @@
             android:layout_marginTop="6dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="⏰ เวลาปลุก 07:00 น."
-            android:textColor="#FFB84D"
+            android:text="â° à¹€à¸§à¸¥à¸²à¸›à¸¥à¸¸à¸ 07:00 à¸™."
+            android:textColor="@color/widget_warning"
             android:textSize="12sp"
             android:textStyle="bold" />
 
@@ -41,8 +41,8 @@
             android:layout_marginTop="4dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="🔔 แจ้งเตือนเควส: เช้า · เที่ยง · เย็น"
-            android:textColor="#7884A8"
+            android:text="ðŸ”” à¹à¸ˆà¹‰à¸‡à¹€à¸•à¸·à¸­à¸™à¹€à¸„à¸§à¸ª: à¹€à¸Šà¹‰à¸² Â· à¹€à¸—à¸µà¹ˆà¸¢à¸‡ Â· à¹€à¸¢à¹‡à¸™"
+            android:textColor="@color/widget_on_surface_muted"
             android:textSize="11sp" />
     </LinearLayout>
 </FrameLayout>

@@ -177,6 +177,7 @@ export interface UserProfile {
   hiddenDashboardCards: string[];
   language: LanguageCode;
   theme: ThemeMode;
+  customAccentColor?: string | null;
   soundEnabled: boolean;
   reduceEffects: boolean;
   muteAchievementAlerts?: boolean;

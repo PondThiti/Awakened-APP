@@ -1,9 +1,11 @@
 import { ThemeMode } from '../core/engine/types';
 
 /**
- * Awakened v0.10.6 Design System — Ink / Cream / Peach Palette
- * Strictly 3 core color families: Ink (#16142B), Cream (#FBF8F3 / #FFFFFF), Peach (#FFB88A / #FFE3CC)
- * with thick 2.5px ink outlines, full pill chips, and hard offset shadows.
+ * Awakened Design System — Central Semantic Tokens & WCAG 2.1 Contrast Engine
+ * Pure TypeScript (no react-native imports) so it can be tested directly in Vitest
+ * and shared across Mobile (iOS/Android) and Web/PC.
+ *
+ * All application colors MUST be defined here and referenced via semantic tokens.
  */
 export const colors = {
   ink: '#16142B',
@@ -12,14 +14,79 @@ export const colors = {
   peach: '#FFB88A',
   peachSoft: '#FFE3CC',
   line: '#D9D6DE',
-};
+} as const;
 
-export const stroke = 2.5; // ความหนาเส้นขอบทุกชิ้น
+/**
+ * Centralized Achievement Tier accent seeds (always resolved through resolveDynamicSurface).
+ */
+export const TIER_COLORS = {
+  bronze: '#D97706',
+  silver: '#94A3B8',
+  gold: '#F59E0B',
+  legend: '#38BDF8',
+} as const;
+
+/**
+ * Built-in User-Selectable Accent Presets (all auto-adapted for WCAG AA in Light & Dark).
+ */
+export const CUSTOM_ACCENT_PRESETS: ReadonlyArray<{
+  id: string;
+  labelTh: string;
+  labelEn: string;
+  color: string | null;
+  swatch: string;
+}> = [
+  { id: 'peach', labelTh: 'พีช (ค่าเริ่มต้น)', labelEn: 'Peach (Default)', color: null, swatch: '#FFB88A' },
+  { id: 'ocean', labelTh: 'ฟ้าคราม', labelEn: 'Ocean', color: '#0EA5E9', swatch: '#0EA5E9' },
+  { id: 'emerald', labelTh: 'มรกต', labelEn: 'Emerald', color: '#10B981', swatch: '#10B981' },
+  { id: 'violet', labelTh: 'ม่วงรอยัล', labelEn: 'Violet', color: '#8B5CF6', swatch: '#8B5CF6' },
+  { id: 'crimson', labelTh: 'กุหลาบแดง', labelEn: 'Rose', color: '#F43F5E', swatch: '#F43F5E' },
+  { id: 'gold', labelTh: 'อำพันทอง', labelEn: 'Gold', color: '#F59E0B', swatch: '#F59E0B' },
+];
+
+export const stroke = 2.5; // Standard comic-ink outline thickness
 export const radius = { chip: 999, card: 20, input: 14 };
-export const hardShadow = { offset: 3, color: colors.ink }; // เงาแข็ง ไม่เบลอ
+export const hardShadow = { offset: 3, color: colors.ink };
+
+export interface RgbaColor {
+  r: number;
+  g: number;
+  b: number;
+  a: number;
+}
+
+export type WcagLevel = 'normal' | 'large' | 'ui';
+
+export interface ContrastAuditEntry {
+  pair: string;
+  fg: string;
+  bg: string;
+  ratio: number;
+  required: number;
+  level: WcagLevel;
+  pass: boolean;
+}
+
+export interface DynamicSurfaceTokens {
+  /** Opaque solid fill (e.g. solid badge or emblem circle) */
+  bg: string;
+  /** Guaranteed >= 4.5:1 foreground on `bg` */
+  fg: string;
+  /** Guaranteed >= 3.0:1 border/indicator against active theme surface */
+  border: string;
+  /** Pre-composited soft tinted container over active theme surface */
+  tintBg: string;
+  /** Guaranteed >= 4.5:1 foreground on `tintBg` */
+  onTintBg: string;
+  /** Hue-preserving accent text/icon guaranteed >= 4.5:1 on surface, surfaceVariant, and tintBg */
+  accentText: string;
+}
 
 export interface AppTheme {
   mode: ThemeMode;
+  customAccent?: string | null;
+
+  // Base palette references (internal compatibility; UI should prefer semantic tokens below)
   ink: string;
   cream: string;
   white: string;
@@ -27,15 +94,90 @@ export interface AppTheme {
   peachSoft: string;
   line: string;
   stroke: number;
+
+  // Semantic Surface & Background tokens
+  background: string;
+  onBackground: string;
+  surface: string;
+  onSurface: string;
+  surfaceVariant: string;
+  onSurfaceVariant: string;
+  inverseSurface: string;
+  onInverseSurface: string;
+
+  // Semantic Top Ink Header Banner tokens
+  headerSurface: string;
+  onHeaderSurface: string;
+  headerAccent: string;
+  headerSubtle: string;
+  headerAvatarBg: string;
+  headerChipBg: string;
+  onHeaderChip: string;
+
+  // Semantic Brand & Accent tokens
+  primary: string;
+  onPrimary: string;
+  primaryContainer: string;
+  onPrimaryContainer: string;
+  accent: string;
+  onAccent: string;
+  secondary: string;
+  onSecondary: string;
+  primaryGlow: string;
+
+  // Semantic Status tokens (Solid + Soft Container pairs)
+  success: string;
+  onSuccess: string;
+  successContainer: string;
+  onSuccessContainer: string;
+  warning: string;
+  onWarning: string;
+  warningContainer: string;
+  onWarningContainer: string;
+  error: string;
+  onError: string;
+  errorContainer: string;
+  onErrorContainer: string;
+
+  // Semantic Borders, Interactive States, Controls & Overlays
+  outline: string;
+  outlineVariant: string;
+  outlineFocus: string;
+  stateHover: string;
+  statePressed: string;
+  stateSelected: string;
+  onStateSelected: string;
+  switchTrackOn: string;
+  onSwitchOn: string;
+  switchTrackOff: string;
+  onSwitchOff: string;
+  disabled: string;
+  onDisabled: string;
+  placeholder: string;
+  link: string;
+  scrim: string;
+  onScrim: string;
+  imageScrim: string;
+  onImageScrim: string;
+  shadow: string;
+
+  // Semantic Mascot Illustration tokens
+  mascotBody: string;
+  mascotAccent: string;
+  mascotAccentSoft: string;
+  mascotAura: string;
+  mascotBlush: string;
+  mascotMouth: string;
+  mascotHighlight: string;
+  mascotBadgeBg: string;
+  mascotBadgeText: string;
+
+  // Legacy aliases (mapped to WCAG-compliant semantic tokens)
   bg: string;
   bgSecondary: string;
   card: string;
   cardElevated: string;
   border: string;
-  primary: string;
-  primaryGlow: string;
-  success: string;
-  warning: string;
   danger: string;
   text: string;
   textSecondary: string;
@@ -47,12 +189,301 @@ export interface AppTheme {
   mind: string;
 }
 
+// ---------------------------------------------------------------------------
+// WCAG 2.1 Color & Contrast Engine (Pure TypeScript)
+// ---------------------------------------------------------------------------
+
 /**
- * Dark Mode (Ink / Peach / Cream):
- * Deep Ink (#16142B) canvas with Peach (#FFB88A) primary accents and Cream (#FBF8F3) typography.
+ * Parses #RGB, #RRGGBB, #RRGGBBAA, rgb(...), or rgba(...) into 0-255 RGB + 0-1 alpha.
  */
+export function parseColor(input: string): RgbaColor {
+  if (typeof input !== 'string') {
+    throw new Error(`Unsupported color format: "${String(input)}"`);
+  }
+  const raw = input.trim();
+
+  if (raw.startsWith('#')) {
+    const hex = raw.slice(1);
+    if (/^[0-9a-fA-F]{3}$/.test(hex)) {
+      const r = parseInt(hex[0] + hex[0], 16);
+      const g = parseInt(hex[1] + hex[1], 16);
+      const b = parseInt(hex[2] + hex[2], 16);
+      return { r, g, b, a: 1 };
+    }
+    if (/^[0-9a-fA-F]{6}$/.test(hex)) {
+      const r = parseInt(hex.slice(0, 2), 16);
+      const g = parseInt(hex.slice(2, 4), 16);
+      const b = parseInt(hex.slice(4, 6), 16);
+      return { r, g, b, a: 1 };
+    }
+    if (/^[0-9a-fA-F]{8}$/.test(hex)) {
+      const r = parseInt(hex.slice(0, 2), 16);
+      const g = parseInt(hex.slice(2, 4), 16);
+      const b = parseInt(hex.slice(4, 6), 16);
+      const a = parseInt(hex.slice(6, 8), 16) / 255;
+      return { r, g, b, a };
+    }
+    throw new Error(`Unsupported hex color format: "${input}"`);
+  }
+
+  const rgbMatch = raw.match(
+    /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*([0-9]*\.?[0-9]+))?\s*\)$/i
+  );
+  if (rgbMatch) {
+    const r = Number(rgbMatch[1]);
+    const g = Number(rgbMatch[2]);
+    const b = Number(rgbMatch[3]);
+    const a = rgbMatch[4] !== undefined ? Number(rgbMatch[4]) : 1;
+    if (
+      Number.isFinite(r) &&
+      Number.isFinite(g) &&
+      Number.isFinite(b) &&
+      Number.isFinite(a)
+    ) {
+      return {
+        r: Math.min(255, Math.max(0, r)),
+        g: Math.min(255, Math.max(0, g)),
+        b: Math.min(255, Math.max(0, b)),
+        a: Math.min(1, Math.max(0, a)),
+      };
+    }
+  }
+
+  throw new Error(`Unsupported color format: "${input}"`);
+}
+
+export function isValidColor(input: unknown): input is string {
+  if (typeof input !== 'string') return false;
+  try {
+    parseColor(input);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function toHexByte(n: number): string {
+  return Math.round(Math.min(255, Math.max(0, n)))
+    .toString(16)
+    .padStart(2, '0')
+    .toUpperCase();
+}
+
+export function rgbaToHex(c: RgbaColor): string {
+  return `#${toHexByte(c.r)}${toHexByte(c.g)}${toHexByte(c.b)}`;
+}
+
+/**
+ * Safely applies an alpha channel [0, 1] to any hex/rgb/rgba color.
+ */
+export function withAlpha(color: string, alpha: number): string {
+  const c = parseColor(color);
+  const clamped = Number(Math.min(1, Math.max(0, alpha)).toFixed(3));
+  return `rgba(${Math.round(c.r)}, ${Math.round(c.g)}, ${Math.round(c.b)}, ${clamped})`;
+}
+
+/**
+ * Linearly blends two opaque colors by `weightB` in [0, 1].
+ */
+export function mixColors(colorA: string, colorB: string, weightB: number): string {
+  const a = parseColor(colorA);
+  const b = parseColor(colorB);
+  const t = Math.min(1, Math.max(0, weightB));
+  return rgbaToHex({
+    r: a.r * (1 - t) + b.r * t,
+    g: a.g * (1 - t) + b.g * t,
+    b: a.b * (1 - t) + b.b * t,
+    a: 1,
+  });
+}
+
+/**
+ * Alpha-composites a foreground color (possibly semi-transparent) over a background color.
+ * If the background itself is semi-transparent, it is first flattened over `backdrop` (default #FFFFFF).
+ */
+export function compositeOver(
+  fg: string,
+  bg: string,
+  backdrop: string = colors.white
+): string {
+  const f = parseColor(fg);
+  if (f.a >= 1) {
+    return rgbaToHex(f);
+  }
+  let b = parseColor(bg);
+  if (b.a < 1) {
+    const back = parseColor(backdrop);
+    b = {
+      r: b.r * b.a + back.r * (1 - b.a),
+      g: b.g * b.a + back.g * (1 - b.a),
+      b: b.b * b.a + back.b * (1 - b.a),
+      a: 1,
+    };
+  }
+  const alpha = f.a;
+  const r = f.r * alpha + b.r * (1 - alpha);
+  const g = f.g * alpha + b.g * (1 - alpha);
+  const bl = f.b * alpha + b.b * (1 - alpha);
+  return rgbaToHex({ r, g, b: bl, a: 1 });
+}
+
+function linearizeChannel(channel255: number): number {
+  const sRGB = channel255 / 255;
+  return sRGB <= 0.04045 ? sRGB / 12.92 : Math.pow((sRGB + 0.055) / 1.055, 2.4);
+}
+
+/**
+ * Computes WCAG 2.1 relative luminance in [0, 1].
+ */
+export function getRelativeLuminance(color: string): number {
+  const { r, g, b } = parseColor(color);
+  return 0.2126 * linearizeChannel(r) + 0.7152 * linearizeChannel(g) + 0.0722 * linearizeChannel(b);
+}
+
+/**
+ * Computes WCAG 2.1 contrast ratio in [1, 21].
+ * Automatically composites semi-transparent fg over bg before measuring.
+ */
+export function getContrastRatio(
+  fg: string,
+  bg: string,
+  backdrop: string = colors.white
+): number {
+  const opaqueBg = parseColor(bg).a < 1 ? compositeOver(bg, backdrop) : rgbaToHex(parseColor(bg));
+  const opaqueFg = parseColor(fg).a < 1 ? compositeOver(fg, opaqueBg) : rgbaToHex(parseColor(fg));
+
+  const l1 = getRelativeLuminance(opaqueFg);
+  const l2 = getRelativeLuminance(opaqueBg);
+  const lighter = Math.max(l1, l2);
+  const darker = Math.min(l1, l2);
+  return Number(((lighter + 0.05) / (darker + 0.05)).toFixed(2));
+}
+
+export function meetsWcagAA(fg: string, bg: string, level: WcagLevel = 'normal'): boolean {
+  const required = level === 'normal' ? 4.5 : 3.0;
+  return getContrastRatio(fg, bg) >= required;
+}
+
+/**
+ * Automatically selects the foreground color (light or dark candidate) with higher WCAG contrast
+ * against the given background color (including dynamic/user-chosen/semi-transparent backgrounds).
+ */
+export function onColorFor(
+  background: string,
+  lightCandidate: string = colors.cream,
+  darkCandidate: string = colors.ink,
+  parentBackground: string = colors.white
+): string {
+  const effectiveBg =
+    parseColor(background).a < 1 ? compositeOver(background, parentBackground) : rgbaToHex(parseColor(background));
+  const lightRatio = getContrastRatio(lightCandidate, effectiveBg);
+  const darkRatio = getContrastRatio(darkCandidate, effectiveBg);
+  return lightRatio >= darkRatio ? lightCandidate : darkCandidate;
+}
+
+/**
+ * Adjusts `fg` toward `lightTarget` or `darkTarget` (preserving hue as closely as possible)
+ * until it satisfies `minRatio` against ALL given backgrounds simultaneously.
+ */
+export function ensureContrast(
+  fg: string,
+  bgOrBgs: string | readonly string[],
+  minRatio: number = 4.5,
+  lightTarget: string = colors.cream,
+  darkTarget: string = colors.ink
+): string {
+  const bgList = (Array.isArray(bgOrBgs) ? bgOrBgs : [bgOrBgs]).map((b) =>
+    parseColor(b).a < 1 ? compositeOver(b, colors.white) : rgbaToHex(parseColor(b))
+  );
+  const primaryBg = bgList[0] ?? colors.white;
+  const baseFg = parseColor(fg).a < 1 ? compositeOver(fg, primaryBg) : rgbaToHex(parseColor(fg));
+
+  const passesAll = (candidate: string) =>
+    bgList.every((bg) => getContrastRatio(candidate, bg) >= minRatio);
+
+  if (passesAll(baseFg)) {
+    return baseFg;
+  }
+
+  // Pick direction that yields the highest minimum contrast across all target backgrounds
+  const lightMin = Math.min(...bgList.map((bg) => getContrastRatio(lightTarget, bg)));
+  const darkMin = Math.min(...bgList.map((bg) => getContrastRatio(darkTarget, bg)));
+  const target = lightMin >= darkMin ? lightTarget : darkTarget;
+
+  let lo = 0;
+  let hi = 1;
+  let best = target;
+  for (let i = 0; i < 18; i++) {
+    const mid = (lo + hi) / 2;
+    const candidate = mixColors(baseFg, target, mid);
+    if (passesAll(candidate)) {
+      best = candidate;
+      hi = mid;
+    } else {
+      lo = mid;
+    }
+  }
+  return best;
+}
+
+/**
+ * Returns subtle readable text-shadow properties for text overlaid on images or gradients.
+ */
+export function getScrimTextShadow(theme: Pick<AppTheme, 'shadow'>) {
+  return {
+    textShadowColor: withAlpha(theme.shadow, 0.85),
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 3,
+  };
+}
+
+/**
+ * Resolves a dynamic color (such as rank colors from xp_config.json, achievement tier badges,
+ * tags, or user-picked accents) into WCAG-safe { bg, fg, border, tintBg, onTintBg, accentText }.
+ */
+export function resolveDynamicSurface(
+  rawColor: string,
+  theme: Pick<AppTheme, 'mode' | 'surface' | 'surfaceVariant' | 'outline' | 'ink' | 'cream'>
+): DynamicSurfaceTokens {
+  const safeColor = isValidColor(rawColor) ? rawColor : theme.surface;
+  const rawBg =
+    parseColor(safeColor).a < 1 ? compositeOver(safeColor, theme.surface) : rgbaToHex(parseColor(safeColor));
+  const candidateFg = onColorFor(rawBg, colors.white, theme.ink, theme.surface);
+  const effectiveBg =
+    getContrastRatio(candidateFg, rawBg) >= 4.5
+      ? rawBg
+      : ensureContrast(rawBg, candidateFg, 4.6, colors.white, theme.ink);
+  const fg = onColorFor(effectiveBg, colors.white, theme.ink, theme.surface);
+  const border = ensureContrast(effectiveBg, [theme.surface, theme.surfaceVariant], 3.0, theme.cream, theme.ink);
+  const tintBg = compositeOver(
+    withAlpha(effectiveBg, theme.mode === 'dark' ? 0.2 : 0.14),
+    theme.surface
+  );
+  const onTintBg = onColorFor(tintBg, theme.cream, theme.ink, theme.surface);
+  const accentText = ensureContrast(
+    effectiveBg,
+    [theme.surface, theme.surfaceVariant, tintBg],
+    4.5,
+    theme.cream,
+    theme.ink
+  );
+  return {
+    bg: effectiveBg,
+    fg,
+    border,
+    tintBg,
+    onTintBg,
+    accentText,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Theme Definitions (Light & Dark)
+// ---------------------------------------------------------------------------
+
 export const DARK_THEME: AppTheme = {
   mode: 'dark',
+  customAccent: null,
   ink: colors.ink,
   cream: colors.cream,
   white: colors.white,
@@ -60,19 +491,88 @@ export const DARK_THEME: AppTheme = {
   peachSoft: colors.peachSoft,
   line: colors.line,
   stroke,
+
+  background: '#16142B',
+  onBackground: '#FBF8F3',
+  surface: '#1D1A36',
+  onSurface: '#FBF8F3',
+  surfaceVariant: '#262344',
+  onSurfaceVariant: '#D9D6DE',
+  inverseSurface: '#FBF8F3',
+  onInverseSurface: '#16142B',
+
+  headerSurface: '#121024',
+  onHeaderSurface: '#FBF8F3',
+  headerAccent: '#FFB88A',
+  headerSubtle: '#FFE3CC',
+  headerAvatarBg: '#FBF8F3',
+  headerChipBg: '#3B2D4A',
+  onHeaderChip: '#FFE3CC',
+
+  primary: '#FFB88A',
+  onPrimary: '#16142B',
+  primaryContainer: '#3B2D4A',
+  onPrimaryContainer: '#FFE3CC',
+  accent: '#FFB88A',
+  onAccent: '#16142B',
+  secondary: '#FFE3CC',
+  onSecondary: '#16142B',
+  primaryGlow: 'rgba(255, 184, 138, 0.22)',
+
+  success: '#6EE7B7',
+  onSuccess: '#16142B',
+  successContainer: '#14382B',
+  onSuccessContainer: '#A7F3D0',
+  warning: '#FFE3CC',
+  onWarning: '#16142B',
+  warningContainer: '#3F2D20',
+  onWarningContainer: '#FFE3CC',
+  error: '#FF9E8A',
+  onError: '#16142B',
+  errorContainer: '#432028',
+  onErrorContainer: '#FFD0C7',
+
+  outline: '#FFB88A',
+  outlineVariant: '#7E799E',
+  outlineFocus: '#FFE3CC',
+  stateHover: 'rgba(251, 248, 243, 0.08)',
+  statePressed: '#322E56',
+  stateSelected: '#3B2D4A',
+  onStateSelected: '#FFE3CC',
+  switchTrackOn: '#6EE7B7',
+  onSwitchOn: '#16142B',
+  switchTrackOff: '#38345C',
+  onSwitchOff: '#D9D6DE',
+  disabled: '#2D294A',
+  onDisabled: '#A39EB8',
+  placeholder: '#A39EB8',
+  link: '#FFB88A',
+  scrim: 'rgba(10, 9, 22, 0.78)',
+  onScrim: '#FBF8F3',
+  imageScrim: 'rgba(16, 14, 34, 0.74)',
+  onImageScrim: '#FBF8F3',
+  shadow: '#0B0A18',
+
+  mascotBody: '#16142B',
+  mascotAccent: '#FFB88A',
+  mascotAccentSoft: '#FFE3CC',
+  mascotAura: 'rgba(255, 184, 138, 0.22)',
+  mascotBlush: 'rgba(255, 184, 138, 0.53)',
+  mascotMouth: '#FBF8F3',
+  mascotHighlight: '#FFFFFF',
+  mascotBadgeBg: '#FFE3CC',
+  mascotBadgeText: '#16142B',
+
+  // Legacy aliases
   bg: '#16142B',
-  bgSecondary: '#211E3A',
+  bgSecondary: '#262344',
   card: '#1D1A36',
   cardElevated: '#262344',
   border: '#FFB88A',
-  primary: '#FFB88A',
-  primaryGlow: 'rgba(255, 184, 138, 0.25)',
-  success: '#FFB88A',
-  warning: '#FFE3CC',
   danger: '#FF9E8A',
   text: '#FBF8F3',
   textSecondary: '#D9D6DE',
-  textMuted: '#9B96B0',
+  textMuted: '#ACA7C0',
   water: '#FFB88A',
   meal: '#FFB88A',
   workout: '#FFB88A',
@@ -80,12 +580,9 @@ export const DARK_THEME: AppTheme = {
   mind: '#FFB88A',
 };
 
-/**
- * Light Mode (Cream / White / Ink / Peach — Mockup Default Look):
- * Warm Cream (#FBF8F3) & White (#FFFFFF) cards with thick Ink (#16142B) borders and Peach (#FFB88A) highlights.
- */
 export const LIGHT_THEME: AppTheme = {
   mode: 'light',
+  customAccent: null,
   ink: colors.ink,
   cream: colors.cream,
   white: colors.white,
@@ -93,19 +590,88 @@ export const LIGHT_THEME: AppTheme = {
   peachSoft: colors.peachSoft,
   line: colors.line,
   stroke,
+
+  background: '#FBF8F3',
+  onBackground: '#16142B',
+  surface: '#FFFFFF',
+  onSurface: '#16142B',
+  surfaceVariant: '#F3EFE6',
+  onSurfaceVariant: '#3A3752',
+  inverseSurface: '#16142B',
+  onInverseSurface: '#FBF8F3',
+
+  headerSurface: '#16142B',
+  onHeaderSurface: '#FBF8F3',
+  headerAccent: '#FFB88A',
+  headerSubtle: '#FFE3CC',
+  headerAvatarBg: '#FBF8F3',
+  headerChipBg: '#FFE3CC',
+  onHeaderChip: '#16142B',
+
+  primary: '#FFB88A',
+  onPrimary: '#16142B',
+  primaryContainer: '#FFE3CC',
+  onPrimaryContainer: '#16142B',
+  accent: '#9A4D1C',
+  onAccent: '#FFFFFF',
+  secondary: '#9A4D1C',
+  onSecondary: '#FFFFFF',
+  primaryGlow: 'rgba(255, 184, 138, 0.35)',
+
+  success: '#166534',
+  onSuccess: '#FFFFFF',
+  successContainer: '#DCFCE7',
+  onSuccessContainer: '#14532D',
+  warning: '#9A4D1C',
+  onWarning: '#FFFFFF',
+  warningContainer: '#FFEDD5',
+  onWarningContainer: '#7C2D12',
+  error: '#B93827',
+  onError: '#FFFFFF',
+  errorContainer: '#FEE2E2',
+  onErrorContainer: '#7F1D1D',
+
+  outline: '#16142B',
+  outlineVariant: '#767288',
+  outlineFocus: '#9A4D1C',
+  stateHover: 'rgba(22, 20, 43, 0.06)',
+  statePressed: '#E8DFD1',
+  stateSelected: '#FFE3CC',
+  onStateSelected: '#16142B',
+  switchTrackOn: '#166534',
+  onSwitchOn: '#FFFFFF',
+  switchTrackOff: '#DDD8CE',
+  onSwitchOff: '#3A3752',
+  disabled: '#E6E2DA',
+  onDisabled: '#59556E',
+  placeholder: '#625E78',
+  link: '#9A4D1C',
+  scrim: 'rgba(22, 20, 43, 0.65)',
+  onScrim: '#FBF8F3',
+  imageScrim: 'rgba(16, 14, 34, 0.74)',
+  onImageScrim: '#FBF8F3',
+  shadow: '#16142B',
+
+  mascotBody: '#16142B',
+  mascotAccent: '#FFB88A',
+  mascotAccentSoft: '#FFE3CC',
+  mascotAura: 'rgba(255, 184, 138, 0.22)',
+  mascotBlush: 'rgba(255, 184, 138, 0.53)',
+  mascotMouth: '#FBF8F3',
+  mascotHighlight: '#FFFFFF',
+  mascotBadgeBg: '#FFE3CC',
+  mascotBadgeText: '#16142B',
+
+  // Legacy aliases
   bg: '#FBF8F3',
   bgSecondary: '#F3EFE6',
   card: '#FFFFFF',
-  cardElevated: '#FBF8F3',
+  cardElevated: '#F3EFE6',
   border: '#16142B',
-  primary: '#FFB88A',
-  primaryGlow: 'rgba(255, 184, 138, 0.35)',
-  success: '#16142B',
-  warning: '#E07A38',
-  danger: '#C94A38',
+  danger: '#B93827',
   text: '#16142B',
   textSecondary: '#3A3752',
-  textMuted: '#726E86',
+  textMuted: '#59556E',
   water: '#16142B',
   meal: '#16142B',
   workout: '#16142B',
@@ -113,6 +679,195 @@ export const LIGHT_THEME: AppTheme = {
   mind: '#16142B',
 };
 
-export function getTheme(mode: ThemeMode): AppTheme {
-  return mode === 'light' ? LIGHT_THEME : DARK_THEME;
+/**
+ * Resolves the active AppTheme for Light, Dark, or any user-selected custom accent color.
+ * All derived tokens (onPrimary, primaryContainer, accent, link, outlineFocus, headerAccent)
+ * are automatically contrast-corrected against WCAG 2.1 AA.
+ */
+export function getTheme(mode: ThemeMode, customPrimary?: string | null): AppTheme {
+  const base = mode === 'light' ? LIGHT_THEME : DARK_THEME;
+  if (!customPrimary || !isValidColor(customPrimary)) {
+    return base;
+  }
+
+  const rawPrimary =
+    parseColor(customPrimary).a < 1
+      ? compositeOver(customPrimary, base.surface)
+      : rgbaToHex(parseColor(customPrimary));
+
+  const candidateOnPrimary = onColorFor(rawPrimary, base.white, base.ink, base.surface);
+  const effectivePrimary =
+    getContrastRatio(candidateOnPrimary, rawPrimary) >= 4.5
+      ? rawPrimary
+      : ensureContrast(rawPrimary, candidateOnPrimary, 4.6, base.white, base.ink);
+  const onCustomPrimary = onColorFor(effectivePrimary, base.white, base.ink, base.surface);
+
+  const customContainer =
+    mode === 'dark'
+      ? compositeOver(withAlpha(effectivePrimary, 0.24), base.surface)
+      : compositeOver(withAlpha(effectivePrimary, 0.2), base.surface);
+  const onCustomContainer = onColorFor(customContainer, base.cream, base.ink, base.surface);
+
+  const customAccent = ensureContrast(
+    effectivePrimary,
+    [base.surface, base.background, base.surfaceVariant, customContainer],
+    4.5,
+    base.cream,
+    base.ink
+  );
+  const onCustomAccent = onColorFor(customAccent, base.white, base.ink, base.surface);
+
+  const customHeaderAccent = ensureContrast(
+    effectivePrimary,
+    base.headerSurface,
+    4.5,
+    base.cream,
+    base.ink
+  );
+  const customOutlineFocus = ensureContrast(
+    effectivePrimary,
+    [base.surface, base.surfaceVariant],
+    3.2,
+    base.cream,
+    base.ink
+  );
+  const customOutline =
+    mode === 'dark'
+      ? ensureContrast(effectivePrimary, [base.background, base.surface, base.surfaceVariant], 3.2, base.cream, base.ink)
+      : base.outline;
+
+  const customGlow = withAlpha(effectivePrimary, mode === 'dark' ? 0.22 : 0.28);
+
+  return {
+    ...base,
+    customAccent: effectivePrimary,
+    primary: effectivePrimary,
+    onPrimary: onCustomPrimary,
+    primaryContainer: customContainer,
+    onPrimaryContainer: onCustomContainer,
+    accent: customAccent,
+    onAccent: onCustomAccent,
+    secondary: customAccent,
+    onSecondary: onCustomAccent,
+    link: customAccent,
+    outline: customOutline,
+    border: customOutline,
+    outlineFocus: customOutlineFocus,
+    headerAccent: customHeaderAccent,
+    headerChipBg: customContainer,
+    onHeaderChip: onCustomContainer,
+    stateSelected: customContainer,
+    onStateSelected: onCustomContainer,
+    primaryGlow: customGlow,
+    mascotAccent: customHeaderAccent,
+    mascotAura: withAlpha(customHeaderAccent, 0.22),
+    water: mode === 'dark' ? customAccent : base.water,
+    meal: mode === 'dark' ? customAccent : base.meal,
+    workout: mode === 'dark' ? customAccent : base.workout,
+    focus: mode === 'dark' ? customAccent : base.focus,
+    mind: mode === 'dark' ? customAccent : base.mind,
+  };
+}
+
+/**
+ * Audits EVERY semantic foreground/background pair in an AppTheme against WCAG 2.1 AA.
+ */
+export function auditThemeContrast(theme: AppTheme): ContrastAuditEntry[] {
+  const checks: Array<{ pair: string; fg: string; bg: string; level: WcagLevel }> = [
+    // Core Surfaces
+    { pair: 'onBackground / background', fg: theme.onBackground, bg: theme.background, level: 'normal' },
+    { pair: 'onSurface / surface', fg: theme.onSurface, bg: theme.surface, level: 'normal' },
+    { pair: 'onSurfaceVariant / surfaceVariant', fg: theme.onSurfaceVariant, bg: theme.surfaceVariant, level: 'normal' },
+    { pair: 'onSurfaceVariant / surface', fg: theme.onSurfaceVariant, bg: theme.surface, level: 'normal' },
+    { pair: 'onInverseSurface / inverseSurface', fg: theme.onInverseSurface, bg: theme.inverseSurface, level: 'normal' },
+    { pair: 'inverseSurface / surface (UI separation)', fg: theme.inverseSurface, bg: theme.surface, level: 'ui' },
+
+    // Header Banner
+    { pair: 'onHeaderSurface / headerSurface', fg: theme.onHeaderSurface, bg: theme.headerSurface, level: 'normal' },
+    { pair: 'headerAccent / headerSurface', fg: theme.headerAccent, bg: theme.headerSurface, level: 'normal' },
+    { pair: 'headerSubtle / headerSurface', fg: theme.headerSubtle, bg: theme.headerSurface, level: 'normal' },
+    { pair: 'onHeaderChip / headerChipBg', fg: theme.onHeaderChip, bg: theme.headerChipBg, level: 'normal' },
+
+    // Muted & Placeholders
+    { pair: 'textMuted / background', fg: theme.textMuted, bg: theme.background, level: 'normal' },
+    { pair: 'textMuted / surface', fg: theme.textMuted, bg: theme.surface, level: 'normal' },
+    { pair: 'textMuted / surfaceVariant', fg: theme.textMuted, bg: theme.surfaceVariant, level: 'normal' },
+    { pair: 'placeholder / surface', fg: theme.placeholder, bg: theme.surface, level: 'normal' },
+    { pair: 'placeholder / surfaceVariant', fg: theme.placeholder, bg: theme.surfaceVariant, level: 'normal' },
+
+    // Brand, Primary, Accent, Secondary, Link
+    { pair: 'onPrimary / primary', fg: theme.onPrimary, bg: theme.primary, level: 'normal' },
+    { pair: 'onPrimaryContainer / primaryContainer', fg: theme.onPrimaryContainer, bg: theme.primaryContainer, level: 'normal' },
+    { pair: 'onAccent / accent', fg: theme.onAccent, bg: theme.accent, level: 'normal' },
+    { pair: 'accent / surface', fg: theme.accent, bg: theme.surface, level: 'normal' },
+    { pair: 'accent / background', fg: theme.accent, bg: theme.background, level: 'normal' },
+    { pair: 'accent / surfaceVariant', fg: theme.accent, bg: theme.surfaceVariant, level: 'normal' },
+    { pair: 'accent / primaryContainer', fg: theme.accent, bg: theme.primaryContainer, level: 'normal' },
+    { pair: 'onSecondary / secondary', fg: theme.onSecondary, bg: theme.secondary, level: 'normal' },
+    { pair: 'secondary / surface', fg: theme.secondary, bg: theme.surface, level: 'normal' },
+    { pair: 'secondary / background', fg: theme.secondary, bg: theme.background, level: 'normal' },
+    { pair: 'secondary / surfaceVariant', fg: theme.secondary, bg: theme.surfaceVariant, level: 'normal' },
+    { pair: 'link / surface', fg: theme.link, bg: theme.surface, level: 'normal' },
+    { pair: 'link / background', fg: theme.link, bg: theme.background, level: 'normal' },
+    { pair: 'link / surfaceVariant', fg: theme.link, bg: theme.surfaceVariant, level: 'normal' },
+
+    // Status Solid & Container pairs
+    { pair: 'onSuccess / success', fg: theme.onSuccess, bg: theme.success, level: 'normal' },
+    { pair: 'success / surface', fg: theme.success, bg: theme.surface, level: 'normal' },
+    { pair: 'success / surfaceVariant', fg: theme.success, bg: theme.surfaceVariant, level: 'normal' },
+    { pair: 'onSuccessContainer / successContainer', fg: theme.onSuccessContainer, bg: theme.successContainer, level: 'normal' },
+    { pair: 'onWarning / warning', fg: theme.onWarning, bg: theme.warning, level: 'normal' },
+    { pair: 'warning / surface', fg: theme.warning, bg: theme.surface, level: 'normal' },
+    { pair: 'warning / surfaceVariant', fg: theme.warning, bg: theme.surfaceVariant, level: 'normal' },
+    { pair: 'onWarningContainer / warningContainer', fg: theme.onWarningContainer, bg: theme.warningContainer, level: 'normal' },
+    { pair: 'onError / error', fg: theme.onError, bg: theme.error, level: 'normal' },
+    { pair: 'error / surface', fg: theme.error, bg: theme.surface, level: 'normal' },
+    { pair: 'error / surfaceVariant', fg: theme.error, bg: theme.surfaceVariant, level: 'normal' },
+    { pair: 'onErrorContainer / errorContainer', fg: theme.onErrorContainer, bg: theme.errorContainer, level: 'normal' },
+
+    // Interactive States (hover, pressed, selected, disabled, switches)
+    { pair: 'onSurface / stateHover (over surface)', fg: theme.onSurface, bg: compositeOver(theme.stateHover, theme.surface), level: 'normal' },
+    { pair: 'onSurface / statePressed', fg: theme.onSurface, bg: theme.statePressed, level: 'normal' },
+    { pair: 'onStateSelected / stateSelected', fg: theme.onStateSelected, bg: theme.stateSelected, level: 'normal' },
+    { pair: 'onDisabled / disabled', fg: theme.onDisabled, bg: theme.disabled, level: 'ui' },
+    { pair: 'onDisabled / surface', fg: theme.onDisabled, bg: theme.surface, level: 'ui' },
+    { pair: 'onSwitchOn / switchTrackOn', fg: theme.onSwitchOn, bg: theme.switchTrackOn, level: 'normal' },
+    { pair: 'onSwitchOff / switchTrackOff', fg: theme.onSwitchOff, bg: theme.switchTrackOff, level: 'normal' },
+    { pair: 'switchTrackOn / surfaceVariant (UI)', fg: theme.switchTrackOn, bg: theme.surfaceVariant, level: 'ui' },
+
+    // Outlines & Focus Rings
+    { pair: 'outline / background', fg: theme.outline, bg: theme.background, level: 'ui' },
+    { pair: 'outline / surface', fg: theme.outline, bg: theme.surface, level: 'ui' },
+    { pair: 'outline / surfaceVariant', fg: theme.outline, bg: theme.surfaceVariant, level: 'ui' },
+    { pair: 'outlineVariant / background', fg: theme.outlineVariant, bg: theme.background, level: 'ui' },
+    { pair: 'outlineVariant / surface', fg: theme.outlineVariant, bg: theme.surface, level: 'ui' },
+    { pair: 'outlineVariant / surfaceVariant', fg: theme.outlineVariant, bg: theme.surfaceVariant, level: 'ui' },
+    { pair: 'outlineFocus / surface', fg: theme.outlineFocus, bg: theme.surface, level: 'ui' },
+    { pair: 'outlineFocus / surfaceVariant', fg: theme.outlineFocus, bg: theme.surfaceVariant, level: 'ui' },
+
+    // Scrims, Image Overlays & Layered Glows
+    { pair: 'onScrim / scrim (over surface)', fg: theme.onScrim, bg: compositeOver(theme.scrim, theme.surface), level: 'normal' },
+    { pair: 'onImageScrim / imageScrim (over white photo)', fg: theme.onImageScrim, bg: compositeOver(theme.imageScrim, colors.white), level: 'normal' },
+    { pair: 'onImageScrim / imageScrim (over dark photo)', fg: theme.onImageScrim, bg: compositeOver(theme.imageScrim, colors.ink), level: 'normal' },
+    { pair: 'onBackground / primaryGlow (over surface)', fg: theme.onBackground, bg: compositeOver(theme.primaryGlow, theme.surface), level: 'normal' },
+
+    // Mascot Badge & Category Aliases
+    { pair: 'mascotBadgeText / mascotBadgeBg', fg: theme.mascotBadgeText, bg: theme.mascotBadgeBg, level: 'normal' },
+    { pair: 'water / surfaceVariant', fg: theme.water, bg: theme.surfaceVariant, level: 'normal' },
+    { pair: 'meal / surfaceVariant', fg: theme.meal, bg: theme.surfaceVariant, level: 'normal' },
+    { pair: 'workout / surfaceVariant', fg: theme.workout, bg: theme.surfaceVariant, level: 'normal' },
+    { pair: 'focus / surfaceVariant', fg: theme.focus, bg: theme.surfaceVariant, level: 'normal' },
+    { pair: 'mind / surfaceVariant', fg: theme.mind, bg: theme.surfaceVariant, level: 'normal' },
+  ];
+
+  return checks.map((c) => {
+    const ratio = getContrastRatio(c.fg, c.bg);
+    const required = c.level === 'normal' ? 4.5 : 3.0;
+    return {
+      ...c,
+      ratio,
+      required,
+      pass: ratio >= required,
+    };
+  });
 }

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Image, ImageSourcePropType } from 'react-native';
+import { useTheme } from '../../app/ThemeContext';
 
 export type AppIconName =
   | 'home'
@@ -111,19 +112,21 @@ export const AwakenedBrandIcon: React.FC<{ size?: number }> = ({ size = 34 }) =>
 export const AppIcon: React.FC<AppIconProps> = ({
   name,
   size = 20,
-  color = '#38BDF8',
+  color,
 }) => {
+  const theme = useTheme();
+  const resolvedColor = color ?? theme.onSurface;
   const source = ICON_SOURCES[name];
   if (!source) return null;
 
   return (
     <Image
       source={source}
-      tintColor={color}
+      tintColor={resolvedColor}
       style={{
         width: size,
         height: size,
-        tintColor: color,
+        tintColor: resolvedColor,
       }}
       resizeMode="contain"
     />

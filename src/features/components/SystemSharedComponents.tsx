@@ -8,7 +8,8 @@ import {
   Text,
   View,
 } from 'react-native';
-import { AppTheme, colors, radius, stroke } from '../../app/theme';
+import { AppTheme, radius, stroke } from '../../app/theme';
+import { useTheme } from '../../app/ThemeContext';
 import { CelebrationEvent, LanguageCode, LevelState, RankDef } from '../../core/engine/types';
 import { TIER_METADATA } from '../../core/engine/achievementEngine';
 import { AppIcon, AppIconName } from './AppIcons';
@@ -26,11 +27,14 @@ export const RankBadge: React.FC<{
   size?: 'sm' | 'md' | 'lg';
   reduceMotion?: boolean;
 }> = ({ rank, lang, size = 'md', reduceMotion = false }) => {
+  const theme = useTheme();
   const isLg = size === 'lg';
   const isSm = size === 'sm';
   const title = lang === 'th' ? rank.title_th : rank.title_en;
   const isHighRank =
     rank.id === 'S' || rank.id === 'SS' || rank.id === 'M' || rank.id === 'Monarch';
+  const badgeBg = isHighRank ? theme.primary : theme.primaryContainer;
+  const badgeFg = isHighRank ? theme.onPrimary : theme.onPrimaryContainer;
 
   return (
     <AnimatedPulseView
@@ -44,8 +48,8 @@ export const RankBadge: React.FC<{
         style={[
           styles.rankBadge,
           {
-            borderColor: colors.ink,
-            backgroundColor: isHighRank ? colors.peach : colors.peachSoft,
+            borderColor: theme.outline,
+            backgroundColor: badgeBg,
             paddingHorizontal: isLg ? 14 : isSm ? 9 : 12,
             paddingVertical: isLg ? 7 : isSm ? 3 : 5,
           },
@@ -54,13 +58,13 @@ export const RankBadge: React.FC<{
         <AppIcon
           name={isHighRank ? 'crown' : 'shield'}
           size={isLg ? 16 : isSm ? 11 : 13}
-          color={colors.ink}
+          color={badgeFg}
         />
         <Text
           style={[
             styles.rankText,
             {
-              color: colors.ink,
+              color: badgeFg,
               fontSize: isLg ? 14.5 : isSm ? 11 : 12.5,
             },
           ]}
@@ -68,7 +72,7 @@ export const RankBadge: React.FC<{
           RANK {rank.id} · {rank.name.toUpperCase()}
         </Text>
         {!isSm && (
-          <Text style={[styles.rankSubTitle, { color: colors.ink }]}>
+          <Text style={[styles.rankSubTitle, { color: badgeFg }]}>
             ({title})
           </Text>
         )}
@@ -138,9 +142,9 @@ export const XpBar: React.FC<{
           style={{
             width: 11,
             height: 11,
-            backgroundColor: colors.peach,
+            backgroundColor: theme.primary,
             borderWidth: 2,
-            borderColor: colors.ink,
+            borderColor: theme.outline,
             borderTopLeftRadius: 2,
             borderTopRightRadius: 7,
             borderBottomLeftRadius: 7,
@@ -165,15 +169,15 @@ export const XpBar: React.FC<{
         </View>
         <View
           style={{
-            backgroundColor: colors.peachSoft,
-            borderColor: colors.ink,
+            backgroundColor: theme.primaryContainer,
+            borderColor: theme.outline,
             borderWidth: 1.5,
             borderRadius: 999,
             paddingHorizontal: 8,
             paddingVertical: 2,
           }}
         >
-          <Text style={[styles.xpFraction, { color: colors.ink }]}>
+          <Text style={[styles.xpFraction, { color: theme.onPrimaryContainer }]}>
             {levelState.xpInLevel.toLocaleString()} / {levelState.xpToNext.toLocaleString()} XP ({pct}%)
           </Text>
         </View>
@@ -181,9 +185,9 @@ export const XpBar: React.FC<{
 
       <AnimatedProgressBar
         percent={pct}
-        fillColor={colors.peach}
-        trackColor={isDark ? '#2A2548' : colors.white}
-        borderColor={isDark ? colors.peach : colors.ink}
+        fillColor={theme.accent}
+        trackColor={theme.surfaceVariant}
+        borderColor={theme.outline}
         height={14}
         reduceMotion={reduceMotion}
       />
@@ -259,17 +263,17 @@ export const CelebrationOverlay: React.FC<{
   const badgeTierMeta = event.badge?.tier ? TIER_METADATA[event.badge.tier] : null;
   const extraBadges = event.additionalBadges ?? [];
   const isDark = theme.mode === 'dark';
-  const cardBg = isDark ? '#211E3A' : colors.white;
+  const cardBg = theme.surface;
 
   return (
     <Modal transparent animationType="fade" visible={Boolean(event)} onRequestClose={onDismiss}>
-      <Pressable style={styles.modalBackdrop} onPress={onDismiss}>
+      <Pressable style={[styles.modalBackdrop, { backgroundColor: theme.scrim }]} onPress={onDismiss}>
         <Animated.View
           style={[
             styles.celebrationCard,
             {
               backgroundColor: cardBg,
-              borderColor: isDark ? colors.peach : colors.ink,
+              borderColor: theme.outline,
               opacity: cardOpacity,
               transform: [{ scale: cardScale }],
             },
@@ -282,8 +286,8 @@ export const CelebrationOverlay: React.FC<{
               transform: [{ translateY: dripSlide }],
             }}
           >
-            <View style={styles.celebrationInkHeader}>
-              <Text style={styles.systemTag}>
+            <View style={[styles.celebrationInkHeader, { backgroundColor: theme.headerSurface }]}>
+              <Text style={[styles.systemTag, { color: theme.headerAccent }]}>
                 {event.tier === 3
                   ? lang === 'th'
                     ? '✦ เลื่อนระดับแรงค์ใหม่!'
@@ -312,7 +316,7 @@ export const CelebrationOverlay: React.FC<{
                 reduceMotion={reduceMotion}
               />
             </View>
-            <DripEdge seed={9} color={colors.ink} bgColor={cardBg} height={22} />
+            <DripEdge seed={9} color={theme.headerSurface} bgColor={cardBg} height={22} />
           </Animated.View>
 
           <View style={styles.celebrationBody}>
@@ -328,15 +332,15 @@ export const CelebrationOverlay: React.FC<{
                 style={[
                   styles.celebrationBadgeBox,
                   {
-                    backgroundColor: colors.peachSoft,
-                    borderColor: colors.ink,
+                    backgroundColor: theme.primaryContainer,
+                    borderColor: theme.outline,
                   },
                 ]}
                 onPress={() => setShowExtraBadges((s) => !s)}
               >
                 <Text
                   style={{
-                    color: colors.ink,
+                    color: theme.onPrimaryContainer,
                     fontWeight: '900',
                     fontSize: 12.5,
                     textAlign: 'center',
@@ -357,7 +361,7 @@ export const CelebrationOverlay: React.FC<{
                       return (
                         <Text
                           key={b.id}
-                          style={{ color: colors.ink, fontSize: 12, fontWeight: '800' }}
+                          style={{ color: theme.onPrimaryContainer, fontSize: 12, fontWeight: '800' }}
                         >
                           {bm.badgeEmoji} {lang === 'th' ? b.title_th : b.title_en} (+{b.xp} XP)
                         </Text>
@@ -372,12 +376,12 @@ export const CelebrationOverlay: React.FC<{
               <View
                 style={[
                   styles.celebrationBadgeBox,
-                  { backgroundColor: colors.peachSoft, borderColor: colors.ink },
+                  { backgroundColor: theme.primaryContainer, borderColor: theme.outline },
                 ]}
               >
                 <Text
                   style={{
-                    color: colors.ink,
+                    color: theme.onPrimaryContainer,
                     fontWeight: '800',
                     fontSize: 12.5,
                     textAlign: 'center',
@@ -395,11 +399,14 @@ export const CelebrationOverlay: React.FC<{
             )}
 
             <AnimatedPressable
-              style={styles.celebrationButton}
+              style={[
+                styles.celebrationButton,
+                { backgroundColor: theme.primary, borderColor: theme.outline },
+              ]}
               onPress={onDismiss}
               reduceMotion={reduceMotion}
             >
-              <Text style={styles.celebrationButtonText}>
+              <Text style={[styles.celebrationButtonText, { color: theme.onPrimary }]}>
                 {lang === 'th' ? 'ไปกันต่อเลย!' : 'Keep Going!'}
               </Text>
             </AnimatedPressable>
@@ -434,25 +441,31 @@ export const QuickAddFabModal: React.FC<{
 
   return (
     <Modal transparent animationType="slide" visible={visible} onRequestClose={onClose}>
-      <Pressable style={styles.modalBackdrop} onPress={onClose}>
+      <Pressable style={[styles.modalBackdrop, { backgroundColor: theme.scrim }]} onPress={onClose}>
         <Pressable
           style={[
             styles.quickSheet,
             {
-              backgroundColor: isDark ? '#211E3A' : colors.white,
-              borderColor: isDark ? colors.peach : colors.ink,
+              backgroundColor: theme.surface,
+              borderColor: theme.outline,
             },
           ]}
         >
           <View style={styles.sheetHeader}>
             <View style={styles.inlineIconRow}>
-              <AppIcon name="bolt" size={20} color={colors.peach} />
+              <AppIcon name="bolt" size={20} color={theme.secondary} />
               <Text style={[styles.sheetTitle, { color: theme.text }]}>
                 {isTh ? 'จดบันทึกไว (Quick Add)' : 'Quick Action Log'}
               </Text>
             </View>
-            <Pressable onPress={onClose} style={styles.closeCircleBtn}>
-              <Text style={{ color: colors.ink, fontSize: 13, fontWeight: '900' }}>✕</Text>
+            <Pressable
+              onPress={onClose}
+              style={[
+                styles.closeCircleBtn,
+                { backgroundColor: theme.primaryContainer, borderColor: theme.outline },
+              ]}
+            >
+              <Text style={{ color: theme.onPrimaryContainer, fontSize: 13, fontWeight: '900' }}>✕</Text>
             </Pressable>
           </View>
 
@@ -470,8 +483,8 @@ export const QuickAddFabModal: React.FC<{
                 style={[
                   styles.quickWaterBtn,
                   {
-                    backgroundColor: colors.peach,
-                    borderColor: colors.ink,
+                    backgroundColor: theme.primary,
+                    borderColor: theme.outline,
                   },
                 ]}
                 onPress={() => {
@@ -479,7 +492,7 @@ export const QuickAddFabModal: React.FC<{
                   onClose();
                 }}
               >
-                <Text style={{ color: colors.ink, fontWeight: '900', fontSize: 15 }}>
+                <Text style={{ color: theme.onPrimary, fontWeight: '900', fontSize: 15 }}>
                   +{ml} ml
                 </Text>
               </AnimatedPressable>
@@ -499,8 +512,8 @@ export const QuickAddFabModal: React.FC<{
               style={[
                 styles.quickActionTile,
                 {
-                  backgroundColor: isDark ? '#282446' : colors.cream,
-                  borderColor: isDark ? colors.peach : colors.ink,
+                  backgroundColor: isDark ? theme.surfaceVariant : theme.background,
+                  borderColor: theme.outline,
                 },
               ]}
               onPress={() => {
@@ -508,8 +521,13 @@ export const QuickAddFabModal: React.FC<{
                 onNavigateTab('track');
               }}
             >
-              <View style={styles.tileIconBadge}>
-                <AppIcon name="meal" size={19} color={colors.ink} />
+              <View
+                style={[
+                  styles.tileIconBadge,
+                  { backgroundColor: theme.primaryContainer, borderColor: theme.outline },
+                ]}
+              >
+                <AppIcon name="meal" size={19} color={theme.onPrimaryContainer} />
               </View>
               <Text style={[styles.tileTitle, { color: theme.text }]}>
                 {isTh ? 'จดมื้ออาหาร / สแกนรูป' : 'Log Meal / Scan'}
@@ -524,8 +542,8 @@ export const QuickAddFabModal: React.FC<{
               style={[
                 styles.quickActionTile,
                 {
-                  backgroundColor: isDark ? '#282446' : colors.cream,
-                  borderColor: isDark ? colors.peach : colors.ink,
+                  backgroundColor: isDark ? theme.surfaceVariant : theme.background,
+                  borderColor: theme.outline,
                 },
               ]}
               onPress={() => {
@@ -533,8 +551,13 @@ export const QuickAddFabModal: React.FC<{
                 onNavigateTab('train');
               }}
             >
-              <View style={styles.tileIconBadge}>
-                <AppIcon name="dumbbell" size={19} color={colors.ink} />
+              <View
+                style={[
+                  styles.tileIconBadge,
+                  { backgroundColor: theme.primaryContainer, borderColor: theme.outline },
+                ]}
+              >
+                <AppIcon name="dumbbell" size={19} color={theme.onPrimaryContainer} />
               </View>
               <Text style={[styles.tileTitle, { color: theme.text }]}>
                 {isTh ? 'ขยับร่างกาย / จับเวลาโฟกัส' : 'Workout / Focus'}
@@ -549,8 +572,8 @@ export const QuickAddFabModal: React.FC<{
               style={[
                 styles.quickActionTile,
                 {
-                  backgroundColor: isDark ? '#282446' : colors.cream,
-                  borderColor: isDark ? colors.peach : colors.ink,
+                  backgroundColor: isDark ? theme.surfaceVariant : theme.background,
+                  borderColor: theme.outline,
                 },
               ]}
               onPress={() => {
@@ -558,8 +581,13 @@ export const QuickAddFabModal: React.FC<{
                 onNavigateTab('journey');
               }}
             >
-              <View style={styles.tileIconBadge}>
-                <AppIcon name="journal" size={19} color={colors.ink} />
+              <View
+                style={[
+                  styles.tileIconBadge,
+                  { backgroundColor: theme.primaryContainer, borderColor: theme.outline },
+                ]}
+              >
+                <AppIcon name="journal" size={19} color={theme.onPrimaryContainer} />
               </View>
               <Text style={[styles.tileTitle, { color: theme.text }]}>
                 {isTh ? 'จดไดอารี่ & ความรู้สึก' : 'Journal & Mood'}
@@ -574,8 +602,8 @@ export const QuickAddFabModal: React.FC<{
               style={[
                 styles.quickActionTile,
                 {
-                  backgroundColor: colors.peachSoft,
-                  borderColor: colors.ink,
+                  backgroundColor: theme.primaryContainer,
+                  borderColor: theme.outline,
                 },
               ]}
               onPress={() => {
@@ -583,13 +611,18 @@ export const QuickAddFabModal: React.FC<{
                 onClose();
               }}
             >
-              <View style={[styles.tileIconBadge, { backgroundColor: colors.peach }]}>
-                <AppIcon name="leaf" size={19} color={colors.ink} />
+              <View
+                style={[
+                  styles.tileIconBadge,
+                  { backgroundColor: theme.primary, borderColor: theme.outline },
+                ]}
+              >
+                <AppIcon name="leaf" size={19} color={theme.onPrimary} />
               </View>
-              <Text style={[styles.tileTitle, { color: colors.ink }]}>
+              <Text style={[styles.tileTitle, { color: theme.onPrimaryContainer }]}>
                 {isTh ? 'วันนี้พักก็นับนะ (Rest)' : 'Rest Day Check-in'}
               </Text>
-              <Text style={{ color: colors.ink, fontSize: 11.5, fontWeight: '900' }}>
+              <Text style={{ color: theme.onPrimaryContainer, fontSize: 11.5, fontWeight: '900' }}>
                 +25 XP
               </Text>
             </AnimatedPressable>
@@ -628,7 +661,7 @@ export const ScreenHeader: React.FC<{
         styles.screenHeaderBar,
         {
           backgroundColor: theme.card,
-          borderBottomColor: theme.mode === 'dark' ? colors.peach : colors.ink,
+          borderBottomColor: theme.outline,
         },
       ]}
     >
@@ -637,13 +670,16 @@ export const ScreenHeader: React.FC<{
           <AnimatedPressable
             reduceMotion={reduceMotion}
             onPress={onBack}
-            style={styles.screenHeaderBackBtn}
+            style={[
+              styles.screenHeaderBackBtn,
+              { backgroundColor: theme.primary, borderColor: theme.outline },
+            ]}
             accessibilityRole="button"
             accessibilityLabel={backLabel}
           >
             <Text
               style={{
-                color: colors.ink,
+                color: theme.onPrimary,
                 fontSize: 16,
                 fontWeight: '900',
               }}
@@ -738,7 +774,6 @@ const styles = StyleSheet.create({
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(22, 20, 43, 0.82)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
@@ -753,7 +788,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   celebrationInkHeader: {
-    backgroundColor: colors.ink,
     paddingTop: 18,
     paddingBottom: 6,
     paddingHorizontal: 16,
@@ -766,7 +800,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   systemTag: {
-    color: colors.peach,
     fontSize: 12,
     fontWeight: '900',
     letterSpacing: 1.2,
@@ -797,15 +830,12 @@ const styles = StyleSheet.create({
     width: 240,
     paddingVertical: 12,
     borderRadius: radius.chip,
-    backgroundColor: colors.peach,
     borderWidth: stroke,
     borderBottomWidth: stroke + 2,
     borderRightWidth: stroke + 2,
-    borderColor: colors.ink,
     alignItems: 'center',
   },
   celebrationButtonText: {
-    color: colors.ink,
     fontWeight: '900',
     fontSize: 15,
   },
@@ -828,9 +858,7 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: colors.peachSoft,
     borderWidth: 2,
-    borderColor: colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -874,9 +902,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: colors.peachSoft,
     borderWidth: 1.8,
-    borderColor: colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -901,9 +927,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 10,
     borderRadius: radius.chip,
-    backgroundColor: colors.peach,
     borderWidth: 2,
-    borderColor: colors.ink,
     alignSelf: 'flex-start',
   },
   screenHeaderCenter: {

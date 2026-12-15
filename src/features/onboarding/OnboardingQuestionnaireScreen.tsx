@@ -12,7 +12,7 @@ import {
   Vibration,
   View,
 } from 'react-native';
-import { AppTheme, colors, radius, stroke } from '../../app/theme';
+import { AppTheme, radius, resolveDynamicSurface, stroke } from '../../app/theme';
 import { AwakenMascot, DripEdge } from '../components/InkComponents';
 import {
   ActivityPreference,
@@ -157,6 +157,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
   onFinishOnboarding,
 }) => {
   const isTh = lang === 'th';
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const [draft, setDraft] = useState<OnboardingProfile>(initialDraft);
 
   // Build dynamic active steps (auto-skips Q11 if Age < 18 or injury flag is set per Section 3 & 8.1)
@@ -319,15 +320,8 @@ export const OnboardingQuestionnaireScreen: React.FC<{
     [previewFinalized]
   );
 
-  // Ambient brightness progression per phase (Section 4.2 — Ink palette)
-  const bgByPhase = [
-    colors.ink,
-    '#16142B',
-    '#1A1833',
-    '#1D1B38',
-    '#201D3D',
-    '#16142B',
-  ][currentPhase];
+  const isDark = theme.mode === 'dark';
+  const bgByPhase = theme.background;
 
   // Phase 1..4 ring segments
   const renderAwakeningRingHeader = () => {
@@ -349,10 +343,15 @@ export const OnboardingQuestionnaireScreen: React.FC<{
 
     return (
       <View>
-        <View style={styles.topHeader}>
+        <View
+          style={[
+            styles.topHeader,
+            { backgroundColor: theme.headerSurface, borderBottomColor: theme.outlineVariant },
+          ]}
+        >
           <View style={styles.headerRow}>
             <Pressable onPress={goBack} style={styles.backBtn}>
-              <Text style={{ color: colors.cream, fontWeight: '800', fontSize: 13 }}>
+              <Text style={{ color: theme.onHeaderSurface, fontWeight: '800', fontSize: 13 }}>
                 ← {isTh ? 'ย้อนกลับ' : 'Back'}
               </Text>
             </Pressable>
@@ -369,9 +368,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
                       style={[
                         styles.ringSegmentPill,
                         {
-                          backgroundColor: active
-                            ? colors.peach
-                            : 'rgba(255,255,255,0.18)',
+                          backgroundColor: active ? theme.headerAccent : theme.outlineVariant,
                           width: current ? 28 : 18,
                         },
                       ]}
@@ -379,20 +376,29 @@ export const OnboardingQuestionnaireScreen: React.FC<{
                   );
                 })}
               </View>
-              <Text style={styles.phaseLabel}>
+              <Text style={[styles.phaseLabel, { color: theme.onHeaderSurface }]}>
                 {isTh ? phaseTitlesTh[currentPhase] : phaseTitlesEn[currentPhase]}
               </Text>
             </View>
 
             <View style={styles.rightHeaderBtns}>
-              <Pressable onPress={onToggleLanguage} style={styles.langMiniChip}>
-                <Text style={{ color: colors.peach, fontWeight: '800', fontSize: 11 }}>
+              <Pressable
+                onPress={onToggleLanguage}
+                style={[
+                  styles.langMiniChip,
+                  {
+                    backgroundColor: theme.headerChipBg,
+                    borderColor: theme.headerAccent,
+                  },
+                ]}
+              >
+                <Text style={{ color: theme.onHeaderChip, fontWeight: '800', fontSize: 11 }}>
                   {lang.toUpperCase()}
                 </Text>
               </Pressable>
               {canSkip && (
                 <Pressable onPress={goNext} style={styles.skipBtn}>
-                  <Text style={{ color: colors.peachSoft, fontWeight: '700', fontSize: 13 }}>
+                  <Text style={{ color: theme.headerSubtle, fontWeight: '700', fontSize: 13 }}>
                     {isTh ? 'ข้าม' : 'Skip'}
                   </Text>
                 </Pressable>
@@ -400,7 +406,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
             </View>
           </View>
         </View>
-        <DripEdge color="#110F22" height={16} seed={currentPhase + 3} />
+        <DripEdge color={theme.headerSurface} bgColor={theme.background} height={16} seed={currentPhase + 3} />
       </View>
     );
   };
@@ -408,12 +414,24 @@ export const OnboardingQuestionnaireScreen: React.FC<{
   // 4.1 Welcome Screen (Large Mascot Illustration + Bold Quote + Dots + Peach CTA)
   if (currentStep === 'welcome') {
     return (
-      <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.ink }]}>
-        <StatusBar barStyle="light-content" backgroundColor={colors.ink} />
-        <DripEdge color="#0E0C1D" height={22} seed={11} />
+      <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.background }]}>
+        <StatusBar
+          barStyle={isDark ? 'light-content' : 'dark-content'}
+          backgroundColor={theme.background}
+        />
+        <DripEdge color={theme.headerSurface} bgColor={theme.background} height={22} seed={11} />
         <View style={styles.welcomeTopBar}>
-          <Pressable onPress={onToggleLanguage} style={styles.langMiniChip}>
-            <Text style={{ color: colors.peach, fontWeight: '800', fontSize: 12 }}>
+          <Pressable
+            onPress={onToggleLanguage}
+            style={[
+              styles.langMiniChip,
+              {
+                backgroundColor: theme.primaryContainer,
+                borderColor: theme.outline,
+              },
+            ]}
+          >
+            <Text style={{ color: theme.onPrimaryContainer, fontWeight: '800', fontSize: 12 }}>
               {isTh ? 'ภาษา: TH' : 'Lang: EN'}
             </Text>
           </Pressable>
@@ -427,29 +445,45 @@ export const OnboardingQuestionnaireScreen: React.FC<{
             maxScale={1.06}
             duration={2200}
           >
-            <View style={styles.welcomeGlowCircle}>
+            <View
+              style={[
+                styles.welcomeGlowCircle,
+                {
+                  backgroundColor: theme.surface,
+                  borderColor: theme.outline,
+                  shadowColor: theme.shadow,
+                },
+              ]}
+            >
               <AwakenMascot rankId="E" mood="happy" size={116} reduceMotion={reduceMotion} />
             </View>
           </AnimatedPulseView>
 
-          <Text style={styles.welcomeSystemBadge}>✦ AWAKENED · INK & PEACH ✦</Text>
+          <Text style={[styles.welcomeSystemBadge, { color: theme.secondary }]}>
+            ✦ AWAKENED · INK & PEACH ✦
+          </Text>
 
-          <Text style={styles.welcomeQuoteMain}>
+          <Text style={[styles.welcomeQuoteMain, { color: theme.onBackground }]}>
             {isTh
               ? '“บางส่วนของคุณยังหลับอยู่\nและบางส่วนกำลังรอให้วันนี้มาถึง”'
               : '“Part of you is still asleep.\nAnd part of you has been waiting for today.”'}
           </Text>
 
-          <Text style={styles.welcomeSubDesc}>
+          <Text style={[styles.welcomeSubDesc, { color: theme.onSurfaceVariant }]}>
             {isTh
               ? 'ตอบคำถามสั้น ๆ เพื่อสร้าง Status Window และ Daily Quest ที่ออกแบบมาเพื่อชีวิตจริงของคุณโดยเฉพาะ (ข้อมูลเก็บในเครื่อง 100%)'
               : 'Answer a few quick questions to forge your personal Status Window and Daily Quests (100% on-device privacy).'}
           </Text>
 
           {/* Mandatory Medical Disclaimer at Start (Section 8.2) */}
-          <View style={styles.disclaimerBox}>
-            <AppIcon name="shield" size={16} color={colors.peach} />
-            <Text style={styles.disclaimerText}>
+          <View
+            style={[
+              styles.disclaimerBox,
+              { backgroundColor: theme.surface, borderColor: theme.outline },
+            ]}
+          >
+            <AppIcon name="shield" size={16} color={theme.secondary} />
+            <Text style={[styles.disclaimerText, { color: theme.onSurface }]}>
               {isTh
                 ? 'Awakened ไม่ใช่เครื่องมือทางการแพทย์ หากมีโรคประจำตัวหรืออาการผิดปกติ ควรปรึกษาแพทย์ก่อนเริ่มออกกำลังกาย'
                 : 'Awakened is not a medical device. Consult a physician before starting if you have medical conditions.'}
@@ -458,13 +492,16 @@ export const OnboardingQuestionnaireScreen: React.FC<{
 
           <AnimatedPressable
             reduceMotion={reduceMotion}
-            style={styles.welcomePrimaryBtn}
+            style={[
+              styles.welcomePrimaryBtn,
+              { backgroundColor: theme.primary, borderColor: theme.outline },
+            ]}
             onPress={() => {
               playSystemFeedback('xp', soundEnabled);
               goNext();
             }}
           >
-            <Text style={styles.welcomePrimaryBtnText}>
+            <Text style={[styles.welcomePrimaryBtnText, { color: theme.onPrimary }]}>
               {isTh ? '[ เริ่มปลุก ] →' : '[ Begin Awakening ] →'}
             </Text>
           </AnimatedPressable>
@@ -473,7 +510,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
             style={styles.welcomeSkipAllBtn}
             onPress={() => onFinishOnboarding(draft, false)}
           >
-            <Text style={styles.welcomeSkipAllText}>
+            <Text style={[styles.welcomeSkipAllText, { color: theme.textMuted }]}>
               {isTh
                 ? 'ยังไม่พร้อมตอบตอนนี้ — เข้าแอปด้วยค่าเริ่มต้นปลอดภัย'
                 : 'Not ready right now — Enter with safe defaults'}
@@ -484,18 +521,21 @@ export const OnboardingQuestionnaireScreen: React.FC<{
     );
   }
 
-  // 4.3 Dark Interstitial Screen (After Q7)
+  // 4.3 Interstitial Screen (After Q7)
   if (currentStep === 'interstitial') {
     return (
-      <SafeAreaView style={[styles.safeArea, { backgroundColor: '#050811' }]}>
-        <StatusBar barStyle="light-content" backgroundColor="#050811" />
+      <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.background }]}>
+        <StatusBar
+          barStyle={isDark ? 'light-content' : 'dark-content'}
+          backgroundColor={theme.background}
+        />
         <View style={styles.interstitialContainer}>
           <View style={styles.interstitialIconWrap}>
             <AwakenedBrandIcon size={64} />
           </View>
 
           <Animated.View style={{ opacity: interFade1, marginBottom: 22 }}>
-            <Text style={styles.interstitialQuote1}>
+            <Text style={[styles.interstitialQuote1, { color: theme.onBackground }]}>
               {isTh
                 ? '“รู้ไหม? คนส่วนใหญ่ไม่ได้ล้มเหลวเพราะอ่อนแอ\nแต่ล้มเหลวเพราะใช้ ‘อารมณ์’ นำทาง\nแทนที่จะใช้ ‘ระบบ’...”'
                 : '“Most people do not fail because they are weak.\nThey fail because they rely on emotion\ninstead of a system...”'}
@@ -503,7 +543,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
           </Animated.View>
 
           <Animated.View style={{ opacity: interFade2, marginBottom: 36 }}>
-            <Text style={styles.interstitialQuote2}>
+            <Text style={[styles.interstitialQuote2, { color: theme.success }]}>
               {isTh
                 ? '“นับจากวินาทีนี้ ระบบจะเปลี่ยนเป้าหมายของคุณ\nให้กลายเป็นเควสที่จับต้องได้ในทุก ๆ วัน”'
                 : '“From this second forward, the System will turn your goals into tangible Daily Quests.”'}
@@ -512,10 +552,13 @@ export const OnboardingQuestionnaireScreen: React.FC<{
 
           <AnimatedPressable
             reduceMotion={reduceMotion}
-            style={styles.welcomePrimaryBtn}
+            style={[
+              styles.welcomePrimaryBtn,
+              { backgroundColor: theme.primary, borderColor: theme.outline },
+            ]}
             onPress={goNext}
           >
-            <Text style={styles.welcomePrimaryBtnText}>
+            <Text style={[styles.welcomePrimaryBtnText, { color: theme.onPrimary }]}>
               {isTh ? '[ ต่อไป ]' : '[ Continue ]'}
             </Text>
           </AnimatedPressable>
@@ -538,62 +581,84 @@ export const OnboardingQuestionnaireScreen: React.FC<{
         key: 'STR',
         label: isTh ? 'แข็งแรง (Strength)' : 'Strength',
         val: previewStats.STR,
-        color: '#F97316',
+        color: theme.warning,
       },
       {
         key: 'VIT',
         label: isTh ? 'ความอึด (Vitality)' : 'Vitality',
         val: previewStats.VIT,
-        color: '#3DDC97',
+        color: theme.success,
       },
       {
         key: 'INT',
         label: isTh ? 'ปัญญา/โฟกัส (Intellect)' : 'Intellect',
         val: previewStats.INT,
-        color: '#5B8CFF',
+        color: theme.secondary,
       },
       {
         key: 'WIL',
         label: isTh ? 'วินัย (Willpower)' : 'Willpower',
         val: previewStats.WIL,
-        color: '#A855F7',
+        color: theme.error,
       },
     ];
 
     return (
-      <SafeAreaView style={[styles.safeArea, { backgroundColor: '#0E142C' }]}>
-        <StatusBar barStyle="light-content" backgroundColor="#0E142C" />
+      <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.background }]}>
+        <StatusBar
+          barStyle={isDark ? 'light-content' : 'dark-content'}
+          backgroundColor={theme.background}
+        />
         <ScrollView contentContainerStyle={styles.statusScroll}>
-          <AnimatedCard index={0} reduceMotion={reduceMotion} style={styles.statusWindowCard}>
+          <AnimatedCard
+            index={0}
+            reduceMotion={reduceMotion}
+            style={[
+              styles.statusWindowCard,
+              { backgroundColor: theme.surface, borderColor: theme.outline },
+            ]}
+          >
             <View style={styles.statusHeaderCenter}>
               <AwakenedBrandIcon size={56} />
-              <Text style={styles.statusTitleBanner}>✦ STATUS WINDOW ✦</Text>
-              <View style={styles.xpBonusBadge}>
-                <Text style={styles.xpBonusBadgeText}>
+              <Text style={[styles.statusTitleBanner, { color: theme.secondary }]}>
+                ✦ STATUS WINDOW ✦
+              </Text>
+              <View
+                style={[
+                  styles.xpBonusBadge,
+                  { backgroundColor: theme.primaryContainer, borderColor: theme.outline },
+                ]}
+              >
+                <Text style={[styles.xpBonusBadgeText, { color: theme.onPrimaryContainer }]}>
                   +50 XP {isTh ? 'โบนัสตื่นรู้ครั้งแรก!' : 'First Awakening Bonus!'}
                 </Text>
               </View>
             </View>
 
-            <View style={styles.statusIdentityBox}>
-              <Text style={styles.statusPlayerName}>
+            <View
+              style={[
+                styles.statusIdentityBox,
+                { backgroundColor: theme.surfaceVariant, borderColor: theme.outlineVariant },
+              ]}
+            >
+              <Text style={[styles.statusPlayerName, { color: theme.onSurface }]}>
                 {previewFinalized.nickname}{' '}
-                <Text style={{ color: '#3DDC97', fontSize: 15 }}>
+                <Text style={{ color: theme.success, fontSize: 15 }}>
                   · Rank E (Dormant) · Lv.1
                 </Text>
               </Text>
-              <Text style={styles.statusMetaLine}>
+              <Text style={[styles.statusMetaLine, { color: theme.onSurfaceVariant }]}>
                 {isTh ? 'สายหลัก:' : 'Path:'} {getPathLabel(previewFinalized.path, lang)}
               </Text>
-              <Text style={styles.statusMetaLine}>
+              <Text style={[styles.statusMetaLine, { color: theme.onSurfaceVariant }]}>
                 {isTh ? 'คลาสเริ่มต้น:' : 'Starter Class:'} {classInfo.name}
               </Text>
-              <Text style={styles.statusMetaLine}>
+              <Text style={[styles.statusMetaLine, { color: theme.onSurfaceVariant }]}>
                 {isTh ? 'ระดับเริ่มต้น:' : 'Starting Tier:'} Tier {previewFinalized.startTier} / 4 · ~
                 {previewFinalized.minutesPerDay} {isTh ? 'นาที/วัน' : 'min/day'}
               </Text>
               {previewFinalized.quickWinsUntil && (
-                <Text style={[styles.statusMetaLine, { color: '#3DDC97', marginTop: 4 }]}>
+                <Text style={[styles.statusMetaLine, { color: theme.success, marginTop: 4 }]}>
                   ⚡ {isTh ? 'เปิดโหมด Quick Wins (7 วันแรกเน้นชนะไว ไม่ให้ไฟมอด)' : 'Quick Wins Mode Active (First 7 Days)'}
                 </Text>
               )}
@@ -605,14 +670,16 @@ export const OnboardingQuestionnaireScreen: React.FC<{
                 <View key={st.key} style={styles.statBarRow}>
                   <View style={styles.statLabelRow}>
                     <Text style={[styles.statKeyText, { color: st.color }]}>{st.key}</Text>
-                    <Text style={styles.statDescText}>{st.label}</Text>
+                    <Text style={[styles.statDescText, { color: theme.onSurfaceVariant }]}>
+                      {st.label}
+                    </Text>
                     <Text style={[styles.statValText, { color: st.color }]}>{st.val}</Text>
                   </View>
                   <AnimatedProgressBar
                     percent={Math.min(100, st.val * 2)}
                     fillColor={st.color}
-                    trackColor="#0A0F20"
-                    borderColor="#233058"
+                    trackColor={theme.surfaceVariant}
+                    borderColor={theme.outlineVariant}
                     height={9}
                     reduceMotion={reduceMotion}
                   />
@@ -621,29 +688,42 @@ export const OnboardingQuestionnaireScreen: React.FC<{
             </View>
 
             {/* Vow */}
-            <View style={styles.vowBox}>
-              <Text style={styles.vowLabel}>
+            <View
+              style={[
+                styles.vowBox,
+                { backgroundColor: theme.primaryContainer, borderColor: theme.outline },
+              ]}
+            >
+              <Text style={[styles.vowLabel, { color: theme.onPrimaryContainer }]}>
                 {isTh ? 'พันธสัญญา 66 วัน (Vow):' : '66-Day Vow:'}
               </Text>
-              <Text style={styles.vowQuote}>“{previewFinalized.vow}”</Text>
-              <Text style={styles.narratorQuote}>
+              <Text style={[styles.vowQuote, { color: theme.onPrimaryContainer }]}>
+                “{previewFinalized.vow}”
+              </Text>
+              <Text style={[styles.narratorQuote, { color: theme.onPrimaryContainer }]}>
                 — {narratorInfo.name}: “{narratorInfo.dailyGreeting}”
               </Text>
             </View>
 
             {/* First Day Quests Preview */}
-            <Text style={styles.questPreviewHeader}>
+            <Text style={[styles.questPreviewHeader, { color: theme.onSurface }]}>
               {isTh
                 ? `เควสต์วันแรกของคุณ (${previewQuests.length} ข้อ):`
                 : `Your Day 1 Quests (${previewQuests.length}):`}
             </Text>
             {previewQuests.map((q) => (
-              <View key={q.templateId} style={styles.questPreviewItem}>
+              <View
+                key={q.templateId}
+                style={[
+                  styles.questPreviewItem,
+                  { backgroundColor: theme.surfaceVariant, borderColor: theme.outlineVariant },
+                ]}
+              >
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.questPreviewTitle}>
+                  <Text style={[styles.questPreviewTitle, { color: theme.onSurface }]}>
                     • {isTh ? q.template.title_th : q.template.title_en}
                   </Text>
-                  <Text style={styles.questPreviewMeta}>
+                  <Text style={[styles.questPreviewMeta, { color: theme.secondary }]}>
                     {q.template.slot?.toUpperCase() || 'DAILY'} · +{q.template.reward_xp} XP
                   </Text>
                 </View>
@@ -652,10 +732,18 @@ export const OnboardingQuestionnaireScreen: React.FC<{
 
             <AnimatedPressable
               reduceMotion={reduceMotion}
-              style={[styles.welcomePrimaryBtn, { marginTop: 18, width: '100%' }]}
+              style={[
+                styles.welcomePrimaryBtn,
+                {
+                  marginTop: 18,
+                  width: '100%',
+                  backgroundColor: theme.primary,
+                  borderColor: theme.outline,
+                },
+              ]}
               onPress={() => onFinishOnboarding(previewFinalized, true)}
             >
-              <Text style={styles.welcomePrimaryBtnText}>
+              <Text style={[styles.welcomePrimaryBtnText, { color: theme.onPrimary }]}>
                 {isTh ? '[ เริ่มเควสต์แรก ]' : '[ Start First Quest ]'}
               </Text>
             </AnimatedPressable>
@@ -668,29 +756,35 @@ export const OnboardingQuestionnaireScreen: React.FC<{
   // Under-13 Guard Screen (Rule 8.1)
   if (draft.ageBand === 'under_13' && currentStep !== 'Q2') {
     return (
-      <SafeAreaView style={[styles.safeArea, { backgroundColor: '#090D1C' }]}>
-        <StatusBar barStyle="light-content" backgroundColor="#090D1C" />
+      <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.background }]}>
+        <StatusBar
+          barStyle={isDark ? 'light-content' : 'dark-content'}
+          backgroundColor={theme.background}
+        />
         <View style={styles.welcomeContainer}>
-          <AppIcon name="shield" size={48} color="#F59E0B" />
-          <Text style={[styles.welcomeQuoteMain, { marginTop: 16 }]}>
+          <AppIcon name="shield" size={48} color={theme.warning} />
+          <Text style={[styles.welcomeQuoteMain, { color: theme.onBackground, marginTop: 16 }]}>
             {isTh
               ? 'ขออภัย แอปนี้ยังไม่รองรับผู้ใช้อายุต่ำกว่า 13 ปี'
               : 'Awakened does not yet support users under 13'}
           </Text>
-          <Text style={styles.welcomeSubDesc}>
+          <Text style={[styles.welcomeSubDesc, { color: theme.onSurfaceVariant }]}>
             {isTh
               ? 'เพื่อความปลอดภัยด้านสุขภาพและความเป็นส่วนตัว แนะนำให้ผู้ปกครองหรือครูช่วยดูแลกิจกรรมแทน ระบบจะไม่เก็บข้อมูลส่วนตัวใด ๆ ต่อ'
               : 'For safety and privacy, we recommend parental guidance. No personal data is collected.'}
           </Text>
           <AnimatedPressable
             reduceMotion={reduceMotion}
-            style={styles.welcomePrimaryBtn}
+            style={[
+              styles.welcomePrimaryBtn,
+              { backgroundColor: theme.primary, borderColor: theme.outline },
+            ]}
             onPress={() => {
               updateField('ageBand', '18-24');
               setStepIdx(activeSteps.indexOf('Q2'));
             }}
           >
-            <Text style={styles.welcomePrimaryBtnText}>
+            <Text style={[styles.welcomePrimaryBtnText, { color: theme.onPrimary }]}>
               {isTh ? '← กลับไปเลือกช่วงอายุใหม่' : '← Go back to Age Selection'}
             </Text>
           </AnimatedPressable>
@@ -708,7 +802,9 @@ export const OnboardingQuestionnaireScreen: React.FC<{
     accentColor?: string;
     onPress: () => void;
   }) => {
-    const accent = opts.accentColor || '#5B8CFF';
+    const resolvedAccent = opts.accentColor
+      ? resolveDynamicSurface(opts.accentColor, theme)
+      : { bg: theme.primary, fg: theme.onPrimary, border: theme.outline };
     return (
       <AnimatedPressable
         key={opts.title}
@@ -716,8 +812,8 @@ export const OnboardingQuestionnaireScreen: React.FC<{
         style={[
           styles.optionCard,
           {
-            backgroundColor: opts.selected ? `${accent}22` : '#131B36',
-            borderColor: opts.selected ? accent : '#243156',
+            backgroundColor: opts.selected ? theme.primaryContainer : theme.surface,
+            borderColor: opts.selected ? resolvedAccent.border : theme.outlineVariant,
           },
         ]}
         onPress={opts.onPress}
@@ -726,13 +822,13 @@ export const OnboardingQuestionnaireScreen: React.FC<{
           <View
             style={[
               styles.optionIconBadge,
-              { backgroundColor: opts.selected ? `${accent}30` : '#1A2448' },
+              { backgroundColor: opts.selected ? resolvedAccent.bg : theme.surfaceVariant },
             ]}
           >
             <AppIcon
               name={opts.icon}
               size={20}
-              color={opts.selected ? accent : '#94A3B8'}
+              color={opts.selected ? resolvedAccent.fg : theme.onSurfaceVariant}
             />
           </View>
         )}
@@ -740,25 +836,32 @@ export const OnboardingQuestionnaireScreen: React.FC<{
           <Text
             style={[
               styles.optionTitle,
-              { color: opts.selected ? '#FFFFFF' : '#E2E8F0' },
+              { color: opts.selected ? theme.onPrimaryContainer : theme.onSurface },
             ]}
           >
             {opts.title}
           </Text>
           {opts.subtitle && (
-            <Text style={styles.optionSubtitle}>{opts.subtitle}</Text>
+            <Text
+              style={[
+                styles.optionSubtitle,
+                { color: opts.selected ? theme.onPrimaryContainer : theme.onSurfaceVariant },
+              ]}
+            >
+              {opts.subtitle}
+            </Text>
           )}
         </View>
         <View
           style={[
             styles.radioCircle,
             {
-              borderColor: opts.selected ? accent : '#475569',
-              backgroundColor: opts.selected ? accent : 'transparent',
+              borderColor: opts.selected ? theme.outline : theme.outlineVariant,
+              backgroundColor: opts.selected ? theme.primary : 'transparent',
             },
           ]}
         >
-          {opts.selected && <AppIcon name="check" size={11} color="#090D1C" />}
+          {opts.selected && <AppIcon name="check" size={11} color={theme.onPrimary} />}
         </View>
       </AnimatedPressable>
     );
@@ -766,7 +869,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: bgByPhase }]}>
-      <StatusBar barStyle="light-content" backgroundColor={bgByPhase} />
+      <StatusBar barStyle="light-content" backgroundColor={theme.headerSurface} />
       {renderAwakeningRingHeader()}
 
       <ScrollView
@@ -789,7 +892,9 @@ export const OnboardingQuestionnaireScreen: React.FC<{
               value={draft.nickname}
               onChangeText={(txt) => updateField('nickname', txt)}
               placeholder="Player"
-              placeholderTextColor="#64748B"
+              placeholderTextColor={theme.placeholder}
+              selectionColor={theme.outlineFocus}
+              cursorColor={theme.outlineFocus}
               style={styles.textInputBox}
               maxLength={28}
             />
@@ -805,7 +910,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
                 >
                   <Text
                     style={{
-                      color: draft.nickname === preset ? '#3DDC97' : '#94A3B8',
+                      color: draft.nickname === preset ? theme.onPrimaryContainer : theme.onSurfaceVariant,
                       fontWeight: '700',
                       fontSize: 13,
                     }}
@@ -850,7 +955,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
             )}
             {(draft.ageBand === '13-15' || draft.ageBand === '16-17') && (
               <View style={styles.safetyNoticeCard}>
-                <AppIcon name="shield" size={16} color="#3DDC97" />
+                <AppIcon name="shield" size={16} color={theme.secondary} />
                 <Text style={styles.safetyNoticeText}>
                   {isTh
                     ? 'โหมดปลอดภัยสำหรับวัยรุ่น: ควรให้ผู้ปกครองหรือครูทราบแผนของคุณ ระบบจะเน้นกีฬา การเคลื่อนไหว และการพักผ่อนที่เพียงพอ'
@@ -909,7 +1014,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
                 {
                   id: 'strength' as AwakeningPath,
                   icon: 'dumbbell' as AppIconName,
-                  accent: '#F97316',
+                  accent: theme.warning,
                   title: 'สาย Strength & Physique',
                   sub: isTh
                     ? 'อยากแข็งแรงขึ้น เพิ่มกล้ามเนื้อ มีพลัง และรูปร่างที่ตัวเองภูมิใจ'
@@ -918,7 +1023,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
                 {
                   id: 'discipline' as AwakeningPath,
                   icon: 'brain' as AppIconName,
-                  accent: '#A855F7',
+                  accent: theme.secondary,
                   title: 'สาย Iron Discipline',
                   sub: isTh
                     ? 'อยากชนะความขี้เกียจ เลิกผลัดวันประกันพรุ่ง จัดระเบียบชีวิตใหม่'
@@ -927,7 +1032,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
                 {
                   id: 'full' as AwakeningPath,
                   icon: 'bolt' as AppIconName,
-                  accent: '#3DDC97',
+                  accent: theme.primary,
                   title: 'สาย Full Awakening',
                   sub: isTh
                     ? 'อยากปั้นทั้งร่างกายและวินัยไปพร้อมกันอย่างสมดุล'
@@ -1055,7 +1160,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
                 title: opt.title,
                 subtitle: opt.sub,
                 icon: opt.icon,
-                accentColor: '#F59E0B',
+                accentColor: theme.warning,
                 onPress: () => {
                   if (selected) {
                     updateField(
@@ -1104,7 +1209,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
                 selected: draft.futureFeel === opt.id,
                 title: opt.title,
                 subtitle: opt.sub,
-                accentColor: '#3DDC97',
+                accentColor: theme.primary,
                 onPress: () => updateField('futureFeel', opt.id),
               })
             )}
@@ -1128,7 +1233,9 @@ export const OnboardingQuestionnaireScreen: React.FC<{
               value={draft.vow}
               onChangeText={(txt) => updateField('vow', txt)}
               placeholder={isTh ? 'พิมพ์คำมั่นของคุณ หรือแตะเลือกด้านล่าง...' : 'Write your vow or tap below...'}
-              placeholderTextColor="#64748B"
+              placeholderTextColor={theme.placeholder}
+              selectionColor={theme.outlineFocus}
+              cursorColor={theme.outlineFocus}
               style={styles.textInputBox}
               maxLength={80}
             />
@@ -1149,7 +1256,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
                 >
                   <Text
                     style={{
-                      color: draft.vow === sample ? '#3DDC97' : '#CBD5E1',
+                      color: draft.vow === sample ? theme.onPrimaryContainer : theme.onSurface,
                       fontWeight: '700',
                       fontSize: 13,
                     }}
@@ -1364,7 +1471,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
                 title: opt.title,
                 subtitle: opt.sub,
                 icon: 'clock',
-                accentColor: '#3DDC97',
+                accentColor: theme.primary,
                 onPress: () => updateField('minutesPerDay', opt.mins),
               })
             )}
@@ -1401,7 +1508,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
         {currentStep === 'Q15' && (
           <View style={styles.stepBlock}>
             <View style={styles.privacyBanner}>
-              <AppIcon name="lock" size={16} color="#3DDC97" />
+              <AppIcon name="lock" size={16} color={theme.secondary} />
               <Text style={styles.privacyBannerText}>
                 {isTh
                   ? 'ข้อมูลนี้เก็บเฉพาะในเครื่องของคุณ ใช้เพื่อเลือกเควสต์ที่ปลอดภัยเท่านั้น ข้ามได้'
@@ -1490,15 +1597,15 @@ export const OnboardingQuestionnaireScreen: React.FC<{
                     style={[
                       styles.energyBtn,
                       {
-                        backgroundColor: active ? '#3DDC97' : '#131B36',
-                        borderColor: active ? '#3DDC97' : '#243156',
+                        backgroundColor: active ? theme.primary : theme.surface,
+                        borderColor: active ? theme.outline : theme.outlineVariant,
                       },
                     ]}
                     onPress={() => updateField('energy', lvl)}
                   >
                     <Text
                       style={{
-                        color: active ? '#090D1C' : '#E2E8F0',
+                        color: active ? theme.onPrimary : theme.onSurface,
                         fontWeight: '900',
                         fontSize: 20,
                       }}
@@ -1510,10 +1617,10 @@ export const OnboardingQuestionnaireScreen: React.FC<{
               })}
             </View>
             <View style={styles.energyLabelsRow}>
-              <Text style={{ color: '#94A3B8', fontSize: 12 }}>
+              <Text style={{ color: theme.onSurfaceVariant, fontSize: 12 }}>
                 {isTh ? '1 · หมดแรงมาก' : '1 · Very Low'}
               </Text>
-              <Text style={{ color: '#3DDC97', fontSize: 12, fontWeight: '700' }}>
+              <Text style={{ color: theme.secondary, fontSize: 12, fontWeight: '700' }}>
                 {isTh ? '5 · พลังเต็ม' : '5 · High Energy'}
               </Text>
             </View>
@@ -1543,7 +1650,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
                 >
                   <Text
                     style={{
-                      color: draft.bedtime === tm ? '#3DDC97' : '#CBD5E1',
+                      color: draft.bedtime === tm ? theme.onPrimaryContainer : theme.onSurface,
                       fontWeight: '800',
                     }}
                   >
@@ -1568,7 +1675,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
                 >
                   <Text
                     style={{
-                      color: draft.wakeTime === tm ? '#3DDC97' : '#CBD5E1',
+                      color: draft.wakeTime === tm ? theme.onPrimaryContainer : theme.onSurface,
                       fontWeight: '800',
                     }}
                   >
@@ -1633,7 +1740,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
                   >
                     <Text
                       style={{
-                        color: active ? '#3DDC97' : '#CBD5E1',
+                        color: active ? theme.onPrimaryContainer : theme.onSurface,
                         fontWeight: '700',
                         fontSize: 13,
                       }}
@@ -1733,7 +1840,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
                       selected,
                       title: item.title,
                       subtitle: item.warning,
-                      accentColor: '#3DDC97',
+                      accentColor: theme.primary,
                       onPress: () => {
                         if (selected) {
                           updateField(
@@ -1761,7 +1868,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
                           >
                             <Text
                               style={{
-                                color: draft.waterGoalMl === ml ? '#3DDC97' : '#94A3B8',
+                                color: draft.waterGoalMl === ml ? theme.onPrimaryContainer : theme.onSurfaceVariant,
                                 fontWeight: '800',
                                 fontSize: 12,
                               }}
@@ -1860,7 +1967,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
               onPressOut={stopHold}
               style={[
                 styles.holdPledgeBtn,
-                isHoldingPledge && { borderColor: '#3DDC97', transform: [{ scale: 0.98 }] },
+                isHoldingPledge && { borderColor: theme.outlineFocus, transform: [{ scale: 0.98 }] },
               ]}
             >
               <View
@@ -1922,14 +2029,14 @@ export const OnboardingQuestionnaireScreen: React.FC<{
                       width: active ? 22 : 9,
                       height: 9,
                       borderRadius: 5,
-                      backgroundColor: active || passed ? colors.peach : 'rgba(255,255,255,0.22)',
+                      backgroundColor: active || passed ? theme.primary : theme.surfaceVariant,
                       borderWidth: 1.5,
-                      borderColor: colors.ink,
+                      borderColor: active || passed ? theme.outline : theme.outlineVariant,
                     }}
                   />
                 );
               })}
-              <Text style={{ color: colors.peachSoft, fontSize: 12, fontWeight: '800', marginLeft: 6 }}>
+              <Text style={{ color: theme.onSurfaceVariant, fontSize: 12, fontWeight: '800', marginLeft: 6 }}>
                 {isTh ? 'แตะปุ่มกลมสีพีชเพื่อไปต่อ' : 'Tap the peach circle to continue'}
               </Text>
             </View>
@@ -1938,13 +2045,20 @@ export const OnboardingQuestionnaireScreen: React.FC<{
               reduceMotion={reduceMotion}
               style={[
                 styles.nextCirclePeachBtn,
-                draft.ageBand === 'under_13' && currentStep === 'Q2' && { backgroundColor: '#F59E0B' },
+                draft.ageBand === 'under_13' && currentStep === 'Q2' && { backgroundColor: theme.warning },
               ]}
               onPress={goNext}
               accessibilityRole="button"
               accessibilityLabel={isTh ? 'ต่อไป' : 'Next'}
             >
-              <Text style={styles.nextCirclePeachBtnText}>→</Text>
+              <Text
+                style={[
+                  styles.nextCirclePeachBtnText,
+                  draft.ageBand === 'under_13' && currentStep === 'Q2' && { color: theme.onWarning },
+                ]}
+              >
+                →
+              </Text>
             </AnimatedPressable>
           </View>
         </View>
@@ -1953,7 +2067,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (theme: AppTheme) => StyleSheet.create({
   safeArea: {
     flex: 1,
   },
@@ -1973,27 +2087,27 @@ const styles = StyleSheet.create({
     width: 146,
     height: 146,
     borderRadius: 73,
-    backgroundColor: colors.cream,
+    backgroundColor: theme.surface,
     borderWidth: stroke,
-    borderColor: colors.peach,
+    borderColor: theme.outline,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 20,
-    shadowColor: '#000000',
+    shadowColor: theme.shadow,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.4,
     shadowRadius: 0,
     elevation: 4,
   },
   welcomeSystemBadge: {
-    color: colors.peach,
+    color: theme.secondary,
     fontWeight: '900',
     fontSize: 12,
     letterSpacing: 2,
     marginBottom: 14,
   },
   welcomeQuoteMain: {
-    color: colors.cream,
+    color: theme.onBackground,
     fontSize: 22,
     fontWeight: '900',
     textAlign: 'center',
@@ -2001,7 +2115,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   welcomeSubDesc: {
-    color: colors.peachSoft,
+    color: theme.onSurfaceVariant,
     fontSize: 14,
     textAlign: 'center',
     lineHeight: 21,
@@ -2011,8 +2125,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#211E3A',
-    borderColor: colors.peach,
+    backgroundColor: theme.surface,
+    borderColor: theme.outline,
     borderWidth: 2,
     borderRadius: radius.input,
     padding: 12,
@@ -2020,24 +2134,24 @@ const styles = StyleSheet.create({
   },
   disclaimerText: {
     flex: 1,
-    color: colors.cream,
+    color: theme.onSurface,
     fontSize: 11.5,
     lineHeight: 17,
   },
   welcomePrimaryBtn: {
-    backgroundColor: colors.peach,
+    backgroundColor: theme.primary,
     paddingVertical: 15,
     paddingHorizontal: 36,
     borderRadius: radius.chip,
     borderWidth: stroke,
-    borderColor: colors.ink,
+    borderColor: theme.outline,
     alignItems: 'center',
     justifyContent: 'center',
     width: '100%',
     maxWidth: 360,
   },
   welcomePrimaryBtnText: {
-    color: colors.ink,
+    color: theme.onPrimary,
     fontWeight: '900',
     fontSize: 16,
     letterSpacing: 0.5,
@@ -2047,7 +2161,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   welcomeSkipAllText: {
-    color: '#64748B',
+    color: theme.textMuted,
     fontSize: 12.5,
     fontWeight: '700',
   },
@@ -2056,7 +2170,7 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     paddingBottom: 8,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.08)',
+    borderBottomColor: theme.outlineVariant,
   },
   headerRow: {
     flexDirection: 'row',
@@ -2080,7 +2194,7 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   phaseLabel: {
-    color: '#94A3B8',
+    color: theme.onSurfaceVariant,
     fontSize: 11,
     fontWeight: '700',
   },
@@ -2094,8 +2208,8 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: '#243156',
-    backgroundColor: '#131B36',
+    borderColor: theme.outline,
+    backgroundColor: theme.primaryContainer,
   },
   skipBtn: {
     paddingVertical: 6,
@@ -2109,26 +2223,26 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   qTitle: {
-    color: '#F8FAFC',
+    color: theme.onBackground,
     fontSize: 20,
     fontWeight: '900',
     lineHeight: 28,
     marginBottom: 2,
   },
   qHint: {
-    color: '#94A3B8',
+    color: theme.onSurfaceVariant,
     fontSize: 13,
     lineHeight: 19,
     marginBottom: 8,
   },
   textInputBox: {
-    backgroundColor: '#131B36',
-    borderColor: '#5B8CFF',
+    backgroundColor: theme.surface,
+    borderColor: theme.outlineFocus,
     borderWidth: 1.5,
     borderRadius: 14,
     paddingHorizontal: 16,
     paddingVertical: 14,
-    color: '#FFFFFF',
+    color: theme.onSurface,
     fontSize: 16,
     fontWeight: '700',
   },
@@ -2142,21 +2256,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: 999,
-    backgroundColor: '#131B36',
+    backgroundColor: theme.surface,
     borderWidth: 1,
-    borderColor: '#243156',
+    borderColor: theme.outlineVariant,
   },
   presetChipActive: {
-    borderColor: '#3DDC97',
-    backgroundColor: 'rgba(61, 220, 151, 0.16)',
+    borderColor: theme.outline,
+    backgroundColor: theme.primaryContainer,
   },
   activityChip: {
     paddingHorizontal: 14,
     paddingVertical: 11,
     borderRadius: 12,
-    backgroundColor: '#131B36',
+    backgroundColor: theme.surface,
     borderWidth: 1,
-    borderColor: '#243156',
+    borderColor: theme.outlineVariant,
   },
   presetList: {
     gap: 8,
@@ -2165,9 +2279,9 @@ const styles = StyleSheet.create({
   vowSampleBtn: {
     padding: 13,
     borderRadius: 12,
-    backgroundColor: '#131B36',
+    backgroundColor: theme.surface,
     borderWidth: 1,
-    borderColor: '#243156',
+    borderColor: theme.outlineVariant,
   },
   optionCard: {
     flexDirection: 'row',
@@ -2190,7 +2304,7 @@ const styles = StyleSheet.create({
     lineHeight: 21,
   },
   optionSubtitle: {
-    color: '#94A3B8',
+    color: theme.onSurfaceVariant,
     fontSize: 12.5,
     marginTop: 3,
     lineHeight: 18,
@@ -2209,14 +2323,14 @@ const styles = StyleSheet.create({
     gap: 10,
     padding: 12,
     borderRadius: 12,
-    backgroundColor: 'rgba(61, 220, 151, 0.12)',
+    backgroundColor: theme.surfaceVariant,
     borderWidth: 1,
-    borderColor: '#3DDC97',
+    borderColor: theme.secondary,
     marginTop: 6,
   },
   safetyNoticeText: {
     flex: 1,
-    color: '#E2E8F0',
+    color: theme.onSurface,
     fontSize: 12,
     lineHeight: 18,
   },
@@ -2226,14 +2340,14 @@ const styles = StyleSheet.create({
     gap: 8,
     padding: 11,
     borderRadius: 12,
-    backgroundColor: 'rgba(61, 220, 151, 0.12)',
+    backgroundColor: theme.surfaceVariant,
     borderWidth: 1,
-    borderColor: 'rgba(61, 220, 151, 0.4)',
+    borderColor: theme.outlineVariant,
     marginBottom: 6,
   },
   privacyBannerText: {
     flex: 1,
-    color: '#CBD5E1',
+    color: theme.onSurface,
     fontSize: 12,
     lineHeight: 17,
   },
@@ -2265,22 +2379,22 @@ const styles = StyleSheet.create({
     marginBottom: 28,
   },
   interstitialQuote1: {
-    color: '#F8FAFC',
+    color: theme.onBackground,
     fontSize: 20,
     fontWeight: '900',
     textAlign: 'center',
     lineHeight: 30,
   },
   interstitialQuote2: {
-    color: '#3DDC97',
+    color: theme.secondary,
     fontSize: 16,
     fontWeight: '800',
     textAlign: 'center',
     lineHeight: 25,
   },
   pledgeVowCard: {
-    backgroundColor: '#131B36',
-    borderColor: '#5B8CFF',
+    backgroundColor: theme.surface,
+    borderColor: theme.outline,
     borderWidth: 1.5,
     borderRadius: 16,
     padding: 18,
@@ -2288,14 +2402,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   pledgeVowText: {
-    color: '#FFFFFF',
+    color: theme.onSurface,
     fontSize: 16,
     fontWeight: '800',
     textAlign: 'center',
     lineHeight: 25,
   },
   pledgeGoalSub: {
-    color: '#3DDC97',
+    color: theme.secondary,
     fontSize: 13,
     fontWeight: '700',
     marginTop: 10,
@@ -2303,8 +2417,8 @@ const styles = StyleSheet.create({
   holdPledgeBtn: {
     position: 'relative',
     overflow: 'hidden',
-    backgroundColor: '#1A254B',
-    borderColor: '#5B8CFF',
+    backgroundColor: theme.primary,
+    borderColor: theme.outline,
     borderWidth: 2,
     borderRadius: 16,
     paddingVertical: 18,
@@ -2318,10 +2432,10 @@ const styles = StyleSheet.create({
     left: 0,
     top: 0,
     bottom: 0,
-    backgroundColor: 'rgba(61, 220, 151, 0.35)',
+    backgroundColor: theme.primaryGlow,
   },
   holdPledgeBtnText: {
-    color: '#FFFFFF',
+    color: theme.onPrimary,
     fontWeight: '900',
     fontSize: 14,
     textAlign: 'center',
@@ -2332,7 +2446,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   singleTapAccessText: {
-    color: '#5B8CFF',
+    color: theme.link,
     fontSize: 12.5,
     fontWeight: '700',
     textDecorationLine: 'underline',
@@ -2343,7 +2457,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   notReadyBtnText: {
-    color: '#94A3B8',
+    color: theme.textMuted,
     fontSize: 13,
     fontWeight: '600',
   },
@@ -2351,8 +2465,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 14,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.12)',
-    backgroundColor: '#110F22',
+    borderTopColor: theme.outlineVariant,
+    backgroundColor: theme.surface,
   },
   bottomBarRow: {
     flexDirection: 'row',
@@ -2370,33 +2484,33 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: colors.peach,
+    backgroundColor: theme.primary,
     borderWidth: stroke,
-    borderColor: colors.cream,
+    borderColor: theme.outline,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000000',
+    shadowColor: theme.shadow,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.5,
     shadowRadius: 0,
     elevation: 4,
   },
   nextCirclePeachBtnText: {
-    color: colors.ink,
+    color: theme.onPrimary,
     fontWeight: '900',
     fontSize: 24,
   },
   nextPrimaryBtn: {
-    backgroundColor: colors.peach,
+    backgroundColor: theme.primary,
     paddingVertical: 15,
     borderRadius: radius.chip,
     borderWidth: stroke,
-    borderColor: colors.ink,
+    borderColor: theme.outline,
     alignItems: 'center',
     justifyContent: 'center',
   },
   nextPrimaryBtnText: {
-    color: colors.ink,
+    color: theme.onPrimary,
     fontWeight: '900',
     fontSize: 16,
   },
@@ -2405,8 +2519,8 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
   statusWindowCard: {
-    backgroundColor: '#131B36',
-    borderColor: '#5B8CFF',
+    backgroundColor: theme.surface,
+    borderColor: theme.outline,
     borderWidth: 2,
     borderRadius: 20,
     padding: 20,
@@ -2416,7 +2530,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   statusTitleBanner: {
-    color: '#5B8CFF',
+    color: theme.secondary,
     fontSize: 18,
     fontWeight: '900',
     letterSpacing: 2,
@@ -2424,35 +2538,35 @@ const styles = StyleSheet.create({
   },
   xpBonusBadge: {
     marginTop: 6,
-    backgroundColor: 'rgba(61, 220, 151, 0.18)',
-    borderColor: '#3DDC97',
+    backgroundColor: theme.primaryContainer,
+    borderColor: theme.outline,
     borderWidth: 1,
     paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 999,
   },
   xpBonusBadgeText: {
-    color: '#3DDC97',
+    color: theme.onPrimaryContainer,
     fontWeight: '800',
     fontSize: 12,
   },
   statusIdentityBox: {
-    backgroundColor: '#0C1226',
+    backgroundColor: theme.surfaceVariant,
     borderRadius: 14,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#243156',
+    borderColor: theme.outlineVariant,
     marginBottom: 14,
     gap: 4,
   },
   statusPlayerName: {
-    color: '#FFFFFF',
+    color: theme.onSurface,
     fontSize: 20,
     fontWeight: '900',
     marginBottom: 4,
   },
   statusMetaLine: {
-    color: '#CBD5E1',
+    color: theme.onSurfaceVariant,
     fontSize: 13,
     fontWeight: '600',
   },
@@ -2475,7 +2589,7 @@ const styles = StyleSheet.create({
   },
   statDescText: {
     flex: 1,
-    color: '#94A3B8',
+    color: theme.onSurfaceVariant,
     fontSize: 12,
   },
   statValText: {
@@ -2483,51 +2597,51 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   vowBox: {
-    backgroundColor: 'rgba(91, 140, 255, 0.10)',
-    borderColor: '#5B8CFF',
+    backgroundColor: theme.primaryContainer,
+    borderColor: theme.outline,
     borderWidth: 1,
     borderRadius: 14,
     padding: 14,
     marginBottom: 16,
   },
   vowLabel: {
-    color: '#94A3B8',
+    color: theme.onPrimaryContainer,
     fontSize: 11.5,
     fontWeight: '700',
   },
   vowQuote: {
-    color: '#FFFFFF',
+    color: theme.onPrimaryContainer,
     fontSize: 15,
     fontWeight: '900',
     marginTop: 4,
   },
   narratorQuote: {
-    color: '#3DDC97',
+    color: theme.onPrimaryContainer,
     fontSize: 12,
     fontWeight: '600',
     marginTop: 6,
   },
   questPreviewHeader: {
-    color: '#F8FAFC',
+    color: theme.onSurface,
     fontSize: 14,
     fontWeight: '800',
     marginBottom: 8,
   },
   questPreviewItem: {
-    backgroundColor: '#0C1226',
+    backgroundColor: theme.surfaceVariant,
     borderRadius: 10,
     padding: 11,
     borderWidth: 1,
-    borderColor: '#243156',
+    borderColor: theme.outlineVariant,
     marginBottom: 6,
   },
   questPreviewTitle: {
-    color: '#E2E8F0',
+    color: theme.onSurface,
     fontSize: 13,
     fontWeight: '700',
   },
   questPreviewMeta: {
-    color: '#5B8CFF',
+    color: theme.secondary,
     fontSize: 11,
     fontWeight: '700',
     marginTop: 2,

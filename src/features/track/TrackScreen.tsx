@@ -9,7 +9,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { AppTheme, colors, radius, stroke } from '../../app/theme';
+import { AppTheme, radius, stroke } from '../../app/theme';
 import { SegmentedTabs } from '../components/InkComponents';
 import { DeleteActivityPreview, useAwakened } from '../../data/repository';
 import { t } from '../../l10n/translations';
@@ -209,15 +209,15 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       reduceMotion={reduceMotion}
                       style={[
                         styles.waterBigBtn,
-                        { backgroundColor: `${theme.water}18`, borderColor: theme.water },
+                        { backgroundColor: theme.primaryContainer, borderColor: theme.outline },
                       ]}
                       onPress={() => logWater(ml)}
                     >
-                      <AppIcon name="water" size={20} color={theme.water} />
-                      <Text style={{ color: theme.water, fontWeight: '900', fontSize: 16 }}>
+                      <AppIcon name="water" size={20} color={theme.onPrimaryContainer} />
+                      <Text style={{ color: theme.onPrimaryContainer, fontWeight: '900', fontSize: 16 }}>
                         +{ml} ml
                       </Text>
-                      <Text style={{ color: theme.textMuted, fontSize: 11 }}>+2 XP</Text>
+                      <Text style={{ color: theme.onPrimaryContainer, fontSize: 11, fontWeight: '700' }}>+2 XP</Text>
                     </AnimatedPressable>
                   ))}
                 </View>
@@ -229,7 +229,9 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     onChangeText={setCustomWaterMl}
                     keyboardType="numeric"
                     placeholder="ml"
-                    placeholderTextColor={theme.textMuted}
+                    placeholderTextColor={theme.placeholder}
+                    selectionColor={theme.outlineFocus}
+                    cursorColor={theme.outlineFocus}
                     style={[
                       styles.input,
                       {
@@ -242,10 +244,10 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   />
                   <AnimatedPressable
                     reduceMotion={reduceMotion}
-                    style={[styles.primaryBtn, { backgroundColor: theme.water }]}
+                    style={[styles.primaryBtn, { backgroundColor: theme.primary, borderColor: theme.outline }]}
                     onPress={() => logWater(Number(customWaterMl) || 200)}
                   >
-                    <Text style={styles.primaryBtnText}>
+                    <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>
                       {isTh ? '+ บันทึกปริมาณกำหนดเอง' : '+ Log Custom ml'}
                     </Text>
                   </AnimatedPressable>
@@ -306,6 +308,10 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     value={goalInput}
                     onChangeText={setGoalInput}
                     keyboardType="numeric"
+                    placeholder="2000"
+                    placeholderTextColor={theme.placeholder}
+                    selectionColor={theme.outlineFocus}
+                    cursorColor={theme.outlineFocus}
                     style={[
                       styles.input,
                       {
@@ -318,14 +324,14 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   />
                   <AnimatedPressable
                     reduceMotion={reduceMotion}
-                    style={[styles.secondaryBtn, { borderColor: theme.primary }]}
+                    style={[styles.secondaryBtn, { borderColor: theme.outline }]}
                     onPress={() =>
                       updateProfile({
                         waterGoalMl: Math.max(500, Number(goalInput) || 2000),
                       })
                     }
                   >
-                    <Text style={{ color: theme.primary, fontWeight: '800', fontSize: 12 }}>
+                    <Text style={{ color: theme.secondary, fontWeight: '800', fontSize: 12 }}>
                       {isTh ? 'บันทึกเป้า' : 'Save Goal'}
                     </Text>
                   </AnimatedPressable>
@@ -356,7 +362,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 <View
                   style={{
                     backgroundColor: theme.bgSecondary,
-                    borderColor: `${theme.meal}44`,
+                    borderColor: theme.outlineVariant,
                     borderWidth: 1,
                     borderRadius: 12,
                     padding: 12,
@@ -379,48 +385,48 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     <View
                       style={{
                         flex: 1,
-                        backgroundColor: `${theme.primary}15`,
+                        backgroundColor: theme.primaryContainer,
                         padding: 6,
                         borderRadius: 8,
                         alignItems: 'center',
                       }}
                     >
-                      <Text style={{ color: theme.textMuted, fontSize: 10 }}>
+                      <Text style={{ color: theme.onPrimaryContainer, fontSize: 10, fontWeight: '700' }}>
                         {isTh ? 'โปรตีน' : 'Protein'}
                       </Text>
-                      <Text style={{ color: theme.primary, fontSize: 12, fontWeight: '800', marginTop: 2 }}>
+                      <Text style={{ color: theme.onPrimaryContainer, fontSize: 12, fontWeight: '900', marginTop: 2 }}>
                         {dailyNutrition.proteinG}g
                       </Text>
                     </View>
                     <View
                       style={{
                         flex: 1,
-                        backgroundColor: `${theme.warning}15`,
+                        backgroundColor: theme.warningContainer,
                         padding: 6,
                         borderRadius: 8,
                         alignItems: 'center',
                       }}
                     >
-                      <Text style={{ color: theme.textMuted, fontSize: 10 }}>
+                      <Text style={{ color: theme.onWarningContainer, fontSize: 10, fontWeight: '700' }}>
                         {isTh ? 'คาร์โบไฮเดรต' : 'Carbs'}
                       </Text>
-                      <Text style={{ color: theme.warning, fontSize: 12, fontWeight: '800', marginTop: 2 }}>
+                      <Text style={{ color: theme.onWarningContainer, fontSize: 12, fontWeight: '900', marginTop: 2 }}>
                         {dailyNutrition.carbsG}g
                       </Text>
                     </View>
                     <View
                       style={{
                         flex: 1,
-                        backgroundColor: `${theme.danger}15`,
+                        backgroundColor: theme.errorContainer,
                         padding: 6,
                         borderRadius: 8,
                         alignItems: 'center',
                       }}
                     >
-                      <Text style={{ color: theme.textMuted, fontSize: 10 }}>
+                      <Text style={{ color: theme.onErrorContainer, fontSize: 10, fontWeight: '700' }}>
                         {isTh ? 'ไขมัน' : 'Fat'}
                       </Text>
-                      <Text style={{ color: theme.danger, fontSize: 12, fontWeight: '800', marginTop: 2 }}>
+                      <Text style={{ color: theme.onErrorContainer, fontSize: 12, fontWeight: '900', marginTop: 2 }}>
                         {dailyNutrition.fatG}g
                       </Text>
                     </View>
@@ -433,7 +439,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       marginTop: 8,
                       paddingTop: 6,
                       borderTopWidth: 1,
-                      borderTopColor: `${theme.border}44`,
+                      borderTopColor: theme.outlineVariant,
                     }}
                   >
                     <Text style={{ color: theme.textMuted, fontSize: 11 }}>
@@ -458,15 +464,15 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         style={[
                           styles.chip,
                           {
-                            backgroundColor: active ? `${theme.meal}25` : theme.bgSecondary,
-                            borderColor: active ? theme.meal : theme.border,
+                            backgroundColor: active ? theme.stateSelected : theme.bgSecondary,
+                            borderColor: active ? theme.outline : theme.border,
                           },
                         ]}
                         onPress={() => setMealSlot(slot)}
                       >
                         <Text
                           style={{
-                            color: active ? theme.meal : theme.textSecondary,
+                            color: active ? theme.onStateSelected : theme.textSecondary,
                             fontWeight: '800',
                             fontSize: 12,
                           }}
@@ -500,8 +506,8 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         style={[
                           styles.chip,
                           {
-                            backgroundColor: active ? `${theme.primary}25` : theme.bgSecondary,
-                            borderColor: active ? theme.primary : theme.border,
+                            backgroundColor: active ? theme.stateSelected : theme.bgSecondary,
+                            borderColor: active ? theme.outline : theme.border,
                           },
                         ]}
                         onPress={() => setFoodMode(m.id)}
@@ -510,11 +516,11 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                           <AppIcon
                             name={m.icon}
                             size={13}
-                            color={active ? theme.primary : theme.textSecondary}
+                            color={active ? theme.onStateSelected : theme.textSecondary}
                           />
                           <Text
                             style={{
-                              color: active ? theme.primary : theme.textSecondary,
+                              color: active ? theme.onStateSelected : theme.textSecondary,
                               fontWeight: '800',
                               fontSize: 12,
                             }}
@@ -543,7 +549,9 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         ? 'ค้นหาอาหารไทย เช่น กะเพรา, ข้าวมันไก่, ส้มตำ, โจ๊ก...'
                         : 'Search Thai dishes e.g. Pad Thai, Kra Pao, Congee...'
                     }
-                    placeholderTextColor={theme.textMuted}
+                    placeholderTextColor={theme.placeholder}
+                    selectionColor={theme.outlineFocus}
+                    cursorColor={theme.outlineFocus}
                     style={[
                       styles.input,
                       {
@@ -570,7 +578,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                           style={[
                             styles.chip,
                             {
-                              backgroundColor: active ? `${theme.success}22` : theme.bgSecondary,
+                              backgroundColor: active ? theme.successContainer : theme.bgSecondary,
                               borderColor: active ? theme.success : theme.border,
                             },
                           ]}
@@ -578,7 +586,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         >
                           <Text
                             style={{
-                              color: active ? theme.success : theme.textSecondary,
+                              color: active ? theme.onSuccessContainer : theme.textSecondary,
                               fontSize: 12,
                               fontWeight: '700',
                             }}
@@ -611,10 +619,10 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                             <View
                               style={[
                                 styles.estimateBadge,
-                                { backgroundColor: `${theme.warning}22`, borderColor: theme.warning },
+                                { backgroundColor: theme.warningContainer, borderColor: theme.warning },
                               ]}
                             >
-                              <Text style={{ color: theme.warning, fontSize: 10, fontWeight: '800' }}>
+                              <Text style={{ color: theme.onWarningContainer, fontSize: 10, fontWeight: '800' }}>
                                 {strings.track.estimateBadge}
                               </Text>
                             </View>
@@ -626,7 +634,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
 
                         <AnimatedPressable
                           reduceMotion={reduceMotion}
-                          style={[styles.primaryBtn, { backgroundColor: theme.meal }]}
+                          style={[styles.primaryBtn, { backgroundColor: theme.primary, borderColor: theme.outline }]}
                           onPress={() =>
                             logMeal(isTh ? dish.name_th : dish.name_en, {
                               mealSlot,
@@ -641,7 +649,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                             })
                           }
                         >
-                          <Text style={styles.primaryBtnText}>+8 XP</Text>
+                          <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>+8 XP</Text>
                         </AnimatedPressable>
                       </View>
                     );
@@ -657,7 +665,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}
                 >
                   <View style={styles.inlineIconRow}>
-                    <AppIcon name="scan" size={18} color={theme.primary} />
+                    <AppIcon name="scan" size={18} color={theme.secondary} />
                     <Text style={[styles.cardTitle, { color: theme.text }]}>
                       {strings.track.aiFoodScanner} (On-Device)
                     </Text>
@@ -669,12 +677,12 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   <View style={[styles.inlineInputRow, { marginTop: 12 }]}>
                     <AnimatedPressable
                       reduceMotion={reduceMotion}
-                      style={[styles.primaryBtn, { backgroundColor: theme.primary, flex: 1, alignItems: 'center' }]}
+                      style={[styles.primaryBtn, { backgroundColor: theme.primary, borderColor: theme.outline, flex: 1, alignItems: 'center' }]}
                       onPress={handlePickCameraOrGallery}
                     >
                       <View style={styles.inlineIconRow}>
-                        <AppIcon name="scan" size={16} color="#0E1220" />
-                        <Text style={styles.primaryBtnText}>
+                        <AppIcon name="scan" size={16} color={theme.onPrimary} />
+                        <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>
                           {isTh ? 'เลือกรูป / ถ่ายรูปอาหาร' : 'Pick Photo / Camera'}
                         </Text>
                       </View>
@@ -699,7 +707,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                           onPress={() => handleRunSimulatedScan(sample)}
                         >
                           <View style={styles.inlineIconRow}>
-                            <AppIcon name="search" size={12} color={theme.primary} />
+                            <AppIcon name="search" size={12} color={theme.secondary} />
                             <Text style={{ color: theme.text, fontSize: 12 }}>{sample}</Text>
                           </View>
                         </AnimatedPressable>
@@ -711,20 +719,20 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     <View
                       style={[
                         styles.scanResultBox,
-                        { backgroundColor: theme.bgSecondary, borderColor: theme.primary },
+                        { backgroundColor: theme.bgSecondary, borderColor: theme.outline },
                       ]}
                     >
                       <View style={styles.cardHeaderRow}>
-                        <Text style={{ color: theme.primary, fontWeight: '800', fontSize: 13 }}>
+                        <Text style={{ color: theme.secondary, fontWeight: '800', fontSize: 13 }}>
                           Top-3 Candidates
                         </Text>
                         <View
                           style={[
                             styles.estimateBadge,
-                            { backgroundColor: `${theme.warning}25`, borderColor: theme.warning },
+                            { backgroundColor: theme.warningContainer, borderColor: theme.warning },
                           ]}
                         >
-                          <Text style={{ color: theme.warning, fontSize: 10, fontWeight: '800' }}>
+                          <Text style={{ color: theme.onWarningContainer, fontSize: 10, fontWeight: '800' }}>
                             {strings.track.scanEstimateBadge} · EXIF Stripped
                           </Text>
                         </View>
@@ -739,8 +747,8 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                             style={[
                               styles.foodItemRow,
                               {
-                                backgroundColor: selected ? `${theme.primary}20` : theme.card,
-                                borderColor: selected ? theme.primary : theme.border,
+                                backgroundColor: selected ? theme.stateSelected : theme.card,
+                                borderColor: selected ? theme.outline : theme.border,
                               },
                             ]}
                             onPress={() => {
@@ -749,10 +757,10 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                             }}
                           >
                             <View style={{ flex: 1 }}>
-                              <Text style={{ color: theme.text, fontWeight: '800', fontSize: 13 }}>
+                              <Text style={{ color: selected ? theme.onStateSelected : theme.text, fontWeight: '800', fontSize: 13 }}>
                                 #{idx + 1} {isTh ? cand.food.name_th : cand.food.name_en}
                               </Text>
-                              <Text style={{ color: theme.meal, fontSize: 12, fontWeight: '700' }}>
+                              <Text style={{ color: selected ? theme.onStateSelected : theme.meal, fontSize: 12, fontWeight: '700' }}>
                                 {isTh ? 'ประมาณ' : 'Est.'} {cand.food.calories_min}–
                                 {cand.food.calories_max} kcal
                               </Text>
@@ -783,6 +791,10 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                           value={editableScanKcal}
                           onChangeText={setEditableScanKcal}
                           keyboardType="numeric"
+                          placeholder="400"
+                          placeholderTextColor={theme.placeholder}
+                          selectionColor={theme.outlineFocus}
+                          cursorColor={theme.outlineFocus}
                           style={[
                             styles.input,
                             {
@@ -795,7 +807,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         />
                         <AnimatedPressable
                           reduceMotion={reduceMotion}
-                          style={[styles.primaryBtn, { backgroundColor: theme.success, flex: 1, alignItems: 'center' }]}
+                          style={[styles.primaryBtn, { backgroundColor: theme.success, borderColor: theme.outline, flex: 1, alignItems: 'center' }]}
                           onPress={() => {
                             const chosen =
                               scanResult.candidates[selectedCandidateIdx] ?? scanResult.candidates[0];
@@ -821,7 +833,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                             });
                           }}
                         >
-                          <Text style={styles.primaryBtnText}>
+                          <Text style={[styles.primaryBtnText, { color: theme.onSuccess }]}>
                             {isTh ? 'ยืนยัน (+8 XP)' : 'Confirm (+8 XP)'}
                           </Text>
                         </AnimatedPressable>
@@ -842,7 +854,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     <AppIcon
                       name={foodMode === 'create_template' ? 'plus' : 'edit'}
                       size={16}
-                      color={theme.primary}
+                      color={theme.secondary}
                     />
                     <Text style={[styles.cardTitle, { color: theme.text }]}>
                       {foodMode === 'create_template'
@@ -859,7 +871,9 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     value={manualFoodName}
                     onChangeText={setManualFoodName}
                     placeholder={isTh ? 'ชื่อเมนูอาหาร...' : 'Food name...'}
-                    placeholderTextColor={theme.textMuted}
+                    placeholderTextColor={theme.placeholder}
+                    selectionColor={theme.outlineFocus}
+                    cursorColor={theme.outlineFocus}
                     style={[
                       styles.input,
                       {
@@ -878,6 +892,10 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         value={manualKcal}
                         onChangeText={setManualKcal}
                         keyboardType="numeric"
+                        placeholder="400"
+                        placeholderTextColor={theme.placeholder}
+                        selectionColor={theme.outlineFocus}
+                        cursorColor={theme.outlineFocus}
                         style={[
                           styles.input,
                           { backgroundColor: theme.bgSecondary, color: theme.text, borderColor: theme.border },
@@ -890,6 +908,10 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         value={manualProtein}
                         onChangeText={setManualProtein}
                         keyboardType="numeric"
+                        placeholder="0"
+                        placeholderTextColor={theme.placeholder}
+                        selectionColor={theme.outlineFocus}
+                        cursorColor={theme.outlineFocus}
                         style={[
                           styles.input,
                           { backgroundColor: theme.bgSecondary, color: theme.text, borderColor: theme.border },
@@ -902,6 +924,10 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         value={manualCarbs}
                         onChangeText={setManualCarbs}
                         keyboardType="numeric"
+                        placeholder="0"
+                        placeholderTextColor={theme.placeholder}
+                        selectionColor={theme.outlineFocus}
+                        cursorColor={theme.outlineFocus}
                         style={[
                           styles.input,
                           { backgroundColor: theme.bgSecondary, color: theme.text, borderColor: theme.border },
@@ -914,6 +940,10 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         value={manualFat}
                         onChangeText={setManualFat}
                         keyboardType="numeric"
+                        placeholder="0"
+                        placeholderTextColor={theme.placeholder}
+                        selectionColor={theme.outlineFocus}
+                        cursorColor={theme.outlineFocus}
                         style={[
                           styles.input,
                           { backgroundColor: theme.bgSecondary, color: theme.text, borderColor: theme.border },
@@ -926,7 +956,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     reduceMotion={reduceMotion}
                     style={[
                       styles.primaryBtn,
-                      { backgroundColor: theme.meal, marginTop: 12, alignItems: 'center' },
+                      { backgroundColor: theme.primary, borderColor: theme.outline, marginTop: 12, alignItems: 'center' },
                     ]}
                     onPress={() => {
                       const name = manualFoodName.trim() || (isTh ? 'มื้ออาหารทั่วไป' : 'Custom Meal');
@@ -960,7 +990,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       }
                     }}
                   >
-                    <Text style={styles.primaryBtnText}>
+                    <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>
                       {foodMode === 'create_template'
                         ? isTh
                           ? 'บันทึกเป็นเทมเพลตอาหารของฉัน'
@@ -983,7 +1013,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}
             >
               <View style={styles.inlineIconRow}>
-                <AppIcon name="bolt" size={18} color={theme.primary} />
+                <AppIcon name="bolt" size={18} color={theme.secondary} />
                 <Text style={[styles.cardTitle, { color: theme.text }]}>
                   {isTh ? 'บันทึกกิจกรรมกำหนดเอง (สูงสุด 3 ครั้ง/วัน)' : 'Log Custom Activity (Max 3/day)'}
                 </Text>
@@ -1019,7 +1049,9 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 value={customTitle}
                 onChangeText={setCustomTitle}
                 placeholder={isTh ? 'ชื่อกิจกรรม...' : 'Activity name...'}
-                placeholderTextColor={theme.textMuted}
+                placeholderTextColor={theme.placeholder}
+                selectionColor={theme.outlineFocus}
+                cursorColor={theme.outlineFocus}
                 style={[
                   styles.input,
                   {
@@ -1047,15 +1079,15 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       style={[
                         styles.chip,
                         {
-                          backgroundColor: active ? `${theme.primary}25` : theme.bgSecondary,
-                          borderColor: active ? theme.primary : theme.border,
+                          backgroundColor: active ? theme.stateSelected : theme.bgSecondary,
+                          borderColor: active ? theme.outline : theme.border,
                         },
                       ]}
                       onPress={() => setCustomIntensity(lv.id)}
                     >
                       <Text
                         style={{
-                          color: active ? theme.primary : theme.textSecondary,
+                          color: active ? theme.onStateSelected : theme.textSecondary,
                           fontWeight: '800',
                           fontSize: 12,
                         }}
@@ -1071,7 +1103,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 style={[
                   styles.chip,
                   {
-                    backgroundColor: isBackdatedDemo ? `${theme.warning}22` : theme.bgSecondary,
+                    backgroundColor: isBackdatedDemo ? theme.warningContainer : theme.bgSecondary,
                     borderColor: isBackdatedDemo ? theme.warning : theme.border,
                     marginBottom: 12,
                     alignSelf: 'flex-start',
@@ -1079,7 +1111,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 ]}
                 onPress={() => setIsBackdatedDemo(!isBackdatedDemo)}
               >
-                <Text style={{ color: isBackdatedDemo ? theme.warning : theme.textSecondary, fontSize: 12 }}>
+                <Text style={{ color: isBackdatedDemo ? theme.onWarningContainer : theme.textSecondary, fontSize: 12 }}>
                   {isBackdatedDemo ? '✓ ' : ''}
                   {isTh
                     ? 'บันทึกย้อนหลัง > 24 ชม. (ได้ XP 50% และไม่นับ Streak ตามกติกา 7.6)'
@@ -1089,7 +1121,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
 
               <AnimatedPressable
                 reduceMotion={reduceMotion}
-                style={[styles.primaryBtn, { backgroundColor: theme.primary, alignItems: 'center' }]}
+                style={[styles.primaryBtn, { backgroundColor: theme.primary, borderColor: theme.outline, alignItems: 'center' }]}
                 onPress={() => {
                   const occ = isBackdatedDemo ? Date.now() - 30 * 3600 * 1000 : Date.now();
                   logCustomActivity(
@@ -1103,7 +1135,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   setCustomTitle('');
                 }}
               >
-                <Text style={styles.primaryBtnText}>
+                <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>
                   {isTh ? 'บันทึกกิจกรรม' : 'Log Custom Activity'}
                 </Text>
               </AnimatedPressable>
@@ -1126,7 +1158,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 }}
               >
                 <View style={styles.inlineIconRow}>
-                  <AppIcon name="clock" size={18} color={theme.primary} />
+                  <AppIcon name="clock" size={18} color={theme.secondary} />
                   <Text style={[styles.cardTitle, { color: theme.text }]}>
                     {showLedgerView
                       ? isTh
@@ -1146,15 +1178,15 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     paddingVertical: 5,
                     borderRadius: 999,
                     backgroundColor: showLedgerView
-                      ? `${theme.primary}25`
+                      ? theme.primaryContainer
                       : theme.bgSecondary,
                     borderWidth: 1,
-                    borderColor: showLedgerView ? theme.primary : theme.border,
+                    borderColor: showLedgerView ? theme.outline : theme.border,
                   }}
                 >
                   <Text
                     style={{
-                      color: showLedgerView ? theme.primary : theme.textSecondary,
+                      color: showLedgerView ? theme.onPrimaryContainer : theme.textSecondary,
                       fontSize: 11,
                       fontWeight: '800',
                     }}
@@ -1174,10 +1206,10 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 <View
                   style={[
                     styles.banner,
-                    { backgroundColor: `${theme.primary}20`, borderColor: theme.primary },
+                    { backgroundColor: theme.primaryContainer, borderColor: theme.outline },
                   ]}
                 >
-                  <Text style={{ color: theme.text, fontSize: 12, fontWeight: '700' }}>
+                  <Text style={{ color: theme.onPrimaryContainer, fontSize: 12, fontWeight: '700' }}>
                     {deleteBanner}
                   </Text>
                 </View>
@@ -1199,7 +1231,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                             styles.timelineItem,
                             {
                               backgroundColor: theme.bgSecondary,
-                              borderColor: isPenalty ? `${theme.danger}66` : theme.border,
+                              borderColor: isPenalty ? theme.error : theme.border,
                             },
                           ]}
                         >
@@ -1244,18 +1276,18 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                               styles.chip,
                               {
                                 backgroundColor: active
-                                  ? `${theme.primary}25`
+                                  ? theme.stateSelected
                                   : theme.bgSecondary,
-                                borderColor: active ? theme.primary : theme.border,
+                                borderColor: active ? theme.outline : theme.border,
                               },
                             ]}
                             onPress={() => setTimelineFilter(f)}
                           >
                             <Text
                               style={{
-                                color: active ? theme.primary : theme.textSecondary,
+                                color: active ? theme.onStateSelected : theme.textSecondary,
                                 fontSize: 11,
-                                fontWeight: '700',
+                                fontWeight: '800',
                               }}
                             >
                               {f.toUpperCase()}
@@ -1344,7 +1376,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
         <View
           style={{
             flex: 1,
-            backgroundColor: 'rgba(6, 9, 18, 0.82)',
+            backgroundColor: theme.scrim,
             justifyContent: 'center',
             alignItems: 'center',
             padding: 20,
@@ -1452,7 +1484,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     alignItems: 'center',
                   }}
                 >
-                  <Text style={{ color: '#FFFFFF', fontWeight: '900', fontSize: 13 }}>
+                  <Text style={{ color: theme.onError, fontWeight: '900', fontSize: 13 }}>
                     {isTh ? 'ยืนยันลบรายการ' : 'Confirm Delete'}
                   </Text>
                 </Pressable>
@@ -1546,11 +1578,9 @@ const styles = StyleSheet.create({
     borderWidth: stroke,
     borderBottomWidth: stroke + 2,
     borderRightWidth: stroke + 2,
-    borderColor: colors.ink,
     justifyContent: 'center',
   },
   primaryBtnText: {
-    color: colors.ink,
     fontWeight: '900',
     fontSize: 13,
   },

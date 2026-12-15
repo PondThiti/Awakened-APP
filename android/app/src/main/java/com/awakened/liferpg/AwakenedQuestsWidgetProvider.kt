@@ -5,9 +5,9 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.view.View
 import android.widget.RemoteViews
+import androidx.core.content.ContextCompat
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -126,6 +126,11 @@ class AwakenedQuestsWidgetProvider : AppWidgetProvider() {
       val questsTotal = data.optInt("questsTotal", 0)
       val xpEarnedToday = if (fresh) data.optInt("xpEarnedToday", 0) else 0
 
+      val colorPrimary = ContextCompat.getColor(context, R.color.widget_primary)
+      val colorSuccess = ContextCompat.getColor(context, R.color.widget_success)
+      val colorText = ContextCompat.getColor(context, R.color.widget_on_surface)
+      val colorMuted = ContextCompat.getColor(context, R.color.widget_on_surface_muted)
+
       views.setTextViewText(R.id.widget_quests_header, if (th) "เควสประจำวัน" else "Daily Quests")
       val allDone = questsTotal > 0 && questsDone >= questsTotal
 
@@ -136,10 +141,10 @@ class AwakenedQuestsWidgetProvider : AppWidgetProvider() {
           if (th) "วันพักผ่อน" else "Rest Day"
         }
         views.setTextViewText(R.id.widget_quests_badge, badgeText)
-        views.setTextColor(R.id.widget_quests_badge, Color.parseColor(if (allDone) "#3DDC97" else "#7884A8"))
+        views.setTextColor(R.id.widget_quests_badge, if (allDone) colorSuccess else colorMuted)
       } else {
         views.setTextViewText(R.id.widget_quests_badge, "$questsDone/$questsTotal")
-        views.setTextColor(R.id.widget_quests_badge, Color.parseColor(if (allDone) "#3DDC97" else "#5B8CFF"))
+        views.setTextColor(R.id.widget_quests_badge, if (allDone) colorSuccess else colorPrimary)
       }
 
       val questList = data.optJSONArray("questList") ?: JSONArray()
@@ -150,7 +155,7 @@ class AwakenedQuestsWidgetProvider : AppWidgetProvider() {
       if (hideWhenLocked) {
         views.setViewVisibility(R.id.quest_list_container, View.GONE)
         views.setViewVisibility(R.id.quest_rest_hint, View.VISIBLE)
-        views.setTextColor(R.id.quest_rest_hint, Color.parseColor("#7884A8"))
+        views.setTextColor(R.id.quest_rest_hint, colorMuted)
         views.setTextViewText(
           R.id.quest_rest_hint,
           if (th) "🔒 ซ่อนรายละเอียดเมื่อล็อกแอป · เควสวันนี้ $questsDone/$questsTotal (แตะเพื่อเปิดแอป)"
@@ -162,7 +167,7 @@ class AwakenedQuestsWidgetProvider : AppWidgetProvider() {
       if (questList.length() == 0) {
         views.setViewVisibility(R.id.quest_list_container, View.GONE)
         views.setViewVisibility(R.id.quest_rest_hint, View.VISIBLE)
-        views.setTextColor(R.id.quest_rest_hint, Color.parseColor("#7884A8"))
+        views.setTextColor(R.id.quest_rest_hint, colorMuted)
         views.setTextViewText(
           R.id.quest_rest_hint,
           if (th) "เปิดแอปเพื่อโหลดเควสวันนี้" else "Open app to load quests"
@@ -173,7 +178,7 @@ class AwakenedQuestsWidgetProvider : AppWidgetProvider() {
       // Show hint banner if all quests are completed OR if it's a rest day
       if (allDone) {
         views.setViewVisibility(R.id.quest_rest_hint, View.VISIBLE)
-        views.setTextColor(R.id.quest_rest_hint, Color.parseColor("#3DDC97"))
+        views.setTextColor(R.id.quest_rest_hint, colorSuccess)
         val xpSuffix = if (xpEarnedToday > 0) " (+${xpEarnedToday} XP)" else ""
         views.setTextViewText(
           R.id.quest_rest_hint,
@@ -182,7 +187,7 @@ class AwakenedQuestsWidgetProvider : AppWidgetProvider() {
         )
       } else if (restDay) {
         views.setViewVisibility(R.id.quest_rest_hint, View.VISIBLE)
-        views.setTextColor(R.id.quest_rest_hint, Color.parseColor("#7884A8"))
+        views.setTextColor(R.id.quest_rest_hint, colorMuted)
         views.setTextViewText(
           R.id.quest_rest_hint,
           if (th) "🧘 วันพักไม่หัก EXP · แตะเควสเพื่อทำและรับ EXP ปกติได้"
@@ -204,8 +209,8 @@ class AwakenedQuestsWidgetProvider : AppWidgetProvider() {
           views.setViewVisibility(itemIds[i], View.VISIBLE)
           views.setTextViewText(textIds[i], displayTitle)
           views.setTextViewText(iconIds[i], if (done) "✔" else "⭕")
-          views.setTextColor(iconIds[i], Color.parseColor(if (done) "#3DDC97" else "#7884A8"))
-          views.setTextColor(textIds[i], Color.parseColor(if (done) "#8A94A6" else "#F3F6FF"))
+          views.setTextColor(iconIds[i], if (done) colorSuccess else colorMuted)
+          views.setTextColor(textIds[i], if (done) colorMuted else colorText)
           if (done) {
             views.setOnClickPendingIntent(itemIds[i], AwakenedWidgetProvider.clickIntent(context))
           } else {

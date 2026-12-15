@@ -8,7 +8,8 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { AppTheme, colors, radius, stroke } from '../../app/theme';
+import { AppTheme, radius, stroke } from '../../app/theme';
+import { useTheme } from '../../app/ThemeContext';
 import { AppIcon, AppIconName } from './AppIcons';
 import { triggerSelectionHaptic } from '../../services/soundService';
 
@@ -35,12 +36,15 @@ const DRIP_PATTERNS: ReadonlyArray<ReadonlyArray<number>> = [
 
 export const DripEdge: React.FC<DripEdgeProps> = ({
   seed = 1,
-  color = colors.ink,
-  bgColor = colors.cream,
+  color,
+  bgColor,
   height = 28,
   flip = false,
   style,
 }) => {
+  const theme = useTheme();
+  const dripColor = color ?? theme.headerSurface;
+  const dripBgColor = bgColor ?? theme.background;
   const pattern = DRIP_PATTERNS[Math.abs(seed) % DRIP_PATTERNS.length];
 
   return (
@@ -50,7 +54,7 @@ export const DripEdge: React.FC<DripEdgeProps> = ({
         {
           width: '100%',
           height,
-          backgroundColor: bgColor,
+          backgroundColor: dripBgColor,
           overflow: 'hidden',
           transform: flip ? [{ scaleY: -1 }] : undefined,
         },
@@ -65,7 +69,7 @@ export const DripEdge: React.FC<DripEdgeProps> = ({
           left: 0,
           right: 0,
           height: Math.max(8, Math.round(height * 0.36)),
-          backgroundColor: color,
+          backgroundColor: dripColor,
         }}
       />
 
@@ -95,7 +99,7 @@ export const DripEdge: React.FC<DripEdgeProps> = ({
                   style={{
                     width: '100%',
                     height: segHeight,
-                    backgroundColor: color,
+                    backgroundColor: dripColor,
                     borderBottomLeftRadius: 999,
                     borderBottomRightRadius: 999,
                   }}
@@ -106,7 +110,7 @@ export const DripEdge: React.FC<DripEdgeProps> = ({
                       width: 6,
                       height: 7,
                       borderRadius: 4,
-                      backgroundColor: color,
+                      backgroundColor: dripColor,
                       marginTop: 2,
                     }}
                   />
@@ -132,7 +136,7 @@ export const DripEdge: React.FC<DripEdgeProps> = ({
                 style={{
                   width: '100%',
                   height: cutoutHeight,
-                  backgroundColor: bgColor,
+                  backgroundColor: dripBgColor,
                   borderTopLeftRadius: 999,
                   borderTopRightRadius: 999,
                 }}
@@ -165,19 +169,19 @@ export const InkCard: React.FC<InkCardProps> = ({
   style,
   onPress,
 }) => {
-  const isDark = theme?.mode === 'dark';
+  const fallbackTheme = useTheme();
+  const activeTheme = theme ?? fallbackTheme;
+  const isDark = activeTheme.mode === 'dark';
   const bg =
     variant === 'peach'
-      ? colors.peach
+      ? activeTheme.primary
       : variant === 'soft'
-      ? isDark
-        ? '#2A2444'
-        : colors.peachSoft
+      ? activeTheme.primaryContainer
       : variant === 'ink'
-      ? colors.ink
-      : theme?.card ?? colors.white;
+      ? activeTheme.inverseSurface
+      : activeTheme.surface;
 
-  const borderCol = isDark ? colors.peach : colors.ink;
+  const borderCol = activeTheme.outline;
   const cardStyle: ViewStyle = {
     backgroundColor: bg,
     borderColor: borderCol,
@@ -230,16 +234,27 @@ export const PillButton: React.FC<PillButtonProps> = ({
   style,
   soundEnabled = true,
 }) => {
-  const bg =
-    variant === 'primary'
-      ? colors.peach
-      : variant === 'dark'
-      ? colors.ink
-      : variant === 'soft'
-      ? colors.peachSoft
-      : colors.white;
+  const activeTheme = useTheme();
+  const bg = disabled
+    ? activeTheme.disabled
+    : variant === 'primary'
+    ? activeTheme.primary
+    : variant === 'dark'
+    ? activeTheme.inverseSurface
+    : variant === 'soft'
+    ? activeTheme.primaryContainer
+    : activeTheme.surface;
 
-  const textColor = variant === 'dark' ? colors.white : colors.ink;
+  const textColor = disabled
+    ? activeTheme.onDisabled
+    : variant === 'primary'
+    ? activeTheme.onPrimary
+    : variant === 'dark'
+    ? activeTheme.onInverseSurface
+    : variant === 'soft'
+    ? activeTheme.onPrimaryContainer
+    : activeTheme.onSurface;
+  const borderColor = disabled ? activeTheme.outlineVariant : activeTheme.outline;
   const padV = size === 'sm' ? 7 : size === 'lg' ? 13 : 10;
   const padH = size === 'sm' ? 12 : size === 'lg' ? 22 : 16;
   const fontSize = size === 'sm' ? 12 : size === 'lg' ? 15 : 13.5;
@@ -258,15 +273,14 @@ export const PillButton: React.FC<PillButtonProps> = ({
           justifyContent: 'center',
           gap: 6,
           backgroundColor: bg,
-          borderColor: colors.ink,
+          borderColor,
           borderWidth: stroke,
-          borderBottomWidth: pressed ? stroke : stroke + 2,
-          borderRightWidth: pressed ? stroke : stroke + 2,
+          borderBottomWidth: pressed && !disabled ? stroke : stroke + 2,
+          borderRightWidth: pressed && !disabled ? stroke : stroke + 2,
           borderRadius: radius.chip,
           paddingVertical: padV,
           paddingHorizontal: padH,
-          opacity: disabled ? 0.45 : 1,
-          transform: [{ translateY: pressed ? 1.5 : 0 }],
+          transform: [{ translateY: pressed && !disabled ? 1.5 : 0 }],
         },
         style,
       ]}
@@ -308,7 +322,8 @@ export const AvatarChip: React.FC<AvatarChipProps> = ({
   theme,
   size = 56,
 }) => {
-  const isDark = theme?.mode === 'dark';
+  const fallbackTheme = useTheme();
+  const activeTheme = theme ?? fallbackTheme;
   return (
     <Pressable
       onPress={onPress}
@@ -324,8 +339,8 @@ export const AvatarChip: React.FC<AvatarChipProps> = ({
           height: size + 8,
           borderRadius: (size + 8) / 2,
           borderWidth: selected ? 3 : 0,
-          borderColor: colors.peach,
-          backgroundColor: selected ? `${colors.peach}28` : 'transparent',
+          borderColor: activeTheme.outlineFocus,
+          backgroundColor: selected ? activeTheme.primaryGlow : 'transparent',
           alignItems: 'center',
           justifyContent: 'center',
         }}
@@ -336,12 +351,10 @@ export const AvatarChip: React.FC<AvatarChipProps> = ({
             height: size,
             borderRadius: size / 2,
             backgroundColor: selected
-              ? colors.peach
-              : isDark
-              ? '#242042'
-              : colors.white,
+              ? activeTheme.primary
+              : activeTheme.surfaceVariant,
             borderWidth: stroke,
-            borderColor: isDark && !selected ? colors.peach : colors.ink,
+            borderColor: activeTheme.outline,
             alignItems: 'center',
             justifyContent: 'center',
           }}
@@ -350,13 +363,13 @@ export const AvatarChip: React.FC<AvatarChipProps> = ({
             <AppIcon
               name={icon}
               size={Math.round(size * 0.36)}
-              color={selected ? colors.ink : isDark ? colors.cream : colors.ink}
+              color={selected ? activeTheme.onPrimary : activeTheme.onSurface}
             />
           ) : null}
           {value !== undefined && (
             <Text
               style={{
-                color: selected ? colors.ink : isDark ? colors.cream : colors.ink,
+                color: selected ? activeTheme.onPrimary : activeTheme.onSurface,
                 fontSize: icon ? 11 : 14,
                 fontWeight: '900',
                 marginTop: icon ? 1 : 0,
@@ -372,16 +385,12 @@ export const AvatarChip: React.FC<AvatarChipProps> = ({
           paddingHorizontal: 8,
           paddingVertical: 2,
           borderRadius: 999,
-          backgroundColor: selected ? colors.ink : 'transparent',
+          backgroundColor: selected ? activeTheme.inverseSurface : 'transparent',
         }}
       >
         <Text
           style={{
-            color: selected
-              ? colors.white
-              : isDark
-              ? colors.cream
-              : colors.ink,
+            color: selected ? activeTheme.onInverseSurface : activeTheme.onSurface,
             fontSize: 11,
             fontWeight: '900',
           }}
@@ -415,16 +424,18 @@ export function SegmentedTabs<T extends string>({
   theme?: AppTheme;
   style?: StyleProp<ViewStyle>;
 }) {
-  const isDark = theme?.mode === 'dark';
+  const fallbackTheme = useTheme();
+  const activeTheme = theme ?? fallbackTheme;
+  const isDark = activeTheme.mode === 'dark';
   return (
     <View
       style={[
         {
           flexDirection: 'row',
-          backgroundColor: isDark ? '#211E3A' : colors.white,
+          backgroundColor: activeTheme.surface,
           borderRadius: radius.chip,
           borderWidth: stroke,
-          borderColor: isDark ? colors.peach : colors.ink,
+          borderColor: activeTheme.outline,
           padding: 3,
           gap: 4,
         },
@@ -433,9 +444,9 @@ export function SegmentedTabs<T extends string>({
     >
       {tabs.map((tab) => {
         const selected = tab.id === activeId;
-        const activeBg = isDark ? colors.peach : colors.ink;
-        const activeText = isDark ? colors.ink : colors.white;
-        const inactiveText = isDark ? colors.cream : colors.ink;
+        const activeBg = isDark ? activeTheme.primary : activeTheme.inverseSurface;
+        const activeText = isDark ? activeTheme.onPrimary : activeTheme.onInverseSurface;
+        const inactiveText = activeTheme.onSurface;
 
         return (
           <Pressable
@@ -502,24 +513,23 @@ export const DateDot: React.FC<DateDotProps> = ({
   onPress,
   theme,
 }) => {
-  const isDark = theme?.mode === 'dark';
+  const fallbackTheme = useTheme();
+  const activeTheme = theme ?? fallbackTheme;
   const circleBg =
     status === 'active'
-      ? colors.peach
+      ? activeTheme.primary
       : status === 'rest' || status === 'frozen'
-      ? colors.peachSoft
+      ? activeTheme.primaryContainer
       : isSelected
-      ? `${colors.peach}40`
-      : isDark
-      ? '#242042'
-      : colors.white;
+      ? activeTheme.primaryGlow
+      : activeTheme.surfaceVariant;
 
   const textCol =
-    status === 'active' || status === 'rest' || status === 'frozen'
-      ? colors.ink
-      : isDark
-      ? colors.cream
-      : colors.ink;
+    status === 'active'
+      ? activeTheme.onPrimary
+      : status === 'rest' || status === 'frozen'
+      ? activeTheme.onPrimaryContainer
+      : activeTheme.onSurface;
 
   const Wrapper: any = onPress ? Pressable : View;
 
@@ -537,10 +547,8 @@ export const DateDot: React.FC<DateDotProps> = ({
         <Text
           style={{
             color: isToday
-              ? colors.peach
-              : isDark
-              ? colors.line
-              : colors.ink,
+              ? activeTheme.secondary
+              : activeTheme.onSurfaceVariant,
             fontSize: 10.5,
             fontWeight: isToday ? '900' : '800',
           }}
@@ -557,12 +565,8 @@ export const DateDot: React.FC<DateDotProps> = ({
           borderWidth: status !== 'none' || isToday || isSelected ? stroke : 1.5,
           borderColor:
             isToday || isSelected
-              ? isDark
-                ? colors.peach
-                : colors.ink
-              : isDark
-              ? colors.line
-              : colors.ink,
+              ? activeTheme.outline
+              : activeTheme.outlineVariant,
           borderStyle: status === 'rest' ? 'dashed' : 'solid',
           alignItems: 'center',
           justifyContent: 'center',
@@ -580,7 +584,7 @@ export const DateDot: React.FC<DateDotProps> = ({
         {status === 'rest' && (
           <Text
             style={{
-              color: colors.ink,
+              color: activeTheme.onPrimaryContainer,
               fontSize: 7.5,
               fontWeight: '900',
               marginTop: -2,
@@ -601,6 +605,7 @@ export const InkDifficultyDrops: React.FC<{
   level: 1 | 2 | 3;
   isTh?: boolean;
 }> = ({ level, isTh = true }) => {
+  const activeTheme = useTheme();
   const labelsTh = { 1: 'เบา ๆ', 2: 'พอดี', 3: 'เข้มข้น' };
   const labelsEn = { 1: 'Light', 2: 'Steady', 3: 'Intense' };
 
@@ -610,8 +615,8 @@ export const InkDifficultyDrops: React.FC<{
         flexDirection: 'row',
         alignItems: 'center',
         gap: 4,
-        backgroundColor: colors.peachSoft,
-        borderColor: colors.ink,
+        backgroundColor: activeTheme.primaryContainer,
+        borderColor: activeTheme.outline,
         borderWidth: 1.5,
         borderRadius: 999,
         paddingHorizontal: 7,
@@ -627,9 +632,9 @@ export const InkDifficultyDrops: React.FC<{
               style={{
                 width: 7,
                 height: 7,
-                backgroundColor: filled ? colors.ink : 'transparent',
+                backgroundColor: filled ? activeTheme.onPrimaryContainer : 'transparent',
                 borderWidth: 1.2,
-                borderColor: colors.ink,
+                borderColor: activeTheme.onPrimaryContainer,
                 borderTopLeftRadius: 1,
                 borderTopRightRadius: 5,
                 borderBottomLeftRadius: 5,
@@ -642,7 +647,7 @@ export const InkDifficultyDrops: React.FC<{
       </View>
       <Text
         style={{
-          color: colors.ink,
+          color: activeTheme.onPrimaryContainer,
           fontSize: 9.5,
           fontWeight: '900',
           marginLeft: 2,
@@ -712,14 +717,14 @@ export const StatMiniCard: React.FC<StatMiniCardProps> = ({
             width: 26,
             height: 26,
             borderRadius: 13,
-            backgroundColor: colors.peachSoft,
+            backgroundColor: theme.primaryContainer,
             borderWidth: 1.5,
-            borderColor: colors.ink,
+            borderColor: theme.outline,
             alignItems: 'center',
             justifyContent: 'center',
           }}
         >
-          <AppIcon name={icon} size={13} color={colors.ink} />
+          <AppIcon name={icon} size={13} color={theme.onPrimaryContainer} />
         </View>
       </View>
 
@@ -765,17 +770,11 @@ export const StatMiniCard: React.FC<StatMiniCardProps> = ({
                   width: '100%',
                   height: `${hPct}%`,
                   backgroundColor: isLast
-                    ? colors.peach
-                    : isDark
-                    ? '#3A3560'
-                    : colors.peachSoft,
+                    ? theme.primary
+                    : theme.primaryContainer,
                   borderRadius: 999,
                   borderWidth: 1.2,
-                  borderColor: isLast
-                    ? colors.ink
-                    : isDark
-                    ? colors.peach
-                    : colors.ink,
+                  borderColor: theme.outline,
                 }}
               />
             </View>
@@ -822,6 +821,18 @@ export const AwakenMascot: React.FC<AwakenMascotProps> = ({
   caption,
   reduceMotion = false,
 }) => {
+  const activeTheme = useTheme();
+  const mascotColors = {
+    body: activeTheme.mascotBody,
+    accent: activeTheme.mascotAccent,
+    accentSoft: activeTheme.mascotAccentSoft,
+    aura: activeTheme.mascotAura,
+    blush: activeTheme.mascotBlush,
+    mouth: activeTheme.mascotMouth,
+    highlight: activeTheme.mascotHighlight,
+    badgeBg: activeTheme.mascotBadgeBg,
+    badgeText: activeTheme.mascotBadgeText,
+  };
   const floatAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -874,9 +885,9 @@ export const AwakenMascot: React.FC<AwakenMascotProps> = ({
               width: bodySize + 22,
               height: bodySize + 22,
               borderRadius: (bodySize + 22) / 2,
-              backgroundColor: `${colors.peach}35`,
+              backgroundColor: mascotColors.aura,
               borderWidth: 2,
-              borderColor: colors.peach,
+              borderColor: mascotColors.accent,
               borderStyle: stageIdx >= 5 ? 'solid' : 'dashed',
             }}
           />
@@ -898,9 +909,9 @@ export const AwakenMascot: React.FC<AwakenMascotProps> = ({
                   position: 'absolute',
                   width: 9,
                   height: 9,
-                  backgroundColor: idx % 2 === 0 ? colors.ink : colors.peach,
+                  backgroundColor: idx % 2 === 0 ? mascotColors.body : mascotColors.accent,
                   borderWidth: 1.5,
-                  borderColor: colors.ink,
+                  borderColor: mascotColors.body,
                   borderTopLeftRadius: 2,
                   borderTopRightRadius: 6,
                   borderBottomLeftRadius: 6,
@@ -928,9 +939,9 @@ export const AwakenMascot: React.FC<AwakenMascotProps> = ({
               style={{
                 width: 8,
                 height: 10,
-                backgroundColor: colors.peach,
+                backgroundColor: mascotColors.accent,
                 borderWidth: 1.8,
-                borderColor: colors.ink,
+                borderColor: mascotColors.body,
                 borderTopLeftRadius: 3,
                 borderTopRightRadius: 6,
                 transform: [{ rotate: '-12deg' }],
@@ -940,9 +951,9 @@ export const AwakenMascot: React.FC<AwakenMascotProps> = ({
               style={{
                 width: 10,
                 height: 14,
-                backgroundColor: colors.peach,
+                backgroundColor: mascotColors.accent,
                 borderWidth: 1.8,
-                borderColor: colors.ink,
+                borderColor: mascotColors.body,
                 borderTopLeftRadius: 5,
                 borderTopRightRadius: 5,
               }}
@@ -951,9 +962,9 @@ export const AwakenMascot: React.FC<AwakenMascotProps> = ({
               style={{
                 width: 8,
                 height: 10,
-                backgroundColor: colors.peach,
+                backgroundColor: mascotColors.accent,
                 borderWidth: 1.8,
-                borderColor: colors.ink,
+                borderColor: mascotColors.body,
                 borderTopLeftRadius: 6,
                 borderTopRightRadius: 3,
                 transform: [{ rotate: '12deg' }],
@@ -977,9 +988,9 @@ export const AwakenMascot: React.FC<AwakenMascotProps> = ({
               style={{
                 width: earSize,
                 height: earSize,
-                backgroundColor: colors.ink,
+                backgroundColor: mascotColors.body,
                 borderWidth: 2,
-                borderColor: colors.peach,
+                borderColor: mascotColors.accent,
                 borderTopLeftRadius: 4,
                 borderTopRightRadius: earSize * 0.6,
                 borderBottomLeftRadius: earSize * 0.5,
@@ -992,7 +1003,7 @@ export const AwakenMascot: React.FC<AwakenMascotProps> = ({
                 style={{
                   width: earSize * 0.42,
                   height: earSize * 0.42,
-                  backgroundColor: colors.peach,
+                  backgroundColor: mascotColors.accent,
                   borderRadius: 3,
                 }}
               />
@@ -1001,9 +1012,9 @@ export const AwakenMascot: React.FC<AwakenMascotProps> = ({
               style={{
                 width: earSize,
                 height: earSize,
-                backgroundColor: colors.ink,
+                backgroundColor: mascotColors.body,
                 borderWidth: 2,
-                borderColor: colors.peach,
+                borderColor: mascotColors.accent,
                 borderTopRightRadius: 4,
                 borderTopLeftRadius: earSize * 0.6,
                 borderBottomRightRadius: earSize * 0.5,
@@ -1016,7 +1027,7 @@ export const AwakenMascot: React.FC<AwakenMascotProps> = ({
                 style={{
                   width: earSize * 0.42,
                   height: earSize * 0.42,
-                  backgroundColor: colors.peach,
+                  backgroundColor: mascotColors.accent,
                   borderRadius: 3,
                 }}
               />
@@ -1033,9 +1044,9 @@ export const AwakenMascot: React.FC<AwakenMascotProps> = ({
             borderTopRightRadius: bodySize * 0.48,
             borderBottomLeftRadius: bodySize * 0.42,
             borderBottomRightRadius: bodySize * 0.42,
-            backgroundColor: colors.ink,
+            backgroundColor: mascotColors.body,
             borderWidth: 2.5,
-            borderColor: colors.peach,
+            borderColor: mascotColors.accent,
             alignItems: 'center',
             justifyContent: 'center',
             zIndex: 2,
@@ -1049,7 +1060,7 @@ export const AwakenMascot: React.FC<AwakenMascotProps> = ({
                   width: bodySize * 0.18,
                   height: 5,
                   borderBottomWidth: 2.5,
-                  borderColor: colors.peach,
+                  borderColor: mascotColors.accent,
                   borderRadius: 6,
                 }}
               />
@@ -1058,17 +1069,17 @@ export const AwakenMascot: React.FC<AwakenMascotProps> = ({
                   width: bodySize * 0.18,
                   height: 5,
                   borderBottomWidth: 2.5,
-                  borderColor: colors.peach,
+                  borderColor: mascotColors.accent,
                   borderRadius: 6,
                 }}
               />
             </View>
           ) : mood === 'dizzy' ? (
             <View style={{ flexDirection: 'row', gap: bodySize * 0.16, alignItems: 'center' }}>
-              <Text style={{ color: colors.peach, fontSize: bodySize * 0.22, fontWeight: '900' }}>
+              <Text style={{ color: mascotColors.accent, fontSize: bodySize * 0.22, fontWeight: '900' }}>
                 ＞
               </Text>
-              <Text style={{ color: colors.peach, fontSize: bodySize * 0.22, fontWeight: '900' }}>
+              <Text style={{ color: mascotColors.accent, fontSize: bodySize * 0.22, fontWeight: '900' }}>
                 ＜
               </Text>
             </View>
@@ -1084,7 +1095,7 @@ export const AwakenMascot: React.FC<AwakenMascotProps> = ({
                         ? bodySize * 0.14
                         : bodySize * 0.21,
                     borderRadius: bodySize * 0.12,
-                    backgroundColor: colors.peach,
+                    backgroundColor: mascotColors.accent,
                     alignItems: 'flex-end',
                     justifyContent: 'flex-start',
                     padding: 2,
@@ -1095,7 +1106,7 @@ export const AwakenMascot: React.FC<AwakenMascotProps> = ({
                       width: bodySize * 0.06,
                       height: bodySize * 0.06,
                       borderRadius: bodySize * 0.03,
-                      backgroundColor: colors.white,
+                      backgroundColor: mascotColors.highlight,
                     }}
                   />
                 </View>
@@ -1117,12 +1128,12 @@ export const AwakenMascot: React.FC<AwakenMascotProps> = ({
                 width: 7,
                 height: 4,
                 borderRadius: 2,
-                backgroundColor: `${colors.peach}88`,
+                backgroundColor: mascotColors.blush,
               }}
             />
             <Text
               style={{
-                color: colors.cream,
+                color: mascotColors.mouth,
                 fontSize: 10,
                 fontWeight: '900',
               }}
@@ -1140,7 +1151,7 @@ export const AwakenMascot: React.FC<AwakenMascotProps> = ({
                 width: 7,
                 height: 4,
                 borderRadius: 2,
-                backgroundColor: `${colors.peach}88`,
+                backgroundColor: mascotColors.blush,
               }}
             />
           </View>
@@ -1153,8 +1164,8 @@ export const AwakenMascot: React.FC<AwakenMascotProps> = ({
               position: 'absolute',
               top: 0,
               right: 0,
-              backgroundColor: colors.peachSoft,
-              borderColor: colors.ink,
+              backgroundColor: mascotColors.badgeBg,
+              borderColor: mascotColors.body,
               borderWidth: 2,
               borderRadius: 999,
               paddingHorizontal: 6,
@@ -1163,7 +1174,7 @@ export const AwakenMascot: React.FC<AwakenMascotProps> = ({
               zIndex: 6,
             }}
           >
-            <Text style={{ color: colors.ink, fontSize: 10, fontWeight: '900' }}>
+            <Text style={{ color: mascotColors.badgeText, fontSize: 10, fontWeight: '900' }}>
               zZ
             </Text>
           </View>
@@ -1176,8 +1187,8 @@ export const AwakenMascot: React.FC<AwakenMascotProps> = ({
               position: 'absolute',
               top: 0,
               right: -2,
-              backgroundColor: colors.peach,
-              borderColor: colors.ink,
+              backgroundColor: mascotColors.accent,
+              borderColor: mascotColors.body,
               borderWidth: 2,
               borderRadius: 999,
               paddingHorizontal: 6,
@@ -1186,7 +1197,7 @@ export const AwakenMascot: React.FC<AwakenMascotProps> = ({
               zIndex: 6,
             }}
           >
-            <Text style={{ color: colors.ink, fontSize: 9.5, fontWeight: '900' }}>
+            <Text style={{ color: mascotColors.badgeText, fontSize: 9.5, fontWeight: '900' }}>
               ✦ Lv.{level}
             </Text>
           </View>
@@ -1197,8 +1208,8 @@ export const AwakenMascot: React.FC<AwakenMascotProps> = ({
         <View
           style={{
             marginTop: 4,
-            backgroundColor: colors.peachSoft,
-            borderColor: colors.ink,
+            backgroundColor: mascotColors.badgeBg,
+            borderColor: mascotColors.body,
             borderWidth: 2,
             borderRadius: 999,
             paddingHorizontal: 12,
@@ -1208,7 +1219,7 @@ export const AwakenMascot: React.FC<AwakenMascotProps> = ({
         >
           <Text
             style={{
-              color: colors.ink,
+              color: mascotColors.badgeText,
               fontSize: 11.5,
               fontWeight: '900',
               textAlign: 'center',
@@ -1255,22 +1266,22 @@ export const WeeklyInkCardShowcase: React.FC<{
         }}
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <AppIcon name="star" size={16} color={colors.peach} />
+          <AppIcon name="star" size={16} color={theme.secondary} />
           <Text style={{ color: theme.text, fontSize: 15, fontWeight: '900' }}>
             {isTh ? 'สมุดสะสมการ์ดหมึกรายสัปดาห์' : 'Weekly Collectible Ink Cards'}
           </Text>
         </View>
         <View
           style={{
-            backgroundColor: colors.peachSoft,
-            borderColor: colors.ink,
+            backgroundColor: theme.primaryContainer,
+            borderColor: theme.outline,
             borderWidth: 1.8,
             borderRadius: 999,
             paddingHorizontal: 9,
             paddingVertical: 2,
           }}
         >
-          <Text style={{ color: colors.ink, fontSize: 11, fontWeight: '900' }}>
+          <Text style={{ color: theme.onPrimaryContainer, fontSize: 11, fontWeight: '900' }}>
             {cards.filter((c) => c.unlocked).length}/{cards.length}{' '}
             {isTh ? 'ใบ' : 'Cards'}
           </Text>
@@ -1289,21 +1300,20 @@ export const WeeklyInkCardShowcase: React.FC<{
             key={c.id}
             style={{
               width: '48%',
-              backgroundColor: c.unlocked ? colors.white : theme.bgSecondary,
-              borderColor: colors.ink,
+              backgroundColor: c.unlocked ? theme.surface : theme.disabled,
+              borderColor: c.unlocked ? theme.outline : theme.outlineVariant,
               borderWidth: stroke,
               borderBottomWidth: stroke + 2.5,
               borderRightWidth: stroke + 2.5,
               borderRadius: 18,
               overflow: 'hidden',
-              opacity: c.unlocked ? 1 : 0.65,
               transform: [{ rotate: idx % 2 === 0 ? '-0.6deg' : '0.6deg' }],
             }}
           >
             {/* Mini Ink Header with DripEdge */}
             <View
               style={{
-                backgroundColor: colors.ink,
+                backgroundColor: theme.headerSurface,
                 paddingTop: 8,
                 paddingHorizontal: 10,
                 paddingBottom: 2,
@@ -1312,26 +1322,26 @@ export const WeeklyInkCardShowcase: React.FC<{
                 alignItems: 'center',
               }}
             >
-              <Text style={{ color: colors.cream, fontSize: 10, fontWeight: '900' }}>
+              <Text style={{ color: theme.onHeaderSurface, fontSize: 10, fontWeight: '900' }}>
                 {c.weekLabel}
               </Text>
               <View
                 style={{
-                  backgroundColor: colors.peach,
+                  backgroundColor: theme.primary,
                   borderRadius: 999,
                   paddingHorizontal: 6,
                   paddingVertical: 1,
                 }}
               >
-                <Text style={{ color: colors.ink, fontSize: 9, fontWeight: '900' }}>
+                <Text style={{ color: theme.onPrimary, fontSize: 9, fontWeight: '900' }}>
                   {c.badgeText}
                 </Text>
               </View>
             </View>
             <DripEdge
               seed={c.seed}
-              color={colors.ink}
-              bgColor={c.unlocked ? colors.white : theme.bgSecondary}
+              color={theme.headerSurface}
+              bgColor={c.unlocked ? theme.surface : theme.disabled}
               height={16}
             />
 
@@ -1346,7 +1356,7 @@ export const WeeklyInkCardShowcase: React.FC<{
               <Text
                 numberOfLines={1}
                 style={{
-                  color: colors.ink,
+                  color: c.unlocked ? theme.onSurface : theme.onDisabled,
                   fontSize: 12.5,
                   fontWeight: '900',
                   marginTop: 4,
@@ -1358,7 +1368,7 @@ export const WeeklyInkCardShowcase: React.FC<{
               <Text
                 numberOfLines={2}
                 style={{
-                  color: '#3A3752',
+                  color: c.unlocked ? theme.onSurfaceVariant : theme.onDisabled,
                   fontSize: 10.5,
                   fontWeight: '700',
                   marginTop: 2,

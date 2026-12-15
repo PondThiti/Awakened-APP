@@ -25,7 +25,13 @@ import {
   testAlarmSound,
 } from '../../services/nativeBridge';
 import xpConfigJson from '../../../assets/config/xp_config.json';
-import { AppTheme, colors, radius, stroke } from '../../app/theme';
+import {
+  AppTheme,
+  CUSTOM_ACCENT_PRESETS,
+  radius,
+  resolveDynamicSurface,
+  stroke,
+} from '../../app/theme';
 import {
   AwakenMascot,
   DripEdge,
@@ -49,6 +55,7 @@ import {
   getCategoryTitleProgress,
   getNearCompletionAchievements,
   getSecretHint,
+  getTierSurface,
   isAchievementVisibleForUser,
 } from '../../core/engine/achievementEngine';
 import {
@@ -406,7 +413,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
         ? 'เควสต์ที่กำหนดเอง และ เควสต์ประจำสัปดาห์ (Max 50 XP/วัน)'
         : 'Custom quests & weekly milestone tracker',
       icon: 'quest',
-      iconColor: theme.primary,
+      iconColor: theme.secondary,
       badgeText: `${db.personalQuestTemplates.length} ${isTh ? 'เควสต์' : 'quests'}`,
     },
     {
@@ -426,7 +433,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
         ? `ทำเนียบแรงค์ทั้งหมด ${ranksToShow.length} ระดับ (เลื่อนการ์ดซ้าย-ขวา)`
         : `All ${ranksToShow.length} Hunter Ranks (Horizontal Carousel)`,
       icon: 'shield',
-      iconColor: currentRank.id === 'M' ? '#FFFFFF' : currentRank.id === 'SS' ? '#00F5D4' : theme.primary,
+      iconColor: resolveDynamicSurface(currentRank.color, theme).accentText,
       badgeText: currentRank.id === 'M' ? 'Rank M' : `${ranksToShow.length} Ranks`,
     },
     {
@@ -436,7 +443,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
         ? 'ร่วมสนับสนุนนักพัฒนาชาวไทย (พร้อมเพย์ / QR Code)'
         : 'Support Thai solo developer (PromptPay / QR)',
       icon: 'heart',
-      iconColor: '#138F46',
+      iconColor: theme.success,
       badgeText: 'Donation',
     },
     {
@@ -446,18 +453,18 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
         ? 'ความเป็นส่วนตัว · กฎหัก EXP · ข้อมูลส่วนตัว · การแจ้งเตือน · วิดเจ็ต'
         : 'Privacy · EXP Penalty · Personal Data · Notifications · Widgets',
       icon: 'settings',
-      iconColor: theme.primary,
+      iconColor: theme.secondary,
       badgeText: 'Config',
     },
     {
       id: 'more',
       title: isTh ? 'เพิ่มเติม' : 'More',
       subtitle: isTh
-        ? 'ข้อจำกัดความรับผิดชอบ และ ข้อมูลแอป v0.10.6'
-        : 'Health Disclaimer & Open Source (v0.10.6)',
+        ? 'ข้อจำกัดความรับผิดชอบ และ ข้อมูลแอป v0.10.7'
+        : 'Health Disclaimer & Open Source (v0.10.7)',
       icon: 'brain',
       iconColor: theme.textSecondary,
-      badgeText: 'v0.10.6',
+      badgeText: 'v0.10.7',
     },
   ];
 
@@ -489,7 +496,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
           styles.card,
           {
             backgroundColor: theme.card,
-            borderColor: colors.ink,
+            borderColor: theme.outline,
             borderWidth: stroke,
             overflow: 'hidden',
             paddingTop: 0,
@@ -498,17 +505,17 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
         ]}
       >
         {/* Top Ink Header with DripEdge & Mascot Companion */}
-        <View style={{ backgroundColor: colors.ink, paddingHorizontal: 15, paddingTop: 12, paddingBottom: 8 }}>
+        <View style={{ backgroundColor: theme.headerSurface, paddingHorizontal: 15, paddingTop: 12, paddingBottom: 8 }}>
           <View style={styles.headerRowBetween}>
-            <Text style={{ color: colors.peach, fontSize: 11, fontWeight: '900', letterSpacing: 0.8 }}>
+            <Text style={{ color: theme.headerAccent, fontSize: 11, fontWeight: '900', letterSpacing: 0.8 }}>
               {isTh ? '✦ บัตรประจำตัวผู้ตื่นรู้ (ME)' : '✦ AWAKENED HUNTER CARD'}
             </Text>
-            <Text style={{ color: colors.cream, fontSize: 11, fontWeight: '800' }}>
+            <Text style={{ color: theme.onHeaderSurface, fontSize: 11, fontWeight: '800' }}>
               Lv.{levelState.level} · Rank {currentRank.id}
             </Text>
           </View>
         </View>
-        <DripEdge color={colors.ink} height={18} seed={42} />
+        <DripEdge color={theme.headerSurface} bgColor={theme.card} height={18} seed={42} />
 
         <View style={{ paddingHorizontal: 15, paddingTop: 8 }}>
         <View style={styles.profileHeaderRow}>
@@ -516,8 +523,8 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
             style={[
               styles.avatarCircle,
               {
-                backgroundColor: colors.peachSoft,
-                borderColor: colors.ink,
+                backgroundColor: theme.primaryContainer,
+                borderColor: theme.outline,
                 borderWidth: stroke,
                 position: 'relative',
               },
@@ -532,24 +539,24 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 style={{ width: 54, height: 54, borderRadius: 27 }}
               />
             ) : (
-              <AppIcon name="user" size={28} color={colors.ink} />
+              <AppIcon name="user" size={28} color={theme.onPrimaryContainer} />
             )}
             <View
               style={{
                 position: 'absolute',
                 bottom: -2,
                 right: -2,
-                backgroundColor: colors.peach,
+                backgroundColor: theme.primary,
                 borderRadius: 10,
                 width: 20,
                 height: 20,
                 alignItems: 'center',
                 justifyContent: 'center',
                 borderWidth: 1.5,
-                borderColor: colors.ink,
+                borderColor: theme.outline,
               }}
             >
-              <AppIcon name="edit" size={11} color={colors.ink} />
+              <AppIcon name="edit" size={11} color={theme.onPrimary} />
             </View>
           </Pressable>
           <View style={{ flex: 1 }}>
@@ -585,8 +592,8 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
             onPress={() => setAvatarModalOpen(true)}
           >
             <View style={styles.inlineIconRow}>
-              <AppIcon name="edit" size={13} color={theme.primary} />
-              <Text style={{ color: theme.primary, fontSize: 11, fontWeight: '800' }}>
+              <AppIcon name="edit" size={13} color={theme.secondary} />
+              <Text style={{ color: theme.secondary, fontSize: 11, fontWeight: '800' }}>
                 {isTh ? 'เปลี่ยนรูปโปรไฟล์' : 'Change Avatar'}
               </Text>
             </View>
@@ -635,19 +642,20 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
           <View style={[styles.chipRow, { marginTop: 10 }]}>
             {featuredBadges.map((fb) => {
               const tMeta = TIER_METADATA[fb.tier];
+              const tierSurf = getTierSurface(fb.tier, theme);
               return (
                 <View
                   key={fb.id}
                   style={[
                     styles.featuredBadgePill,
                     {
-                      backgroundColor: `${tMeta.color}18`,
-                      borderColor: tMeta.color,
+                      backgroundColor: tierSurf.tintBg,
+                      borderColor: tierSurf.border,
                     },
                   ]}
                 >
                   <Text style={{ fontSize: 11 }}>{tMeta.badgeEmoji}</Text>
-                  <Text style={{ color: tMeta.color, fontSize: 11, fontWeight: '900' }}>
+                  <Text style={{ color: tierSurf.accentText, fontSize: 11, fontWeight: '900' }}>
                     {getAchievementDisplayTitle(fb, lang, db.onboarding.bosses)}
                   </Text>
                 </View>
@@ -662,16 +670,16 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
             style={[
               styles.subBox,
               {
-                backgroundColor: `${theme.primary}12`,
-                borderColor: `${theme.primary}44`,
+                backgroundColor: theme.primaryContainer,
+                borderColor: theme.outline,
                 marginTop: 10,
               },
             ]}
           >
             <View style={styles.headerRowBetween}>
               <View style={styles.inlineIconRow}>
-                <AppIcon name="star" size={13} color={theme.primary} />
-                <Text style={{ color: theme.primary, fontSize: 11, fontWeight: '800' }}>
+                <AppIcon name="star" size={13} color={theme.onPrimaryContainer} />
+                <Text style={{ color: theme.onPrimaryContainer, fontSize: 11, fontWeight: '800' }}>
                   {isTh ? 'คำสัตย์ปฏิญาณของฉัน' : 'My Hunter Vow'}
                 </Text>
               </View>
@@ -681,7 +689,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   setVowReviewedBanner(true);
                 }}
               >
-                <Text style={{ color: theme.success, fontSize: 11, fontWeight: '800' }}>
+                <Text style={{ color: theme.accent, fontSize: 11, fontWeight: '900' }}>
                   {vowReviewedBanner
                     ? isTh
                       ? '✓ ทบทวนคำสัตย์แล้ว'
@@ -694,7 +702,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
             </View>
             <Text
               style={{
-                color: theme.text,
+                color: theme.onPrimaryContainer,
                 fontSize: 12,
                 fontStyle: 'italic',
                 marginTop: 4,
@@ -715,15 +723,15 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
 
         {nextRank ? (
           <View style={[styles.inlineIconRow, { marginTop: 10 }]}>
-            <AppIcon name="quest" size={14} color={theme.primary} />
+            <AppIcon name="quest" size={14} color={theme.secondary} />
             <Text style={{ color: theme.textSecondary, fontSize: 12 }}>
               {`${strings.profile.rankProgress}: Rank ${nextRank.id} – ${nextRank.name} (Lv. ${nextRank.min_level} / ${nextRank.min_total_xp.toLocaleString()} XP)`}
             </Text>
           </View>
         ) : (
           <View style={[styles.inlineIconRow, { marginTop: 10 }]}>
-            <AppIcon name="crown" size={14} color={currentRank.color} />
-            <Text style={{ color: currentRank.color, fontSize: 12, fontWeight: '800' }}>
+            <AppIcon name="crown" size={14} color={theme.secondary} />
+            <Text style={{ color: theme.secondary, fontSize: 12, fontWeight: '800' }}>
               {`MAX RANK · ${currentRank.id} – ${currentRank.name}`}
             </Text>
           </View>
@@ -734,12 +742,12 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
           <View
             style={[
               styles.subBox,
-              { backgroundColor: theme.bgSecondary, borderColor: '#BD00FF55', marginTop: 12 },
+              { backgroundColor: theme.bgSecondary, borderColor: theme.outline, marginTop: 12 },
             ]}
           >
             <View style={styles.inlineIconRow}>
-              <AppIcon name="crown" size={14} color="#FFFFFF" />
-              <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 12 }}>
+              <AppIcon name="crown" size={14} color={theme.text} />
+              <Text style={{ color: theme.text, fontWeight: '800', fontSize: 12 }}>
                 {strings.profile.monarchTrials}:
               </Text>
             </View>
@@ -787,7 +795,9 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
 
       {/* 2. Vertical Menu List ("เป็นชื่อไล่เรียงลงมา ให้เข้าหน้าต่างใหม่") */}
       <View style={styles.menuListContainer}>
-        {menuItems.map((item) => (
+        {menuItems.map((item) => {
+          const itemSurf = resolveDynamicSurface(item.iconColor, theme);
+          return (
           <AnimatedPressable
             key={item.id}
             reduceMotion={reduceMotion}
@@ -796,14 +806,15 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               {
                 backgroundColor: theme.card,
                 borderColor: theme.border,
+                shadowColor: theme.shadow,
               },
             ]}
             onPress={() => setActiveWindow(item.id)}
             accessibilityRole="button"
             accessibilityLabel={item.title}
           >
-            <View style={[styles.menuIconCircle, { backgroundColor: `${item.iconColor}18` }]}>
-              <AppIcon name={item.icon} size={20} color={item.iconColor} />
+            <View style={[styles.menuIconCircle, { backgroundColor: itemSurf.tintBg, borderColor: itemSurf.border }]}>
+              <AppIcon name={item.icon} size={20} color={itemSurf.accentText} />
             </View>
 
             <View style={{ flex: 1, justifyContent: 'center' }}>
@@ -816,12 +827,12 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     style={[
                       styles.menuBadge,
                       {
-                        backgroundColor: `${item.iconColor}20`,
-                        borderColor: `${item.iconColor}40`,
+                        backgroundColor: itemSurf.tintBg,
+                        borderColor: itemSurf.border,
                       },
                     ]}
                   >
-                    <Text style={[styles.menuBadgeText, { color: item.iconColor }]}>
+                    <Text style={[styles.menuBadgeText, { color: itemSurf.accentText }]}>
                       {item.badgeText}
                     </Text>
                   </View>
@@ -839,7 +850,8 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               <Text style={{ color: theme.textMuted, fontSize: 20, fontWeight: '800' }}>›</Text>
             </View>
           </AnimatedPressable>
-        ))}
+          );
+        })}
       </View>
       </>
       )}
@@ -852,7 +864,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
         style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}
       >
         <View style={styles.inlineIconRow}>
-          <AppIcon name="quest" size={18} color={theme.primary} />
+          <AppIcon name="quest" size={18} color={theme.secondary} />
           <Text style={[styles.cardTitle, { color: theme.text }]}>
             {strings.profile.personalQuests} (Max 50 XP/{isTh ? 'วัน' : 'day'})
           </Text>
@@ -868,7 +880,9 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
             value={newQuestTitle}
             onChangeText={setNewQuestTitle}
             placeholder={isTh ? 'ชื่อภารกิจส่วนตัว...' : 'New personal quest...'}
-            placeholderTextColor={theme.textMuted}
+            placeholderTextColor={theme.placeholder}
+            selectionColor={theme.outlineFocus}
+            cursorColor={theme.outlineFocus}
             style={[
               styles.input,
               {
@@ -891,15 +905,15 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 style={[
                   styles.chip,
                   {
-                    backgroundColor: active ? `${theme.primary}25` : theme.bgSecondary,
-                    borderColor: active ? theme.primary : theme.border,
+                    backgroundColor: active ? theme.stateSelected : theme.bgSecondary,
+                    borderColor: active ? theme.outline : theme.border,
                   },
                 ]}
                 onPress={() => setNewQuestReward(xp)}
               >
                 <Text
                   style={{
-                    color: active ? theme.primary : theme.textSecondary,
+                    color: active ? theme.onStateSelected : theme.textSecondary,
                     fontWeight: '800',
                     fontSize: 12,
                   }}
@@ -911,13 +925,13 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
           })}
           <AnimatedPressable
             reduceMotion={reduceMotion}
-            style={[styles.primaryBtn, { backgroundColor: theme.primary, flex: 1 }]}
+            style={[styles.primaryBtn, { backgroundColor: theme.primary, borderColor: theme.outline, flex: 1 }]}
             onPress={() => {
               addPersonalQuest(newQuestTitle, newQuestReward);
               setNewQuestTitle('');
             }}
           >
-            <Text style={styles.primaryBtnText}>
+            <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>
               + {isTh ? 'เพิ่มเควสต์' : 'Add Quest'}
             </Text>
           </AnimatedPressable>
@@ -937,17 +951,17 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 <Text style={{ color: theme.text, fontWeight: '700', fontSize: 13 }}>
                   {isTh ? pq.title_th : pq.title_en}
                 </Text>
-                <Text style={{ color: theme.primary, fontSize: 11, fontWeight: '700' }}>
+                <Text style={{ color: theme.secondary, fontSize: 11, fontWeight: '700' }}>
                   +{pq.reward_xp} XP
                 </Text>
               </View>
               {!done ? (
                 <AnimatedPressable
                   reduceMotion={reduceMotion}
-                  style={[styles.primaryBtn, { backgroundColor: theme.success }]}
+                  style={[styles.primaryBtn, { backgroundColor: theme.success, borderColor: theme.outline }]}
                   onPress={() => completePersonalQuest(pq.id)}
                 >
-                  <Text style={styles.primaryBtnText}>
+                  <Text style={[styles.primaryBtnText, { color: theme.onSuccess }]}>
                     {isTh ? 'ทำสำเร็จ' : 'Complete'}
                   </Text>
                 </AnimatedPressable>
@@ -968,7 +982,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
 
         {/* Weekly & Milestone Quests Summary */}
         <View style={[styles.inlineIconRow, { marginTop: 14, marginBottom: 8 }]}>
-          <AppIcon name="calendar" size={16} color={theme.primary} />
+          <AppIcon name="calendar" size={16} color={theme.secondary} />
           <Text style={[styles.cardTitle, { color: theme.text }]}>
             Weekly & Milestone Quests
           </Text>
@@ -992,7 +1006,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
             </View>
             <Text
               style={{
-                color: mq.status === 'completed' ? theme.success : theme.primary,
+                color: mq.status === 'completed' ? theme.success : theme.accent,
                 fontWeight: '800',
                 fontSize: 12,
               }}
@@ -1039,6 +1053,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
         <View style={styles.tierSummaryRow}>
           {tierCounts.map(({ tier, meta, unlocked, total }) => {
             const active = selectedTier === tier;
+            const tierSurf = getTierSurface(tier, theme);
             return (
               <AnimatedPressable
                 key={tier}
@@ -1046,14 +1061,14 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 style={[
                   styles.tierSummaryPill,
                   {
-                    backgroundColor: active ? `${meta.color}25` : theme.bgSecondary,
-                    borderColor: active ? meta.color : `${meta.color}55`,
+                    backgroundColor: active ? tierSurf.tintBg : theme.bgSecondary,
+                    borderColor: active ? tierSurf.border : theme.outlineVariant,
                   },
                 ]}
                 onPress={() => setSelectedTier(active ? 'all' : tier)}
               >
                 <Text style={{ fontSize: 14 }}>{meta.badgeEmoji}</Text>
-                <Text style={{ color: meta.color, fontSize: 11, fontWeight: '900' }}>
+                <Text style={{ color: tierSurf.accentText, fontSize: 11, fontWeight: '900' }}>
                   {unlocked}/{total}
                 </Text>
                 <Text style={{ color: theme.textMuted, fontSize: 9, fontWeight: '700' }}>
@@ -1070,18 +1085,18 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
             reduceMotion={reduceMotion}
             style={[
               styles.trophyToggleBtn,
-              { backgroundColor: `${theme.warning}18`, borderColor: theme.warning, marginTop: 12 },
+              { backgroundColor: theme.warningContainer, borderColor: theme.warning, marginTop: 12 },
             ]}
             onPress={() => setIsTrophyRoomExpanded(true)}
           >
             <View style={styles.inlineIconRow}>
-              <AppIcon name="trophy" size={16} color={theme.warning} />
-              <Text style={{ color: theme.warning, fontSize: 13, fontWeight: '900' }}>
+              <AppIcon name="trophy" size={16} color={theme.onWarningContainer} />
+              <Text style={{ color: theme.onWarningContainer, fontSize: 13, fontWeight: '900' }}>
                 {isTh
                   ? '🏆 เปิดดูห้องถ้วยรางวัลทั้งหมด 199 รายการ (แตะเพื่อขยาย)'
                   : '🏆 Expand Trophy Room (199 Achievements)'}
               </Text>
-              <Text style={{ color: theme.warning, fontSize: 12 }}>▼</Text>
+              <Text style={{ color: theme.onWarningContainer, fontSize: 12 }}>▼</Text>
             </View>
           </AnimatedPressable>
         ) : (
@@ -1107,8 +1122,8 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
           style={[
             styles.subBox,
             {
-              backgroundColor: `${theme.warning}12`,
-              borderColor: `${theme.warning}55`,
+              backgroundColor: theme.warningContainer,
+              borderColor: theme.warning,
               marginTop: 12,
             },
           ]}
@@ -1116,14 +1131,14 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
         >
           <View style={styles.headerRowBetween}>
             <View style={styles.inlineIconRow}>
-              <AppIcon name="crown" size={15} color={theme.warning} />
-              <Text style={{ color: theme.warning, fontWeight: '900', fontSize: 12 }}>
+              <AppIcon name="crown" size={15} color={theme.onWarningContainer} />
+              <Text style={{ color: theme.onWarningContainer, fontWeight: '900', fontSize: 12 }}>
                 {isTh
                   ? `ฉายาประจำหมวดหมู่ (${categoryTitlesProgress.filter((c) => c.isCompleted).length}/12 ฉายา)`
                   : `Category Mastery Titles (${categoryTitlesProgress.filter((c) => c.isCompleted).length}/12)`}
               </Text>
             </View>
-            <Text style={{ color: theme.primary, fontSize: 11, fontWeight: '800' }}>
+            <Text style={{ color: theme.onWarningContainer, fontSize: 11, fontWeight: '800' }}>
               {showTitlesDrawer
                 ? isTh
                   ? 'ซ่อน ▲'
@@ -1146,12 +1161,12 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     styles.titleMasteryRow,
                     {
                       backgroundColor: isEquipped
-                        ? `${theme.warning}22`
+                        ? theme.warningContainer
                         : theme.bgSecondary,
                       borderColor: isEquipped
                         ? theme.warning
                         : ct.isCompleted
-                        ? `${theme.success}66`
+                        ? theme.success
                         : theme.border,
                     },
                   ]}
@@ -1166,7 +1181,11 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   <View style={{ flex: 1 }}>
                     <Text
                       style={{
-                        color: ct.isCompleted ? theme.warning : theme.textSecondary,
+                        color: isEquipped
+                          ? theme.onWarningContainer
+                          : ct.isCompleted
+                          ? theme.warning
+                          : theme.textSecondary,
                         fontWeight: '900',
                         fontSize: 12,
                       }}
@@ -1174,7 +1193,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       {ct.isCompleted ? '👑 ' : '🔒 '}
                       {isTh ? ct.category.title_th : ct.category.title_en}
                     </Text>
-                    <Text style={{ color: theme.textMuted, fontSize: 10 }}>
+                    <Text style={{ color: isEquipped ? theme.onWarningContainer : theme.textMuted, fontSize: 10 }}>
                       {isTh ? ct.category.name_th : ct.category.name_en} · {ct.unlockedCount}/
                       {ct.eligibleTotal}
                     </Text>
@@ -1182,7 +1201,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   <Text
                     style={{
                       color: isEquipped
-                        ? theme.warning
+                        ? theme.onWarningContainer
                         : ct.isCompleted
                         ? theme.success
                         : theme.textMuted,
@@ -1212,15 +1231,15 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
             style={[
               styles.subBox,
               {
-                backgroundColor: `${theme.primary}12`,
-                borderColor: `${theme.primary}55`,
+                backgroundColor: theme.primaryContainer,
+                borderColor: theme.outline,
                 marginTop: 12,
               },
             ]}
           >
             <View style={[styles.inlineIconRow, { marginBottom: 8 }]}>
-              <AppIcon name="fire" size={15} color={theme.primary} />
-              <Text style={{ color: theme.primary, fontWeight: '900', fontSize: 12 }}>
+              <AppIcon name="fire" size={15} color={theme.onPrimaryContainer} />
+              <Text style={{ color: theme.onPrimaryContainer, fontWeight: '900', fontSize: 12 }}>
                 {isTh
                   ? 'ใกล้ปลดล็อกแล้ว (ความคืบหน้าสูงสุด)'
                   : 'Near Completion'}
@@ -1231,20 +1250,20 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               return (
                 <View key={achievement.id} style={styles.nearItemRow}>
                   <View style={styles.headerRowBetween}>
-                    <Text style={{ color: theme.text, fontWeight: '800', fontSize: 12 }}>
+                    <Text style={{ color: theme.onPrimaryContainer, fontWeight: '800', fontSize: 12 }}>
                       {tMeta.badgeEmoji}{' '}
                       {getAchievementDisplayTitle(achievement, lang, db.onboarding.bosses)}
                     </Text>
-                    <Text style={{ color: theme.primary, fontWeight: '900', fontSize: 11 }}>
+                    <Text style={{ color: theme.onPrimaryContainer, fontWeight: '900', fontSize: 11 }}>
                       {current}/{target} ({percent}%)
                     </Text>
                   </View>
-                  <Text style={{ color: theme.textSecondary, fontSize: 11, marginBottom: 4 }}>
+                  <Text style={{ color: theme.onPrimaryContainer, fontSize: 11, marginBottom: 4 }}>
                     {achievement.description}
                   </Text>
                   <AnimatedProgressBar
                     percent={percent}
-                    fillColor={theme.primary}
+                    fillColor={theme.accent}
                     trackColor={theme.card}
                     borderColor={theme.border}
                     height={7}
@@ -1265,7 +1284,9 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               ? 'ค้นหาชื่อถ้วยรางวัล หรือเงื่อนไข...'
               : 'Search achievements...'
           }
-          placeholderTextColor={theme.textMuted}
+          placeholderTextColor={theme.placeholder}
+          selectionColor={theme.outlineFocus}
+          cursorColor={theme.outlineFocus}
           style={[
             styles.input,
             {
@@ -1293,15 +1314,15 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 style={[
                   styles.chip,
                   {
-                    backgroundColor: active ? `${theme.primary}24` : theme.bgSecondary,
-                    borderColor: active ? theme.primary : theme.border,
+                    backgroundColor: active ? theme.stateSelected : theme.bgSecondary,
+                    borderColor: active ? theme.outline : theme.border,
                   },
                 ]}
                 onPress={() => setStatusFilter(st.id)}
               >
                 <Text
                   style={{
-                    color: active ? theme.primary : theme.textSecondary,
+                    color: active ? theme.onStateSelected : theme.textSecondary,
                     fontSize: 11,
                     fontWeight: '800',
                   }}
@@ -1324,7 +1345,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               styles.chip,
               {
                 backgroundColor:
-                  selectedCategory === 'all' ? `${theme.warning}25` : theme.bgSecondary,
+                  selectedCategory === 'all' ? theme.warningContainer : theme.bgSecondary,
                 borderColor: selectedCategory === 'all' ? theme.warning : theme.border,
               },
             ]}
@@ -1332,7 +1353,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
           >
             <Text
               style={{
-                color: selectedCategory === 'all' ? theme.warning : theme.textSecondary,
+                color: selectedCategory === 'all' ? theme.onWarningContainer : theme.textSecondary,
                 fontSize: 11,
                 fontWeight: '900',
               }}
@@ -1353,7 +1374,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 style={[
                   styles.chip,
                   {
-                    backgroundColor: active ? `${theme.warning}25` : theme.bgSecondary,
+                    backgroundColor: active ? theme.warningContainer : theme.bgSecondary,
                     borderColor: active ? theme.warning : theme.border,
                   },
                 ]}
@@ -1361,7 +1382,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               >
                 <Text
                   style={{
-                    color: active ? theme.warning : theme.textSecondary,
+                    color: active ? theme.onWarningContainer : theme.textSecondary,
                     fontSize: 11,
                     fontWeight: '800',
                   }}
@@ -1379,6 +1400,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
             const unlocked = unlockedSet.has(ach.id);
             const unlockedAt = unlockedAtMap.get(ach.id);
             const tMeta = TIER_METADATA[ach.tier];
+            const tierSurf = getTierSurface(ach.tier, theme);
             const isMaskedSecret = ach.hidden && !unlocked;
             const prog = getAchievementProgress(ach, achievementMetrics);
             const isPinned = featuredIds.includes(ach.id);
@@ -1390,11 +1412,10 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   styles.badgeTile,
                   {
                     backgroundColor: unlocked
-                      ? `${tMeta.color}15`
+                      ? tierSurf.tintBg
                       : theme.bgSecondary,
-                    borderColor: unlocked ? tMeta.color : theme.border,
+                    borderColor: unlocked ? tierSurf.border : theme.border,
                     borderWidth: unlocked ? 1.5 : 1,
-                    opacity: unlocked ? 1 : 0.85,
                   },
                 ]}
               >
@@ -1404,12 +1425,12 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     style={[
                       styles.tierMiniPill,
                       {
-                        backgroundColor: `${tMeta.color}24`,
-                        borderColor: `${tMeta.color}66`,
+                        backgroundColor: tierSurf.tintBg,
+                        borderColor: tierSurf.border,
                       },
                     ]}
                   >
-                    <Text style={{ color: tMeta.color, fontSize: 10, fontWeight: '900' }}>
+                    <Text style={{ color: tierSurf.accentText, fontSize: 10, fontWeight: '900' }}>
                       {tMeta.badgeEmoji} +{ach.xp} XP
                     </Text>
                   </View>
@@ -1461,7 +1482,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       </Text>
                       <Text
                         style={{
-                          color: prog.percent >= 70 ? theme.primary : theme.textSecondary,
+                          color: prog.percent >= 70 ? theme.accent : theme.textSecondary,
                           fontSize: 10,
                           fontWeight: '800',
                         }}
@@ -1471,7 +1492,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     </View>
                     <AnimatedProgressBar
                       percent={prog.percent}
-                      fillColor={prog.percent >= 70 ? theme.primary : tMeta.color}
+                      fillColor={prog.percent >= 70 ? theme.accent : tierSurf.border}
                       trackColor={theme.card}
                       borderColor={theme.border}
                       height={6}
@@ -1493,7 +1514,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     <Pressable onPress={() => toggleFeaturedBadge(ach.id)}>
                       <Text
                         style={{
-                          color: isPinned ? theme.warning : theme.primary,
+                          color: isPinned ? theme.warning : theme.accent,
                           fontSize: 10,
                           fontWeight: '900',
                         }}
@@ -1553,7 +1574,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
             }}
           >
             <View style={styles.inlineIconRow}>
-              <AppIcon name="shield" size={18} color={theme.primary} />
+              <AppIcon name="shield" size={18} color={theme.secondary} />
               <Text style={[styles.cardTitle, { color: theme.text }]}>
                 {isTh
                   ? `ทำเนียบแรงค์ (${ranksToShow.length} ระดับ)`
@@ -1623,6 +1644,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               const isCleared = !isCurrent && levelState.level >= r.min_level;
               const desc = getRankDescriptions(r, lang);
               const levelRangeText = formatRankLevelRange(r, monarchUnlocked);
+              const rankSurface = resolveDynamicSurface(r.color, theme);
 
               return (
                 <Animated.View
@@ -1637,8 +1659,8 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     style={{
                       borderRadius: 18,
                       borderWidth: isCurrent ? 2 : 1.2,
-                      borderColor: isCurrent ? r.color : `${r.color}55`,
-                      backgroundColor: isCurrent ? `${r.color}14` : theme.bgSecondary,
+                      borderColor: isCurrent ? rankSurface.border : theme.border,
+                      backgroundColor: isCurrent ? theme.primaryContainer : theme.bgSecondary,
                       padding: 16,
                       gap: 10,
                     }}
@@ -1656,9 +1678,9 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                           width: 44,
                           height: 44,
                           borderRadius: 22,
-                          backgroundColor: `${r.color}24`,
+                          backgroundColor: rankSurface.bg,
                           borderWidth: 2,
-                          borderColor: r.color,
+                          borderColor: rankSurface.border,
                           alignItems: 'center',
                           justifyContent: 'center',
                         }}
@@ -1666,7 +1688,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         <AppIcon
                           name={r.id === 'M' || r.id === 'SS' || r.id === 'S' ? 'crown' : 'shield'}
                           size={20}
-                          color={r.color}
+                          color={rankSurface.fg}
                         />
                       </View>
 
@@ -1676,13 +1698,13 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                           paddingVertical: 4,
                           borderRadius: 999,
                           backgroundColor: isCurrent
-                            ? r.color
+                            ? rankSurface.bg
                             : isCleared
-                            ? `${theme.success}22`
-                            : `${theme.border}44`,
+                            ? theme.success
+                            : theme.surfaceVariant,
                           borderWidth: 1,
                           borderColor: isCurrent
-                            ? r.color
+                            ? rankSurface.border
                             : isCleared
                             ? theme.success
                             : theme.border,
@@ -1691,9 +1713,9 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         <Text
                           style={{
                             color: isCurrent
-                              ? '#0E1220'
+                              ? rankSurface.fg
                               : isCleared
-                              ? theme.success
+                              ? theme.onSuccess
                               : theme.textMuted,
                             fontSize: 11,
                             fontWeight: '900',
@@ -1718,7 +1740,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     <View>
                       <Text
                         style={{
-                          color: r.color,
+                          color: isCurrent ? theme.onPrimaryContainer : rankSurface.accentText,
                           fontSize: 22,
                           fontWeight: '900',
                           letterSpacing: 0.5,
@@ -1793,7 +1815,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         gap: 3,
                       }}
                     >
-                      <Text style={{ color: r.color, fontSize: 11, fontWeight: '900' }}>
+                      <Text style={{ color: theme.secondary, fontSize: 11, fontWeight: '900' }}>
                         {isTh ? '⚔️ ความหมายในระบบเกม' : '⚔️ In-Game Lore'}
                       </Text>
                       <Text
@@ -1850,6 +1872,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
           >
             {ranksToShow.map((r, idx) => {
               const active = idx === carouselRankIdx;
+              const dotColor = resolveDynamicSurface(r.color, theme).border;
               return (
                 <Pressable
                   key={r.id}
@@ -1865,7 +1888,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     height: 8,
                     width: active ? 24 : 8,
                     borderRadius: 4,
-                    backgroundColor: active ? r.color : theme.border,
+                    backgroundColor: active ? dotColor : theme.outlineVariant,
                   }}
                 />
               );
@@ -1881,7 +1904,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
           reduceMotion={reduceMotion}
           style={[
             styles.card,
-            { backgroundColor: theme.card, borderColor: '#138F46', borderWidth: 1.5 },
+            { backgroundColor: theme.card, borderColor: theme.success, borderWidth: 1.5 },
           ]}
         >
           <View style={styles.headerRowBetween}>
@@ -1893,15 +1916,15 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
             </View>
             <View
               style={{
-                backgroundColor: '#138F4625',
-                borderColor: '#138F46',
+                backgroundColor: theme.successContainer,
+                borderColor: theme.success,
                 borderWidth: 1,
                 borderRadius: 6,
                 paddingHorizontal: 7,
                 paddingVertical: 2,
               }}
             >
-              <Text style={{ color: '#138F46', fontSize: 10, fontWeight: '900' }}>
+              <Text style={{ color: theme.onSuccessContainer, fontSize: 10, fontWeight: '900' }}>
                 {isTh ? 'ประเทศไทยเท่านั้น' : 'Thailand Only'}
               </Text>
             </View>
@@ -1916,7 +1939,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
           <View
             style={{
               backgroundColor: theme.bgSecondary,
-              borderColor: '#138F4666',
+              borderColor: theme.success,
               borderWidth: 1,
               borderRadius: 12,
               padding: 12,
@@ -1924,14 +1947,14 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
             }}
           >
             <View style={styles.inlineIconRow}>
-              <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: '#138F46' }} />
+              <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: theme.success }} />
               <Text style={{ color: theme.text, fontSize: 13, fontWeight: '800' }}>
                 {isTh ? 'ธนาคารกสิกรไทย (KBANK)' : 'Kasikorn Bank (KBANK)'}
               </Text>
             </View>
             <Text
               style={{
-                color: '#3DDC97',
+                color: theme.success,
                 fontSize: 20,
                 fontWeight: '900',
                 letterSpacing: 1.5,
@@ -1956,7 +1979,8 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               style={[
                 styles.primaryBtn,
                 {
-                  backgroundColor: copiedDonation ? theme.success : '#138F46',
+                  backgroundColor: theme.success,
+                  borderColor: theme.outline,
                   marginTop: 10,
                   alignItems: 'center',
                 },
@@ -1968,8 +1992,8 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               }}
             >
               <View style={styles.inlineIconRow}>
-                <AppIcon name="edit" size={14} color="#0E1220" />
-                <Text style={{ color: '#0E1220', fontWeight: '900', fontSize: 12 }}>
+                <AppIcon name="edit" size={14} color={theme.onSuccess} />
+                <Text style={{ color: theme.onSuccess, fontWeight: '900', fontSize: 12 }}>
                   {copiedDonation
                     ? isTh
                       ? '✓ คัดลอกเลขบัญชี 1638680528 แล้ว'
@@ -1993,7 +2017,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
         >
           {/* Header */}
           <View style={[styles.inlineIconRow, { marginBottom: 12 }]}>
-            <AppIcon name="settings" size={18} color={theme.primary} />
+            <AppIcon name="settings" size={18} color={theme.secondary} />
             <Text style={[styles.cardTitle, { color: theme.text }]}>
               {strings.profile.settings}
             </Text>
@@ -2020,7 +2044,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     styles.chip,
                     {
                       backgroundColor: active ? theme.primary : theme.bgSecondary,
-                      borderColor: active ? theme.primary : theme.border,
+                      borderColor: active ? theme.outline : theme.border,
                       paddingVertical: 6,
                       paddingHorizontal: 12,
                     },
@@ -2029,7 +2053,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 >
                   <Text
                     style={{
-                      color: active ? '#0E1220' : theme.textSecondary,
+                      color: active ? theme.onPrimary : theme.textSecondary,
                       fontSize: 12,
                       fontWeight: active ? '900' : '700',
                     }}
@@ -2055,7 +2079,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   styles.chip,
                   {
                     backgroundColor: lockEnabled
-                      ? `${theme.success}18`
+                      ? theme.successContainer
                       : theme.bgSecondary,
                     borderColor: lockEnabled ? theme.success : theme.border,
                     marginBottom: 8,
@@ -2079,9 +2103,9 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   <AppIcon
                     name="lock"
                     size={14}
-                    color={lockEnabled ? theme.success : theme.textSecondary}
+                    color={lockEnabled ? theme.onSuccessContainer : theme.textSecondary}
                   />
-                  <Text style={{ color: theme.text, fontWeight: '700', fontSize: 12 }}>
+                  <Text style={{ color: lockEnabled ? theme.onSuccessContainer : theme.text, fontWeight: '700', fontSize: 12 }}>
                     {lockEnabled
                       ? isTh
                         ? `ล็อกแอปด้วย PIN (${db.profile.appLockPinLength ?? 4} หลัก): เปิดแล้ว ✓ (แตะเพื่อจัดการ)`
@@ -2128,8 +2152,8 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                           style={[
                             styles.chip,
                             {
-                              backgroundColor: active ? `${theme.primary}25` : theme.card,
-                              borderColor: active ? theme.primary : theme.border,
+                              backgroundColor: active ? theme.stateSelected : theme.card,
+                              borderColor: active ? theme.outline : theme.border,
                               paddingVertical: 5,
                             },
                           ]}
@@ -2137,7 +2161,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         >
                           <Text
                             style={{
-                              color: active ? theme.primary : theme.textSecondary,
+                              color: active ? theme.onStateSelected : theme.textSecondary,
                               fontSize: 11,
                               fontWeight: active ? '900' : '700',
                             }}
@@ -2156,7 +2180,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       justifyContent: 'space-between',
                       paddingTop: 6,
                       borderTopWidth: 1,
-                      borderTopColor: `${theme.border}55`,
+                      borderTopColor: theme.outlineVariant,
                     }}
                     onPress={() =>
                       updateProfile({
@@ -2197,7 +2221,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   <View
                     style={{
                       backgroundColor: theme.bgSecondary,
-                      borderColor: penCfg.enabled ? `${theme.warning}66` : theme.border,
+                      borderColor: penCfg.enabled ? theme.warning : theme.border,
                       borderWidth: 1,
                       borderRadius: 12,
                       padding: 12,
@@ -2207,21 +2231,21 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   >
                     <View style={styles.headerRowBetween}>
                       <View style={styles.inlineIconRow}>
-                        <AppIcon name="shield" size={15} color={theme.primary} />
+                        <AppIcon name="shield" size={15} color={theme.secondary} />
                         <Text style={{ color: theme.text, fontSize: 12.5, fontWeight: '800' }}>
                           {isTh ? 'กฎหัก EXP 30% เมื่อขาดเควส 3 วันติด' : '3-Day Inactivity 30% EXP Penalty'}
                         </Text>
                       </View>
                       <View style={styles.inlineIconRow}>
-                        <Text style={{ color: theme.primary, fontSize: 11, fontWeight: '900' }}>
+                        <Text style={{ color: theme.secondary, fontSize: 11, fontWeight: '900' }}>
                           {`🛡️ ${db.profile.penaltyShields ?? 1}/3`}
                         </Text>
                         <Pressable
                           style={[
                             styles.chip,
                             {
-                              backgroundColor: penCfg.enabled ? theme.warning : theme.card,
-                              borderColor: penCfg.enabled ? theme.warning : theme.border,
+                              backgroundColor: penCfg.enabled ? theme.warning : theme.switchTrackOff,
+                              borderColor: penCfg.enabled ? theme.outline : theme.outlineVariant,
                               paddingVertical: 4,
                               paddingHorizontal: 8,
                             },
@@ -2230,7 +2254,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         >
                           <Text
                             style={{
-                              color: penCfg.enabled ? '#0E1220' : theme.textMuted,
+                              color: penCfg.enabled ? theme.onWarning : theme.onSwitchOff,
                               fontSize: 10.5,
                               fontWeight: '900',
                             }}
@@ -2274,8 +2298,8 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                                 style={[
                                   styles.chip,
                                   {
-                                    backgroundColor: active ? `${theme.primary}22` : theme.card,
-                                    borderColor: active ? theme.primary : theme.border,
+                                    backgroundColor: active ? theme.stateSelected : theme.card,
+                                    borderColor: active ? theme.outline : theme.border,
                                     paddingVertical: 5,
                                   },
                                 ]}
@@ -2283,7 +2307,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                               >
                                 <Text
                                   style={{
-                                    color: active ? theme.primary : theme.textSecondary,
+                                    color: active ? theme.onStateSelected : theme.textSecondary,
                                     fontSize: 11,
                                     fontWeight: active ? '900' : '600',
                                   }}
@@ -2320,8 +2344,8 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                                 style={[
                                   styles.chip,
                                   {
-                                    backgroundColor: active ? `${theme.primary}22` : theme.card,
-                                    borderColor: active ? theme.primary : theme.border,
+                                    backgroundColor: active ? theme.stateSelected : theme.card,
+                                    borderColor: active ? theme.outline : theme.border,
                                     paddingVertical: 5,
                                   },
                                 ]}
@@ -2329,7 +2353,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                               >
                                 <Text
                                   style={{
-                                    color: active ? theme.primary : theme.textSecondary,
+                                    color: active ? theme.onStateSelected : theme.textSecondary,
                                     fontSize: 11,
                                     fontWeight: active ? '900' : '600',
                                   }}
@@ -2366,8 +2390,8 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                                 style={[
                                   styles.chip,
                                   {
-                                    backgroundColor: active ? `${theme.primary}22` : theme.card,
-                                    borderColor: active ? theme.primary : theme.border,
+                                    backgroundColor: active ? theme.stateSelected : theme.card,
+                                    borderColor: active ? theme.outline : theme.border,
                                     paddingVertical: 5,
                                   },
                                 ]}
@@ -2375,7 +2399,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                               >
                                 <Text
                                   style={{
-                                    color: active ? theme.primary : theme.textSecondary,
+                                    color: active ? theme.onStateSelected : theme.textSecondary,
                                     fontSize: 11,
                                     fontWeight: active ? '900' : '600',
                                   }}
@@ -2398,11 +2422,11 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                           reduceMotion={reduceMotion}
                           style={[
                             styles.chip,
-                            { backgroundColor: `${theme.success}22`, borderColor: theme.success },
+                            { backgroundColor: theme.successContainer, borderColor: theme.success },
                           ]}
                           onPress={() => setVacationMode(null)}
                         >
-                          <Text style={{ color: theme.success, fontSize: 11, fontWeight: '800' }}>
+                          <Text style={{ color: theme.onSuccessContainer, fontSize: 11, fontWeight: '800' }}>
                             {isTh
                               ? `🏖️ โหมดลาพักถึง ${db.profile.vacationUntilDayKey} (แตะเพื่อปิด)`
                               : `🏖️ Vacation until ${db.profile.vacationUntilDayKey} (Tap to end)`}
@@ -2512,6 +2536,9 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 <TextInput
                   value={nameInput}
                   onChangeText={setNameInput}
+                  placeholderTextColor={theme.placeholder}
+                  selectionColor={theme.outlineFocus}
+                  cursorColor={theme.outlineFocus}
                   style={[
                     styles.input,
                     {
@@ -2524,10 +2551,10 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 />
                 <AnimatedPressable
                   reduceMotion={reduceMotion}
-                  style={[styles.primaryBtn, { backgroundColor: theme.primary }]}
+                  style={[styles.primaryBtn, { backgroundColor: theme.primary, borderColor: theme.outline }]}
                   onPress={() => updateProfile({ displayName: nameInput.trim() || 'Hunter' })}
                 >
-                  <Text style={styles.primaryBtnText}>{isTh ? 'เปลี่ยนชื่อ' : 'Save Name'}</Text>
+                  <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>{isTh ? 'เปลี่ยนชื่อ' : 'Save Name'}</Text>
                 </AnimatedPressable>
               </View>
 
@@ -2535,19 +2562,19 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               <View style={[styles.chipRow, { marginBottom: 10 }]}>
                 <AnimatedPressable
                   reduceMotion={reduceMotion}
-                  style={[styles.chip, { backgroundColor: theme.bgSecondary, borderColor: theme.primary }]}
+                  style={[styles.chip, { backgroundColor: theme.bgSecondary, borderColor: theme.outline }]}
                   onPress={() =>
                     updateProfile({ language: db.profile.language === 'th' ? 'en' : 'th' })
                   }
                 >
-                  <Text style={{ color: theme.primary, fontWeight: '800', fontSize: 12 }}>
+                  <Text style={{ color: theme.secondary, fontWeight: '800', fontSize: 12 }}>
                     {isTh ? 'ภาษา: ไทย (แตะเพื่อเปลี่ยน EN)' : 'Language: EN (Tap for TH)'}
                   </Text>
                 </AnimatedPressable>
 
                 <AnimatedPressable
                   reduceMotion={reduceMotion}
-                  style={[styles.chip, { backgroundColor: theme.bgSecondary, borderColor: theme.primary }]}
+                  style={[styles.chip, { backgroundColor: theme.bgSecondary, borderColor: theme.outline }]}
                   onPress={() =>
                     updateProfile({ theme: db.profile.theme === 'dark' ? 'light' : 'dark' })
                   }
@@ -2556,13 +2583,60 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     <AppIcon
                       name={db.profile.theme === 'dark' ? 'moon' : 'sun'}
                       size={13}
-                      color={theme.primary}
+                      color={theme.secondary}
                     />
-                    <Text style={{ color: theme.primary, fontWeight: '800', fontSize: 12 }}>
+                    <Text style={{ color: theme.secondary, fontWeight: '800', fontSize: 12 }}>
                       {db.profile.theme === 'dark' ? 'Dark RPG Mode' : 'Light Mode'}
                     </Text>
                   </View>
                 </AnimatedPressable>
+              </View>
+
+              {/* Custom Theme Accent Selector (Live WCAG AA Auto-Contrast) */}
+              <Text style={{ color: theme.textSecondary, fontSize: 12, marginBottom: 6 }}>
+                {isTh ? 'สีธีมหลัก (ปรับคอนทราสต์อัตโนมัติตาม WCAG AA):' : 'Theme Accent Color (Auto WCAG AA Contrast):'}
+              </Text>
+              <View style={[styles.chipRow, { marginBottom: 12 }]}>
+                {CUSTOM_ACCENT_PRESETS.map((preset) => {
+                  const active = (db.profile.customAccentColor ?? null) === preset.color;
+                  const swatchSurf = resolveDynamicSurface(preset.swatch, theme);
+                  return (
+                    <AnimatedPressable
+                      key={preset.id}
+                      reduceMotion={reduceMotion}
+                      style={[
+                        styles.chip,
+                        {
+                          backgroundColor: active ? theme.stateSelected : theme.bgSecondary,
+                          borderColor: active ? theme.outline : theme.border,
+                        },
+                      ]}
+                      onPress={() => updateProfile({ customAccentColor: preset.color })}
+                    >
+                      <View style={styles.inlineIconRow}>
+                        <View
+                          style={{
+                            width: 12,
+                            height: 12,
+                            borderRadius: 6,
+                            backgroundColor: swatchSurf.bg,
+                            borderWidth: 1.5,
+                            borderColor: theme.outline,
+                          }}
+                        />
+                        <Text
+                          style={{
+                            color: active ? theme.onStateSelected : theme.textSecondary,
+                            fontSize: 11.5,
+                            fontWeight: active ? '900' : '700',
+                          }}
+                        >
+                          {isTh ? preset.labelTh : preset.labelEn}
+                        </Text>
+                      </View>
+                    </AnimatedPressable>
+                  );
+                })}
               </View>
 
               {/* System Narrator Tone Selector */}
@@ -2587,8 +2661,8 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       style={[
                         styles.chip,
                         {
-                          backgroundColor: active ? `${theme.primary}25` : theme.bgSecondary,
-                          borderColor: active ? theme.primary : theme.border,
+                          backgroundColor: active ? theme.stateSelected : theme.bgSecondary,
+                          borderColor: active ? theme.outline : theme.border,
                         },
                       ]}
                       onPress={() => {
@@ -2598,7 +2672,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     >
                       <Text
                         style={{
-                          color: active ? theme.primary : theme.textSecondary,
+                          color: active ? theme.onStateSelected : theme.textSecondary,
                           fontSize: 12,
                           fontWeight: '700',
                         }}
@@ -2624,13 +2698,13 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       style={[
                         styles.chip,
                         {
-                          backgroundColor: active ? `${theme.primary}25` : theme.bgSecondary,
-                          borderColor: active ? theme.primary : theme.border,
+                          backgroundColor: active ? theme.stateSelected : theme.bgSecondary,
+                          borderColor: active ? theme.outline : theme.border,
                         },
                       ]}
                       onPress={() => updateProfile({ availableMinutesPerDay: mins })}
                     >
-                      <Text style={{ color: active ? theme.primary : theme.textSecondary, fontSize: 12 }}>
+                      <Text style={{ color: active ? theme.onStateSelected : theme.textSecondary, fontSize: 12, fontWeight: active ? '800' : '600' }}>
                         {mins} {isTh ? 'นาที/วัน' : 'min/day'}
                       </Text>
                     </AnimatedPressable>
@@ -2644,17 +2718,17 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 style={[
                   styles.primaryBtn,
                   {
-                    backgroundColor: `${theme.primary}22`,
-                    borderColor: theme.primary,
-                    borderWidth: 1,
+                    backgroundColor: theme.primaryContainer,
+                    borderColor: theme.outline,
+                    borderWidth: 1.5,
                     marginBottom: 14,
                   },
                 ]}
                 onPress={reopenOnboarding}
               >
                 <View style={styles.inlineIconRow}>
-                  <AppIcon name="edit" size={14} color={theme.primary} />
-                  <Text style={{ color: theme.primary, fontWeight: '900', fontSize: 13 }}>
+                  <AppIcon name="edit" size={14} color={theme.onPrimaryContainer} />
+                  <Text style={{ color: theme.onPrimaryContainer, fontWeight: '900', fontSize: 13 }}>
                     {isTh
                       ? 'ปรับแผนของฉัน (แก้ไขคำตอบแบบสอบถามเริ่มต้น)'
                       : 'Adjust My Plan (Edit Onboarding Questionnaire)'}
@@ -2664,7 +2738,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
 
               {/* Export / Import Backup JSON */}
               <View style={[styles.inlineIconRow, { marginTop: 4, marginBottom: 8 }]}>
-                <AppIcon name="shield" size={16} color={theme.primary} />
+                <AppIcon name="shield" size={16} color={theme.secondary} />
                 <Text style={[styles.cardTitle, { color: theme.text }]}>
                   {isTh ? 'จัดการข้อมูลสำรอง (Offline-First 100%)' : 'Offline Data & Backup'}
                 </Text>
@@ -2673,7 +2747,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               <View style={styles.inlineRow}>
                 <AnimatedPressable
                   reduceMotion={reduceMotion}
-                  style={[styles.primaryBtn, { backgroundColor: theme.primary, flex: 1 }]}
+                  style={[styles.primaryBtn, { backgroundColor: theme.primary, borderColor: theme.outline, flex: 1 }]}
                   onPress={() => {
                     const json = exportBackupJson();
                     setBackupJsonBox(json);
@@ -2685,14 +2759,14 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   }}
                 >
                   <View style={styles.inlineIconRow}>
-                    <AppIcon name="export" size={14} color="#0E1220" />
-                    <Text style={styles.primaryBtnText}>{strings.profile.exportData}</Text>
+                    <AppIcon name="export" size={14} color={theme.onPrimary} />
+                    <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>{strings.profile.exportData}</Text>
                   </View>
                 </AnimatedPressable>
 
                 <AnimatedPressable
                   reduceMotion={reduceMotion}
-                  style={[styles.primaryBtn, { backgroundColor: theme.success, flex: 1 }]}
+                  style={[styles.primaryBtn, { backgroundColor: theme.success, borderColor: theme.outline, flex: 1 }]}
                   onPress={() => {
                     if (!backupJsonBox.trim()) return;
                     const res = importBackupJson(backupJsonBox);
@@ -2700,8 +2774,8 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   }}
                 >
                   <View style={styles.inlineIconRow}>
-                    <AppIcon name="import" size={14} color="#0E1220" />
-                    <Text style={styles.primaryBtnText}>{strings.profile.importData}</Text>
+                    <AppIcon name="import" size={14} color={theme.onSuccess} />
+                    <Text style={[styles.primaryBtnText, { color: theme.onSuccess }]}>{strings.profile.importData}</Text>
                   </View>
                 </AnimatedPressable>
               </View>
@@ -2722,7 +2796,9 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     ? 'กดปุ่ม Export เพื่อดู JSON หรือวาง JSON ที่นี่แล้วกด Import...'
                     : 'Press Export to generate JSON, or paste backup JSON here to Import...'
                 }
-                placeholderTextColor={theme.textMuted}
+                placeholderTextColor={theme.placeholder}
+                selectionColor={theme.outlineFocus}
+                cursorColor={theme.outlineFocus}
                 style={[
                   styles.input,
                   {
@@ -2787,11 +2863,11 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   <AppIcon
                     name="trash"
                     size={14}
-                    color={resetConfirmStep === 1 ? '#FFFFFF' : theme.danger}
+                    color={resetConfirmStep === 1 ? theme.onError : theme.danger}
                   />
                   <Text
                     style={{
-                      color: resetConfirmStep === 1 ? '#FFFFFF' : theme.danger,
+                      color: resetConfirmStep === 1 ? theme.onError : theme.danger,
                       fontWeight: '900',
                       fontSize: 13,
                     }}
@@ -2812,7 +2888,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
             <View style={{ marginTop: 4 }}>
               <View style={styles.headerRowBetween}>
                 <View style={styles.inlineIconRow}>
-                  <AppIcon name="clock" size={16} color={theme.primary} />
+                  <AppIcon name="clock" size={16} color={theme.secondary} />
                   <Text style={{ color: theme.text, fontSize: 13, fontWeight: '800' }}>
                     {isTh ? 'สิทธิ์การแจ้งเตือนบนระบบ' : 'System Notification Permission'}
                   </Text>
@@ -2821,14 +2897,14 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   style={[
                     styles.notifBadge,
                     {
-                      backgroundColor: notifGranted ? `${theme.success}25` : `${theme.warning}25`,
+                      backgroundColor: notifGranted ? theme.successContainer : theme.warningContainer,
                       borderColor: notifGranted ? theme.success : theme.warning,
                     },
                   ]}
                 >
                   <Text
                     style={{
-                      color: notifGranted ? theme.success : theme.warning,
+                      color: notifGranted ? theme.onSuccessContainer : theme.onWarningContainer,
                       fontSize: 10,
                       fontWeight: '900',
                     }}
@@ -2847,15 +2923,15 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               {!notifGranted && (
                 <View
                   style={{
-                    backgroundColor: `${theme.primary}15`,
-                    borderColor: `${theme.primary}44`,
+                    backgroundColor: theme.primaryContainer,
+                    borderColor: theme.outline,
                     borderWidth: 1,
                     borderRadius: 10,
                     padding: 10,
                     marginTop: 8,
                   }}
                 >
-                  <Text style={{ color: theme.text, fontSize: 12, lineHeight: 18 }}>
+                  <Text style={{ color: theme.onPrimaryContainer, fontSize: 12, lineHeight: 18 }}>
                     {isTh
                       ? 'เพื่อให้แอปสามารถแจ้งเตือนภารกิจรายวันและส่งเสียงปลุกบนแถบแจ้งเตือนมือถือได้ กรุณากดอนุญาตการแจ้งเตือน'
                       : 'Allow notifications so Awakened can remind you of daily missions on your device.'}
@@ -2864,7 +2940,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     reduceMotion={reduceMotion}
                     style={[
                       styles.primaryBtn,
-                      { backgroundColor: theme.primary, marginTop: 8, alignItems: 'center' },
+                      { backgroundColor: theme.primary, borderColor: theme.outline, marginTop: 8, alignItems: 'center' },
                     ]}
                     onPress={async () => {
                       const granted = await requestNotificationPermission();
@@ -2888,7 +2964,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       }
                     }}
                   >
-                    <Text style={{ color: '#0E1220', fontWeight: '900', fontSize: 12 }}>
+                    <Text style={{ color: theme.onPrimary, fontWeight: '900', fontSize: 12 }}>
                       {isTh ? '🔔 อนุญาตการแจ้งเตือนบนมือถือ' : '🔔 Allow Notifications'}
                     </Text>
                   </AnimatedPressable>
@@ -2925,7 +3001,9 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     style={[
                       styles.togglePill,
                       {
-                        backgroundColor: db.profile.alarm?.enabled ? theme.success : theme.border,
+                        backgroundColor: db.profile.alarm?.enabled ? theme.switchTrackOn : theme.switchTrackOff,
+                        borderWidth: 1.5,
+                        borderColor: db.profile.alarm?.enabled ? theme.outline : theme.outlineVariant,
                       },
                     ]}
                     onPress={() => {
@@ -2942,7 +3020,13 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       });
                     }}
                   >
-                    <Text style={{ color: '#0E1220', fontSize: 11, fontWeight: '900' }}>
+                    <Text
+                      style={{
+                        color: db.profile.alarm?.enabled ? theme.onSwitchOn : theme.onSwitchOff,
+                        fontSize: 11,
+                        fontWeight: '900',
+                      }}
+                    >
                       {db.profile.alarm?.enabled ? (isTh ? 'เปิด' : 'ON') : (isTh ? 'ปิด' : 'OFF')}
                     </Text>
                   </AnimatedPressable>
@@ -2954,7 +3038,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     marginTop: 10,
                     paddingTop: 8,
                     borderTopWidth: 1,
-                    borderTopColor: `${theme.border}44`,
+                    borderTopColor: theme.outlineVariant,
                   }}
                 >
                   <View
@@ -2972,12 +3056,12 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         flexDirection: 'row',
                         alignItems: 'center',
                         gap: 6,
-                        backgroundColor: `${theme.primary}20`,
+                        backgroundColor: theme.primaryContainer,
                         paddingHorizontal: 12,
                         paddingVertical: 6,
                         borderRadius: 8,
-                        borderWidth: 1,
-                        borderColor: theme.primary,
+                        borderWidth: 1.5,
+                        borderColor: theme.outline,
                       }}
                       onPress={() => {
                         const [h, m] = (db.profile.alarm?.time ?? '07:00').split(':');
@@ -2987,11 +3071,11 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         setCustomAlarmModalOpen(true);
                       }}
                     >
-                      <AppIcon name="clock" size={14} color={theme.primary} />
-                      <Text style={{ color: theme.primary, fontSize: 15, fontWeight: '900' }}>
+                      <AppIcon name="clock" size={14} color={theme.onPrimaryContainer} />
+                      <Text style={{ color: theme.onPrimaryContainer, fontSize: 15, fontWeight: '900' }}>
                         {db.profile.alarm?.time ?? '07:00'}
                       </Text>
-                      <AppIcon name="edit" size={12} color={theme.primary} />
+                      <AppIcon name="edit" size={12} color={theme.onPrimaryContainer} />
                     </Pressable>
                   </View>
 
@@ -3062,9 +3146,9 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         flexDirection: 'row',
                         alignItems: 'center',
                         gap: 6,
-                        backgroundColor: isAlarmTesting ? theme.warning : `${theme.primary}20`,
-                        borderColor: isAlarmTesting ? theme.warning : theme.primary,
-                        borderWidth: 1,
+                        backgroundColor: isAlarmTesting ? theme.warning : theme.primaryContainer,
+                        borderColor: isAlarmTesting ? theme.warning : theme.outline,
+                        borderWidth: 1.5,
                         paddingHorizontal: 10,
                         paddingVertical: 5,
                         borderRadius: 8,
@@ -3077,7 +3161,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     >
                       <Text
                         style={{
-                          color: isAlarmTesting ? '#0E1220' : theme.primary,
+                          color: isAlarmTesting ? theme.onWarning : theme.onPrimaryContainer,
                           fontSize: 11,
                           fontWeight: '800',
                         }}
@@ -3124,8 +3208,14 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       backgroundColor:
                         db.profile.notifications?.enabled &&
                         db.profile.notifications?.morningReminderEnabled
-                          ? theme.primary
-                          : theme.border,
+                          ? theme.switchTrackOn
+                          : theme.switchTrackOff,
+                      borderWidth: 1.5,
+                      borderColor:
+                        db.profile.notifications?.enabled &&
+                        db.profile.notifications?.morningReminderEnabled
+                          ? theme.outline
+                          : theme.outlineVariant,
                     },
                   ]}
                   onPress={() => {
@@ -3147,7 +3237,17 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     });
                   }}
                 >
-                  <Text style={{ color: '#0E1220', fontSize: 11, fontWeight: '900' }}>
+                  <Text
+                    style={{
+                      color:
+                        db.profile.notifications?.enabled &&
+                        db.profile.notifications?.morningReminderEnabled
+                          ? theme.onSwitchOn
+                          : theme.onSwitchOff,
+                      fontSize: 11,
+                      fontWeight: '900',
+                    }}
+                  >
                     {db.profile.notifications?.morningReminderEnabled ? 'ON' : 'OFF'}
                   </Text>
                 </AnimatedPressable>
@@ -3183,8 +3283,14 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       backgroundColor:
                         db.profile.notifications?.enabled &&
                         db.profile.notifications?.noonReminderEnabled !== false
-                          ? theme.primary
-                          : theme.border,
+                          ? theme.switchTrackOn
+                          : theme.switchTrackOff,
+                      borderWidth: 1.5,
+                      borderColor:
+                        db.profile.notifications?.enabled &&
+                        db.profile.notifications?.noonReminderEnabled !== false
+                          ? theme.outline
+                          : theme.outlineVariant,
                     },
                   ]}
                   onPress={() => {
@@ -3206,7 +3312,17 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     });
                   }}
                 >
-                  <Text style={{ color: '#0E1220', fontSize: 11, fontWeight: '900' }}>
+                  <Text
+                    style={{
+                      color:
+                        db.profile.notifications?.enabled &&
+                        db.profile.notifications?.noonReminderEnabled !== false
+                          ? theme.onSwitchOn
+                          : theme.onSwitchOff,
+                      fontSize: 11,
+                      fontWeight: '900',
+                    }}
+                  >
                     {db.profile.notifications?.noonReminderEnabled !== false ? 'ON' : 'OFF'}
                   </Text>
                 </AnimatedPressable>
@@ -3241,8 +3357,14 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       backgroundColor:
                         db.profile.notifications?.enabled &&
                         db.profile.notifications?.eveningReminderEnabled
-                          ? theme.primary
-                          : theme.border,
+                          ? theme.switchTrackOn
+                          : theme.switchTrackOff,
+                      borderWidth: 1.5,
+                      borderColor:
+                        db.profile.notifications?.enabled &&
+                        db.profile.notifications?.eveningReminderEnabled
+                          ? theme.outline
+                          : theme.outlineVariant,
                     },
                   ]}
                   onPress={() => {
@@ -3264,7 +3386,17 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     });
                   }}
                 >
-                  <Text style={{ color: '#0E1220', fontSize: 11, fontWeight: '900' }}>
+                  <Text
+                    style={{
+                      color:
+                        db.profile.notifications?.enabled &&
+                        db.profile.notifications?.eveningReminderEnabled
+                          ? theme.onSwitchOn
+                          : theme.onSwitchOff,
+                      fontSize: 11,
+                      fontWeight: '900',
+                    }}
+                  >
                     {db.profile.notifications?.eveningReminderEnabled ? 'ON' : 'OFF'}
                   </Text>
                 </AnimatedPressable>
@@ -3295,14 +3427,14 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 >
                   <View style={styles.headerRowBetween}>
                     <View style={styles.inlineIconRow}>
-                      <AppIcon name="quest" size={15} color={theme.primary} />
+                      <AppIcon name="quest" size={15} color={theme.secondary} />
                       <Text style={{ color: theme.text, fontSize: 13, fontWeight: '800' }}>
                         {isTh ? '1. วิดเจ็ต เควสประจำวัน' : '1. Daily Quests Widget'}
                       </Text>
                     </View>
                     <AnimatedPressable
                       reduceMotion={reduceMotion}
-                      style={[styles.primaryBtn, { backgroundColor: theme.primary, paddingVertical: 4, paddingHorizontal: 10 }]}
+                      style={[styles.primaryBtn, { backgroundColor: theme.primary, borderColor: theme.outline, paddingVertical: 4, paddingHorizontal: 10 }]}
                       onPress={async () => {
                         const res = await requestPinWidget('quests');
                         setWidgetFeedback(
@@ -3313,7 +3445,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         setTimeout(() => setWidgetFeedback(null), 4000);
                       }}
                     >
-                      <Text style={{ color: '#0E1220', fontWeight: '900', fontSize: 11 }}>
+                      <Text style={{ color: theme.onPrimary, fontWeight: '900', fontSize: 11 }}>
                         {isTh ? '+ เพิ่มวิดเจ็ต' : '+ Add Widget'}
                       </Text>
                     </AnimatedPressable>
@@ -3335,14 +3467,14 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 >
                   <View style={styles.headerRowBetween}>
                     <View style={styles.inlineIconRow}>
-                      <AppIcon name="clock" size={15} color={theme.primary} />
+                      <AppIcon name="clock" size={15} color={theme.secondary} />
                       <Text style={{ color: theme.text, fontSize: 13, fontWeight: '800' }}>
                         {isTh ? '2. วิดเจ็ต นาฬิกา & การแจ้งเตือน' : '2. Clock & Alerts Widget'}
                       </Text>
                     </View>
                     <AnimatedPressable
                       reduceMotion={reduceMotion}
-                      style={[styles.primaryBtn, { backgroundColor: theme.primary, paddingVertical: 4, paddingHorizontal: 10 }]}
+                      style={[styles.primaryBtn, { backgroundColor: theme.primary, borderColor: theme.outline, paddingVertical: 4, paddingHorizontal: 10 }]}
                       onPress={async () => {
                         const res = await requestPinWidget('clock');
                         setWidgetFeedback(
@@ -3353,7 +3485,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         setTimeout(() => setWidgetFeedback(null), 4000);
                       }}
                     >
-                      <Text style={{ color: '#0E1220', fontWeight: '900', fontSize: 11 }}>
+                      <Text style={{ color: theme.onPrimary, fontWeight: '900', fontSize: 11 }}>
                         {isTh ? '+ เพิ่มวิดเจ็ต' : '+ Add Widget'}
                       </Text>
                     </AnimatedPressable>
@@ -3382,7 +3514,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     </View>
                     <AnimatedPressable
                       reduceMotion={reduceMotion}
-                      style={[styles.primaryBtn, { backgroundColor: theme.primary, paddingVertical: 4, paddingHorizontal: 10 }]}
+                      style={[styles.primaryBtn, { backgroundColor: theme.primary, borderColor: theme.outline, paddingVertical: 4, paddingHorizontal: 10 }]}
                       onPress={async () => {
                         const res = await requestPinWidget('calorie');
                         setWidgetFeedback(
@@ -3393,7 +3525,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         setTimeout(() => setWidgetFeedback(null), 4000);
                       }}
                     >
-                      <Text style={{ color: '#0E1220', fontWeight: '900', fontSize: 11 }}>
+                      <Text style={{ color: theme.onPrimary, fontWeight: '900', fontSize: 11 }}>
                         {isTh ? '+ เพิ่มวิดเจ็ต' : '+ Add Widget'}
                       </Text>
                     </AnimatedPressable>
@@ -3422,7 +3554,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     </View>
                     <AnimatedPressable
                       reduceMotion={reduceMotion}
-                      style={[styles.primaryBtn, { backgroundColor: theme.primary, paddingVertical: 4, paddingHorizontal: 10 }]}
+                      style={[styles.primaryBtn, { backgroundColor: theme.primary, borderColor: theme.outline, paddingVertical: 4, paddingHorizontal: 10 }]}
                       onPress={async () => {
                         const res = await requestPinWidget('trophy');
                         setWidgetFeedback(
@@ -3433,7 +3565,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         setTimeout(() => setWidgetFeedback(null), 4000);
                       }}
                     >
-                      <Text style={{ color: '#0E1220', fontWeight: '900', fontSize: 11 }}>
+                      <Text style={{ color: theme.onPrimary, fontWeight: '900', fontSize: 11 }}>
                         {isTh ? '+ เพิ่มวิดเจ็ต' : '+ Add Widget'}
                       </Text>
                     </AnimatedPressable>
@@ -3452,9 +3584,9 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     styles.primaryBtn,
                     {
                       flex: 1,
-                      backgroundColor: `${theme.primary}20`,
-                      borderColor: theme.primary,
-                      borderWidth: 1,
+                      backgroundColor: theme.primaryContainer,
+                      borderColor: theme.outline,
+                      borderWidth: 1.5,
                       alignItems: 'center',
                     },
                   ]}
@@ -3469,8 +3601,8 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   }}
                 >
                   <View style={styles.inlineIconRow}>
-                    <AppIcon name="bolt" size={13} color={theme.primary} />
-                    <Text style={{ color: theme.primary, fontWeight: '900', fontSize: 11 }}>
+                    <AppIcon name="bolt" size={13} color={theme.onPrimaryContainer} />
+                    <Text style={{ color: theme.onPrimaryContainer, fontWeight: '900', fontSize: 11 }}>
                       {isTh ? 'วิดเจ็ตรวมทั้งหมด' : 'All-in-One Widget'}
                     </Text>
                   </View>
@@ -3482,9 +3614,9 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     styles.primaryBtn,
                     {
                       flex: 1,
-                      backgroundColor: `${theme.warning}20`,
+                      backgroundColor: theme.warningContainer,
                       borderColor: theme.warning,
-                      borderWidth: 1,
+                      borderWidth: 1.5,
                       alignItems: 'center',
                     },
                   ]}
@@ -3502,8 +3634,8 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   }}
                 >
                   <View style={styles.inlineIconRow}>
-                    <AppIcon name="user" size={13} color={theme.warning} />
-                    <Text style={{ color: theme.warning, fontWeight: '900', fontSize: 11 }}>
+                    <AppIcon name="user" size={13} color={theme.onWarningContainer} />
+                    <Text style={{ color: theme.onWarningContainer, fontWeight: '900', fontSize: 11 }}>
                       {isTh ? 'ปักหมุดไอคอนโปรไฟล์' : 'Pin Profile Icon'}
                     </Text>
                   </View>
@@ -3537,7 +3669,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
         >
           <View style={styles.headerRowBetween}>
             <View style={[styles.inlineIconRow, { flexShrink: 1, marginRight: 8 }]}>
-              <AppIcon name="brain" size={18} color={theme.primary} />
+              <AppIcon name="brain" size={18} color={theme.secondary} />
               <Text style={[styles.cardTitle, { color: theme.text, flexShrink: 1 }]}>
                 {isTh ? 'เพิ่มเติม (ข้อจำกัดความรับผิดชอบ)' : 'More & Health Disclaimer'}
               </Text>
@@ -3547,15 +3679,15 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               style={[
                 styles.chip,
                 {
-                  backgroundColor: `${theme.primary}20`,
-                  borderColor: theme.primary,
+                  backgroundColor: theme.primaryContainer,
+                  borderColor: theme.outline,
                   paddingVertical: 4,
                   flexShrink: 0,
                 },
               ]}
               onPress={() => recordAppEvent('event:credits_viewed', 1)}
             >
-              <Text style={{ color: theme.primary, fontSize: 11, fontWeight: '800' }}>
+              <Text style={{ color: theme.onPrimaryContainer, fontSize: 11, fontWeight: '800' }}>
                 {Number(achievementMetrics['event:credits_viewed'] ?? 0) >= 1
                   ? isTh
                     ? '✓ อ่านแล้ว'
@@ -3583,7 +3715,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               marginTop: 12,
               paddingTop: 10,
               borderTopWidth: 1,
-              borderTopColor: `${theme.border}44`,
+              borderTopColor: theme.outlineVariant,
             }}
           >
             <Text
@@ -3595,7 +3727,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 flexWrap: 'wrap',
               }}
             >
-              Awakened v0.10.6 · Open-Source Licenses: React Native & Expo (MIT), AsyncStorage & SQLite (MIT), React Native SVG (MIT), Vector Icons sourced from FreeIcons.io (Iconly Essential & Free Vector Sets), Thai Food Nutrition Reference (Public Domain / DOH Estimation).
+              Awakened v0.10.7 · Open-Source Licenses: React Native & Expo (MIT), AsyncStorage & SQLite (MIT), React Native SVG (MIT), Vector Icons sourced from FreeIcons.io (Iconly Essential & Free Vector Sets), Thai Food Nutrition Reference (Public Domain / DOH Estimation).
             </Text>
           </View>
         </AnimatedCard>
@@ -3610,7 +3742,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
         animationType="fade"
         onRequestClose={() => setAvatarModalOpen(false)}
       >
-        <View style={styles.modalBackdrop}>
+        <View style={[styles.modalBackdrop, { backgroundColor: theme.scrim }]}>
           <View
             style={[
               styles.modalCard,
@@ -3631,7 +3763,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               reduceMotion={reduceMotion}
               style={[
                 styles.primaryBtn,
-                { backgroundColor: theme.primary, marginTop: 14, alignItems: 'center' },
+                { backgroundColor: theme.primary, borderColor: theme.outline, marginTop: 14, alignItems: 'center' },
               ]}
               onPress={async () => {
                 const uri = await pickProfileImage();
@@ -3642,8 +3774,8 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               }}
             >
               <View style={styles.inlineIconRow}>
-                <AppIcon name="edit" size={15} color="#0E1220" />
-                <Text style={{ color: '#0E1220', fontWeight: '900', fontSize: 13 }}>
+                <AppIcon name="edit" size={15} color={theme.onPrimary} />
+                <Text style={{ color: theme.onPrimary, fontWeight: '900', fontSize: 13 }}>
                   {isTh ? 'เลือกรูปจากเครื่อง / แกลเลอรี' : 'Choose from Device / Gallery'}
                 </Text>
               </View>
@@ -3656,9 +3788,9 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 style={[
                   styles.primaryBtn,
                   {
-                    backgroundColor: `${theme.danger}20`,
+                    backgroundColor: theme.errorContainer,
                     borderColor: theme.danger,
-                    borderWidth: 1,
+                    borderWidth: 1.5,
                     marginTop: 10,
                     alignItems: 'center',
                   },
@@ -3668,7 +3800,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   setAvatarModalOpen(false);
                 }}
               >
-                <Text style={{ color: theme.danger, fontWeight: '800', fontSize: 12 }}>
+                <Text style={{ color: theme.onErrorContainer, fontWeight: '800', fontSize: 12 }}>
                   {isTh ? 'ลบรูปโปรไฟล์ (ใช้อวตารเริ่มต้น)' : 'Remove Custom Avatar'}
                 </Text>
               </AnimatedPressable>
@@ -3697,7 +3829,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
           setCustomAlarmModalOpen(false);
         }}
       >
-        <View style={styles.modalBackdrop}>
+        <View style={[styles.modalBackdrop, { backgroundColor: theme.scrim }]}>
           <View
             style={[
               styles.modalCard,
@@ -3731,10 +3863,10 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   justifyContent: 'center',
                   marginVertical: 12,
                   padding: 10,
-                  backgroundColor: `${theme.primary}12`,
+                  backgroundColor: theme.bgSecondary,
                   borderRadius: 16,
                   borderWidth: 1,
-                  borderColor: `${theme.primary}33`,
+                  borderColor: theme.outlineVariant,
                 }}
               >
                 <Pressable
@@ -3742,15 +3874,15 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     paddingHorizontal: 16,
                     paddingVertical: 8,
                     borderRadius: 12,
-                    backgroundColor: alarmTimeTab === 'hour' ? `${theme.primary}35` : 'transparent',
+                    backgroundColor: alarmTimeTab === 'hour' ? theme.primaryContainer : 'transparent',
                     borderWidth: 2,
-                    borderColor: alarmTimeTab === 'hour' ? theme.primary : 'transparent',
+                    borderColor: alarmTimeTab === 'hour' ? theme.outline : 'transparent',
                   }}
                   onPress={() => setAlarmTimeTab('hour')}
                 >
                   <Text
                     style={{
-                      color: alarmTimeTab === 'hour' ? theme.primary : theme.text,
+                      color: alarmTimeTab === 'hour' ? theme.onPrimaryContainer : theme.text,
                       fontSize: 42,
                       fontWeight: '900',
                     }}
@@ -3759,7 +3891,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   </Text>
                   <Text
                     style={{
-                      color: alarmTimeTab === 'hour' ? theme.primary : theme.textMuted,
+                      color: alarmTimeTab === 'hour' ? theme.onPrimaryContainer : theme.textMuted,
                       fontSize: 10,
                       fontWeight: '800',
                       textAlign: 'center',
@@ -3786,15 +3918,15 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     paddingHorizontal: 16,
                     paddingVertical: 8,
                     borderRadius: 12,
-                    backgroundColor: alarmTimeTab === 'minute' ? `${theme.primary}35` : 'transparent',
+                    backgroundColor: alarmTimeTab === 'minute' ? theme.primaryContainer : 'transparent',
                     borderWidth: 2,
-                    borderColor: alarmTimeTab === 'minute' ? theme.primary : 'transparent',
+                    borderColor: alarmTimeTab === 'minute' ? theme.outline : 'transparent',
                   }}
                   onPress={() => setAlarmTimeTab('minute')}
                 >
                   <Text
                     style={{
-                      color: alarmTimeTab === 'minute' ? theme.primary : theme.text,
+                      color: alarmTimeTab === 'minute' ? theme.onPrimaryContainer : theme.text,
                       fontSize: 42,
                       fontWeight: '900',
                     }}
@@ -3803,7 +3935,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   </Text>
                   <Text
                     style={{
-                      color: alarmTimeTab === 'minute' ? theme.primary : theme.textMuted,
+                      color: alarmTimeTab === 'minute' ? theme.onPrimaryContainer : theme.textMuted,
                       fontSize: 10,
                       fontWeight: '800',
                       textAlign: 'center',
@@ -3855,7 +3987,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                             aspectRatio: 1.2,
                             borderRadius: 8,
                             backgroundColor: sel ? theme.primary : theme.bgSecondary,
-                            borderColor: sel ? theme.primary : theme.border,
+                            borderColor: sel ? theme.outline : theme.border,
                             borderWidth: 1,
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -3867,7 +3999,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         >
                           <Text
                             style={{
-                              color: sel ? '#0E1220' : theme.text,
+                              color: sel ? theme.onPrimary : theme.text,
                               fontSize: 12,
                               fontWeight: '800',
                             }}
@@ -3919,7 +4051,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                             aspectRatio: 1.5,
                             borderRadius: 8,
                             backgroundColor: sel ? theme.primary : theme.bgSecondary,
-                            borderColor: sel ? theme.primary : theme.border,
+                            borderColor: sel ? theme.outline : theme.border,
                             borderWidth: 1,
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -3928,7 +4060,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         >
                           <Text
                             style={{
-                              color: sel ? '#0E1220' : theme.text,
+                              color: sel ? theme.onPrimary : theme.text,
                               fontSize: 13,
                               fontWeight: '800',
                             }}
@@ -3965,7 +4097,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         height: 38,
                         borderRadius: 19,
                         backgroundColor: sel ? theme.primary : theme.bgSecondary,
-                        borderColor: sel ? theme.primary : theme.border,
+                        borderColor: sel ? theme.outline : theme.border,
                         borderWidth: 1,
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -3980,7 +4112,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     >
                       <Text
                         style={{
-                          color: sel ? '#0E1220' : theme.text,
+                          color: sel ? theme.onPrimary : theme.text,
                           fontSize: 12,
                           fontWeight: '800',
                         }}
@@ -4016,9 +4148,9 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 </View>
                 <Pressable
                   style={{
-                    backgroundColor: isAlarmTesting ? theme.warning : `${theme.primary}25`,
-                    borderColor: isAlarmTesting ? theme.warning : theme.primary,
-                    borderWidth: 1,
+                    backgroundColor: isAlarmTesting ? theme.warning : theme.primaryContainer,
+                    borderColor: isAlarmTesting ? theme.warning : theme.outline,
+                    borderWidth: 1.5,
                     paddingHorizontal: 10,
                     paddingVertical: 5,
                     borderRadius: 8,
@@ -4031,7 +4163,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 >
                   <Text
                     style={{
-                      color: isAlarmTesting ? '#0E1220' : theme.primary,
+                      color: isAlarmTesting ? theme.onWarning : theme.onPrimaryContainer,
                       fontSize: 11,
                       fontWeight: '800',
                     }}
@@ -4046,7 +4178,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 reduceMotion={reduceMotion}
                 style={[
                   styles.primaryBtn,
-                  { backgroundColor: theme.primary, alignItems: 'center', marginTop: 10 },
+                  { backgroundColor: theme.primary, borderColor: theme.outline, alignItems: 'center', marginTop: 10 },
                 ]}
                 onPress={() => {
                   testAlarmSound(false);
@@ -4062,7 +4194,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   setCustomAlarmModalOpen(false);
                 }}
               >
-                <Text style={{ color: '#0E1220', fontWeight: '900', fontSize: 13 }}>
+                <Text style={{ color: theme.onPrimary, fontWeight: '900', fontSize: 13 }}>
                   {isTh
                     ? `✓ บันทึกเวลาปลุก (${customAlarmHours.padStart(2, '0')}:${customAlarmMinutes.padStart(2, '0')})`
                     : `✓ Save Alarm (${customAlarmHours.padStart(2, '0')}:${customAlarmMinutes.padStart(2, '0')})`}
@@ -4093,7 +4225,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
         animationType="fade"
         onRequestClose={() => setAppLockModalOpen(false)}
       >
-        <View style={styles.modalBackdrop}>
+        <View style={[styles.modalBackdrop, { backgroundColor: theme.scrim }]}>
           <View
             style={[
               styles.modalCard,
@@ -4102,7 +4234,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
           >
             <View style={styles.headerRowBetween}>
               <View style={styles.inlineIconRow}>
-                <AppIcon name="lock" size={18} color={theme.primary} />
+                <AppIcon name="lock" size={18} color={theme.secondary} />
                 <Text style={[styles.cardTitle, { color: theme.text }]}>
                   {isTh ? 'ระบบล็อกแอป (App Lock)' : 'App Lock Manager'}
                 </Text>
@@ -4117,7 +4249,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               <View style={{ marginTop: 12 }}>
                 <View
                   style={{
-                    backgroundColor: `${theme.success}18`,
+                    backgroundColor: theme.successContainer,
                     borderColor: theme.success,
                     borderWidth: 1,
                     borderRadius: 10,
@@ -4125,12 +4257,12 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     marginBottom: 12,
                   }}
                 >
-                  <Text style={{ color: theme.success, fontSize: 12, fontWeight: '800' }}>
+                  <Text style={{ color: theme.onSuccessContainer, fontSize: 12, fontWeight: '800' }}>
                     {isTh
                       ? `✓ กำลังเปิดใช้งานการล็อกแอปด้วยรหัส PIN (${db.profile.appLockPinLength ?? 4} หลัก)`
                       : `✓ App Lock is currently ENABLED (${db.profile.appLockPinLength ?? 4}-digit PIN)`}
                   </Text>
-                  <Text style={{ color: theme.textSecondary, fontSize: 11, marginTop: 2 }}>
+                  <Text style={{ color: theme.onSuccessContainer, fontSize: 11, marginTop: 2 }}>
                     {isTh
                       ? 'ระบบเก็บรหัสแบบ Salted SHA-256 และมีรหัสกู้คืน (Recovery Code) สำหรับกรณีลืมรหัส'
                       : 'Secured with Salted SHA-256 and offline Recovery Code.'}
@@ -4208,9 +4340,9 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       style={[
                         styles.primaryBtn,
                         {
-                          backgroundColor: `${theme.danger}20`,
+                          backgroundColor: theme.errorContainer,
                           borderColor: theme.danger,
-                          borderWidth: 1,
+                          borderWidth: 1.5,
                           alignItems: 'center',
                         },
                       ]}
@@ -4231,7 +4363,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         }, 800);
                       }}
                     >
-                      <Text style={{ color: theme.danger, fontWeight: '900', fontSize: 13 }}>
+                      <Text style={{ color: theme.onErrorContainer, fontWeight: '900', fontSize: 13 }}>
                         {isTh ? '🔓 ปิดการใช้งานการล็อกแอป (Disable Lock)' : '🔓 Disable App Lock'}
                       </Text>
                     </AnimatedPressable>
@@ -4241,7 +4373,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       reduceMotion={reduceMotion}
                       style={[
                         styles.primaryBtn,
-                        { backgroundColor: theme.primary, alignItems: 'center' },
+                        { backgroundColor: theme.primary, borderColor: theme.outline, alignItems: 'center' },
                       ]}
                       onPress={() => {
                         setAppLockStep('enter_pin');
@@ -4250,7 +4382,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         setAppLockError(null);
                       }}
                     >
-                      <Text style={{ color: '#0E1220', fontWeight: '900', fontSize: 13 }}>
+                      <Text style={{ color: theme.onPrimary, fontWeight: '900', fontSize: 13 }}>
                         {isTh ? '🔑 เปลี่ยนรหัส PIN ใหม่ (4 หรือ 6 หลัก)' : '🔑 Change PIN (4 or 6 digits)'}
                       </Text>
                     </AnimatedPressable>
@@ -4261,9 +4393,9 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       style={[
                         styles.primaryBtn,
                         {
-                          backgroundColor: `${theme.warning}20`,
+                          backgroundColor: theme.warningContainer,
                           borderColor: theme.warning,
-                          borderWidth: 1,
+                          borderWidth: 1.5,
                           alignItems: 'center',
                         },
                       ]}
@@ -4277,7 +4409,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         setAppLockStep('show_recovery');
                       }}
                     >
-                      <Text style={{ color: theme.warning, fontWeight: '900', fontSize: 12 }}>
+                      <Text style={{ color: theme.onWarningContainer, fontWeight: '900', fontSize: 12 }}>
                         {isTh
                           ? '🛡️ ออกรหัสกู้คืนใหม่ (Generate Recovery Code)'
                           : '🛡️ Generate New Recovery Code'}
@@ -4329,7 +4461,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               <View style={{ marginTop: 14, gap: 10 }}>
                 <View
                   style={{
-                    backgroundColor: `${theme.warning}16`,
+                    backgroundColor: theme.warningContainer,
                     borderColor: theme.warning,
                     borderWidth: 1.5,
                     borderRadius: 12,
@@ -4338,14 +4470,14 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     gap: 6,
                   }}
                 >
-                  <Text style={{ color: theme.warning, fontSize: 12, fontWeight: '900' }}>
+                  <Text style={{ color: theme.onWarningContainer, fontSize: 12, fontWeight: '900' }}>
                     {isTh
                       ? '🛡️ รหัสกู้คืนกรณีลืม PIN (Recovery Code)'
                       : '🛡️ Emergency Recovery Code'}
                   </Text>
                   <Text
                     style={{
-                      color: theme.text,
+                      color: theme.onWarningContainer,
                       fontSize: 20,
                       fontWeight: '900',
                       letterSpacing: 1.5,
@@ -4356,7 +4488,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   </Text>
                   <Text
                     style={{
-                      color: theme.textSecondary,
+                      color: theme.onWarningContainer,
                       fontSize: 11,
                       textAlign: 'center',
                       lineHeight: 16,
@@ -4374,8 +4506,8 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     styles.primaryBtn,
                     {
                       backgroundColor: copiedRecoveryCode ? theme.success : theme.bgSecondary,
-                      borderColor: copiedRecoveryCode ? theme.success : theme.primary,
-                      borderWidth: 1,
+                      borderColor: copiedRecoveryCode ? theme.success : theme.outline,
+                      borderWidth: 1.5,
                       alignItems: 'center',
                     },
                   ]}
@@ -4386,7 +4518,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 >
                   <Text
                     style={{
-                      color: copiedRecoveryCode ? '#0E1220' : theme.primary,
+                      color: copiedRecoveryCode ? theme.onSuccess : theme.secondary,
                       fontWeight: '900',
                       fontSize: 12,
                     }}
@@ -4405,14 +4537,14 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   reduceMotion={reduceMotion}
                   style={[
                     styles.primaryBtn,
-                    { backgroundColor: theme.primary, alignItems: 'center' },
+                    { backgroundColor: theme.primary, borderColor: theme.outline, alignItems: 'center' },
                   ]}
                   onPress={() => {
                     setAppLockModalOpen(false);
                     setGeneratedRecoveryCode(null);
                   }}
                 >
-                  <Text style={{ color: '#0E1220', fontWeight: '900', fontSize: 13 }}>
+                  <Text style={{ color: theme.onPrimary, fontWeight: '900', fontSize: 13 }}>
                     {isTh ? '✓ จดบันทึกแล้ว เสร็จสิ้น' : '✓ I Saved It — Done'}
                   </Text>
                 </AnimatedPressable>
@@ -4437,8 +4569,8 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                           style={[
                             styles.chip,
                             {
-                              backgroundColor: active ? `${theme.primary}25` : theme.bgSecondary,
-                              borderColor: active ? theme.primary : theme.border,
+                              backgroundColor: active ? theme.stateSelected : theme.bgSecondary,
+                              borderColor: active ? theme.outline : theme.border,
                               paddingVertical: 5,
                               paddingHorizontal: 14,
                             },
@@ -4451,7 +4583,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         >
                           <Text
                             style={{
-                              color: active ? theme.primary : theme.textSecondary,
+                              color: active ? theme.onStateSelected : theme.textSecondary,
                               fontSize: 11.5,
                               fontWeight: active ? '900' : '700',
                             }}
@@ -4643,9 +4775,7 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: radius.card,
     borderWidth: stroke,
-    borderColor: colors.ink,
     padding: 15,
-    shadowColor: colors.ink,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 1,
     shadowRadius: 0,
@@ -4694,17 +4824,14 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: radius.chip,
     borderWidth: stroke,
-    borderColor: colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: colors.ink,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 1,
     shadowRadius: 0,
     elevation: 3,
   },
   primaryBtnText: {
-    color: colors.ink,
     fontWeight: '900',
     fontSize: 12,
   },
@@ -4818,7 +4945,6 @@ const styles = StyleSheet.create({
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: '#00000088',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
@@ -4841,9 +4967,7 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: radius.card,
     borderWidth: stroke,
-    borderColor: colors.ink,
     gap: 12,
-    shadowColor: colors.ink,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 1,
     shadowRadius: 0,
@@ -4854,7 +4978,6 @@ const styles = StyleSheet.create({
     height: 42,
     borderRadius: 21,
     borderWidth: 2,
-    borderColor: colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
   },

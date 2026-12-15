@@ -3,12 +3,12 @@
     <item name="android:editTextStyle">@style/ResetEditText</item>
     <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
     <item name="colorPrimary">@color/colorPrimary</item>
-    <item name="android:statusBarColor">#070B14</item>
-    <item name="android:navigationBarColor">#070B14</item>
-    <item name="android:windowBackground">#070B14</item>
+    <item name="android:statusBarColor">@color/app_window_bg</item>
+    <item name="android:navigationBarColor">@color/app_window_bg</item>
+    <item name="android:windowBackground">@color/app_window_bg</item>
   </style>
   <style name="ResetEditText" parent="@android:style/Widget.EditText">
     <item name="android:padding">0dp</item>
-    <item name="android:textColorHint">#94A3B8</item>
+    <item name="android:textColorHint">@color/app_hint_text</item>
   </style>
 </resources>

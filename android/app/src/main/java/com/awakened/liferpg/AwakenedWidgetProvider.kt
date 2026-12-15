@@ -6,9 +6,9 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.view.View
 import android.widget.RemoteViews
+import androidx.core.content.ContextCompat
 import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -45,12 +45,6 @@ class AwakenedWidgetProvider : AppWidgetProvider() {
     const val PREFS = "awakened_widget"
     const val KEY_DATA = "data"
     const val KEY_PENDING_ACTIONS = "pending_actions"
-
-    private const val COLOR_PRIMARY = "#5B8CFF"
-    private const val COLOR_SUCCESS = "#3DDC97"
-    private const val COLOR_WARNING = "#FFB84D"
-    private const val COLOR_TEXT = "#F3F6FF"
-    private const val COLOR_MUTED = "#7884A8"
 
     /** Refreshes every placed instance of all Awakened widgets. Never throws. */
     @JvmStatic
@@ -203,6 +197,12 @@ class AwakenedWidgetProvider : AppWidgetProvider() {
       views.setTextViewText(R.id.widget_kcal_label, if (th) "แคลอรี่" else "Calories")
       views.setTextViewText(R.id.widget_trophy_label, if (th) "ถ้วยรางวัล" else "Trophies")
 
+      val colorPrimary = ContextCompat.getColor(context, R.color.widget_primary)
+      val colorSuccess = ContextCompat.getColor(context, R.color.widget_success)
+      val colorWarning = ContextCompat.getColor(context, R.color.widget_warning)
+      val colorText = ContextCompat.getColor(context, R.color.widget_on_surface)
+      val colorMuted = ContextCompat.getColor(context, R.color.widget_on_surface_muted)
+
       // 1. เควสประจำวัน (Daily Quests)
       if (restDay) {
         val restText = if (questsTotal > 0) {
@@ -214,28 +214,28 @@ class AwakenedWidgetProvider : AppWidgetProvider() {
         val complete = questsTotal > 0 && questsDone >= questsTotal
         views.setTextColor(
           R.id.widget_quests_value,
-          Color.parseColor(if (complete) COLOR_SUCCESS else COLOR_MUTED)
+          if (complete) colorSuccess else colorMuted
         )
       } else {
         views.setTextViewText(R.id.widget_quests_value, "$questsDone/$questsTotal")
         val complete = questsTotal > 0 && questsDone >= questsTotal
         views.setTextColor(
           R.id.widget_quests_value,
-          Color.parseColor(if (complete) COLOR_SUCCESS else COLOR_TEXT)
+          if (complete) colorSuccess else colorText
         )
       }
 
       // 2. นาฬิกา (Clock / Alarm)
       // TextClock updates automatically in layout, but we also ensure text color
-      views.setTextColor(R.id.widget_clock_value, Color.parseColor(COLOR_PRIMARY))
+      views.setTextColor(R.id.widget_clock_value, colorPrimary)
 
       // 3. สรุปแคลอรี่ (Calories)
       views.setTextViewText(R.id.widget_kcal_value, kcal.toString())
-      views.setTextColor(R.id.widget_kcal_value, Color.parseColor(COLOR_WARNING))
+      views.setTextColor(R.id.widget_kcal_value, colorWarning)
 
       // 4. ถ้วยรางวัล (Trophies)
       views.setTextViewText(R.id.widget_trophy_value, "$trophies 🏆")
-      views.setTextColor(R.id.widget_trophy_value, Color.parseColor(COLOR_SUCCESS))
+      views.setTextColor(R.id.widget_trophy_value, colorSuccess)
 
       return views
     }

@@ -3,9 +3,9 @@ package com.awakened.liferpg
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
-import android.graphics.Color
 import android.view.View
 import android.widget.RemoteViews
+import androidx.core.content.ContextCompat
 
 class AwakenedClockWidgetProvider : AppWidgetProvider() {
   override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
@@ -38,10 +38,10 @@ class AwakenedClockWidgetProvider : AppWidgetProvider() {
       // Alarm info
       if (alarmTime.isNotBlank()) {
         views.setTextViewText(R.id.widget_clock_alarm_text, if (th) "⏰ เวลาปลุก $alarmTime น." else "⏰ Alarm $alarmTime")
-        views.setTextColor(R.id.widget_clock_alarm_text, Color.parseColor("#FFB84D"))
+        views.setTextColor(R.id.widget_clock_alarm_text, ContextCompat.getColor(context, R.color.widget_warning))
       } else {
         views.setTextViewText(R.id.widget_clock_alarm_text, if (th) "⏰ ยังไม่ได้ตั้งเวลาปลุก" else "⏰ Alarm Off")
-        views.setTextColor(R.id.widget_clock_alarm_text, Color.parseColor("#7884A8"))
+        views.setTextColor(R.id.widget_clock_alarm_text, ContextCompat.getColor(context, R.color.widget_on_surface_muted))
       }
 
       // Reminders info
@@ -52,10 +52,10 @@ class AwakenedClockWidgetProvider : AppWidgetProvider() {
 
       if (notifParts.isNotEmpty()) {
         views.setTextViewText(R.id.widget_clock_remind_text, "🔔 " + notifParts.joinToString(" · "))
-        views.setTextColor(R.id.widget_clock_remind_text, Color.parseColor("#5B8CFF"))
+        views.setTextColor(R.id.widget_clock_remind_text, ContextCompat.getColor(context, R.color.widget_primary))
       } else {
         views.setTextViewText(R.id.widget_clock_remind_text, if (th) "🔔 แจ้งเตือนเควส: ปิดอยู่" else "🔔 Reminders Off")
-        views.setTextColor(R.id.widget_clock_remind_text, Color.parseColor("#7884A8"))
+        views.setTextColor(R.id.widget_clock_remind_text, ContextCompat.getColor(context, R.color.widget_on_surface_muted))
       }
 
       return views

@@ -10,7 +10,8 @@ import {
   Text,
   View,
 } from 'react-native';
-import { colors, getTheme, radius, stroke } from './theme';
+import { getTheme, radius, stroke } from './theme';
+import { ThemeProvider } from './ThemeContext';
 import { useAwakened } from '../data/repository';
 import { isAppLockEnabled } from '../core/utils/pinSecurity';
 import { t } from '../l10n/translations';
@@ -64,10 +65,11 @@ export const AppShell: React.FC = () => {
   const lockConfigured = isAppLockEnabled(db.profile);
 
   useEffect(() => {
+    if (!isLoaded) return;
     if (!lockConfigured) {
       setIsUnlocked(true);
     }
-  }, [lockConfigured]);
+  }, [isLoaded, lockConfigured]);
 
   useEffect(() => {
     if (!lockConfigured) return;
@@ -100,7 +102,7 @@ export const AppShell: React.FC = () => {
     recordTabVisited(tab);
   };
 
-  const theme = getTheme(db.profile.theme);
+  const theme = getTheme(db.profile.theme, db.profile.customAccentColor);
   const lang = db.profile.language;
   const strings = t(lang);
   const reduceMotion = db.profile.reduceEffects;
@@ -145,33 +147,36 @@ export const AppShell: React.FC = () => {
 
   if (isLoaded && !db.onboarding?.completed) {
     return (
-      <OnboardingQuestionnaireScreen
-        initialDraft={db.onboarding}
-        theme={theme}
-        lang={lang}
-        soundEnabled={db.profile.soundEnabled}
-        reduceMotion={reduceMotion}
-        onToggleLanguage={() =>
-          updateProfile({ language: db.profile.language === 'th' ? 'en' : 'th' })
-        }
-        onSaveDraft={updateOnboardingDraft}
-        onFinishOnboarding={(finalDraft, pledged) => {
-          completeOnboarding(finalDraft, pledged);
-          setActiveTab('home');
-        }}
-      />
+      <ThemeProvider theme={theme}>
+        <OnboardingQuestionnaireScreen
+          initialDraft={db.onboarding}
+          theme={theme}
+          lang={lang}
+          soundEnabled={db.profile.soundEnabled}
+          reduceMotion={reduceMotion}
+          onToggleLanguage={() =>
+            updateProfile({ language: db.profile.language === 'th' ? 'en' : 'th' })
+          }
+          onSaveDraft={updateOnboardingDraft}
+          onFinishOnboarding={(finalDraft, pledged) => {
+            completeOnboarding(finalDraft, pledged);
+            setActiveTab('home');
+          }}
+        />
+      </ThemeProvider>
     );
   }
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.bg }]}>
+    <ThemeProvider theme={theme}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.background }]}>
       <StatusBar
         barStyle="light-content"
-        backgroundColor={colors.ink}
+        backgroundColor={theme.headerSurface}
       />
 
       {/* Top Ink Header Bar + Asymmetric DripEdge (Section 2.2 & 4.2) */}
-      <View style={styles.topBar}>
+      <View style={[styles.topBar, { backgroundColor: theme.headerSurface }]}>
         <Pressable
           style={styles.brandRow}
           onPress={() => setActiveTab('profile')}
@@ -185,7 +190,12 @@ export const AppShell: React.FC = () => {
             maxScale={1.05}
             duration={2000}
           >
-            <View style={styles.avatarRing}>
+            <View
+              style={[
+                styles.avatarRing,
+                { borderColor: theme.headerAccent, backgroundColor: theme.headerAvatarBg },
+              ]}
+            >
               {db.profile.avatarUri ? (
                 <Image
                   source={{ uri: db.profile.avatarUri }}
@@ -202,12 +212,12 @@ export const AppShell: React.FC = () => {
           </AnimatedPulseView>
           <View>
             <View style={styles.brandNameRow}>
-              <Text style={styles.brandTitle} numberOfLines={1}>
+              <Text style={[styles.brandTitle, { color: theme.onHeaderSurface }]} numberOfLines={1}>
                 {db.profile.displayName?.toUpperCase() || 'HUNTER'}
               </Text>
-              <View style={[styles.rankDot, { backgroundColor: colors.peach }]} />
+              <View style={[styles.rankDot, { backgroundColor: theme.headerAccent }]} />
             </View>
-            <Text style={styles.brandSub}>
+            <Text style={[styles.brandSub, { color: theme.headerAccent }]}>
               Lv.{levelState.level} · {currentRank.id}-{currentRank.name}
             </Text>
           </View>
@@ -216,12 +226,18 @@ export const AppShell: React.FC = () => {
         <View style={styles.topActions}>
           <AnimatedPressable
             reduceMotion={reduceMotion}
-            style={styles.headerChip}
+            style={[
+              styles.headerChip,
+              {
+                backgroundColor: theme.headerChipBg,
+                borderColor: theme.headerAccent,
+              },
+            ]}
             onPress={() =>
               updateProfile({ language: db.profile.language === 'th' ? 'en' : 'th' })
             }
           >
-            <Text style={{ color: colors.ink, fontWeight: '900', fontSize: 12 }}>
+            <Text style={{ color: theme.onHeaderChip, fontWeight: '900', fontSize: 12 }}>
               {lang.toUpperCase()}
             </Text>
           </AnimatedPressable>
@@ -232,7 +248,8 @@ export const AppShell: React.FC = () => {
               styles.headerChip,
               {
                 backgroundColor:
-                  db.profile.theme === 'dark' ? colors.peach : colors.peachSoft,
+                  db.profile.theme === 'dark' ? theme.primary : theme.headerChipBg,
+                borderColor: theme.headerAccent,
               },
             ]}
             onPress={() =>
@@ -242,7 +259,7 @@ export const AppShell: React.FC = () => {
             <AppIcon
               name={db.profile.theme === 'dark' ? 'moon' : 'sun'}
               size={15}
-              color={colors.ink}
+              color={db.profile.theme === 'dark' ? theme.onPrimary : theme.onHeaderChip}
             />
           </AnimatedPressable>
         </View>
@@ -251,8 +268,8 @@ export const AppShell: React.FC = () => {
       {/* Organic Ink Drip Edge separating dark Ink header from screen canvas */}
       <DripEdge
         seed={tabSeedMap[activeTab]}
-        color={colors.ink}
-        bgColor={theme.bg}
+        color={theme.headerSurface}
+        bgColor={theme.background}
         height={22}
       />
 
@@ -260,7 +277,7 @@ export const AppShell: React.FC = () => {
       <View style={styles.mainBody}>
         <FloatingXpToast
           totalXp={levelState.totalXp}
-          primaryColor={colors.peach}
+          primaryColor={theme.primary}
           reduceMotion={reduceMotion}
         />
 
@@ -274,7 +291,7 @@ export const AppShell: React.FC = () => {
           {activeTab === 'profile' && <ProfileScreen theme={theme} />}
         </AnimatedScreenWrapper>
 
-        {/* Animated Floating Quick Add FAB — Peach Circle with Thick Ink Outline */}
+        {/* Animated Floating Quick Add FAB — Peach Circle with Thick Outline */}
         <View style={styles.fabContainer}>
           <AnimatedPulseView
             active={!quickAddOpen}
@@ -286,11 +303,17 @@ export const AppShell: React.FC = () => {
             <AnimatedPressable
               accessibilityLabel="Quick Add Activity"
               reduceMotion={reduceMotion}
-              style={styles.fab}
+              style={[
+                styles.fab,
+                {
+                  backgroundColor: theme.primary,
+                  borderColor: theme.outline,
+                },
+              ]}
               onPress={() => setQuickAddOpen(true)}
             >
               <Animated.View style={{ transform: [{ rotate: fabSpin }] }}>
-                <AppIcon name="plus" size={24} color={colors.ink} />
+                <AppIcon name="plus" size={24} color={theme.onPrimary} />
               </Animated.View>
             </AnimatedPressable>
           </AnimatedPulseView>
@@ -302,8 +325,8 @@ export const AppShell: React.FC = () => {
         style={[
           styles.bottomNav,
           {
-            backgroundColor: theme.card,
-            borderTopColor: theme.mode === 'dark' ? colors.peach : colors.ink,
+            backgroundColor: theme.surface,
+            borderTopColor: theme.outline,
           },
         ]}
       >
@@ -319,9 +342,9 @@ export const AppShell: React.FC = () => {
                 style={[
                   styles.navIconWrap,
                   selected && {
-                    backgroundColor: colors.peach,
+                    backgroundColor: theme.primary,
                     borderWidth: stroke,
-                    borderColor: colors.ink,
+                    borderColor: theme.outline,
                     transform: [{ translateY: -3 }],
                   },
                 ]}
@@ -329,24 +352,14 @@ export const AppShell: React.FC = () => {
                 <AppIcon
                   name={item.icon}
                   size={19}
-                  color={
-                    selected
-                      ? colors.ink
-                      : theme.mode === 'dark'
-                      ? colors.cream
-                      : colors.ink
-                  }
+                  color={selected ? theme.onPrimary : theme.onSurface}
                 />
               </View>
               <Text
                 style={[
                   styles.navLabel,
                   {
-                    color: selected
-                      ? theme.mode === 'dark'
-                        ? colors.peach
-                        : colors.ink
-                      : theme.textMuted,
+                    color: selected ? theme.accent : theme.textMuted,
                     fontWeight: selected ? '900' : '700',
                   },
                 ]}
@@ -397,6 +410,7 @@ export const AppShell: React.FC = () => {
         />
       )}
     </SafeAreaView>
+    </ThemeProvider>
   );
 };
 
@@ -411,7 +425,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 10,
     paddingBottom: 6,
-    backgroundColor: colors.ink,
   },
   brandRow: {
     flexDirection: 'row',
@@ -423,8 +436,6 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 20,
     borderWidth: stroke,
-    borderColor: colors.peach,
-    backgroundColor: colors.cream,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -440,13 +451,11 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   brandTitle: {
-    color: colors.cream,
     fontSize: 16,
     fontWeight: '900',
     letterSpacing: 1.2,
   },
   brandSub: {
-    color: colors.peach,
     fontSize: 11.5,
     fontWeight: '800',
   },
@@ -459,9 +468,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: radius.chip,
-    backgroundColor: colors.peachSoft,
     borderWidth: 2,
-    borderColor: colors.peach,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -478,11 +485,9 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: colors.peach,
     borderWidth: stroke,
     borderBottomWidth: stroke + 2.5,
     borderRightWidth: stroke + 2.5,
-    borderColor: colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
   },
