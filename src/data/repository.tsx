@@ -78,6 +78,10 @@ import {
 } from '../core/engine/penaltyEngine';
 import { getDailyNutritionSummary, DailyNutritionSummary } from '../core/engine/nutritionSummary';
 import {
+  sanitizeBackupState,
+  validateAndNormalizeBackupJson,
+} from '../core/utils/backupSecurity';
+import {
   cancelAlarm,
   cancelReminder,
   consumePendingWidgetActions,
@@ -2642,7 +2646,7 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       if (patch.weeklyGoalDays !== undefined || patch.availableMinutesPerDay !== undefined) {
         nextCounters['event:difficulty_adjusted'] = 1;
       }
-      if (patch.appLockPin) {
+      if (patch.appLockPinHash || patch.appLockPin) {
         nextCounters['event:applock_set'] = 1;
       }
       return {
@@ -2657,12 +2661,13 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const exportBackupJson = (): string => {
+    const sanitizedData = sanitizeBackupState(db);
     const json = JSON.stringify(
       {
         app: 'Awakened — Life RPG',
         schemaVersion: 1,
         exportedAt: new Date().toISOString(),
-        data: db,
+        data: sanitizedData,
       },
       null,
       2
@@ -2672,21 +2677,16 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const importBackupJson = (jsonStr: string): { ok: boolean; message: string } => {
-    try {
-      const parsed = JSON.parse(jsonStr);
-      const data = parsed.data ?? parsed;
-      if (!data.profile || typeof data.profile.totalXp !== 'number') {
-        return { ok: false, message: 'Invalid backup format' };
-      }
-      setDb({
-        ...createInitialState(),
-        ...data,
-        profile: { ...DEFAULT_PROFILE, ...data.profile },
-      });
-      return { ok: true, message: 'Backup restored successfully!' };
-    } catch (e) {
-      return { ok: false, message: (e as Error).message || 'JSON parse error' };
+    const result = validateAndNormalizeBackupJson(
+      jsonStr,
+      createInitialState(),
+      DEFAULT_PROFILE
+    );
+    if (!result.ok) {
+      return result;
     }
+    setDb(result.state);
+    return { ok: true, message: 'Backup restored successfully!' };
   };
 
   const deleteCategoryData = (category: 'meals' | 'journals' | 'moods') => {

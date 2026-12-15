@@ -19,32 +19,42 @@ function rotr(n: number, x: number): number {
   return (x >>> n) | (x << (32 - n));
 }
 
-export function sha256Hex(ascii: string): string {
+function utf8Encode(str: string): Uint8Array {
   const bytes: number[] = [];
-  for (let i = 0; i < ascii.length; i++) {
-    const code = ascii.charCodeAt(i);
+  for (let i = 0; i < str.length; i++) {
+    let code = str.charCodeAt(i);
     if (code < 0x80) {
       bytes.push(code);
     } else if (code < 0x800) {
       bytes.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
+    } else if (code >= 0xd800 && code <= 0xdbff && i + 1 < str.length) {
+      const next = str.charCodeAt(++i);
+      code = 0x10000 + (((code - 0xd800) << 10) | (next - 0xdc00));
+      bytes.push(
+        0xf0 | (code >> 18),
+        0x80 | ((code >> 12) & 0x3f),
+        0x80 | ((code >> 6) & 0x3f),
+        0x80 | (code & 0x3f)
+      );
     } else {
       bytes.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
     }
   }
+  return new Uint8Array(bytes);
+}
 
-  const bitLen = bytes.length * 8;
-  bytes.push(0x80);
-  while ((bytes.length % 64) !== 56) {
-    bytes.push(0);
-  }
-  // Append 64-bit length
-  bytes.push(0, 0, 0, 0);
-  bytes.push(
-    (bitLen >>> 24) & 0xff,
-    (bitLen >>> 16) & 0xff,
-    (bitLen >>> 8) & 0xff,
-    bitLen & 0xff
-  );
+export function sha256Bytes(input: Uint8Array): Uint8Array {
+  const msgLen = input.length;
+  const bitLenHi = Math.floor((msgLen * 8) / 0x100000000);
+  const bitLenLo = (msgLen * 8) >>> 0;
+
+  const padZeroCount = (56 - ((msgLen + 1) % 64) + 64) % 64;
+  const padded = new Uint8Array(msgLen + 1 + padZeroCount + 8);
+  padded.set(input);
+  padded[msgLen] = 0x80;
+  const view = new DataView(padded.buffer);
+  view.setUint32(padded.length - 8, bitLenHi, false);
+  view.setUint32(padded.length - 4, bitLenLo, false);
 
   let h0 = 0x6a09e667;
   let h1 = 0xbb67ae85;
@@ -55,15 +65,15 @@ export function sha256Hex(ascii: string): string {
   let h6 = 0x1f83d9ab;
   let h7 = 0x5be0cd19;
 
-  const w = new Array<number>(64);
-  for (let chunk = 0; chunk < bytes.length; chunk += 64) {
+  const w = new Uint32Array(64);
+  for (let chunk = 0; chunk < padded.length; chunk += 64) {
     for (let i = 0; i < 16; i++) {
       const idx = chunk + i * 4;
       w[i] =
-        ((bytes[idx] << 24) |
-          (bytes[idx + 1] << 16) |
-          (bytes[idx + 2] << 8) |
-          bytes[idx + 3]) >>>
+        ((padded[idx] << 24) |
+          (padded[idx + 1] << 16) |
+          (padded[idx + 2] << 8) |
+          padded[idx + 3]) >>>
         0;
     }
     for (let i = 16; i < 64; i++) {
@@ -109,21 +119,121 @@ export function sha256Hex(ascii: string): string {
     h7 = (h7 + h) >>> 0;
   }
 
-  return [h0, h1, h2, h3, h4, h5, h6, h7]
-    .map((n) => n.toString(16).padStart(8, '0'))
-    .join('');
-}
-
-export function generatePinSalt(): string {
-  const chars = '0123456789abcdef';
-  let out = '';
-  for (let i = 0; i < 16; i++) {
-    out += chars[Math.floor(Math.random() * chars.length)];
-  }
+  const out = new Uint8Array(32);
+  const outView = new DataView(out.buffer);
+  outView.setUint32(0, h0, false);
+  outView.setUint32(4, h1, false);
+  outView.setUint32(8, h2, false);
+  outView.setUint32(12, h3, false);
+  outView.setUint32(16, h4, false);
+  outView.setUint32(20, h5, false);
+  outView.setUint32(24, h6, false);
+  outView.setUint32(28, h7, false);
   return out;
 }
 
-export function hashPin(pin: string, salt: string): string {
+function bytesToHex(bytes: Uint8Array): string {
+  let hex = '';
+  for (let i = 0; i < bytes.length; i++) {
+    hex += bytes[i].toString(16).padStart(2, '0');
+  }
+  return hex;
+}
+
+export function sha256Hex(ascii: string): string {
+  return bytesToHex(sha256Bytes(utf8Encode(ascii)));
+}
+
+function hmacSha256Bytes(key: Uint8Array, message: Uint8Array): Uint8Array {
+  const blockSize = 64;
+  const k = key.length > blockSize ? sha256Bytes(key) : key;
+  const ipad = new Uint8Array(blockSize + message.length);
+  const opad = new Uint8Array(blockSize + 32);
+
+  for (let i = 0; i < blockSize; i++) {
+    const kb = i < k.length ? k[i] : 0;
+    ipad[i] = kb ^ 0x36;
+    opad[i] = kb ^ 0x5c;
+  }
+  ipad.set(message, blockSize);
+  const inner = sha256Bytes(ipad);
+  opad.set(inner, blockSize);
+  return sha256Bytes(opad);
+}
+
+export const PIN_KDF_ITERATIONS = 10_000;
+
+export function pbkdf2Sha256Hex(
+  password: string,
+  salt: string,
+  iterations: number = PIN_KDF_ITERATIONS
+): string {
+  const key = utf8Encode(password);
+  const saltBytes = utf8Encode(salt);
+  const block1 = new Uint8Array(saltBytes.length + 4);
+  block1.set(saltBytes);
+  block1[saltBytes.length + 3] = 1; // INT_32_BE(1)
+
+  let u = hmacSha256Bytes(key, block1);
+  const t = new Uint8Array(u);
+  for (let i = 2; i <= iterations; i++) {
+    u = hmacSha256Bytes(key, u);
+    for (let j = 0; j < 32; j++) {
+      t[j] ^= u[j];
+    }
+  }
+  return bytesToHex(t);
+}
+
+function getNativeSecureRandomBytes(length: number): Uint8Array | null {
+  try {
+    // Dynamic require avoids loading react-native Flow syntax in Node/Vitest when Web Crypto is present
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const rn = require('react-native') as {
+      NativeModules?: { AwakenedNative?: { getRandomBytesHex?: (len: number) => string } };
+    };
+    const hex = rn?.NativeModules?.AwakenedNative?.getRandomBytesHex?.(length);
+    if (typeof hex === 'string' && hex.length === length * 2 && /^[0-9a-f]+$/i.test(hex)) {
+      const out = new Uint8Array(length);
+      for (let i = 0; i < length; i++) {
+        out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+      }
+      return out;
+    }
+  } catch {
+    // Ignore when react-native is unavailable (e.g. non-RN Node/Vitest)
+  }
+  return null;
+}
+
+function getSecureRandomBytes(length: number): Uint8Array {
+  const cryptoObj = globalThis.crypto;
+  if (cryptoObj && typeof cryptoObj.getRandomValues === 'function') {
+    const buf = new Uint8Array(length);
+    cryptoObj.getRandomValues(buf);
+    return buf;
+  }
+  const nativeBytes = getNativeSecureRandomBytes(length);
+  if (nativeBytes) {
+    return nativeBytes;
+  }
+  throw new Error('CSPRNG (crypto.getRandomValues / AwakenedNative.getRandomBytesHex) is unavailable in this runtime.');
+}
+
+function constantTimeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+export function generatePinSalt(): string {
+  return bytesToHex(getSecureRandomBytes(16));
+}
+
+function legacyHashPin64(pin: string, salt: string): string {
   let digest = sha256Hex(`awakened:v1:${salt}:${pin}`);
   for (let i = 0; i < 64; i++) {
     digest = sha256Hex(`${digest}:${salt}:${i}`);
@@ -131,16 +241,22 @@ export function hashPin(pin: string, salt: string): string {
   return digest;
 }
 
+export function hashPin(pin: string, salt: string): string {
+  const derived = pbkdf2Sha256Hex(pin, `awakened:v2:${salt}`, PIN_KDF_ITERATIONS);
+  return `pbkdf2:${PIN_KDF_ITERATIONS}:${derived}`;
+}
+
 export function generateRecoveryCode(): string {
+  // 32-char alphabet (256 % 32 === 0 -> zero modulo bias)
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const block = () => {
-    let s = '';
-    for (let i = 0; i < 4; i++) {
-      s += alphabet[Math.floor(Math.random() * alphabet.length)];
-    }
-    return s;
-  };
-  return `AWK-${block()}-${block()}`;
+  const bytes = getSecureRandomBytes(8);
+  let p1 = '';
+  let p2 = '';
+  for (let i = 0; i < 4; i++) {
+    p1 += alphabet[bytes[i] & 31];
+    p2 += alphabet[bytes[i + 4] & 31];
+  }
+  return `AWK-${p1}-${p2}`;
 }
 
 export function isAppLockEnabled(
@@ -156,10 +272,28 @@ export function verifyPin(
 ): boolean {
   if (!inputPin) return false;
   if (profile.appLockPinHash && profile.appLockSalt) {
-    return hashPin(inputPin, profile.appLockSalt) === profile.appLockPinHash;
+    if (profile.appLockPinHash.startsWith('pbkdf2:')) {
+      const parts = profile.appLockPinHash.split(':');
+      if (parts.length !== 3) return false;
+      const iterations = Number(parts[1]);
+      if (!Number.isInteger(iterations) || iterations < 1000 || iterations > 500_000) {
+        return false;
+      }
+      const expected = pbkdf2Sha256Hex(
+        inputPin,
+        `awakened:v2:${profile.appLockSalt}`,
+        iterations
+      );
+      return constantTimeEqual(expected, parts[2]);
+    }
+    // Legacy v1 64-round SHA-256 verification
+    return constantTimeEqual(
+      legacyHashPin64(inputPin, profile.appLockSalt),
+      profile.appLockPinHash
+    );
   }
   if (profile.appLockPin) {
-    return inputPin === profile.appLockPin;
+    return constantTimeEqual(inputPin, profile.appLockPin);
   }
   return false;
 }
@@ -170,7 +304,7 @@ export function verifyRecoveryCode(
 ): boolean {
   if (!inputCode || !storedCode) return false;
   const normalize = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, '');
-  return normalize(inputCode) === normalize(storedCode);
+  return constantTimeEqual(normalize(inputCode), normalize(storedCode));
 }
 
 /**

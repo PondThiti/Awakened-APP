@@ -38,6 +38,7 @@ interface AwakenedNativeApi {
   canAuthenticateBiometric(): Promise<boolean>;
   authenticateBiometric(title: string, subtitle: string): Promise<boolean>;
   consumePendingWidgetActions(): Promise<string>;
+  getRandomBytesHex(length: number): string;
 }
 
 export interface PendingWidgetAction {

@@ -38,6 +38,7 @@ import com.facebook.react.modules.core.PermissionListener
 import com.facebook.react.ReactPackage
 import com.facebook.react.uimanager.ViewManager
 import java.lang.ref.WeakReference
+import java.security.SecureRandom
 import java.util.Locale
 
 class AwakenedNativeModule(private val reactContext: ReactApplicationContext) :
@@ -48,6 +49,7 @@ class AwakenedNativeModule(private val reactContext: ReactApplicationContext) :
   private val PICK_IMAGE_REQUEST = 49102
   private val PICK_PROFILE_IMAGE_REQUEST = 49103
   private val POST_NOTIFICATIONS_REQUEST = 49104
+  private val secureRandom = SecureRandom()
 
   init {
     activeReactContext = WeakReference(reactContext)
@@ -501,6 +503,14 @@ class AwakenedNativeModule(private val reactContext: ReactApplicationContext) :
     } else {
       promise.resolve(false)
     }
+  }
+
+  @ReactMethod(isBlockingSynchronousMethod = true)
+  fun getRandomBytesHex(length: Int): String {
+    val safeLen = length.coerceIn(1, 256)
+    val bytes = ByteArray(safeLen)
+    secureRandom.nextBytes(bytes)
+    return bytes.joinToString("") { "%02x".format(Locale.US, it) }
   }
 
   @ReactMethod
