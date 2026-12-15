@@ -82,13 +82,10 @@ import {
   validateAndNormalizeBackupJson,
 } from '../core/utils/backupSecurity';
 import {
-  cancelAlarm,
-  cancelReminder,
   consumePendingWidgetActions,
-  scheduleAlarm,
-  scheduleReminder,
   updateWidgetData,
 } from '../services/nativeBridge';
+import { scheduler } from '../services/scheduler';
 import { playSystemFeedback } from '../services/soundService';
 import { ThaiFoodItem } from '../services/foodScannerService';
 
@@ -3008,91 +3005,25 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     streakState.currentStreak,
   ]);
 
-  // Sync notification reminders (เช้า เที่ยง เย็น)
+  // Single central scheduler reconciliation for all alarms & reminders (idempotent)
   useEffect(() => {
     if (!isLoaded) return;
-    const notifs = db.profile.notifications;
-    if (notifs?.enabled) {
-      // 1. Morning reminder (เช้า) — Non-pressuring human copy (Section 4.7)
-      if (notifs.morningReminderEnabled) {
-        const [h, m] = (notifs.morningReminderTime || '08:00').split(':').map(Number);
-        scheduleReminder(
-          1,
-          h || 8,
-          m || 0,
-          db.profile.language === 'th' ? 'ยังอยู่นี่นะ ไม่รีบ ✦' : 'Still right here, no rush ✦',
-          db.profile.language === 'th'
-            ? `อรุณสวัสดิ์ ${db.profile.displayName} วันนี้ทำเท่าที่ไหวก็นับนะ แวะมาดื่มน้ำสักแก้วไหม`
-            : `Good morning ${db.profile.displayName}! Even one small step counts today.`,
-          false
-        );
-      } else {
-        cancelReminder(1);
+    void scheduler.syncAll(db.profile);
+    const sub = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') {
+        void scheduler.syncAll(db.profile);
       }
-      // 2. Evening reminder (เย็น)
-      if (notifs.eveningReminderEnabled) {
-        const [h, m] = (notifs.eveningReminderTime || '20:00').split(':').map(Number);
-        scheduleReminder(
-          2,
-          h || 20,
-          m || 0,
-          db.profile.language === 'th' ? 'วันนี้เป็นยังไงบ้าง พักผ่อนได้นะ' : 'How was today? Rest easy',
-          db.profile.language === 'th'
-            ? 'แวะมาจดน้ำ อาหาร หรือกด "วันนี้ขอเบา ๆ" ก่อนพักผ่อนได้เลย ไม่กดดันนะ'
-            : 'Log a quick note or switch to Light Day mode before winding down—no pressure.',
-          false
-        );
-      } else {
-        cancelReminder(2);
-      }
-      // 3. Noon reminder (เที่ยง)
-      if (notifs.noonReminderEnabled) {
-        const [h, m] = (notifs.noonReminderTime || '12:00').split(':').map(Number);
-        scheduleReminder(
-          3,
-          h || 12,
-          m || 0,
-          db.profile.language === 'th' ? 'พักเที่ยงแล้ว ดื่มน้ำสักแก้วนะ' : 'Midday pause — grab some water',
-          db.profile.language === 'th'
-            ? `ยังอยู่นี่นะ ไม่รีบ ${db.profile.displayName} เติมพลังมื้อเที่ยงแล้วค่อยว่ากัน`
-            : `Take a breather ${db.profile.displayName}. Enjoy lunch and hydrate at your own pace.`,
-          false
-        );
-      } else {
-        cancelReminder(3);
-      }
-    } else {
-      cancelReminder(1);
-      cancelReminder(2);
-      cancelReminder(3);
-    }
+    });
+    return () => {
+      sub.remove();
+    };
   }, [
     isLoaded,
     db.profile.notifications,
+    db.profile.alarm,
     db.profile.language,
     db.profile.displayName,
   ]);
-
-  // Sync mission alarm
-  useEffect(() => {
-    if (!isLoaded) return;
-    const alarm = db.profile.alarm;
-    if (alarm?.enabled) {
-      const [h, m] = (alarm.time || '07:00').split(':').map(Number);
-      scheduleAlarm(
-        h || 7,
-        m || 0,
-        alarm.days || [],
-        db.profile.language === 'th' ? '⏰ ได้เวลาภารกิจประจำวัน!' : '⏰ Time for Daily Missions!',
-        db.profile.language === 'th'
-          ? `ตื่นรู้และพิชิตภารกิจประจำวันเพื่อเลเวลอัป (${db.profile.displayName})`
-          : `Rise and conquer today's missions to level up (${db.profile.displayName})`,
-        db.profile.language === 'th' ? 'เลื่อน 10 นาที' : 'Snooze 10 min'
-      );
-    } else {
-      cancelAlarm();
-    }
-  }, [isLoaded, db.profile.alarm, db.profile.language, db.profile.displayName]);
 
   const value: AwakenedContextValue = {
     db,

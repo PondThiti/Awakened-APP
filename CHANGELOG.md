@@ -4,6 +4,39 @@
 
 ---
 
+## [v0.10.8] - 2026-12-15
+
+เทียบจากเวอร์ชันก่อนหน้า: [`v0.10.7...v0.10.8`](https://github.com/PondThiti/Awakened-APP/compare/v0.10.7...v0.10.8)
+
+### เพิ่มใหม่
+- **โมดูลจัดตารางกลางเดียว (`src/services/scheduler.ts`):**
+  - รวมศูนย์การ `schedule`, `cancel`, `dismissAlarm`, `snoozeAlarm`, `syncAll()` และการตรวจสิทธิ์แจ้งเตือน/นาฬิกาปลุกทั้งหมดไว้ที่เดียว พร้อมรหัสอ้างอิงแบบคงที่ (`alarm:daily`, `alarm:daily:snooze`, `reminder:morning`, `reminder:noon`, `reminder:evening`, `reminder:<type>:<date>`) และแยกชนิด `'alarm' | 'reminder'` ชัดเจน
+  - เพิ่ม `AwakenedCentralScheduler.syncAll()` ที่ทำงานแบบ Idempotent + Serialized ป้องกัน React StrictMode / re-render ตั้งเวลาซ้ำ และตัดรายการค้าง (orphan) ที่ปิดไปแล้วออกโดยอัตโนมัติ
+- **หน้าจอนาฬิกาปลุกเต็มจอแบบ Single-Instance (`AwakenedAlarmActivity.kt` & `activity_awakened_alarm.xml`):**
+  - แสดงบนหน้าจอล็อก (`setShowWhenLocked`, `setTurnScreenOn`, `singleInstance`) พร้อมปุ่ม **ปิดปลุก**, **เลื่อน 10 นาที**, และ **ปิดปลุกและเปิดภารกิจ** โดยไม่เปิดซ้อนหลายหน้าเมื่อแตะแจ้งเตือนซ้ำ
+- **การตรวจสิทธิ์ครบตามเวอร์ชัน Android และคู่มือ Doze / แบตเตอรี่ (`ProfileScreen.tsx` & `AwakenedNativeModule.kt`):**
+  - ตรวจและอธิบายสิทธิ์ Android 13+ (`POST_NOTIFICATIONS`), Android 12+ (`SCHEDULE_EXACT_ALARM`), Android 14+ (`USE_FULL_SCREEN_INTENT`) และสถานะ Battery Optimization พร้อมปุ่มลัดเปิดหน้าตั้งค่า Android ตรงจุด และรีซิงก์อัตโนมัติเมื่อกลับเข้าแอป
+- **ชุดทดสอบอัตโนมัติ (`test/scheduler.test.ts`):**
+  - เพิ่ม 8 ชุดทดสอบครอบคลุม Idempotency, การแก้เวลาปลุก (รวมเวลาเที่ยงคืน `00:xx`), การปิดปลุก, การเรียก `syncAll()` ซ้ำ/พร้อมกัน, การกันแจ้งเตือนซ้ำขณะปลุกทำงาน และตัวตรวจสถิตห้ามเรียก API แจ้งเตือนตรงจากหน้าจออื่น
+
+### แก้ไข
+- **แยก Channel และระบบเสียงปลุกไม่ให้ซ้อนสองชั้น (`AwakenedScheduler.kt`):**
+  - ย้ายแชนเนลปลุกเป็น `awakened_alarm_v4` (`IMPORTANCE_HIGH`, `setSound(null, null)`, `enableVibration(false)`) และลบแชนเนลเก่า (`awakened_alarm`, `awakened_alarm_v2`, `awakened_alarm_v3`) โดยให้ `AwakenedAlarmPlayer` เป็นผู้คุมเสียงปลุก (`USAGE_ALARM`) + การสั่น + `WakeLock` เพียงตัวเดียว
+  - ล้างและยกเลิก Reminder รหัสตัวเลขรุ่นเก่า (`1..3`) อัตโนมัติตอนอัปเกรดจาก v0.10.7 เพื่อไม่ให้แจ้งเตือนเก่าค้างเด้งซ้ำ
+- **อัปเดต `AndroidManifest.xml` และ `app.json`:**
+  - เพิ่ม `USE_FULL_SCREEN_INTENT` (สำหรับหน้าปลุกเต็มจอบน Android 14+), เพิ่ม `WAKE_LOCK` (สำหรับคุม CPU ขณะปลุกใน Doze Mode) และลบ `FOREGROUND_SERVICE` ที่ไม่ได้ใช้งานออก
+  - เพิ่ม Action `DISMISS` ใน `AwakenedAlarmReceiver` และเพิ่ม `TIME_SET`, `TIMEZONE_CHANGED`, `SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED` ใน `AwakenedBootReceiver` เพื่อ re-arm เวลาใหม่ทุกครั้งที่เปลี่ยนเขตเวลา/เวลาเครื่อง/สิทธิ์ปลุกแม่นยำ
+
+### แก้บั๊ก
+- **แก้เสียงนาฬิกาปลุกดังซ้ำสองชั้น:** ลบเสียงบน Notification Channel + `FLAG_INSISTENT` ที่เดิมเล่นซ้อนกับ `AwakenedAlarmPlayer`
+- **แก้แจ้งเตือนค้างและเสียงไม่หยุดหลังปัดทิ้ง/ปิดปลุก:** เพิ่มปุ่ม `Dismiss` + `deleteIntent` บนแจ้งเตือนปลุก และเคลียร์ทั้งเสียง สั่น WakeLock แจ้งเตือน และ Snooze ทันทีเมื่อปิดหรือแก้เวลาปลุก
+- **แก้บั๊กเปิดแอปแล้วฆ่าเสียงปลุกทันที (`MainActivity.onStart`):** เปลี่ยนเป็นติดตามสถานะ foreground และพากลับไปหน้า `AwakenedAlarmActivity` หากปลุกกำลังดังอยู่
+- **แก้บั๊กตั้งเวลาเที่ยงคืน (`00:xx`) แล้วถูกปัดเป็น `07:00`/`08:00`:** แทนที่ `h || 7` ด้วย `parseTimeHHMM()` ที่รองรับเลข `0` อย่างถูกต้อง
+- **แก้แจ้งเตือนธรรมดาและปลุกเด้งชนกันในนาทีเดียวกัน:** ระงับการแจ้งเตือนธรรมดาอัตโนมัติเมื่อเวลาตรงกับนาฬิกาปลุกหรือขณะหน้าปลุกกำลังแสดงอยู่
+- **แก้ปุ่มเปิด/ปิดแจ้งเตือนเช้า-เที่ยง-เย็นแสดงสถานะคลาดเคลื่อน** และแก้ตัวทดสอบเสียงปลุกค้างสถานะเมื่อครบ 15 วินาทีหรือปิดหน้าต่าง
+
+---
+
 ## [v0.10.7] - 2026-12-15
 
 เทียบจากเวอร์ชันก่อนหน้า: [`0.10.6...v0.10.7`](https://github.com/PondThiti/Awakened-APP/compare/0.10.6...v0.10.7)

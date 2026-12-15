@@ -56,7 +56,8 @@ class MainApplication : Application(), ReactApplication {
 
       if (recordedInstallTime != currentInstallTime) {
         if (recordedInstallTime != -1L) {
-          // Reinstall after uninstall where OEM ROM restored residual data: wipe contents cleanly
+          // Reinstall after uninstall where OEM ROM restored residual data: wipe contents & schedules cleanly
+          AwakenedScheduler.cancelAll(this)
           val dataDir = File(applicationInfo.dataDir)
           File(dataDir, "databases").deleteRecursively()
           File(dataDir, "files").listFiles()?.forEach { it.deleteRecursively() }

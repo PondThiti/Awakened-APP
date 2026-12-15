@@ -25,6 +25,7 @@ import android.view.WindowManager
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
+import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.BaseActivityEventListener
 import com.facebook.react.bridge.NativeModule
 import com.facebook.react.bridge.Promise
@@ -237,6 +238,29 @@ class AwakenedNativeModule(private val reactContext: ReactApplicationContext) :
   }
 
   @ReactMethod
+  fun getPermissionDiagnostics(promise: Promise) {
+    try {
+      val map = Arguments.createMap().apply {
+        putBoolean("notificationsGranted", AwakenedScheduler.canPostNotifications(reactContext))
+        putBoolean("exactAlarmGranted", AwakenedScheduler.canScheduleExactAlarms(reactContext))
+        putBoolean("fullScreenIntentGranted", AwakenedScheduler.canUseFullScreenIntent(reactContext))
+        putBoolean("ignoringBatteryOptimizations", AwakenedScheduler.isIgnoringBatteryOptimizations(reactContext))
+        putInt("androidApiLevel", Build.VERSION.SDK_INT)
+      }
+      promise.resolve(map)
+    } catch (_: Throwable) {
+      val fallback = Arguments.createMap().apply {
+        putBoolean("notificationsGranted", false)
+        putBoolean("exactAlarmGranted", false)
+        putBoolean("fullScreenIntentGranted", false)
+        putBoolean("ignoringBatteryOptimizations", false)
+        putInt("androidApiLevel", Build.VERSION.SDK_INT)
+      }
+      promise.resolve(fallback)
+    }
+  }
+
+  @ReactMethod
   fun openNotificationSettings() {
     try {
       val intent = if (Build.VERSION.SDK_INT >= 26) {
@@ -256,70 +280,173 @@ class AwakenedNativeModule(private val reactContext: ReactApplicationContext) :
   }
 
   @ReactMethod
-  fun scheduleReminder(
-    id: Double,
-    hour: Double,
-    minute: Double,
-    title: String,
-    body: String,
-    skipToday: Boolean
-  ) {
+  fun openExactAlarmSettings() {
     try {
-      AwakenedScheduler.scheduleReminder(
-        reactContext,
-        id.toInt(),
-        hour.toInt(),
-        minute.toInt(),
-        title,
-        body,
-        skipToday
-      )
-    } catch (_: Throwable) {
-    }
-  }
-
-  @ReactMethod
-  fun cancelReminder(id: Double) {
-    try {
-      AwakenedScheduler.cancelReminder(reactContext, id.toInt())
-    } catch (_: Throwable) {
-    }
-  }
-
-  @ReactMethod
-  fun scheduleAlarm(
-    hour: Double,
-    minute: Double,
-    days: ReadableArray,
-    title: String,
-    body: String,
-    snoozeLabel: String
-  ) {
-    try {
-      val set = mutableSetOf<Int>()
-      for (i in 0 until days.size()) {
-        set.add(days.getInt(i))
+      val intent = if (Build.VERSION.SDK_INT >= 31) {
+        Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+          data = Uri.parse("package:" + reactContext.packageName)
+          flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        }
+      } else {
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+          data = Uri.parse("package:" + reactContext.packageName)
+          flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        }
       }
-      AwakenedScheduler.saveAlarm(
-        reactContext,
-        hour.toInt(),
-        minute.toInt(),
-        set,
-        title,
-        body,
-        snoozeLabel
-      )
-      AwakenedScheduler.armAlarm(reactContext, 0L)
+      reactContext.startActivity(intent)
+    } catch (_: Throwable) {
+      openAppDetailsSettings()
+    }
+  }
+
+  @ReactMethod
+  fun openFullScreenIntentSettings() {
+    try {
+      val intent = if (Build.VERSION.SDK_INT >= 34) {
+        Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT).apply {
+          data = Uri.parse("package:" + reactContext.packageName)
+          flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        }
+      } else {
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+          putExtra(Settings.EXTRA_APP_PACKAGE, reactContext.packageName)
+          flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        }
+      }
+      reactContext.startActivity(intent)
+    } catch (_: Throwable) {
+      openNotificationSettings()
+    }
+  }
+
+  @ReactMethod
+  fun openBatteryOptimizationSettings() {
+    try {
+      val intent = if (Build.VERSION.SDK_INT >= 23) {
+        Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).apply {
+          flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        }
+      } else {
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+          data = Uri.parse("package:" + reactContext.packageName)
+          flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        }
+      }
+      reactContext.startActivity(intent)
+    } catch (_: Throwable) {
+      openAppDetailsSettings()
+    }
+  }
+
+  private fun openAppDetailsSettings() {
+    try {
+      val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+        data = Uri.parse("package:" + reactContext.packageName)
+        flags = Intent.FLAG_ACTIVITY_NEW_TASK
+      }
+      reactContext.startActivity(intent)
     } catch (_: Throwable) {
     }
   }
 
   @ReactMethod
-  fun cancelAlarm() {
+  fun scheduleItem(
+    id: String,
+    kind: String,
+    hour: Double,
+    minute: Double,
+    days: ReadableArray?,
+    dateKey: String?,
+    title: String,
+    body: String,
+    snoozeLabel: String?,
+    dismissLabel: String?,
+    skipToday: Boolean,
+    promise: Promise
+  ) {
     try {
-      AwakenedScheduler.cancelAlarm(reactContext)
+      val daySet = mutableSetOf<Int>()
+      if (days != null) {
+        for (i in 0 until days.size()) {
+          daySet.add(days.getInt(i))
+        }
+      }
+      val status = AwakenedScheduler.scheduleItem(
+        context = reactContext,
+        id = id,
+        kind = kind,
+        hour = hour.toInt(),
+        minute = minute.toInt(),
+        days = daySet,
+        dateKey = dateKey?.ifBlank { null },
+        title = title,
+        body = body,
+        snoozeLabel = snoozeLabel ?: AwakenedScheduler.defaultSnoozeLabel(),
+        dismissLabel = dismissLabel ?: AwakenedScheduler.defaultDismissLabel(),
+        skipToday = skipToday
+      )
+      promise.resolve(status)
     } catch (_: Throwable) {
+      promise.resolve("skipped")
     }
+  }
+
+  @ReactMethod
+  fun cancelItem(id: String, promise: Promise) {
+    try {
+      AwakenedScheduler.cancelItem(reactContext, id)
+      promise.resolve(true)
+    } catch (_: Throwable) {
+      promise.resolve(false)
+    }
+  }
+
+  @ReactMethod
+  fun cancelAllScheduled(promise: Promise) {
+    try {
+      AwakenedScheduler.cancelAll(reactContext)
+      promise.resolve(true)
+    } catch (_: Throwable) {
+      promise.resolve(false)
+    }
+  }
+
+  @ReactMethod
+  fun getScheduledIds(promise: Promise) {
+    try {
+      val arr = Arguments.createArray()
+      for (id in AwakenedScheduler.getScheduledIds(reactContext)) {
+        arr.pushString(id)
+      }
+      promise.resolve(arr)
+    } catch (_: Throwable) {
+      promise.resolve(Arguments.createArray())
+    }
+  }
+
+  @ReactMethod
+  fun dismissActiveAlarm(promise: Promise) {
+    try {
+      AwakenedScheduler.dismissActiveAlarm(reactContext)
+      promise.resolve(true)
+    } catch (_: Throwable) {
+      promise.resolve(false)
+    }
+  }
+
+  @ReactMethod
+  fun snoozeActiveAlarm(minutes: Double, promise: Promise) {
+    try {
+      AwakenedScheduler.snoozeActiveAlarm(reactContext, minutes = minutes.toInt())
+      promise.resolve(true)
+    } catch (_: Throwable) {
+      promise.resolve(false)
+    }
+  }
+
+  @ReactMethod
+  fun isAlarmScreenVisible(promise: Promise) {
+    promise.resolve(AwakenedAlarmState.isAlarmActiveOrVisible())
   }
 
   @ReactMethod
@@ -338,7 +465,7 @@ class AwakenedNativeModule(private val reactContext: ReactApplicationContext) :
   fun testAlarmSound(play: Boolean) {
     try {
       if (play) {
-        AwakenedAlarmPlayer.play(reactContext, 15_000L)
+        AwakenedAlarmPlayer.playTest(reactContext, 15_000L)
       } else {
         AwakenedAlarmPlayer.stop()
       }

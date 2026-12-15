@@ -1,9 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
   <uses-permission android:name="android.permission.CAMERA"/>
-  <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
   <uses-permission android:name="android.permission.INTERNET"/>
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
   <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+  <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
+  <uses-permission android:name="android.permission.WAKE_LOCK"/>
   <uses-permission android:name="android.permission.VIBRATE"/>
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
   <uses-permission android:name="com.android.launcher.permission.INSTALL_SHORTCUT"/>
@@ -100,6 +101,18 @@
         android:resource="@xml/awakened_widget_trophy_info"/>
     </receiver>
 
+    <!-- Single-instance full-screen alarm screen (shows over lockscreen, never duplicates) -->
+    <activity
+      android:name=".AwakenedAlarmActivity"
+      android:exported="false"
+      android:launchMode="singleInstance"
+      android:excludeFromRecents="true"
+      android:showOnLockScreen="true"
+      android:turnScreenOn="true"
+      android:screenOrientation="portrait"
+      android:taskAffinity=""
+      android:theme="@style/AppTheme"/>
+
     <!-- Reminder / Mission Alarm receiver -->
     <receiver
       android:name=".AwakenedAlarmReceiver"
@@ -108,16 +121,20 @@
         <action android:name="com.awakened.liferpg.action.REMINDER"/>
         <action android:name="com.awakened.liferpg.action.ALARM"/>
         <action android:name="com.awakened.liferpg.action.SNOOZE"/>
+        <action android:name="com.awakened.liferpg.action.DISMISS"/>
       </intent-filter>
     </receiver>
 
-    <!-- Boot receiver to re-arm alarms & reminders -->
+    <!-- Boot / Time / Timezone / Exact-Alarm Permission receiver to re-arm schedules -->
     <receiver
       android:name=".AwakenedBootReceiver"
       android:exported="true">
       <intent-filter>
         <action android:name="android.intent.action.BOOT_COMPLETED"/>
         <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+        <action android:name="android.intent.action.TIME_SET"/>
+        <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+        <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"/>
       </intent-filter>
     </receiver>
   </application>

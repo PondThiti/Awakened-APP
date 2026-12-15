@@ -204,6 +204,7 @@ describe('WCAG 2.1 Contrast & Semantic Theme Tokens', () => {
     expect(getContrastRatio(colorMap.widget_success, colorMap.widget_surface)).toBeGreaterThanOrEqual(4.5);
     expect(getContrastRatio(colorMap.widget_warning, colorMap.widget_surface)).toBeGreaterThanOrEqual(4.5);
     expect(getContrastRatio(colorMap.widget_border, colorMap.widget_bg)).toBeGreaterThanOrEqual(3.0);
+    expect(getContrastRatio(colorMap.alarm_on_primary, colorMap.widget_primary)).toBeGreaterThanOrEqual(4.5);
   });
 
   it('enforces zero hardcoded colors, zero raw hex-alpha concatenations, and zero uncolored primaryBtnText across App.tsx and src/', () => {

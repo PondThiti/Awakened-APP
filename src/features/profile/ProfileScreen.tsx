@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Animated,
+  AppState,
   BackHandler,
   Dimensions,
   FlatList,
@@ -17,13 +18,15 @@ import { triggerSelectionHaptic } from '../../services/soundService';
 import {
   copyToClipboard,
   getDeviceRegion,
-  getNotificationPermissionStatus,
   pickProfileImage,
-  requestNotificationPermission,
   requestPinShortcut,
   requestPinWidget,
-  testAlarmSound,
 } from '../../services/nativeBridge';
+import {
+  PermissionDiagnostics,
+  findAlarmReminderConflicts,
+  scheduler,
+} from '../../services/scheduler';
 import xpConfigJson from '../../../assets/config/xp_config.json';
 import {
   AppTheme,
@@ -126,7 +129,16 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
   const [copiedDonation, setCopiedDonation] = useState(false);
   const [shortcutFeedback, setShortcutFeedback] = useState<string | null>(null);
   const [widgetFeedback, setWidgetFeedback] = useState<string | null>(null);
-  const [notifGranted, setNotifGranted] = useState(false);
+  const [permDiag, setPermDiag] = useState<PermissionDiagnostics>({
+    notificationsGranted: false,
+    exactAlarmGranted: true,
+    fullScreenIntentGranted: true,
+    ignoringBatteryOptimizations: true,
+    androidApiLevel: 0,
+  });
+  const [scheduleFeedback, setScheduleFeedback] = useState<string | null>(null);
+  const alarmTestTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const notifGranted = permDiag.notificationsGranted;
 
   // Sub-Window Navigation for Profile
   type ProfileWindow =
@@ -193,11 +205,164 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
     });
   };
 
+  const toggleAlarmSoundPreview = (play: boolean) => {
+    if (alarmTestTimerRef.current) {
+      clearTimeout(alarmTestTimerRef.current);
+      alarmTestTimerRef.current = null;
+    }
+    setIsAlarmTesting(play);
+    scheduler.testAlarmSound(play);
+    if (play) {
+      alarmTestTimerRef.current = setTimeout(() => {
+        alarmTestTimerRef.current = null;
+        setIsAlarmTesting(false);
+        scheduler.testAlarmSound(false);
+      }, 15_000);
+    }
+  };
+
+  const latestProfileRef = useRef(db.profile);
+  latestProfileRef.current = db.profile;
+  const lastPermKeyRef = useRef<string | null>(null);
+
   useEffect(() => {
-    getNotificationPermissionStatus().then((status) => {
-      setNotifGranted(status === 'granted');
+    let mounted = true;
+    const refreshPermissions = async () => {
+      const diag = await scheduler.getPermissions();
+      if (!mounted) return;
+      setPermDiag(diag);
+      const permKey = `${diag.notificationsGranted}:${diag.exactAlarmGranted}:${diag.fullScreenIntentGranted}`;
+      if (lastPermKeyRef.current !== null && lastPermKeyRef.current !== permKey) {
+        void scheduler.syncAll(latestProfileRef.current, { force: true });
+      }
+      lastPermKeyRef.current = permKey;
+    };
+    void refreshPermissions();
+    const sub = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') {
+        void refreshPermissions();
+      }
     });
+    return () => {
+      mounted = false;
+      sub.remove();
+      if (alarmTestTimerRef.current) {
+        clearTimeout(alarmTestTimerRef.current);
+        alarmTestTimerRef.current = null;
+      }
+      scheduler.testAlarmSound(false);
+    };
   }, []);
+
+  const alarmReminderConflicts = useMemo(
+    () => findAlarmReminderConflicts(db.profile),
+    [db.profile.alarm, db.profile.notifications]
+  );
+
+  const handleToggleReminderSlot = async (
+    slot: 'morningReminderEnabled' | 'noonReminderEnabled' | 'eveningReminderEnabled'
+  ) => {
+    const current = db.profile.notifications ?? {
+      enabled: false,
+      permissionAsked: false,
+      morningReminderEnabled: true,
+      morningReminderTime: '08:00',
+      noonReminderEnabled: true,
+      noonReminderTime: '12:00',
+      eveningReminderEnabled: true,
+      eveningReminderTime: '20:00',
+    };
+    const isCurrentlyActive = Boolean(
+      current.enabled &&
+        (slot === 'noonReminderEnabled'
+          ? current.noonReminderEnabled !== false
+          : current[slot])
+    );
+
+    if (!isCurrentlyActive) {
+      let granted = permDiag.notificationsGranted;
+      if (!granted) {
+        granted = await scheduler.requestNotificationPermission();
+        const diag = await scheduler.getPermissions();
+        setPermDiag(diag);
+        granted = diag.notificationsGranted || granted;
+      }
+      if (!granted) {
+        setScheduleFeedback(
+          isTh
+            ? 'ยังไม่ได้รับสิทธิ์แจ้งเตือน กรุณากด "เปิดตั้งค่าการแจ้งเตือน" เพื่อให้ระบบเตือนเควสได้'
+            : 'Notification permission is denied. Tap "Open Notification Settings" to enable reminders.'
+        );
+        return;
+      }
+      setScheduleFeedback(null);
+      updateProfile({
+        notifications: {
+          ...current,
+          enabled: true,
+          permissionAsked: true,
+          [slot]: true,
+        },
+      });
+    } else {
+      setScheduleFeedback(null);
+      const nextNotifs = {
+        ...current,
+        [slot]: false,
+      };
+      const anyLeft = Boolean(
+        nextNotifs.morningReminderEnabled ||
+          nextNotifs.noonReminderEnabled !== false ||
+          nextNotifs.eveningReminderEnabled
+      );
+      updateProfile({
+        notifications: {
+          ...nextNotifs,
+          enabled: anyLeft,
+        },
+      });
+    }
+  };
+
+  const handleToggleAlarmEnabled = async () => {
+    const current = db.profile.alarm ?? {
+      enabled: false,
+      time: '07:00',
+      days: [1, 2, 3, 4, 5, 6, 7],
+    };
+    const nextEnabled = !current.enabled;
+    if (nextEnabled) {
+      let diag = await scheduler.getPermissions();
+      if (!diag.notificationsGranted) {
+        await scheduler.requestNotificationPermission();
+        diag = await scheduler.getPermissions();
+      }
+      setPermDiag(diag);
+      if (!diag.exactAlarmGranted) {
+        setScheduleFeedback(
+          isTh
+            ? 'เปิดนาฬิกาปลุกแล้ว แต่ยังไม่ได้สิทธิ์ "ตั้งเวลาแม่นยำ (Exact Alarm)" — แตะปุ่มตั้งค่าด้านบนเพื่อให้ปลุกตรงเวลาแม้เครื่องพักหน้าจอ'
+            : 'Alarm enabled, but Exact Alarm permission is off. Tap the settings button above so it rings on time in Doze mode.'
+        );
+      } else if (!diag.notificationsGranted) {
+        setScheduleFeedback(
+          isTh
+            ? 'เปิดนาฬิกาปลุกแล้ว แต่สิทธิ์แจ้งเตือนยังปิดอยู่ — กรุณาอนุญาตการแจ้งเตือนเพื่อให้หน้าปลุกแสดงบนหน้าจอล็อกได้สมบูรณ์'
+            : 'Alarm enabled, but notifications are blocked. Allow notifications so the lockscreen alarm UI displays reliably.'
+        );
+      } else {
+        setScheduleFeedback(null);
+      }
+    } else {
+      setScheduleFeedback(null);
+    }
+    updateProfile({
+      alarm: {
+        ...current,
+        enabled: nextEnabled,
+      },
+    });
+  };
 
   // Trophy Room filters
   const [selectedCategory, setSelectedCategory] = useState<'all' | AchievementCategory>('all');
@@ -460,11 +625,11 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
       id: 'more',
       title: isTh ? 'เพิ่มเติม' : 'More',
       subtitle: isTh
-        ? 'ข้อจำกัดความรับผิดชอบ และ ข้อมูลแอป v0.10.7'
-        : 'Health Disclaimer & Open Source (v0.10.7)',
+        ? 'ข้อจำกัดความรับผิดชอบ และ ข้อมูลแอป v0.10.8'
+        : 'Health Disclaimer & Open Source (v0.10.8)',
       icon: 'brain',
       iconColor: theme.textSecondary,
-      badgeText: 'v0.10.7',
+      badgeText: 'v0.10.8',
     },
   ];
 
@@ -2933,41 +3098,170 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 >
                   <Text style={{ color: theme.onPrimaryContainer, fontSize: 12, lineHeight: 18 }}>
                     {isTh
-                      ? 'เพื่อให้แอปสามารถแจ้งเตือนภารกิจรายวันและส่งเสียงปลุกบนแถบแจ้งเตือนมือถือได้ กรุณากดอนุญาตการแจ้งเตือน'
-                      : 'Allow notifications so Awakened can remind you of daily missions on your device.'}
+                      ? 'Android 13+ ต้องอนุญาตสิทธิ์การแจ้งเตือนก่อน เพื่อให้แอปเตือนเควสรายวันและแสดงหน้าปลุกบนหน้าจอล็อกได้'
+                      : 'Android 13+ requires Notification permission so Awakened can deliver reminders and lockscreen alarms.'}
                   </Text>
-                  <AnimatedPressable
-                    reduceMotion={reduceMotion}
-                    style={[
-                      styles.primaryBtn,
-                      { backgroundColor: theme.primary, borderColor: theme.outline, marginTop: 8, alignItems: 'center' },
-                    ]}
-                    onPress={async () => {
-                      const granted = await requestNotificationPermission();
-                      setNotifGranted(granted);
-                      if (granted) {
-                        updateProfile({
-                          notifications: {
-                            ...(db.profile.notifications ?? {
+                  <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
+                    <AnimatedPressable
+                      reduceMotion={reduceMotion}
+                      style={[
+                        styles.primaryBtn,
+                        {
+                          flex: 1,
+                          backgroundColor: theme.primary,
+                          borderColor: theme.outline,
+                          alignItems: 'center',
+                        },
+                      ]}
+                      onPress={async () => {
+                        const granted = await scheduler.requestNotificationPermission();
+                        const diag = await scheduler.getPermissions();
+                        setPermDiag(diag);
+                        if (granted || diag.notificationsGranted) {
+                          setScheduleFeedback(null);
+                          updateProfile({
+                            notifications: {
+                              ...(db.profile.notifications ?? {
+                                permissionAsked: true,
+                                morningReminderEnabled: true,
+                                morningReminderTime: '08:00',
+                                noonReminderEnabled: true,
+                                noonReminderTime: '12:00',
+                                eveningReminderEnabled: true,
+                                eveningReminderTime: '20:00',
+                              }),
+                              enabled: true,
                               permissionAsked: true,
-                              morningReminderEnabled: true,
-                              morningReminderTime: '08:00',
-                              noonReminderEnabled: true,
-                              noonReminderTime: '12:00',
-                              eveningReminderEnabled: true,
-                              eveningReminderTime: '20:00',
-                            }),
-                            enabled: true,
-                            permissionAsked: true,
-                          },
-                        });
-                      }
+                            },
+                          });
+                        } else {
+                          setScheduleFeedback(
+                            isTh
+                              ? 'ระบบปฏิเสธสิทธิ์แจ้งเตือน กรุณากด "ตั้งค่าในระบบ" เพื่อเปิดอนุญาตด้วยตนเอง'
+                              : 'Permission was denied. Tap "System Settings" to allow notifications manually.'
+                          );
+                        }
+                      }}
+                    >
+                      <Text style={{ color: theme.onPrimary, fontWeight: '900', fontSize: 12 }}>
+                        {isTh ? '🔔 อนุญาตการแจ้งเตือน' : '🔔 Allow Notifications'}
+                      </Text>
+                    </AnimatedPressable>
+                    <Pressable
+                      style={{
+                        paddingHorizontal: 12,
+                        paddingVertical: 10,
+                        borderRadius: 10,
+                        borderWidth: 1.5,
+                        borderColor: theme.outline,
+                        backgroundColor: theme.surface,
+                        justifyContent: 'center',
+                      }}
+                      onPress={() => scheduler.openNotificationSettings()}
+                    >
+                      <Text style={{ color: theme.onSurface, fontWeight: '800', fontSize: 11 }}>
+                        {isTh ? 'ตั้งค่าในระบบ' : 'System Settings'}
+                      </Text>
+                    </Pressable>
+                  </View>
+                </View>
+              )}
+
+              {/* Android 12+ Exact Alarm Permission Warning */}
+              {!permDiag.exactAlarmGranted && (
+                <View
+                  style={{
+                    backgroundColor: theme.warningContainer,
+                    borderColor: theme.warning,
+                    borderWidth: 1.5,
+                    borderRadius: 10,
+                    padding: 10,
+                    marginTop: 8,
+                  }}
+                >
+                  <Text style={{ color: theme.onWarningContainer, fontSize: 12, fontWeight: '800' }}>
+                    {isTh
+                      ? '⚠ สิทธิ์ตั้งเวลาปลุกแม่นยำ (Exact Alarm) ยังปิดอยู่'
+                      : '⚠ Exact Alarm permission is disabled (Android 12+)'}
+                  </Text>
+                  <Text style={{ color: theme.onWarningContainer, fontSize: 11, lineHeight: 16, marginTop: 4 }}>
+                    {isTh
+                      ? 'หากไม่เปิดสิทธิ์นี้ นาฬิกาปลุกอาจดีเลย์เมื่อเข้าโหมดประหยัดพลังงาน (Doze Mode) กรุณาเปิด "Alarms & reminders" ให้ Awakened'
+                      : 'Without Exact Alarm permission, the alarm may be delayed in Doze mode. Enable "Alarms & reminders" for Awakened.'}
+                  </Text>
+                  <Pressable
+                    style={{
+                      marginTop: 8,
+                      alignSelf: 'flex-start',
+                      backgroundColor: theme.warning,
+                      paddingHorizontal: 12,
+                      paddingVertical: 6,
+                      borderRadius: 8,
                     }}
+                    onPress={() => scheduler.openExactAlarmSettings()}
                   >
-                    <Text style={{ color: theme.onPrimary, fontWeight: '900', fontSize: 12 }}>
-                      {isTh ? '🔔 อนุญาตการแจ้งเตือนบนมือถือ' : '🔔 Allow Notifications'}
+                    <Text style={{ color: theme.onWarning, fontSize: 11, fontWeight: '900' }}>
+                      {isTh ? 'เปิดสิทธิ์ตั้งเวลาแม่นยำ' : 'Allow Exact Alarms'}
                     </Text>
-                  </AnimatedPressable>
+                  </Pressable>
+                </View>
+              )}
+
+              {/* Android 14+ Full-Screen Alarm Intent Permission Warning */}
+              {permDiag.androidApiLevel >= 34 && !permDiag.fullScreenIntentGranted && (
+                <View
+                  style={{
+                    backgroundColor: theme.warningContainer,
+                    borderColor: theme.warning,
+                    borderWidth: 1.5,
+                    borderRadius: 10,
+                    padding: 10,
+                    marginTop: 8,
+                  }}
+                >
+                  <Text style={{ color: theme.onWarningContainer, fontSize: 12, fontWeight: '800' }}>
+                    {isTh
+                      ? '⚠ สิทธิ์แสดงหน้าปลุกเต็มจอบนหน้าจอล็อกยังปิดอยู่'
+                      : '⚠ Full-Screen Alarm permission is disabled (Android 14+)'}
+                  </Text>
+                  <Text style={{ color: theme.onWarningContainer, fontSize: 11, lineHeight: 16, marginTop: 4 }}>
+                    {isTh
+                      ? 'Android 14+ ต้องเปิดสิทธิ์ Full-Screen Intent เพื่อให้หน้าปลุกเด้งขึ้นทันทีตอนหน้าจอล็อก'
+                      : 'Android 14+ requires Full-Screen Intent permission to wake the screen with the alarm UI while locked.'}
+                  </Text>
+                  <Pressable
+                    style={{
+                      marginTop: 8,
+                      alignSelf: 'flex-start',
+                      backgroundColor: theme.warning,
+                      paddingHorizontal: 12,
+                      paddingVertical: 6,
+                      borderRadius: 8,
+                    }}
+                    onPress={() => scheduler.openFullScreenIntentSettings()}
+                  >
+                    <Text style={{ color: theme.onWarning, fontSize: 11, fontWeight: '900' }}>
+                      {isTh ? 'อนุญาตหน้าปลุกเต็มจอ' : 'Allow Full-Screen Alarm'}
+                    </Text>
+                  </Pressable>
+                </View>
+              )}
+
+              {/* Inline Permission / Scheduling Feedback Banner */}
+              {scheduleFeedback && (
+                <View
+                  style={{
+                    backgroundColor: theme.errorContainer,
+                    borderColor: theme.error,
+                    borderWidth: 1,
+                    borderRadius: 10,
+                    padding: 10,
+                    marginTop: 8,
+                  }}
+                >
+                  <Text style={{ color: theme.onErrorContainer, fontSize: 11.5, lineHeight: 17, fontWeight: '700' }}>
+                    {scheduleFeedback}
+                  </Text>
                 </View>
               )}
 
@@ -3007,17 +3301,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       },
                     ]}
                     onPress={() => {
-                      const current = db.profile.alarm ?? {
-                        enabled: false,
-                        time: '07:00',
-                        days: [1, 2, 3, 4, 5, 6, 7],
-                      };
-                      updateProfile({
-                        alarm: {
-                          ...current,
-                          enabled: !current.enabled,
-                        },
-                      });
+                      void handleToggleAlarmEnabled();
                     }}
                   >
                     <Text
@@ -3154,9 +3438,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         borderRadius: 8,
                       }}
                       onPress={() => {
-                        const next = !isAlarmTesting;
-                        setIsAlarmTesting(next);
-                        testAlarmSound(next);
+                        toggleAlarmSoundPreview(!isAlarmTesting);
                       }}
                     >
                       <Text
@@ -3173,9 +3455,29 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 </View>
               </View>
 
+              {/* Same-Time Alarm & Reminder Conflict Info */}
+              {alarmReminderConflicts.length > 0 && (
+                <View
+                  style={{
+                    backgroundColor: theme.primaryContainer,
+                    borderColor: theme.outline,
+                    borderWidth: 1,
+                    borderRadius: 10,
+                    padding: 10,
+                    marginTop: 10,
+                  }}
+                >
+                  <Text style={{ color: theme.onPrimaryContainer, fontSize: 11.5, lineHeight: 17, fontWeight: '700' }}>
+                    {isTh
+                      ? `ℹ เวลาปลุก (${db.profile.alarm?.time}) ตรงกับเวลาแจ้งเตือนเควส — ระบบจะเปิดเฉพาะหน้าปลุกและระงับแจ้งเตือนธรรมดาในนาทีนั้นให้อัตโนมัติเพื่อไม่ให้ซ้อนกัน`
+                      : `ℹ Alarm (${db.profile.alarm?.time}) matches a reminder slot — Awakened automatically suppresses the duplicate reminder so only the alarm rings.`}
+                  </Text>
+                </View>
+              )}
+
               {/* 3 Time-of-Day Reminders: เช้า / เที่ยง / เย็น */}
               <Text style={{ color: theme.textSecondary, fontSize: 12, fontWeight: '700', marginTop: 14, marginBottom: 6 }}>
-                {isTh ? 'การแจ้งเตือนเควสประจำวัน (เช้า / เที่ยง / เย็น):' : 'Daily Quest Reminders (Morning / Noon / Evening):'}
+                {isTh ? 'การแจ้งเตือนเควสประจำวัน (เช้า / เที่ยง / เย็น — แยกแชนเนล ไม่ใช้เสียงปลุก):' : 'Daily Quest Reminders (Morning / Noon / Evening — separate reminder channel):'}
               </Text>
 
               {/* Morning (เช้า - 08:00) */}
@@ -3219,22 +3521,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     },
                   ]}
                   onPress={() => {
-                    const current = db.profile.notifications ?? {
-                      enabled: true,
-                      permissionAsked: true,
-                      morningReminderEnabled: true,
-                      morningReminderTime: '08:00',
-                      noonReminderEnabled: true,
-                      noonReminderTime: '12:00',
-                      eveningReminderEnabled: true,
-                      eveningReminderTime: '20:00',
-                    };
-                    updateProfile({
-                      notifications: {
-                        ...current,
-                        morningReminderEnabled: !current.morningReminderEnabled,
-                      },
-                    });
+                    void handleToggleReminderSlot('morningReminderEnabled');
                   }}
                 >
                   <Text
@@ -3248,7 +3535,9 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       fontWeight: '900',
                     }}
                   >
-                    {db.profile.notifications?.morningReminderEnabled ? 'ON' : 'OFF'}
+                    {db.profile.notifications?.enabled && db.profile.notifications?.morningReminderEnabled
+                      ? 'ON'
+                      : 'OFF'}
                   </Text>
                 </AnimatedPressable>
               </View>
@@ -3294,22 +3583,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     },
                   ]}
                   onPress={() => {
-                    const current = db.profile.notifications ?? {
-                      enabled: true,
-                      permissionAsked: true,
-                      morningReminderEnabled: true,
-                      morningReminderTime: '08:00',
-                      noonReminderEnabled: true,
-                      noonReminderTime: '12:00',
-                      eveningReminderEnabled: true,
-                      eveningReminderTime: '20:00',
-                    };
-                    updateProfile({
-                      notifications: {
-                        ...current,
-                        noonReminderEnabled: current.noonReminderEnabled === false ? true : false,
-                      },
-                    });
+                    void handleToggleReminderSlot('noonReminderEnabled');
                   }}
                 >
                   <Text
@@ -3323,7 +3597,9 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       fontWeight: '900',
                     }}
                   >
-                    {db.profile.notifications?.noonReminderEnabled !== false ? 'ON' : 'OFF'}
+                    {db.profile.notifications?.enabled && db.profile.notifications?.noonReminderEnabled !== false
+                      ? 'ON'
+                      : 'OFF'}
                   </Text>
                 </AnimatedPressable>
               </View>
@@ -3368,22 +3644,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     },
                   ]}
                   onPress={() => {
-                    const current = db.profile.notifications ?? {
-                      enabled: true,
-                      permissionAsked: true,
-                      morningReminderEnabled: true,
-                      morningReminderTime: '08:00',
-                      noonReminderEnabled: true,
-                      noonReminderTime: '12:00',
-                      eveningReminderEnabled: true,
-                      eveningReminderTime: '20:00',
-                    };
-                    updateProfile({
-                      notifications: {
-                        ...current,
-                        eveningReminderEnabled: !current.eveningReminderEnabled,
-                      },
-                    });
+                    void handleToggleReminderSlot('eveningReminderEnabled');
                   }}
                 >
                   <Text
@@ -3397,9 +3658,82 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       fontWeight: '900',
                     }}
                   >
-                    {db.profile.notifications?.eveningReminderEnabled ? 'ON' : 'OFF'}
+                    {db.profile.notifications?.enabled && db.profile.notifications?.eveningReminderEnabled
+                      ? 'ON'
+                      : 'OFF'}
                   </Text>
                 </AnimatedPressable>
+              </View>
+
+              {/* Doze Mode & Battery Optimization Guidance (Rule 8) */}
+              <View
+                style={{
+                  backgroundColor: theme.bgSecondary,
+                  borderColor: theme.border,
+                  borderWidth: 1,
+                  borderRadius: 10,
+                  padding: 10,
+                  marginTop: 12,
+                }}
+              >
+                <View style={styles.headerRowBetween}>
+                  <Text style={{ color: theme.text, fontSize: 12, fontWeight: '800', flex: 1, marginRight: 8 }}>
+                    {isTh ? '🔋 โหมดประหยัดแบตเตอรี่ / Doze Mode' : '🔋 Battery Optimization / Doze Mode'}
+                  </Text>
+                  <View
+                    style={[
+                      styles.notifBadge,
+                      {
+                        backgroundColor: permDiag.ignoringBatteryOptimizations
+                          ? theme.successContainer
+                          : theme.surfaceVariant,
+                        borderColor: permDiag.ignoringBatteryOptimizations
+                          ? theme.success
+                          : theme.outlineVariant,
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={{
+                        color: permDiag.ignoringBatteryOptimizations
+                          ? theme.onSuccessContainer
+                          : theme.onSurfaceVariant,
+                        fontSize: 10,
+                        fontWeight: '900',
+                      }}
+                    >
+                      {permDiag.ignoringBatteryOptimizations
+                        ? isTh
+                          ? '✓ ไม่จำกัดแบต'
+                          : '✓ Unrestricted'
+                        : isTh
+                        ? 'แนะนำปรับตั้งค่า'
+                        : 'Optimized'}
+                    </Text>
+                  </View>
+                </View>
+                <Text style={{ color: theme.textMuted, fontSize: 11, lineHeight: 16, marginTop: 6 }}>
+                  {isTh
+                    ? 'นาฬิกาปลุกใช้ Exact Alarm (setAlarmClock) ที่รองรับ Doze Mode แต่ในเครื่องบางรุ่น (Xiaomi, Samsung, OPPO, Vivo, Huawei) หากปลุกไม่ตรงเวลาหรือเงียบตอนพักจอ แนะนำตั้งค่าแบตเตอรี่ของ Awakened เป็น "ไม่จำกัด (Unrestricted)"'
+                    : 'Alarms use setAlarmClock() for Doze compatibility. On Xiaomi, Samsung, OPPO, Vivo, or Huawei devices, set Battery usage to "Unrestricted" if background alarms are delayed.'}
+                </Text>
+                <Pressable
+                  style={{
+                    marginTop: 8,
+                    alignSelf: 'flex-start',
+                    backgroundColor: theme.surface,
+                    borderColor: theme.outline,
+                    borderWidth: 1.5,
+                    paddingHorizontal: 10,
+                    paddingVertical: 6,
+                    borderRadius: 8,
+                  }}
+                  onPress={() => scheduler.openBatteryOptimizationSettings()}
+                >
+                  <Text style={{ color: theme.onSurface, fontSize: 11, fontWeight: '800' }}>
+                    {isTh ? '⚙ ตั้งค่าการประหยัดแบตเตอรี่' : '⚙ Battery Settings'}
+                  </Text>
+                </Pressable>
               </View>
             </View>
           )}
@@ -3727,7 +4061,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 flexWrap: 'wrap',
               }}
             >
-              Awakened v0.10.7 · Open-Source Licenses: React Native & Expo (MIT), AsyncStorage & SQLite (MIT), React Native SVG (MIT), Vector Icons sourced from FreeIcons.io (Iconly Essential & Free Vector Sets), Thai Food Nutrition Reference (Public Domain / DOH Estimation).
+              Awakened v0.10.8 · Open-Source Licenses: React Native & Expo (MIT), AsyncStorage & SQLite (MIT), React Native SVG (MIT), Vector Icons sourced from FreeIcons.io (Iconly Essential & Free Vector Sets), Thai Food Nutrition Reference (Public Domain / DOH Estimation).
             </Text>
           </View>
         </AnimatedCard>
@@ -3824,8 +4158,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
         transparent
         animationType="fade"
         onRequestClose={() => {
-          testAlarmSound(false);
-          setIsAlarmTesting(false);
+          toggleAlarmSoundPreview(false);
           setCustomAlarmModalOpen(false);
         }}
       >
@@ -3845,8 +4178,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               </View>
               <Pressable
                 onPress={() => {
-                  testAlarmSound(false);
-                  setIsAlarmTesting(false);
+                  toggleAlarmSoundPreview(false);
                   setCustomAlarmModalOpen(false);
                 }}
               >
@@ -4156,9 +4488,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     borderRadius: 8,
                   }}
                   onPress={() => {
-                    const next = !isAlarmTesting;
-                    setIsAlarmTesting(next);
-                    testAlarmSound(next);
+                    toggleAlarmSoundPreview(!isAlarmTesting);
                   }}
                 >
                   <Text
@@ -4181,8 +4511,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   { backgroundColor: theme.primary, borderColor: theme.outline, alignItems: 'center', marginTop: 10 },
                 ]}
                 onPress={() => {
-                  testAlarmSound(false);
-                  setIsAlarmTesting(false);
+                  toggleAlarmSoundPreview(false);
                   const finalTime = `${customAlarmHours.padStart(2, '0')}:${customAlarmMinutes.padStart(2, '0')}`;
                   updateProfile({
                     alarm: {
@@ -4204,8 +4533,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               <Pressable
                 style={{ marginTop: 8, alignItems: 'center', padding: 6 }}
                 onPress={() => {
-                  testAlarmSound(false);
-                  setIsAlarmTesting(false);
+                  toggleAlarmSoundPreview(false);
                   setCustomAlarmModalOpen(false);
                 }}
               >

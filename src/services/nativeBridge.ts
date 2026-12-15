@@ -1,33 +1,50 @@
 import { NativeModules, Platform } from 'react-native';
 
+export interface NativePermissionDiagnostics {
+  notificationsGranted: boolean;
+  exactAlarmGranted: boolean;
+  fullScreenIntentGranted: boolean;
+  ignoringBatteryOptimizations: boolean;
+  androidApiLevel: number;
+}
+
+export type NativeScheduleResult = 'exact' | 'inexact' | 'skipped';
+
 /**
  * Thin, crash-safe wrapper around the Android `AwakenedNative` module
  * (see android/app/src/main/java/com/awakened/liferpg/AwakenedNativeModule.kt).
- * Every call degrades gracefully (no-op / null / false) on web, iOS or when the native module
- * is missing, so UI code never has to guard against it.
+ *
+ * IMPORTANT: UI screens and repositories MUST NOT import scheduling / alarm / notification
+ * functions from this file directly. Always use `src/services/scheduler.ts` as the single
+ * entry point for all scheduling, cancellation, dismissal, and permission checks.
  */
 interface AwakenedNativeApi {
   getNotificationPermissionStatus(): Promise<'granted' | 'denied'>;
   requestNotificationPermission(): Promise<boolean>;
+  getPermissionDiagnostics(): Promise<NativePermissionDiagnostics>;
   openNotificationSettings(): void;
-  scheduleReminder(
-    id: number,
-    hour: number,
-    minute: number,
-    title: string,
-    body: string,
-    skipToday: boolean
-  ): void;
-  cancelReminder(id: number): void;
-  scheduleAlarm(
+  openExactAlarmSettings(): void;
+  openFullScreenIntentSettings(): void;
+  openBatteryOptimizationSettings(): void;
+  scheduleItem(
+    id: string,
+    kind: 'alarm' | 'reminder',
     hour: number,
     minute: number,
     days: number[],
+    dateKey: string | null,
     title: string,
     body: string,
-    snoozeLabel: string
-  ): void;
-  cancelAlarm(): void;
+    snoozeLabel: string,
+    dismissLabel: string,
+    skipToday: boolean
+  ): Promise<NativeScheduleResult>;
+  cancelItem(id: string): Promise<boolean>;
+  cancelAllScheduled(): Promise<boolean>;
+  getScheduledIds(): Promise<string[]>;
+  dismissActiveAlarm(): Promise<boolean>;
+  snoozeActiveAlarm(minutes: number): Promise<boolean>;
+  isAlarmScreenVisible(): Promise<boolean>;
   testAlarmSound(play: boolean): void;
   updateWidgetData(json: string): void;
   requestPinWidget(type?: string): Promise<boolean>;
@@ -66,17 +83,32 @@ async function safe<T>(fn: (() => Promise<T> | T) | undefined, fallback: T): Pro
   }
 }
 
-export async function getNotificationPermissionStatus(): Promise<'granted' | 'denied'> {
+// ------------------------------------------------------------------
+// @internal — Notification / Alarm Native Bridge (for scheduler.ts ONLY)
+// ------------------------------------------------------------------
+
+export async function nativeGetPermissionDiagnostics(): Promise<NativePermissionDiagnostics> {
   const n = getNative();
-  return safe(n?.getNotificationPermissionStatus?.bind(n), 'denied' as const);
+  const fallback: NativePermissionDiagnostics = {
+    notificationsGranted: false,
+    exactAlarmGranted: true,
+    fullScreenIntentGranted: true,
+    ignoringBatteryOptimizations: true,
+    androidApiLevel: typeof Platform.Version === 'number' ? Platform.Version : 0,
+  };
+  if (!n?.getPermissionDiagnostics) {
+    const status = await safe(n?.getNotificationPermissionStatus?.bind(n), 'denied' as const);
+    return { ...fallback, notificationsGranted: status === 'granted' };
+  }
+  return safe(n.getPermissionDiagnostics.bind(n), fallback);
 }
 
-export async function requestNotificationPermission(): Promise<boolean> {
+export async function nativeRequestNotificationPermission(): Promise<boolean> {
   const n = getNative();
   return safe(n?.requestNotificationPermission?.bind(n), false);
 }
 
-export function openNotificationSettings(): void {
+export function nativeOpenNotificationSettings(): void {
   try {
     getNative()?.openNotificationSettings?.();
   } catch {
@@ -84,59 +116,112 @@ export function openNotificationSettings(): void {
   }
 }
 
-export function scheduleReminder(
-  id: number,
-  hour: number,
-  minute: number,
-  title: string,
-  body: string,
-  skipToday: boolean
-): void {
+export function nativeOpenExactAlarmSettings(): void {
   try {
-    getNative()?.scheduleReminder?.(id, hour, minute, title, body, skipToday);
+    getNative()?.openExactAlarmSettings?.();
   } catch {
     // ignore
   }
 }
 
-export function cancelReminder(id: number): void {
+export function nativeOpenFullScreenIntentSettings(): void {
   try {
-    getNative()?.cancelReminder?.(id);
+    getNative()?.openFullScreenIntentSettings?.();
   } catch {
     // ignore
   }
 }
 
-export function scheduleAlarm(
+export function nativeOpenBatteryOptimizationSettings(): void {
+  try {
+    getNative()?.openBatteryOptimizationSettings?.();
+  } catch {
+    // ignore
+  }
+}
+
+export async function nativeScheduleItem(
+  id: string,
+  kind: 'alarm' | 'reminder',
   hour: number,
   minute: number,
   days: number[],
+  dateKey: string | null,
   title: string,
   body: string,
-  snoozeLabel: string
-): void {
-  try {
-    getNative()?.scheduleAlarm?.(hour, minute, days, title, body, snoozeLabel);
-  } catch {
-    // ignore
-  }
+  snoozeLabel: string,
+  dismissLabel: string,
+  skipToday: boolean
+): Promise<NativeScheduleResult> {
+  const n = getNative();
+  if (!n?.scheduleItem) return 'skipped';
+  return safe(
+    () =>
+      n.scheduleItem!(
+        id,
+        kind,
+        hour,
+        minute,
+        days,
+        dateKey,
+        title,
+        body,
+        snoozeLabel,
+        dismissLabel,
+        skipToday
+      ),
+    'skipped' as const
+  );
 }
 
-export function cancelAlarm(): void {
-  try {
-    getNative()?.cancelAlarm?.();
-  } catch {
-    // ignore
-  }
+export async function nativeCancelItem(id: string): Promise<boolean> {
+  const n = getNative();
+  if (!n?.cancelItem) return false;
+  return safe(() => n.cancelItem!(id), false);
 }
 
-export function testAlarmSound(play: boolean): void {
+export async function nativeCancelAllScheduled(): Promise<boolean> {
+  const n = getNative();
+  if (!n?.cancelAllScheduled) return false;
+  return safe(n.cancelAllScheduled.bind(n), false);
+}
+
+export async function nativeGetScheduledIds(): Promise<string[]> {
+  const n = getNative();
+  if (!n?.getScheduledIds) return [];
+  const list = await safe(n.getScheduledIds.bind(n), [] as string[]);
+  return Array.isArray(list) ? list : [];
+}
+
+export async function nativeDismissActiveAlarm(): Promise<boolean> {
+  const n = getNative();
+  if (!n?.dismissActiveAlarm) return false;
+  return safe(n.dismissActiveAlarm.bind(n), false);
+}
+
+export async function nativeSnoozeActiveAlarm(minutes: number): Promise<boolean> {
+  const n = getNative();
+  if (!n?.snoozeActiveAlarm) return false;
+  return safe(() => n.snoozeActiveAlarm!(minutes), false);
+}
+
+export async function nativeIsAlarmScreenVisible(): Promise<boolean> {
+  const n = getNative();
+  if (!n?.isAlarmScreenVisible) return false;
+  return safe(n.isAlarmScreenVisible.bind(n), false);
+}
+
+export function nativeTestAlarmSound(play: boolean): void {
   try {
     getNative()?.testAlarmSound?.(play);
   } catch {
     // ignore
   }
 }
+
+// ------------------------------------------------------------------
+// Non-notification Native Utilities (Widgets, Avatar, Biometric, etc.)
+// ------------------------------------------------------------------
 
 export function updateWidgetData(payload: Record<string, unknown>): void {
   try {

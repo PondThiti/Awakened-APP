@@ -1,6 +1,6 @@
 # Awakened
 
-[![Version](https://img.shields.io/badge/version-0.10.7-FFB88A?style=flat-square&labelColor=16142B)](https://github.com/PondThiti/Awakened-APP/releases)
+[![Version](https://img.shields.io/badge/version-0.10.8-FFB88A?style=flat-square&labelColor=16142B)](https://github.com/PondThiti/Awakened-APP/releases)
 [![Platform](https://img.shields.io/badge/platform-Android%207.0%2B%20(API%2024)-6EE7B7?style=flat-square&labelColor=16142B)](https://github.com/PondThiti/Awakened-APP/releases)
 [![Stack](https://img.shields.io/badge/Expo%2052-React%20Native%200.76-FFE3CC?style=flat-square&labelColor=16142B)](#เทคโนโลยีที่ใช้จริง-tech-stack)
 [![Credits & Licenses](https://img.shields.io/badge/licenses-Open%20Source%20(CREDITS.md)-9A4D1C?style=flat-square&labelColor=16142B)](./CREDITS.md)
@@ -18,7 +18,7 @@
 
 ### สถานะตอนนี้
 
-**เวอร์ชัน `0.10.7`** — แอป Android (React Native + Expo + Native Kotlin) พร้อมไฟล์ติดตั้ง APK (ธีมหมึก–ครีม–พีช รองรับ Light / Dark / 6 ชุดสี Accent ตามมาตรฐาน WCAG 2.1 AA, มาสคอต Awaken, แป้น PIN สไตล์ธนาคารพร้อมกู้รหัสแบบไม่เสียข้อมูล และระบบสำรอง/กู้คืน JSON ที่ตรวจสอบความปลอดภัย)
+**เวอร์ชัน `0.10.8`** — แอป Android (React Native + Expo + Native Kotlin) พร้อมไฟล์ติดตั้ง APK (ธีมหมึก–ครีม–พีช รองรับ Light / Dark / 6 ชุดสี Accent ตามมาตรฐาน WCAG 2.1 AA, ระบบจัดตารางแจ้งเตือนและนาฬิกาปลุกเต็มจอแบบไม่ซ้อนกัน, มาสคอต Awaken, แป้น PIN สไตล์ธนาคารพร้อมกู้รหัสแบบไม่เสียข้อมูล และระบบสำรอง/กู้คืน JSON ที่ตรวจสอบความปลอดภัย)
 
 📖 **อ่านเอกสารออกแบบเพิ่มเติมได้ที่ [Wiki](../../wiki)**
 
@@ -71,7 +71,7 @@
 1. ไปที่หน้า [GitHub Releases](https://github.com/PondThiti/Awakened-APP/releases) แล้วดาวน์โหลดไฟล์ `.apk` เวอร์ชันล่าสุด (และ `SHA256SUMS.txt` หากต้องการตรวจความถูกต้องของไฟล์)
 2. ตรวจสอบ checksum (ตัวเลือกเสริม):
    ```powershell
-   Get-FileHash .\Awakened-v0.10.7-android.apk -Algorithm SHA256
+   Get-FileHash .\Awakened-v0.10.8-android.apk -Algorithm SHA256
    ```
 3. เปิดไฟล์ `.apk` บนเครื่อง Android และอนุญาต **ติดตั้งแอปจากแหล่งที่ไม่รู้จัก (Install unknown apps)** เพื่อติดตั้ง
 4. หากอัปเดตจากเวอร์ชันก่อนหน้า แนะนำให้ **สำรองข้อมูล JSON** ในหน้า `โปรไฟล์ > การตั้งค่า > ข้อมูลและการสำรอง` ก่อนติดตั้งทับ
@@ -97,7 +97,7 @@
 - **Expo ~52.0** + **React Native 0.76** + **TypeScript 5.3**
 - **Native Android (Kotlin 1.9.25):** วิดเจ็ตหน้าจอหลัก (`AppWidgetProvider`), นาฬิกาปลุก/แจ้งเตือน (`AlarmManager`), สแกนลายนิ้วมือ (`BiometricPrompt`) และตัวสร้างค่าสุ่มปลอดภัย (`SecureRandom`)
 - **Storage:** `AsyncStorage` / `expo-sqlite` / `expo-file-system` พร้อมระบบสำรองและกู้คืนข้อมูล JSON
-- **Testing:** `Vitest` สำหรับทดสอบเอนจิน XP, เลเวล, แรงค์, เควสต์, ความสำเร็จ, กฎหัก EXP, ความปลอดภัย PIN/Backup และ WCAG 2.1 AA Contrast (38 unit tests)
+- **Testing:** `Vitest` สำหรับทดสอบเอนจิน XP, เลเวล, แรงค์, เควสต์, ความสำเร็จ, กฎหัก EXP, ความปลอดภัย PIN/Backup, WCAG 2.1 AA Contrast และระบบจัดตารางแจ้งเตือน/นาฬิกาปลุก (46 unit tests)
 
 ### วิธี Build จากซอร์ส
 
@@ -146,9 +146,9 @@ Awakened/
 │   ├── data/                     # Repository (สถานะแอป + SQLite/AsyncStorage + Backup)
 │   ├── features/                 # หน้าจอ Home, Track, Train, Journey, Profile, Onboarding & UI
 │   ├── l10n/                     # คำแปลภาษาไทย / อังกฤษ
-│   └── services/                 # Native bridge, เสียงเอฟเฟกต์, สแกนอาหาร
-├── android/                      # โค้ด Native Kotlin (Widgets, Alarms, Biometrics, CSPRNG)
-├── test/                         # ชุดทดสอบ Vitest (engines, security & backup, theme contrast)
+│   └── services/                 # Central scheduler (แจ้งเตือน/ปลุก), Native bridge, เสียงเอฟเฟกต์, สแกนอาหาร
+├── android/                      # โค้ด Native Kotlin (Widgets, Alarms/AlarmActivity, Biometrics, CSPRNG)
+├── test/                         # ชุดทดสอบ Vitest (engines, security & backup, theme contrast, scheduler)
 └── topic/                        # เอกสารสเปกการออกแบบระบบ
 ```
 

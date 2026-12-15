@@ -15,4 +15,5 @@
   <color name="widget_warning">#FFE3CC</color>
   <color name="widget_on_surface">#FBF8F3</color>
   <color name="widget_on_surface_muted">#ACA7C0</color>
+  <color name="alarm_on_primary">#16142B</color>
 </resources>
