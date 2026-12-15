@@ -6,10 +6,12 @@ import {
   DARK_THEME,
   LIGHT_THEME,
   auditThemeContrast,
+  auditWidgetThemeContrast,
   compositeOver,
   ensureContrast,
   getContrastRatio,
   getTheme,
+  getWidgetThemeTokens,
   isValidColor,
   meetsWcagAA,
   onColorFor,
@@ -186,25 +188,104 @@ describe('WCAG 2.1 Contrast & Semantic Theme Tokens', () => {
     expect(isValidColor(layered)).toBe(true);
   });
 
-  it('verifies Android native widget colors.xml tokens meet WCAG 2.1 AA', () => {
-    const colorsXmlPath = path.resolve(
-      __dirname,
-      '../android/app/src/main/res/values/colors.xml'
-    );
-    const xml = fs.readFileSync(colorsXmlPath, 'utf8');
-    const colorMap: Record<string, string> = {};
-    for (const match of xml.matchAll(/<color\s+name="([^"]+)">([^<]+)<\/color>/g)) {
-      colorMap[match[1]] = match[2].trim();
+  it('verifies Android native widget tokens (Light, Dark, Custom Accents) stay in sync with theme.ts, pass WCAG 2.1 AA, and have zero XML mojibake', () => {
+    const rootDir = path.resolve(__dirname, '..');
+    const parseColorXml = (relPath: string): Record<string, string> => {
+      const xml = fs.readFileSync(path.join(rootDir, relPath), 'utf8');
+      const map: Record<string, string> = {};
+      for (const match of xml.matchAll(/<color\s+name="([^"]+)">([^<]+)<\/color>/g)) {
+        map[match[1]] = match[2].trim().toUpperCase();
+      }
+      return map;
+    };
+
+    // 1. Audit widget tokens across Light, Dark, and all 6 Custom Accent presets
+    for (const mode of ['light', 'dark'] as const) {
+      for (const preset of CUSTOM_ACCENT_PRESETS) {
+        const activeTheme = getTheme(mode, preset.color);
+        const audit = auditWidgetThemeContrast(activeTheme, preset.color);
+        expect(audit.length).toBeGreaterThanOrEqual(20);
+        for (const entry of audit) {
+          expect(
+            entry.pass,
+            `WIDGET ${mode} (${preset.id}) "${entry.pair}" (${entry.fg} on ${entry.bg}) = ${entry.ratio}:1 < ${entry.required}:1`
+          ).toBe(true);
+        }
+      }
     }
 
-    expect(getContrastRatio(colorMap.widget_on_surface, colorMap.widget_bg)).toBeGreaterThanOrEqual(4.5);
-    expect(getContrastRatio(colorMap.widget_on_surface, colorMap.widget_surface)).toBeGreaterThanOrEqual(4.5);
-    expect(getContrastRatio(colorMap.widget_on_surface_muted, colorMap.widget_surface)).toBeGreaterThanOrEqual(4.5);
-    expect(getContrastRatio(colorMap.widget_primary, colorMap.widget_surface)).toBeGreaterThanOrEqual(4.5);
-    expect(getContrastRatio(colorMap.widget_success, colorMap.widget_surface)).toBeGreaterThanOrEqual(4.5);
-    expect(getContrastRatio(colorMap.widget_warning, colorMap.widget_surface)).toBeGreaterThanOrEqual(4.5);
-    expect(getContrastRatio(colorMap.widget_border, colorMap.widget_bg)).toBeGreaterThanOrEqual(3.0);
-    expect(getContrastRatio(colorMap.alarm_on_primary, colorMap.widget_primary)).toBeGreaterThanOrEqual(4.5);
+    // 2. Verify generated Android colors.xml (Light), values-night/colors.xml (Dark), and widget_tokens.xml match theme.ts 1:1
+    const lightExpected = getWidgetThemeTokens(LIGHT_THEME);
+    const darkExpected = getWidgetThemeTokens(DARK_THEME);
+    const lightColors = parseColorXml('android/app/src/main/res/values/colors.xml');
+    const darkColors = parseColorXml('android/app/src/main/res/values-night/colors.xml');
+    const explicitTokens = parseColorXml('android/app/src/main/res/values/widget_tokens.xml');
+
+    const assertColorFile = (label: string, cmap: Record<string, string>, expected: typeof lightExpected) => {
+      expect(cmap.widget_bg, `${label} widget_bg`).toBe(expected.windowBg.toUpperCase());
+      expect(cmap.widget_surface, `${label} widget_surface`).toBe(expected.cardBg.toUpperCase());
+      expect(cmap.widget_surface_variant, `${label} widget_surface_variant`).toBe(expected.cellBg.toUpperCase());
+      expect(cmap.widget_border, `${label} widget_border`).toBe(expected.cardBorder.toUpperCase());
+      expect(cmap.widget_accent, `${label} widget_accent`).toBe(expected.accent.toUpperCase());
+      expect(cmap.widget_on_surface, `${label} widget_on_surface`).toBe(expected.onSurface.toUpperCase());
+      expect(cmap.widget_on_surface_muted, `${label} widget_on_surface_muted`).toBe(expected.onSurfaceMuted.toUpperCase());
+      expect(cmap.widget_success, `${label} widget_success`).toBe(expected.success.toUpperCase());
+      expect(cmap.widget_warning, `${label} widget_warning`).toBe(expected.warning.toUpperCase());
+      expect(cmap.widget_error, `${label} widget_error`).toBe(expected.error.toUpperCase());
+      expect(cmap.alarm_on_primary, `${label} alarm_on_primary`).toBe(expected.onPrimary.toUpperCase());
+
+      expect(getContrastRatio(cmap.widget_on_surface, cmap.widget_surface)).toBeGreaterThanOrEqual(4.5);
+      expect(getContrastRatio(cmap.widget_on_surface_muted, cmap.widget_surface)).toBeGreaterThanOrEqual(4.5);
+      expect(getContrastRatio(cmap.widget_accent, cmap.widget_surface)).toBeGreaterThanOrEqual(4.5);
+      expect(getContrastRatio(cmap.widget_success, cmap.widget_surface)).toBeGreaterThanOrEqual(4.5);
+      expect(getContrastRatio(cmap.widget_warning, cmap.widget_surface)).toBeGreaterThanOrEqual(4.5);
+      expect(getContrastRatio(cmap.widget_border, cmap.widget_surface)).toBeGreaterThanOrEqual(3.0);
+      expect(getContrastRatio(cmap.alarm_on_primary, cmap.widget_primary)).toBeGreaterThanOrEqual(4.5);
+    };
+
+    assertColorFile('values/colors.xml (Light)', lightColors, lightExpected);
+    assertColorFile('values-night/colors.xml (Dark)', darkColors, darkExpected);
+    expect(explicitTokens.widget_light_surface).toBe(lightExpected.cardBg.toUpperCase());
+    expect(explicitTokens.widget_dark_surface).toBe(darkExpected.cardBg.toUpperCase());
+
+    // 3. Verify zero mojibake, Thai includeFontPadding, and zero periodic battery drain in widget XMLs
+    const mojibakeRe = /à¸|â€|ðŸ|Â·|â­/;
+    const layoutFiles = [
+      'android/app/src/main/res/layout/awakened_widget.xml',
+      'android/app/src/main/res/layout/awakened_widget_quests.xml',
+      'android/app/src/main/res/layout/awakened_widget_clock.xml',
+      'android/app/src/main/res/layout/awakened_widget_calorie.xml',
+      'android/app/src/main/res/layout/awakened_widget_trophy.xml',
+      'android/app/src/main/res/values/awakened_strings.xml',
+    ];
+    for (const rel of layoutFiles) {
+      const content = fs.readFileSync(path.join(rootDir, rel), 'utf8');
+      expect(mojibakeRe.test(content), `Mojibake found in ${rel}`).toBe(false);
+      if (rel.includes('/layout/')) {
+        expect(content, `Thai font padding missing in ${rel}`).toContain('android:includeFontPadding="true"');
+      }
+    }
+
+    const infoFiles = [
+      'android/app/src/main/res/xml/awakened_widget_info.xml',
+      'android/app/src/main/res/xml/awakened_widget_quests_info.xml',
+      'android/app/src/main/res/xml/awakened_widget_clock_info.xml',
+      'android/app/src/main/res/xml/awakened_widget_calorie_info.xml',
+      'android/app/src/main/res/xml/awakened_widget_trophy_info.xml',
+    ];
+    for (const rel of infoFiles) {
+      const content = fs.readFileSync(path.join(rootDir, rel), 'utf8');
+      expect(content, `Battery polling not disabled in ${rel}`).toContain('android:updatePeriodMillis="0"');
+    }
+
+    // 4. Verify synced app icon assets exist for widgets
+    for (const icon of ['quest', 'clock', 'fire', 'trophy', 'water', 'check', 'lock', 'bolt']) {
+      const iconPath = path.join(
+        rootDir,
+        `android/app/src/main/res/drawable-xxhdpi/ic_widget_${icon}.png`
+      );
+      expect(fs.existsSync(iconPath), `Missing widget icon ${iconPath}`).toBe(true);
+    }
   });
 
   it('enforces zero hardcoded colors, zero raw hex-alpha concatenations, and zero uncolored primaryBtnText across App.tsx and src/', () => {

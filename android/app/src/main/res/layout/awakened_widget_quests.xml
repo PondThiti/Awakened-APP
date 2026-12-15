@@ -4,7 +4,10 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_bg"
-    android:padding="12dp">
+    android:paddingStart="12dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="15dp"
+    android:paddingBottom="13dp">
 
     <LinearLayout
         android:id="@+id/widget_quests_content"
@@ -14,10 +17,19 @@
         android:orientation="vertical">
 
         <LinearLayout
+            android:id="@+id/widget_quests_header_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/widget_quests_header_icon"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginEnd="6dp"
+                android:contentDescription="@string/widget_default_quests_header"
+                android:src="@drawable/ic_widget_quest" />
 
             <TextView
                 android:id="@+id/widget_quests_header"
@@ -25,8 +37,9 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:ellipsize="end"
+                android:includeFontPadding="true"
                 android:maxLines="1"
-                android:text="à¹€à¸„à¸§à¸ªà¸›à¸£à¸°à¸ˆà¸³à¸§à¸±à¸™"
+                android:text="@string/widget_default_quests_header"
                 android:textColor="@color/widget_on_surface"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -36,13 +49,14 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:background="@drawable/widget_cell_bg"
+                android:includeFontPadding="true"
                 android:paddingStart="8dp"
                 android:paddingTop="3dp"
                 android:paddingEnd="8dp"
                 android:paddingBottom="3dp"
                 android:text="0/0"
-                android:textColor="@color/widget_success"
-                android:textSize="12sp"
+                android:textColor="@color/widget_accent"
+                android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -50,8 +64,11 @@
             android:id="@+id/quest_rest_hint"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="à¹€à¸›à¸´à¸”à¹à¸­à¸›à¹€à¸žà¸·à¹ˆà¸­à¹‚à¸«à¸¥à¸”à¹€à¸„à¸§à¸ªà¸§à¸±à¸™à¸™à¸µà¹‰"
+            android:layout_marginTop="6dp"
+            android:includeFontPadding="true"
+            android:lineSpacingExtra="2dp"
+            android:maxLines="2"
+            android:text="@string/widget_default_empty_hint"
             android:textColor="@color/widget_on_surface_muted"
             android:textSize="12sp"
             android:visibility="gone" />
@@ -69,15 +86,17 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="4dp"
                 android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/quest_icon_1"
-                    android:layout_width="18dp"
-                    android:layout_height="wrap_content"
-                    android:text="â­•"
-                    android:textColor="@color/widget_on_surface_muted"
-                    android:textSize="12sp" />
+                    android:layout_width="15dp"
+                    android:layout_height="15dp"
+                    android:layout_marginEnd="7dp"
+                    android:contentDescription="Quest status"
+                    android:src="@drawable/ic_widget_check" />
 
                 <TextView
                     android:id="@+id/quest_text_1"
@@ -85,8 +104,9 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:ellipsize="end"
+                    android:includeFontPadding="true"
                     android:maxLines="1"
-                    android:text="à¸ à¸²à¸£à¸à¸´à¸ˆà¸—à¸µà¹ˆ 1"
+                    android:text="@string/widget_default_quest_1"
                     android:textColor="@color/widget_on_surface"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -97,15 +117,17 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="4dp"
                 android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/quest_icon_2"
-                    android:layout_width="18dp"
-                    android:layout_height="wrap_content"
-                    android:text="â­•"
-                    android:textColor="@color/widget_on_surface_muted"
-                    android:textSize="12sp" />
+                    android:layout_width="15dp"
+                    android:layout_height="15dp"
+                    android:layout_marginEnd="7dp"
+                    android:contentDescription="Quest status"
+                    android:src="@drawable/ic_widget_check" />
 
                 <TextView
                     android:id="@+id/quest_text_2"
@@ -113,8 +135,9 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:ellipsize="end"
+                    android:includeFontPadding="true"
                     android:maxLines="1"
-                    android:text="à¸ à¸²à¸£à¸à¸´à¸ˆà¸—à¸µà¹ˆ 2"
+                    android:text="@string/widget_default_quest_2"
                     android:textColor="@color/widget_on_surface"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -125,15 +148,17 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="4dp"
                 android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/quest_icon_3"
-                    android:layout_width="18dp"
-                    android:layout_height="wrap_content"
-                    android:text="â­•"
-                    android:textColor="@color/widget_on_surface_muted"
-                    android:textSize="12sp" />
+                    android:layout_width="15dp"
+                    android:layout_height="15dp"
+                    android:layout_marginEnd="7dp"
+                    android:contentDescription="Quest status"
+                    android:src="@drawable/ic_widget_check" />
 
                 <TextView
                     android:id="@+id/quest_text_3"
@@ -141,8 +166,9 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:ellipsize="end"
+                    android:includeFontPadding="true"
                     android:maxLines="1"
-                    android:text="à¸ à¸²à¸£à¸à¸´à¸ˆà¸—à¸µà¹ˆ 3"
+                    android:text="@string/widget_default_quest_3"
                     android:textColor="@color/widget_on_surface"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -151,16 +177,19 @@
                 android:id="@+id/quest_item_4"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginBottom="4dp"
                 android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/quest_icon_4"
-                    android:layout_width="18dp"
-                    android:layout_height="wrap_content"
-                    android:text="â­•"
-                    android:textColor="@color/widget_on_surface_muted"
-                    android:textSize="12sp" />
+                    android:layout_width="15dp"
+                    android:layout_height="15dp"
+                    android:layout_marginEnd="7dp"
+                    android:contentDescription="Quest status"
+                    android:src="@drawable/ic_widget_check" />
 
                 <TextView
                     android:id="@+id/quest_text_4"
@@ -168,14 +197,47 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:ellipsize="end"
+                    android:includeFontPadding="true"
                     android:maxLines="1"
-                    android:text="à¸ à¸²à¸£à¸à¸´à¸ˆà¸—à¸µà¹ˆ 4"
+                    android:text=""
+                    android:textColor="@color/widget_on_surface"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/quest_item_5"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
+                android:visibility="gone">
+
+                <ImageView
+                    android:id="@+id/quest_icon_5"
+                    android:layout_width="15dp"
+                    android:layout_height="15dp"
+                    android:layout_marginEnd="7dp"
+                    android:contentDescription="Quest status"
+                    android:src="@drawable/ic_widget_check" />
+
+                <TextView
+                    android:id="@+id/quest_text_5"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:includeFontPadding="true"
+                    android:maxLines="1"
+                    android:text=""
                     android:textColor="@color/widget_on_surface"
                     android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 
+    <!-- Empty / Error State -->
     <LinearLayout
         android:id="@+id/widget_quests_empty"
         android:layout_width="match_parent"
@@ -184,19 +246,34 @@
         android:orientation="vertical"
         android:visibility="gone">
 
+        <ImageView
+            android:id="@+id/widget_quests_empty_icon"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:contentDescription="@string/widget_default_quests_header"
+            android:src="@drawable/ic_widget_quest" />
+
         <TextView
+            android:id="@+id/widget_quests_empty_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Awakened: à¹€à¸„à¸§à¸ªà¸›à¸£à¸°à¸ˆà¸³à¸§à¸±à¸™"
+            android:layout_marginTop="4dp"
+            android:includeFontPadding="true"
+            android:text="@string/widget_default_quests_header"
             android:textColor="@color/widget_on_surface"
             android:textSize="14sp"
             android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/widget_quests_empty_hint"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="à¹€à¸›à¸´à¸”à¹à¸­à¸›à¹€à¸žà¸·à¹ˆà¸­à¸‹à¸´à¸‡à¸à¹Œà¹€à¸„à¸§à¸ª"
+            android:layout_marginTop="2dp"
+            android:gravity="center"
+            android:includeFontPadding="true"
+            android:lineSpacingExtra="2dp"
+            android:maxLines="2"
+            android:text="@string/widget_default_empty_hint"
             android:textColor="@color/widget_on_surface_muted"
             android:textSize="11sp" />
     </LinearLayout>

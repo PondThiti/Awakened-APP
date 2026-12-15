@@ -37,6 +37,7 @@ import {
 } from '../core/engine/onboardingEngine';
 import { computeLevelState } from '../core/engine/levelEngine';
 import { getRankForLevel, MonarchEligibility } from '../core/engine/rankEngine';
+import { getTheme, getWidgetThemeTokens } from '../app/theme';
 import {
   calculateActivityXp,
   canRevertXpOnDelete,
@@ -2913,9 +2914,14 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const xpEarnedToday = db.xpEvents
       .filter((e) => getLocalDayKey(e.occurredAt) === todayKey && e.amount > 0)
       .reduce((sum, e) => sum + e.amount, 0);
+    const activeTheme = getTheme(db.profile.theme, db.profile.customAccentColor);
+    const widgetThemeTokens = getWidgetThemeTokens(activeTheme, db.profile.customAccentColor);
     updateWidgetData({
       dayKey: todayKey,
       lang: db.profile.language,
+      themeMode: activeTheme.mode,
+      customAccentId: widgetThemeTokens.accentPresetId,
+      themeTokens: widgetThemeTokens,
       name: db.profile.displayName || 'Hunter',
       avatarPath: db.profile.avatarUri ?? '',
       rankId: currentRank.id,
@@ -2962,7 +2968,7 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           ? db.profile.notifications.morningReminderTime || '08:00'
           : '',
       noonReminderTime:
-        db.profile.notifications?.enabled && db.profile.notifications?.noonReminderEnabled
+        db.profile.notifications?.enabled && db.profile.notifications?.noonReminderEnabled !== false
           ? db.profile.notifications.noonReminderTime || '12:00'
           : '',
       eveningReminderTime:
@@ -2974,8 +2980,12 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     isLoaded,
     todayKey,
     db.profile.language,
+    db.profile.theme,
+    db.profile.customAccentColor,
+    db.profile.restModeToday,
     db.profile.displayName,
     db.profile.avatarUri,
+    db.xpEvents.length,
     db.profile.appLockPin,
     db.profile.appLockPinHash,
     db.profile.hideQuestsOnWidgetWhenLocked,

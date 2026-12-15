@@ -4,7 +4,10 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_bg"
-    android:padding="12dp">
+    android:paddingStart="12dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="15dp"
+    android:paddingBottom="13dp">
 
     <LinearLayout
         android:id="@+id/widget_content"
@@ -13,7 +16,9 @@
         android:gravity="center_vertical"
         android:orientation="vertical">
 
+        <!-- Header row (tap -> Home) -->
         <LinearLayout
+            android:id="@+id/widget_header_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
@@ -21,10 +26,11 @@
 
             <ImageView
                 android:id="@+id/widget_avatar"
-                android:layout_width="42dp"
-                android:layout_height="42dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="@string/widget_default_brand"
                 android:scaleType="centerCrop"
-                android:src="@mipmap/ic_launcher" />
+                android:src="@mipmap/ic_launcher_round" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -38,8 +44,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
+                    android:includeFontPadding="true"
                     android:maxLines="1"
-                    android:text="Awakened"
+                    android:text="@string/widget_default_brand"
                     android:textColor="@color/widget_on_surface"
                     android:textSize="15sp"
                     android:textStyle="bold" />
@@ -49,46 +56,77 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
+                    android:includeFontPadding="true"
                     android:maxLines="1"
-                    android:text="Rank E Â· Lv.1"
-                    android:textColor="@color/widget_primary"
-                    android:textSize="12sp" />
+                    android:text="@string/widget_default_rank"
+                    android:textColor="@color/widget_accent"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
             </LinearLayout>
+
+            <TextView
+                android:id="@+id/widget_xp_pct_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/widget_cell_bg"
+                android:includeFontPadding="true"
+                android:paddingStart="7dp"
+                android:paddingTop="3dp"
+                android:paddingEnd="7dp"
+                android:paddingBottom="3dp"
+                android:text="0% XP"
+                android:textColor="@color/widget_accent"
+                android:textSize="11sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
-        <ProgressBar
-            android:id="@+id/widget_xp"
-            style="?android:attr/progressBarStyleHorizontal"
+        <!-- Dynamic Custom-Accent XP Progress Bar -->
+        <ImageView
+            android:id="@+id/widget_xp_bar"
             android:layout_width="match_parent"
-            android:layout_height="6dp"
-            android:layout_marginTop="8dp"
-            android:indeterminate="false"
-            android:max="100"
-            android:progress="40"
-            android:progressDrawable="@drawable/widget_progress" />
+            android:layout_height="8dp"
+            android:layout_marginTop="7dp"
+            android:contentDescription="XP Progress"
+            android:scaleType="fitXY"
+            android:src="@drawable/widget_progress" />
 
+        <!-- Primary Stat Tiles Row -->
         <LinearLayout
+            android:id="@+id/widget_tiles_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:orientation="horizontal">
 
+            <!-- 1. Daily Quests Tile (tap -> Train) -->
             <LinearLayout
+                android:id="@+id/widget_cell_quests"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:background="@drawable/widget_cell_bg"
                 android:gravity="center"
                 android:orientation="vertical"
+                android:paddingStart="4dp"
                 android:paddingTop="5dp"
+                android:paddingEnd="4dp"
                 android:paddingBottom="5dp">
+
+                <ImageView
+                    android:id="@+id/widget_quests_icon"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:contentDescription="@string/widget_default_quests_label"
+                    android:src="@drawable/ic_widget_quest" />
 
                 <TextView
                     android:id="@+id/widget_quests_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:includeFontPadding="true"
                     android:maxLines="1"
-                    android:text="2/5"
+                    android:text="0/0"
                     android:textColor="@color/widget_success"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -97,13 +135,17 @@
                     android:id="@+id/widget_quests_label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:includeFontPadding="true"
                     android:maxLines="1"
-                    android:text="Quests"
+                    android:text="@string/widget_default_quests_label"
                     android:textColor="@color/widget_on_surface_muted"
-                    android:textSize="10sp" />
+                    android:textSize="11sp" />
             </LinearLayout>
 
+            <!-- 2. Clock / Alarm Tile (tap -> Notifications/Alarm Settings) -->
             <LinearLayout
+                android:id="@+id/widget_cell_clock"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="5dp"
@@ -111,16 +153,28 @@
                 android:background="@drawable/widget_cell_bg"
                 android:gravity="center"
                 android:orientation="vertical"
+                android:paddingStart="4dp"
                 android:paddingTop="5dp"
+                android:paddingEnd="4dp"
                 android:paddingBottom="5dp">
+
+                <ImageView
+                    android:id="@+id/widget_clock_icon"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:contentDescription="@string/widget_default_clock_label"
+                    android:src="@drawable/ic_widget_clock" />
 
                 <TextClock
                     android:id="@+id/widget_clock_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:format12Hour="HH:mm"
+                    android:ellipsize="end"
+                    android:format12Hour="h:mm a"
                     android:format24Hour="HH:mm"
-                    android:textColor="@color/widget_primary"
+                    android:includeFontPadding="true"
+                    android:maxLines="1"
+                    android:textColor="@color/widget_accent"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -128,13 +182,17 @@
                     android:id="@+id/widget_clock_label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:includeFontPadding="true"
                     android:maxLines="1"
-                    android:text="Clock"
+                    android:text="@string/widget_default_clock_label"
                     android:textColor="@color/widget_on_surface_muted"
-                    android:textSize="10sp" />
+                    android:textSize="11sp" />
             </LinearLayout>
 
+            <!-- 3. Calories Tile (tap -> Track) -->
             <LinearLayout
+                android:id="@+id/widget_cell_kcal"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="5dp"
@@ -142,15 +200,26 @@
                 android:background="@drawable/widget_cell_bg"
                 android:gravity="center"
                 android:orientation="vertical"
+                android:paddingStart="4dp"
                 android:paddingTop="5dp"
+                android:paddingEnd="4dp"
                 android:paddingBottom="5dp">
+
+                <ImageView
+                    android:id="@+id/widget_kcal_icon"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:contentDescription="@string/widget_default_kcal_label"
+                    android:src="@drawable/ic_widget_fire" />
 
                 <TextView
                     android:id="@+id/widget_kcal_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:includeFontPadding="true"
                     android:maxLines="1"
-                    android:text="1450"
+                    android:text="0"
                     android:textColor="@color/widget_warning"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -159,13 +228,17 @@
                     android:id="@+id/widget_kcal_label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:includeFontPadding="true"
                     android:maxLines="1"
-                    android:text="Calories"
+                    android:text="@string/widget_default_kcal_label"
                     android:textColor="@color/widget_on_surface_muted"
-                    android:textSize="10sp" />
+                    android:textSize="11sp" />
             </LinearLayout>
 
+            <!-- 4. Trophies Tile (tap -> Trophy Room) -->
             <LinearLayout
+                android:id="@+id/widget_cell_trophy"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="5dp"
@@ -173,16 +246,27 @@
                 android:background="@drawable/widget_cell_bg"
                 android:gravity="center"
                 android:orientation="vertical"
+                android:paddingStart="4dp"
                 android:paddingTop="5dp"
+                android:paddingEnd="4dp"
                 android:paddingBottom="5dp">
+
+                <ImageView
+                    android:id="@+id/widget_trophy_icon"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:contentDescription="@string/widget_default_trophy_label"
+                    android:src="@drawable/ic_widget_trophy" />
 
                 <TextView
                     android:id="@+id/widget_trophy_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:includeFontPadding="true"
                     android:maxLines="1"
-                    android:text="0 ðŸ†"
-                    android:textColor="@color/widget_warning"
+                    android:text="0"
+                    android:textColor="@color/widget_success"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -190,14 +274,32 @@
                     android:id="@+id/widget_trophy_label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:includeFontPadding="true"
                     android:maxLines="1"
-                    android:text="Trophies"
+                    android:text="@string/widget_default_trophy_label"
                     android:textColor="@color/widget_on_surface_muted"
-                    android:textSize="10sp" />
+                    android:textSize="11sp" />
             </LinearLayout>
         </LinearLayout>
+
+        <!-- Extra Large-Size Footer (visible when widget resized tall) -->
+        <TextView
+            android:id="@+id/widget_footer_summary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="7dp"
+            android:ellipsize="end"
+            android:includeFontPadding="true"
+            android:maxLines="1"
+            android:text=""
+            android:textColor="@color/widget_on_surface_muted"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
     </LinearLayout>
 
+    <!-- Empty / Error State -->
     <LinearLayout
         android:id="@+id/widget_empty"
         android:layout_width="match_parent"
@@ -206,22 +308,34 @@
         android:orientation="vertical"
         android:visibility="gone">
 
+        <ImageView
+            android:id="@+id/widget_empty_icon"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:contentDescription="@string/widget_default_brand"
+            android:src="@drawable/ic_widget_bolt" />
+
         <TextView
             android:id="@+id/widget_empty_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Awakened"
+            android:layout_marginTop="4dp"
+            android:includeFontPadding="true"
+            android:text="@string/widget_default_brand"
             android:textColor="@color/widget_on_surface"
-            android:textSize="18sp"
+            android:textSize="15sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/widget_empty_hint"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="2dp"
             android:gravity="center"
-            android:text="à¹€à¸›à¸´à¸”à¹à¸­à¸›à¹€à¸žà¸·à¹ˆà¸­à¸‹à¸´à¸‡à¸à¹Œà¸‚à¹‰à¸­à¸¡à¸¹à¸¥ / Open the app to sync"
+            android:includeFontPadding="true"
+            android:lineSpacingExtra="2dp"
+            android:maxLines="2"
+            android:text="@string/widget_default_empty_hint"
             android:textColor="@color/widget_on_surface_muted"
             android:textSize="12sp" />
     </LinearLayout>

@@ -25,8 +25,16 @@ import {
 import {
   PermissionDiagnostics,
   findAlarmReminderConflicts,
+  parseTimeHHMM,
   scheduler,
 } from '../../services/scheduler';
+import {
+  WheelTimePickerModal,
+  formatTimeDisplay,
+  formatTimeSummary,
+  useDevice24HourFormat,
+} from '../../components/WheelTimePicker';
+import type { ProfileDeepLinkRequest } from '../../app/AppShell';
 import xpConfigJson from '../../../assets/config/xp_config.json';
 import {
   AppTheme,
@@ -83,7 +91,10 @@ import {
   AnimatedProgressBar,
 } from '../components/AnimatedComponents';
 
-export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
+export const ProfileScreen: React.FC<{
+  theme: AppTheme;
+  deepLinkRequest?: ProfileDeepLinkRequest | null;
+}> = ({ theme, deepLinkRequest }) => {
   const {
     db,
     todayKey,
@@ -163,13 +174,30 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
   type SettingsSubTab = 'privacy' | 'personal_data' | 'notifications' | 'widgets';
   const [settingsSubTab, setSettingsSubTab] = useState<SettingsSubTab>('notifications');
 
-  // Custom Alarm Time Modal (Mobile Phone Style)
-  const [customAlarmModalOpen, setCustomAlarmModalOpen] = useState(false);
-  const [customAlarmHours, setCustomAlarmHours] = useState('07');
-  const [customAlarmMinutes, setCustomAlarmMinutes] = useState('00');
-  const [alarmTimeTab, setAlarmTimeTab] = useState<'hour' | 'minute'>('hour');
-  const [alarmRepeatDays, setAlarmRepeatDays] = useState<number[]>(db.profile.alarm?.days ?? [1, 2, 3, 4, 5, 6, 7]);
+  // Open exact Profile sub-window when launched from an Android home-screen widget
+  useEffect(() => {
+    if (!deepLinkRequest) return;
+    setActiveWindow(deepLinkRequest.window);
+    if (deepLinkRequest.window === 'settings' && deepLinkRequest.settingsSubTab) {
+      setSettingsSubTab(deepLinkRequest.settingsSubTab);
+    }
+  }, [deepLinkRequest]);
+
+  // Unified Wheel Time Picker state (shared for Alarm + Morning/Noon/Evening Reminders)
+  type TimePickerTarget =
+    | { kind: 'alarm' }
+    | { kind: 'reminder'; slot: 'morning' | 'noon' | 'evening' };
+  const [timePickerTarget, setTimePickerTarget] = useState<TimePickerTarget | null>(null);
+  const [alarmRepeatDays, setAlarmRepeatDays] = useState<number[]>(
+    db.profile.alarm?.days ?? [1, 2, 3, 4, 5, 6, 7]
+  );
   const [isAlarmTesting, setIsAlarmTesting] = useState(false);
+  const deviceUse24h = useDevice24HourFormat();
+
+  const formatSlotTime = (rawTime: string | undefined, fallbackH: number, fallbackM = 0) => {
+    const parsed = parseTimeHHMM(rawTime, fallbackH, fallbackM);
+    return formatTimeDisplay(parsed.hour, parsed.minute, deviceUse24h);
+  };
 
   // App Lock Modal
   const [appLockModalOpen, setAppLockModalOpen] = useState(false);
@@ -189,18 +217,61 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
   const [verifyCurrentPin, setVerifyCurrentPin] = useState('');
   const [pinVerified, setPinVerified] = useState(false);
 
-  const adjustAlarmTime = (deltaHours: number, deltaMinutes: number) => {
-    const current = db.profile.alarm?.time ?? '07:00';
-    const [h, m] = current.split(':').map(Number);
-    const totalMin = (((h * 60 + m + deltaHours * 60 + deltaMinutes) % (24 * 60)) + 24 * 60) % (24 * 60);
-    const newH = String(Math.floor(totalMin / 60)).padStart(2, '0');
-    const newM = String(totalMin % 60).padStart(2, '0');
-    const newTimeStr = `${newH}:${newM}`;
+  const handleSavePickedTime = async (finalTime: string) => {
+    const target = timePickerTarget;
+    toggleAlarmSoundPreview(false);
+    setTimePickerTarget(null);
+    if (!target) return;
+
+    if (target.kind === 'alarm') {
+      let diag = await scheduler.getPermissions();
+      if (!diag.notificationsGranted) {
+        await scheduler.requestNotificationPermission();
+        diag = await scheduler.getPermissions();
+      }
+      setPermDiag(diag);
+      if (!diag.exactAlarmGranted) {
+        setScheduleFeedback(
+          isTh
+            ? 'บันทึกเวลาปลุกแล้ว แต่ยังไม่ได้สิทธิ์ "ตั้งเวลาแม่นยำ (Exact Alarm)" — แตะปุ่มตั้งค่าด้านบนเพื่อให้ปลุกตรงเวลาแม้เครื่องพักหน้าจอ'
+            : 'Alarm saved, but Exact Alarm permission is off. Tap the settings button above so it rings on time in Doze mode.'
+        );
+      } else {
+        setScheduleFeedback(null);
+      }
+      // Updating profile triggers scheduler.syncAll() which cancels old alarm + snooze first (idempotent)
+      updateProfile({
+        alarm: {
+          enabled: true,
+          time: finalTime,
+          days: alarmRepeatDays,
+        },
+      });
+      return;
+    }
+
+    const currentNotifs = db.profile.notifications ?? {
+      enabled: true,
+      permissionAsked: true,
+      morningReminderEnabled: true,
+      morningReminderTime: '08:00',
+      noonReminderEnabled: true,
+      noonReminderTime: '12:00',
+      eveningReminderEnabled: true,
+      eveningReminderTime: '20:00',
+    };
+    const fieldMap = {
+      morning: { timeKey: 'morningReminderTime', enabledKey: 'morningReminderEnabled' },
+      noon: { timeKey: 'noonReminderTime', enabledKey: 'noonReminderEnabled' },
+      evening: { timeKey: 'eveningReminderTime', enabledKey: 'eveningReminderEnabled' },
+    } as const;
+    const { timeKey, enabledKey } = fieldMap[target.slot];
     updateProfile({
-      alarm: {
-        ...(db.profile.alarm ?? { days: [] }),
-        enabled: true,
-        time: newTimeStr,
+      notifications: {
+        ...currentNotifs,
+        [timeKey]: finalTime,
+        [enabledKey]: true,
+        enabled: currentNotifs.enabled || permDiag.notificationsGranted,
       },
     });
   };
@@ -625,11 +696,11 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
       id: 'more',
       title: isTh ? 'เพิ่มเติม' : 'More',
       subtitle: isTh
-        ? 'ข้อจำกัดความรับผิดชอบ และ ข้อมูลแอป v0.10.8'
-        : 'Health Disclaimer & Open Source (v0.10.8)',
+        ? 'ข้อจำกัดความรับผิดชอบ และ ข้อมูลแอป v0.10.9'
+        : 'Health Disclaimer & Open Source (v0.10.9)',
       icon: 'brain',
       iconColor: theme.textSecondary,
-      badgeText: 'v0.10.8',
+      badgeText: 'v0.10.9',
     },
   ];
 
@@ -3316,7 +3387,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   </AnimatedPressable>
                 </View>
 
-                {/* Alarm Time Selector & Mobile Style Trigger */}
+                {/* Alarm Time Selector (Wheel Time Picker Trigger + Live Countdown) */}
                 <View
                   style={{
                     marginTop: 10,
@@ -3330,101 +3401,70 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       flexDirection: 'row',
                       alignItems: 'center',
                       justifyContent: 'space-between',
+                      gap: 8,
                     }}
                   >
-                    <Text style={{ color: theme.textSecondary, fontSize: 12, fontWeight: '700' }}>
-                      {isTh ? 'เวลาปลุกปัจจุบัน:' : 'Current Alarm Time:'}
-                    </Text>
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ color: theme.textSecondary, fontSize: 12, fontWeight: '700' }}>
+                        {isTh ? 'เวลาปลุกปัจจุบัน:' : 'Current Alarm Time:'}
+                      </Text>
+                      {db.profile.alarm?.enabled && (
+                        <Text
+                          style={{
+                            color: theme.accent,
+                            fontSize: 11,
+                            fontWeight: '800',
+                            marginTop: 2,
+                          }}
+                          numberOfLines={1}
+                        >
+                          {(() => {
+                            const parsed = parseTimeHHMM(db.profile.alarm?.time, 7, 0);
+                            return formatTimeSummary(parsed.hour, parsed.minute, {
+                              repeatDays: db.profile.alarm?.days,
+                              lang,
+                              mode: 'alarm',
+                            });
+                          })()}
+                        </Text>
+                      )}
+                    </View>
                     <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={isTh ? 'แก้ไขเวลาปลุกด้วยวงล้อ' : 'Edit alarm time'}
                       style={{
                         flexDirection: 'row',
                         alignItems: 'center',
                         gap: 6,
                         backgroundColor: theme.primaryContainer,
-                        paddingHorizontal: 12,
-                        paddingVertical: 6,
-                        borderRadius: 8,
+                        paddingHorizontal: 14,
+                        paddingVertical: 8,
+                        borderRadius: 12,
                         borderWidth: 1.5,
                         borderColor: theme.outline,
                       }}
                       onPress={() => {
-                        const [h, m] = (db.profile.alarm?.time ?? '07:00').split(':');
-                        setCustomAlarmHours(h || '07');
-                        setCustomAlarmMinutes(m || '00');
-                        setAlarmRepeatDays(db.profile.alarm?.days ?? [1, 2, 3, 4, 5, 6, 7]);
-                        setCustomAlarmModalOpen(true);
+                        setAlarmRepeatDays(
+                          db.profile.alarm?.days?.length
+                            ? db.profile.alarm.days
+                            : [1, 2, 3, 4, 5, 6, 7]
+                        );
+                        setTimePickerTarget({ kind: 'alarm' });
                       }}
                     >
-                      <AppIcon name="clock" size={14} color={theme.onPrimaryContainer} />
-                      <Text style={{ color: theme.onPrimaryContainer, fontSize: 15, fontWeight: '900' }}>
-                        {db.profile.alarm?.time ?? '07:00'}
+                      <AppIcon name="clock" size={15} color={theme.onPrimaryContainer} />
+                      <Text style={{ color: theme.onPrimaryContainer, fontSize: 16, fontWeight: '900' }}>
+                        {formatSlotTime(db.profile.alarm?.time, 7, 0)}
                       </Text>
                       <AppIcon name="edit" size={12} color={theme.onPrimaryContainer} />
                     </Pressable>
                   </View>
 
-                  {/* Stepper Buttons */}
-                  <View style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}>
-                    <Pressable
-                      style={[
-                        styles.timeChip,
-                        {
-                          backgroundColor: theme.card,
-                          borderColor: theme.border,
-                          flex: 1,
-                          alignItems: 'center',
-                        },
-                      ]}
-                      onPress={() => adjustAlarmTime(-1, 0)}
-                    >
-                      <Text style={{ color: theme.text, fontSize: 11, fontWeight: '800' }}>-1 ชม.</Text>
-                    </Pressable>
-                    <Pressable
-                      style={[
-                        styles.timeChip,
-                        {
-                          backgroundColor: theme.card,
-                          borderColor: theme.border,
-                          flex: 1,
-                          alignItems: 'center',
-                        },
-                      ]}
-                      onPress={() => adjustAlarmTime(0, -5)}
-                    >
-                      <Text style={{ color: theme.text, fontSize: 11, fontWeight: '800' }}>-5 นาที</Text>
-                    </Pressable>
-                    <Pressable
-                      style={[
-                        styles.timeChip,
-                        {
-                          backgroundColor: theme.card,
-                          borderColor: theme.border,
-                          flex: 1,
-                          alignItems: 'center',
-                        },
-                      ]}
-                      onPress={() => adjustAlarmTime(0, 5)}
-                    >
-                      <Text style={{ color: theme.text, fontSize: 11, fontWeight: '800' }}>+5 นาที</Text>
-                    </Pressable>
-                    <Pressable
-                      style={[
-                        styles.timeChip,
-                        {
-                          backgroundColor: theme.card,
-                          borderColor: theme.border,
-                          flex: 1,
-                          alignItems: 'center',
-                        },
-                      ]}
-                      onPress={() => adjustAlarmTime(1, 0)}
-                    >
-                      <Text style={{ color: theme.text, fontSize: 11, fontWeight: '800' }}>+1 ชม.</Text>
-                    </Pressable>
-                  </View>
-
                   {/* Sound Test Button */}
-                  <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginTop: 8 }}>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 10 }}>
+                    <Text style={{ color: theme.textMuted, fontSize: 10.5, flex: 1, marginRight: 8 }}>
+                      {isTh ? 'แตะเวลาด้านบนเพื่อเลื่อนวงล้อปรับเวลาปลุกและวันซ้ำ' : 'Tap time above to open wheel picker & repeat days'}
+                    </Text>
                     <Pressable
                       style={{
                         flexDirection: 'row',
@@ -3480,7 +3520,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 {isTh ? 'การแจ้งเตือนเควสประจำวัน (เช้า / เที่ยง / เย็น — แยกแชนเนล ไม่ใช้เสียงปลุก):' : 'Daily Quest Reminders (Morning / Noon / Evening — separate reminder channel):'}
               </Text>
 
-              {/* Morning (เช้า - 08:00) */}
+              {/* Morning (เช้า) */}
               <View
                 style={{
                   flexDirection: 'row',
@@ -3492,16 +3532,38 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   marginBottom: 6,
                   borderWidth: 1,
                   borderColor: theme.border,
+                  gap: 8,
                 }}
               >
-                <View style={{ flex: 1, marginRight: 8 }}>
+                <View style={{ flex: 1 }}>
                   <Text style={{ color: theme.text, fontSize: 12, fontWeight: '700' }}>
-                    🌅 {isTh ? 'แจ้งเตือนเควสตอนเช้า (08:00)' : 'Morning Quest Reminder (08:00)'}
+                    🌅 {isTh ? 'แจ้งเตือนเควสตอนเช้า' : 'Morning Quest Reminder'}
                   </Text>
                   <Text style={{ color: theme.textMuted, fontSize: 10 }}>
                     {isTh ? 'เริ่มทำภารกิจรายวันเพื่อสะสมแต้ม XP' : 'Start your daily quests and earn XP'}
                   </Text>
                 </View>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={isTh ? 'เปลี่ยนเวลาแจ้งเตือนตอนเช้า' : 'Edit morning reminder time'}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 4,
+                    backgroundColor: theme.surface,
+                    borderColor: theme.outlineVariant,
+                    borderWidth: 1.5,
+                    borderRadius: 8,
+                    paddingHorizontal: 8,
+                    paddingVertical: 5,
+                  }}
+                  onPress={() => setTimePickerTarget({ kind: 'reminder', slot: 'morning' })}
+                >
+                  <AppIcon name="clock" size={12} color={theme.accent} />
+                  <Text style={{ color: theme.onSurface, fontSize: 11.5, fontWeight: '900' }}>
+                    {formatSlotTime(db.profile.notifications?.morningReminderTime, 8, 0)}
+                  </Text>
+                </Pressable>
                 <AnimatedPressable
                   reduceMotion={reduceMotion}
                   style={[
@@ -3542,7 +3604,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 </AnimatedPressable>
               </View>
 
-              {/* Noon (เที่ยง - 12:00) */}
+              {/* Noon (เที่ยง) */}
               <View
                 style={{
                   flexDirection: 'row',
@@ -3554,16 +3616,38 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   marginBottom: 6,
                   borderWidth: 1,
                   borderColor: theme.border,
+                  gap: 8,
                 }}
               >
-                <View style={{ flex: 1, marginRight: 8 }}>
+                <View style={{ flex: 1 }}>
                   <Text style={{ color: theme.text, fontSize: 12, fontWeight: '700' }}>
-                    ☀️ {isTh ? 'แจ้งเตือนเควสตอนเที่ยง (12:00)' : 'Noon Quest Reminder (12:00)'}
+                    ☀️ {isTh ? 'แจ้งเตือนเควสตอนเที่ยง' : 'Noon Quest Reminder'}
                   </Text>
                   <Text style={{ color: theme.textMuted, fontSize: 10 }}>
                     {isTh ? 'เช็กความคืบหน้าระหว่างวัน บันทึกมื้อเที่ยง & ดื่มน้ำ' : 'Midday check-in, log lunch & hydrate'}
                   </Text>
                 </View>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={isTh ? 'เปลี่ยนเวลาแจ้งเตือนตอนเที่ยง' : 'Edit noon reminder time'}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 4,
+                    backgroundColor: theme.surface,
+                    borderColor: theme.outlineVariant,
+                    borderWidth: 1.5,
+                    borderRadius: 8,
+                    paddingHorizontal: 8,
+                    paddingVertical: 5,
+                  }}
+                  onPress={() => setTimePickerTarget({ kind: 'reminder', slot: 'noon' })}
+                >
+                  <AppIcon name="clock" size={12} color={theme.accent} />
+                  <Text style={{ color: theme.onSurface, fontSize: 11.5, fontWeight: '900' }}>
+                    {formatSlotTime(db.profile.notifications?.noonReminderTime, 12, 0)}
+                  </Text>
+                </Pressable>
                 <AnimatedPressable
                   reduceMotion={reduceMotion}
                   style={[
@@ -3604,7 +3688,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 </AnimatedPressable>
               </View>
 
-              {/* Evening (เย็น - 20:00) */}
+              {/* Evening (เย็น) */}
               <View
                 style={{
                   flexDirection: 'row',
@@ -3613,18 +3697,41 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   backgroundColor: theme.bgSecondary,
                   padding: 10,
                   borderRadius: 10,
+                  marginBottom: 6,
                   borderWidth: 1,
                   borderColor: theme.border,
+                  gap: 8,
                 }}
               >
-                <View style={{ flex: 1, marginRight: 8 }}>
+                <View style={{ flex: 1 }}>
                   <Text style={{ color: theme.text, fontSize: 12, fontWeight: '700' }}>
-                    🌙 {isTh ? 'แจ้งเตือนเควสตอนค่ำ (20:00)' : 'Evening Check-in (20:00)'}
+                    🌙 {isTh ? 'แจ้งเตือนเควสตอนค่ำ' : 'Evening Check-in'}
                   </Text>
                   <Text style={{ color: theme.textMuted, fontSize: 10 }}>
                     {isTh ? 'สรุปภารกิจก่อนหมดวันเพื่อรักษา Daily Streak' : 'Complete remaining quests to protect Streak'}
                   </Text>
                 </View>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={isTh ? 'เปลี่ยนเวลาแจ้งเตือนตอนค่ำ' : 'Edit evening reminder time'}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 4,
+                    backgroundColor: theme.surface,
+                    borderColor: theme.outlineVariant,
+                    borderWidth: 1.5,
+                    borderRadius: 8,
+                    paddingHorizontal: 8,
+                    paddingVertical: 5,
+                  }}
+                  onPress={() => setTimePickerTarget({ kind: 'reminder', slot: 'evening' })}
+                >
+                  <AppIcon name="clock" size={12} color={theme.accent} />
+                  <Text style={{ color: theme.onSurface, fontSize: 11.5, fontWeight: '900' }}>
+                    {formatSlotTime(db.profile.notifications?.eveningReminderTime, 20, 0)}
+                  </Text>
+                </Pressable>
                 <AnimatedPressable
                   reduceMotion={reduceMotion}
                   style={[
@@ -4061,7 +4168,7 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 flexWrap: 'wrap',
               }}
             >
-              Awakened v0.10.8 · Open-Source Licenses: React Native & Expo (MIT), AsyncStorage & SQLite (MIT), React Native SVG (MIT), Vector Icons sourced from FreeIcons.io (Iconly Essential & Free Vector Sets), Thai Food Nutrition Reference (Public Domain / DOH Estimation).
+              Awakened v0.10.9 · Open-Source Licenses: React Native & Expo (MIT), AsyncStorage & SQLite (MIT), React Native SVG (MIT), Vector Icons sourced from FreeIcons.io (Iconly Essential & Free Vector Sets), Thai Food Nutrition Reference (Public Domain / DOH Estimation).
             </Text>
           </View>
         </AnimatedCard>
@@ -4152,262 +4259,71 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
         </View>
       </Modal>
 
-      {/* Custom Alarm Time Picker Modal (Mobile Phone Style) */}
-      <Modal
-        visible={customAlarmModalOpen}
-        transparent
-        animationType="fade"
-        onRequestClose={() => {
+      {/* Unified Wheel Time Picker Modal (Shared for Mission Alarm + Morning/Noon/Evening Reminders) */}
+      <WheelTimePickerModal
+        visible={timePickerTarget !== null}
+        title={
+          timePickerTarget?.kind === 'alarm'
+            ? isTh
+              ? 'ตั้งนาฬิกาปลุกภารกิจ'
+              : 'Mission Alarm Clock'
+            : timePickerTarget?.slot === 'morning'
+            ? isTh
+              ? 'เวลาแจ้งเตือนเควสตอนเช้า'
+              : 'Morning Quest Reminder'
+            : timePickerTarget?.slot === 'noon'
+            ? isTh
+              ? 'เวลาแจ้งเตือนเควสตอนเที่ยง'
+              : 'Noon Quest Reminder'
+            : isTh
+            ? 'เวลาแจ้งเตือนเควสตอนค่ำ'
+            : 'Evening Quest Reminder'
+        }
+        subtitle={
+          timePickerTarget?.kind === 'alarm'
+            ? isTh
+              ? 'เลื่อนวงล้อเพื่อเลือกเวลาปลุก (วนลูปได้ 24 ชม. / 12 ชม. ตามเครื่อง)'
+              : 'Scroll the wheel to pick alarm time (respects device 12h/24h format)'
+            : isTh
+            ? 'เลื่อนวงล้อเพื่อปรับเวลาแจ้งเตือนเควส (แชนเนลแจ้งเตือนปกติ ไม่ใช้เสียงปลุก)'
+            : 'Scroll to adjust reminder time (uses standard reminder channel)'
+        }
+        initialValue={
+          timePickerTarget?.kind === 'alarm'
+            ? db.profile.alarm?.time ?? null
+            : timePickerTarget?.slot === 'morning'
+            ? db.profile.notifications?.morningReminderTime ?? '08:00'
+            : timePickerTarget?.slot === 'noon'
+            ? db.profile.notifications?.noonReminderTime ?? '12:00'
+            : db.profile.notifications?.eveningReminderTime ?? '20:00'
+        }
+        lang={lang}
+        defaultMinuteStep={timePickerTarget?.kind === 'alarm' ? 1 : 5}
+        allowStepToggle
+        repeatDays={timePickerTarget?.kind === 'alarm' ? alarmRepeatDays : undefined}
+        summaryMode={timePickerTarget?.kind === 'alarm' ? 'alarm' : 'reminder'}
+        hapticsEnabled={db.profile.soundEnabled}
+        saveLabel={
+          timePickerTarget?.kind === 'alarm'
+            ? isTh
+              ? '✓ บันทึกเวลาปลุก'
+              : '✓ Save Alarm'
+            : isTh
+            ? '✓ บันทึกเวลาแจ้งเตือน'
+            : '✓ Save Reminder'
+        }
+        onCancel={() => {
           toggleAlarmSoundPreview(false);
-          setCustomAlarmModalOpen(false);
+          setTimePickerTarget(null);
         }}
-      >
-        <View style={[styles.modalBackdrop, { backgroundColor: theme.scrim }]}>
-          <View
-            style={[
-              styles.modalCard,
-              { backgroundColor: theme.card, borderColor: theme.border, maxHeight: '90%' },
-            ]}
-          >
-            <View style={styles.headerRowBetween}>
-              <View style={styles.inlineIconRow}>
-                <Text style={{ fontSize: 18 }}>⏰</Text>
-                <Text style={[styles.cardTitle, { color: theme.text }]}>
-                  {isTh ? 'ตั้งนาฬิกาปลุกภารกิจ' : 'Mission Alarm Clock'}
-                </Text>
-              </View>
-              <Pressable
-                onPress={() => {
-                  toggleAlarmSoundPreview(false);
-                  setCustomAlarmModalOpen(false);
-                }}
-              >
-                <Text style={{ color: theme.textMuted, fontSize: 18, padding: 4 }}>✕</Text>
-              </Pressable>
-            </View>
-
-            <ScrollView showsVerticalScrollIndicator={false}>
-              {/* Big Digital Clock Display (Touch Hour or Minute like phone clock) */}
-              <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  marginVertical: 12,
-                  padding: 10,
-                  backgroundColor: theme.bgSecondary,
-                  borderRadius: 16,
-                  borderWidth: 1,
-                  borderColor: theme.outlineVariant,
-                }}
-              >
-                <Pressable
-                  style={{
-                    paddingHorizontal: 16,
-                    paddingVertical: 8,
-                    borderRadius: 12,
-                    backgroundColor: alarmTimeTab === 'hour' ? theme.primaryContainer : 'transparent',
-                    borderWidth: 2,
-                    borderColor: alarmTimeTab === 'hour' ? theme.outline : 'transparent',
-                  }}
-                  onPress={() => setAlarmTimeTab('hour')}
-                >
-                  <Text
-                    style={{
-                      color: alarmTimeTab === 'hour' ? theme.onPrimaryContainer : theme.text,
-                      fontSize: 42,
-                      fontWeight: '900',
-                    }}
-                  >
-                    {customAlarmHours.padStart(2, '0')}
-                  </Text>
-                  <Text
-                    style={{
-                      color: alarmTimeTab === 'hour' ? theme.onPrimaryContainer : theme.textMuted,
-                      fontSize: 10,
-                      fontWeight: '800',
-                      textAlign: 'center',
-                    }}
-                  >
-                    {isTh ? 'ชั่วโมง' : 'HOUR'}
-                  </Text>
-                </Pressable>
-
-                <Text
-                  style={{
-                    color: theme.textSecondary,
-                    fontSize: 36,
-                    fontWeight: '900',
-                    marginHorizontal: 8,
-                    paddingBottom: 14,
-                  }}
-                >
-                  :
-                </Text>
-
-                <Pressable
-                  style={{
-                    paddingHorizontal: 16,
-                    paddingVertical: 8,
-                    borderRadius: 12,
-                    backgroundColor: alarmTimeTab === 'minute' ? theme.primaryContainer : 'transparent',
-                    borderWidth: 2,
-                    borderColor: alarmTimeTab === 'minute' ? theme.outline : 'transparent',
-                  }}
-                  onPress={() => setAlarmTimeTab('minute')}
-                >
-                  <Text
-                    style={{
-                      color: alarmTimeTab === 'minute' ? theme.onPrimaryContainer : theme.text,
-                      fontSize: 42,
-                      fontWeight: '900',
-                    }}
-                  >
-                    {customAlarmMinutes.padStart(2, '0')}
-                  </Text>
-                  <Text
-                    style={{
-                      color: alarmTimeTab === 'minute' ? theme.onPrimaryContainer : theme.textMuted,
-                      fontSize: 10,
-                      fontWeight: '800',
-                      textAlign: 'center',
-                    }}
-                  >
-                    {isTh ? 'นาที' : 'MIN'}
-                  </Text>
-                </Pressable>
-              </View>
-
-              {/* Hour / Minute Selection Views */}
-              {alarmTimeTab === 'hour' ? (
-                <View>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                    <Text style={{ color: theme.textSecondary, fontSize: 12, fontWeight: '700' }}>
-                      {isTh ? 'เลือกชั่วโมง (00 - 23):' : 'Select Hour (00 - 23):'}
-                    </Text>
-                    <View style={{ flexDirection: 'row', gap: 6 }}>
-                      <Pressable
-                        style={[styles.timeChip, { backgroundColor: theme.bgSecondary, borderColor: theme.border }]}
-                        onPress={() => {
-                          const h = (Number(customAlarmHours) - 1 + 24) % 24;
-                          setCustomAlarmHours(String(h).padStart(2, '0'));
-                        }}
-                      >
-                        <Text style={{ color: theme.text, fontWeight: '900' }}>-1 ชม.</Text>
-                      </Pressable>
-                      <Pressable
-                        style={[styles.timeChip, { backgroundColor: theme.bgSecondary, borderColor: theme.border }]}
-                        onPress={() => {
-                          const h = (Number(customAlarmHours) + 1) % 24;
-                          setCustomAlarmHours(String(h).padStart(2, '0'));
-                        }}
-                      >
-                        <Text style={{ color: theme.text, fontWeight: '900' }}>+1 ชม.</Text>
-                      </Pressable>
-                    </View>
-                  </View>
-
-                  {/* 24 Hour Grid */}
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
-                    {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map((hh) => {
-                      const sel = customAlarmHours === hh;
-                      return (
-                        <Pressable
-                          key={hh}
-                          style={{
-                            width: '14.5%',
-                            aspectRatio: 1.2,
-                            borderRadius: 8,
-                            backgroundColor: sel ? theme.primary : theme.bgSecondary,
-                            borderColor: sel ? theme.outline : theme.border,
-                            borderWidth: 1,
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                          }}
-                          onPress={() => {
-                            setCustomAlarmHours(hh);
-                            setAlarmTimeTab('minute');
-                          }}
-                        >
-                          <Text
-                            style={{
-                              color: sel ? theme.onPrimary : theme.text,
-                              fontSize: 12,
-                              fontWeight: '800',
-                            }}
-                          >
-                            {hh}
-                          </Text>
-                        </Pressable>
-                      );
-                    })}
-                  </View>
-                </View>
-              ) : (
-                <View>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                    <Text style={{ color: theme.textSecondary, fontSize: 12, fontWeight: '700' }}>
-                      {isTh ? 'เลือกนาที (00 - 59):' : 'Select Minute (00 - 59):'}
-                    </Text>
-                    <View style={{ flexDirection: 'row', gap: 6 }}>
-                      <Pressable
-                        style={[styles.timeChip, { backgroundColor: theme.bgSecondary, borderColor: theme.border }]}
-                        onPress={() => {
-                          const m = (Number(customAlarmMinutes) - 1 + 60) % 60;
-                          setCustomAlarmMinutes(String(m).padStart(2, '0'));
-                        }}
-                      >
-                        <Text style={{ color: theme.text, fontWeight: '900' }}>-1</Text>
-                      </Pressable>
-                      <Pressable
-                        style={[styles.timeChip, { backgroundColor: theme.bgSecondary, borderColor: theme.border }]}
-                        onPress={() => {
-                          const m = (Number(customAlarmMinutes) + 1) % 60;
-                          setCustomAlarmMinutes(String(m).padStart(2, '0'));
-                        }}
-                      >
-                        <Text style={{ color: theme.text, fontWeight: '900' }}>+1</Text>
-                      </Pressable>
-                    </View>
-                  </View>
-
-                  {/* Minute Increments Grid */}
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
-                    {['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55'].map((mm) => {
-                      const sel = customAlarmMinutes === mm;
-                      return (
-                        <Pressable
-                          key={mm}
-                          style={{
-                            width: '23%',
-                            aspectRatio: 1.5,
-                            borderRadius: 8,
-                            backgroundColor: sel ? theme.primary : theme.bgSecondary,
-                            borderColor: sel ? theme.outline : theme.border,
-                            borderWidth: 1,
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                          }}
-                          onPress={() => setCustomAlarmMinutes(mm)}
-                        >
-                          <Text
-                            style={{
-                              color: sel ? theme.onPrimary : theme.text,
-                              fontSize: 13,
-                              fontWeight: '800',
-                            }}
-                          >
-                            :{mm}
-                          </Text>
-                        </Pressable>
-                      );
-                    })}
-                  </View>
-                </View>
-              )}
-
-              {/* Repeat Days (เหมือนการตั้งนาฬิกาในมือถือ) */}
-              <Text style={{ color: theme.textSecondary, fontSize: 12, fontWeight: '700', marginTop: 6, marginBottom: 6 }}>
+        onConfirm={(pickedTime) => {
+          void handleSavePickedTime(pickedTime);
+        }}
+        extraContent={
+          timePickerTarget?.kind === 'alarm' ? (
+            <View>
+              {/* Repeat Days */}
+              <Text style={{ color: theme.textSecondary, fontSize: 12, fontWeight: '700', marginBottom: 6 }}>
                 {isTh ? 'ทำซ้ำในวัน:' : 'Repeat on Days:'}
               </Text>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 }}>
@@ -4424,13 +4340,15 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   return (
                     <Pressable
                       key={day.id}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: sel }}
                       style={{
                         width: 38,
                         height: 38,
                         borderRadius: 19,
                         backgroundColor: sel ? theme.primary : theme.bgSecondary,
                         borderColor: sel ? theme.outline : theme.border,
-                        borderWidth: 1,
+                        borderWidth: 1.5,
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}
@@ -4467,7 +4385,6 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   borderRadius: 10,
                   borderWidth: 1,
                   borderColor: theme.border,
-                  marginVertical: 8,
                 }}
               >
                 <View style={{ flex: 1, marginRight: 8 }}>
@@ -4502,49 +4419,10 @@ export const ProfileScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   </Text>
                 </Pressable>
               </View>
-
-              {/* Save Button */}
-              <AnimatedPressable
-                reduceMotion={reduceMotion}
-                style={[
-                  styles.primaryBtn,
-                  { backgroundColor: theme.primary, borderColor: theme.outline, alignItems: 'center', marginTop: 10 },
-                ]}
-                onPress={() => {
-                  toggleAlarmSoundPreview(false);
-                  const finalTime = `${customAlarmHours.padStart(2, '0')}:${customAlarmMinutes.padStart(2, '0')}`;
-                  updateProfile({
-                    alarm: {
-                      enabled: true,
-                      time: finalTime,
-                      days: alarmRepeatDays,
-                    },
-                  });
-                  setCustomAlarmModalOpen(false);
-                }}
-              >
-                <Text style={{ color: theme.onPrimary, fontWeight: '900', fontSize: 13 }}>
-                  {isTh
-                    ? `✓ บันทึกเวลาปลุก (${customAlarmHours.padStart(2, '0')}:${customAlarmMinutes.padStart(2, '0')})`
-                    : `✓ Save Alarm (${customAlarmHours.padStart(2, '0')}:${customAlarmMinutes.padStart(2, '0')})`}
-                </Text>
-              </AnimatedPressable>
-
-              <Pressable
-                style={{ marginTop: 8, alignItems: 'center', padding: 6 }}
-                onPress={() => {
-                  toggleAlarmSoundPreview(false);
-                  setCustomAlarmModalOpen(false);
-                }}
-              >
-                <Text style={{ color: theme.textSecondary, fontSize: 12 }}>
-                  {isTh ? 'ยกเลิก' : 'Cancel'}
-                </Text>
-              </Pressable>
-            </ScrollView>
-          </View>
-        </View>
-      </Modal>
+            </View>
+          ) : undefined
+        }
+      />
 
       {/* App Lock Manager Modal */}
       <Modal

@@ -1,6 +1,6 @@
 # Awakened
 
-[![Version](https://img.shields.io/badge/version-0.10.8-FFB88A?style=flat-square&labelColor=16142B)](https://github.com/PondThiti/Awakened-APP/releases)
+[![Version](https://img.shields.io/badge/version-0.10.9-FFB88A?style=flat-square&labelColor=16142B)](https://github.com/PondThiti/Awakened-APP/releases)
 [![Platform](https://img.shields.io/badge/platform-Android%207.0%2B%20(API%2024)-6EE7B7?style=flat-square&labelColor=16142B)](https://github.com/PondThiti/Awakened-APP/releases)
 [![Stack](https://img.shields.io/badge/Expo%2052-React%20Native%200.76-FFE3CC?style=flat-square&labelColor=16142B)](#เทคโนโลยีที่ใช้จริง-tech-stack)
 [![Credits & Licenses](https://img.shields.io/badge/licenses-Open%20Source%20(CREDITS.md)-9A4D1C?style=flat-square&labelColor=16142B)](./CREDITS.md)
@@ -18,7 +18,7 @@
 
 ### สถานะตอนนี้
 
-**เวอร์ชัน `0.10.8`** — แอป Android (React Native + Expo + Native Kotlin) พร้อมไฟล์ติดตั้ง APK (ธีมหมึก–ครีม–พีช รองรับ Light / Dark / 6 ชุดสี Accent ตามมาตรฐาน WCAG 2.1 AA, ระบบจัดตารางแจ้งเตือนและนาฬิกาปลุกเต็มจอแบบไม่ซ้อนกัน, มาสคอต Awaken, แป้น PIN สไตล์ธนาคารพร้อมกู้รหัสแบบไม่เสียข้อมูล และระบบสำรอง/กู้คืน JSON ที่ตรวจสอบความปลอดภัย)
+**เวอร์ชัน `0.10.9`** — แอป Android (React Native + Expo + Native Kotlin) พร้อมไฟล์ติดตั้ง APK (ธีมหมึก–ครีม–พีช รองรับ Light / Dark / 6 ชุดสี Accent ตามมาตรฐาน WCAG 2.1 AA ทั้งแอปและ Android Home Widgets 5 รูปแบบ, ตัวเลือกเวลาแบบเลื่อนวงล้อวนลูปสไตล์นาฬิกาปลุกมือถือ, ระบบจัดตารางแจ้งเตือนและนาฬิกาปลุกเต็มจอแบบไม่ซ้อนกัน, มาสคอต Awaken, แป้น PIN สไตล์ธนาคารพร้อมกู้รหัสแบบไม่เสียข้อมูล และระบบสำรอง/กู้คืน JSON ที่ตรวจสอบความปลอดภัย)
 
 📖 **อ่านเอกสารออกแบบเพิ่มเติมได้ที่ [Wiki](../../wiki)**
 
@@ -39,8 +39,8 @@
 - **Rank Carousel (แรงค์ทั้งหมด):** 7 แรงค์หลักตั้งแต่ E ถึง SS (พร้อมแรงค์ลับสูงสุดที่จะแสดงเมื่อปลดล็อกตามเกณฑ์) แสดงแบบการ์ดเลื่อนซ้าย-ขวา
 - **Journal & Mood (ไดอารี่ & อารมณ์):** เขียนไดอารี่, บันทึกอารมณ์ประจำวัน, ปฏิทินย้อนหลัง และสรุปรายสัปดาห์
 - **Theming & Accessibility (ธีมและการเข้าถึง):** รองรับ Light Mode, Dark Mode และชุดสี Accent ที่เลือกเองได้ 6 ชุดสี เปลี่ยนธีมได้ทันทีโดยไม่ต้องรีสตาร์ท พร้อมคำนวณ contrast อัตโนมัติตามเกณฑ์ WCAG 2.1 AA ทั้งในแอปและ Android Widgets
-- **Android Home Widgets (วิดเจ็ตหน้าจอหลัก):** 5 รูปแบบ — เควสต์ประจำวัน (กดติ๊กทำเควสต์ได้จากหน้าโฮมและรองรับวันพัก), ภาพรวม, นาฬิกา, แคลอรี และถ้วยรางวัล
-- **Alarms, Reminders & Security:** นาฬิกาปลุกและแจ้งเตือนเควสต์เช้า/เที่ยง/ค่ำผ่าน Native `AlarmManager`, แป้น PIN สไตล์ธนาคาร 3×4, รหัสกู้คืนฉุกเฉิน และสแกนลายนิ้วมือ (`BiometricPrompt`)
+- **Android Home Widgets (วิดเจ็ตหน้าจอหลัก):** 5 รูปแบบ (ภาพรวม, เควสต์ประจำวันกดติ๊กได้, นาฬิกา & ปลุก, แคลอรี & น้ำดื่ม, ถ้วยรางวัล) ดีไซน์ InkCard ตรงธีมแอปทั้ง Light / Dark / 6 Accent ผ่านโทเคนกลางเดียว, ปรับขนาดเล็ก–กลาง–ใหญ่, แสดงสถานะว่าง/ข้อผิดพลาด และแตะเพื่อเปิดหน้าปลายทางในแอปโดยตรง
+- **Alarms, Reminders & Security:** นาฬิกาปลุกและแจ้งเตือนเควสต์เช้า/เที่ยง/ค่ำปรับเวลาได้ด้วย **WheelTimePicker** แบบเลื่อนวงล้อวนลูป (รองรับ 12h/24h ตามเครื่อง + haptic + นับถอยหลัง), จัดการผ่าน Native `AlarmManager`, แป้น PIN สไตล์ธนาคาร 3×4, รหัสกู้คืนฉุกเฉิน และสแกนลายนิ้วมือ (`BiometricPrompt`)
 - **Stats:** ค่าสถานะ `STR`, `VIT`, `INT`, `WIL` ที่ค่อย ๆ เติบโตตามเควสต์ที่ทำ
 
 ### ภาพหน้าจอ / วิดีโอสาธิต
@@ -71,7 +71,7 @@
 1. ไปที่หน้า [GitHub Releases](https://github.com/PondThiti/Awakened-APP/releases) แล้วดาวน์โหลดไฟล์ `.apk` เวอร์ชันล่าสุด (และ `SHA256SUMS.txt` หากต้องการตรวจความถูกต้องของไฟล์)
 2. ตรวจสอบ checksum (ตัวเลือกเสริม):
    ```powershell
-   Get-FileHash .\Awakened-v0.10.8-android.apk -Algorithm SHA256
+   Get-FileHash .\Awakened-v0.10.9-android.apk -Algorithm SHA256
    ```
 3. เปิดไฟล์ `.apk` บนเครื่อง Android และอนุญาต **ติดตั้งแอปจากแหล่งที่ไม่รู้จัก (Install unknown apps)** เพื่อติดตั้ง
 4. หากอัปเดตจากเวอร์ชันก่อนหน้า แนะนำให้ **สำรองข้อมูล JSON** ในหน้า `โปรไฟล์ > การตั้งค่า > ข้อมูลและการสำรอง` ก่อนติดตั้งทับ
@@ -139,7 +139,8 @@ Awakened/
 │   ├── config/                   # สูตร XP, เควสต์, ถ้วยรางวัล, คลังอาหารไทย (JSON)
 │   └── icons/                    # ไอคอนแอปและไอคอนเวกเตอร์
 ├── src/
-│   ├── app/                      # AppShell, theme.ts (WCAG tokens/helpers), ThemeContext
+│   ├── app/                      # AppShell (รวม widget deep-link), theme.ts (WCAG tokens + widget tokens), ThemeContext
+│   ├── components/               # WheelTimePicker กลาง + wheelTimePickerUtils (12h/24h, วนลูป, นับถอยหลัง)
 │   ├── core/
 │   │   ├── engine/               # เอนจินคำนวณ XP, Level, Rank, Quest, Penalty, Achievement
 │   │   └── utils/                # วันที่, ปฏิทิน, ความปลอดภัย PIN และ Backup JSON
@@ -147,8 +148,9 @@ Awakened/
 │   ├── features/                 # หน้าจอ Home, Track, Train, Journey, Profile, Onboarding & UI
 │   ├── l10n/                     # คำแปลภาษาไทย / อังกฤษ
 │   └── services/                 # Central scheduler (แจ้งเตือน/ปลุก), Native bridge, เสียงเอฟเฟกต์, สแกนอาหาร
-├── android/                      # โค้ด Native Kotlin (Widgets, Alarms/AlarmActivity, Biometrics, CSPRNG)
-├── test/                         # ชุดทดสอบ Vitest (engines, security & backup, theme contrast, scheduler)
+├── scripts/                      # sync-widget-tokens.mjs (สร้าง Android colors.xml/drawables/icons จาก theme.ts)
+├── android/                      # โค้ด Native Kotlin (Themed Widgets, Alarms/AlarmActivity, Biometrics, CSPRNG)
+├── test/                         # ชุดทดสอบ Vitest (engines, security, theme/widget contrast, scheduler, wheelTimePicker)
 └── topic/                        # เอกสารสเปกการออกแบบระบบ
 ```
 

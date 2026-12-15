@@ -19,8 +19,13 @@ import android.os.Build
 import android.os.CancellationSignal
 import android.os.Handler
 import android.os.Looper
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.provider.OpenableColumns
 import android.provider.Settings
+import android.text.format.DateFormat
+import android.view.HapticFeedbackConstants
 import android.view.WindowManager
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
@@ -41,6 +46,7 @@ import com.facebook.react.uimanager.ViewManager
 import java.lang.ref.WeakReference
 import java.security.SecureRandom
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicReference
 
 class AwakenedNativeModule(private val reactContext: ReactApplicationContext) :
   ReactContextBaseJavaModule(reactContext) {
@@ -452,12 +458,82 @@ class AwakenedNativeModule(private val reactContext: ReactApplicationContext) :
   @ReactMethod
   fun updateWidgetData(json: String) {
     try {
-      reactContext.getSharedPreferences(AwakenedWidgetProvider.PREFS, Context.MODE_PRIVATE)
-        .edit()
+      val prefs = reactContext.getSharedPreferences(AwakenedWidgetProvider.PREFS, Context.MODE_PRIVATE)
+      val previous = prefs.getString(AwakenedWidgetProvider.KEY_DATA, null)
+      if (previous == json) {
+        return
+      }
+      prefs.edit()
         .putString(AwakenedWidgetProvider.KEY_DATA, json)
         .apply()
       AwakenedWidgetProvider.updateAll(reactContext)
     } catch (_: Throwable) {
+    }
+  }
+
+  @ReactMethod
+  fun is24HourFormat(promise: Promise) {
+    try {
+      promise.resolve(DateFormat.is24HourFormat(reactContext))
+    } catch (_: Throwable) {
+      promise.resolve(true)
+    }
+  }
+
+  /** Crisp clock-wheel tick haptic (Android native CLOCK_TICK / EFFECT_TICK, crash-safe). */
+  @ReactMethod
+  fun performWheelTickHaptic() {
+    try {
+      val activity = currentActivity
+      if (activity != null) {
+        activity.runOnUiThread {
+          try {
+            val view = activity.window?.decorView
+            val performed = view?.performHapticFeedback(
+              HapticFeedbackConstants.CLOCK_TICK
+            ) ?: false
+            if (!performed) {
+              vibrateSubtleTick()
+            }
+          } catch (_: Throwable) {
+            vibrateSubtleTick()
+          }
+        }
+      } else {
+        vibrateSubtleTick()
+      }
+    } catch (_: Throwable) {
+    }
+  }
+
+  private fun vibrateSubtleTick() {
+    try {
+      val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        val mgr = reactContext.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
+        mgr?.defaultVibrator
+      } else {
+        @Suppress("DEPRECATION")
+        reactContext.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+      } ?: return
+      if (!vibrator.hasVibrator()) return
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        vibrator.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK))
+      } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        vibrator.vibrate(VibrationEffect.createOneShot(6, 70))
+      } else {
+        @Suppress("DEPRECATION")
+        vibrator.vibrate(6)
+      }
+    } catch (_: Throwable) {
+    }
+  }
+
+  @ReactMethod
+  fun consumePendingWidgetRoute(promise: Promise) {
+    try {
+      promise.resolve(pendingWidgetRoute.getAndSet(null))
+    } catch (_: Throwable) {
+      promise.resolve(null)
     }
   }
 
@@ -654,6 +730,21 @@ class AwakenedNativeModule(private val reactContext: ReactApplicationContext) :
 
   companion object {
     private var activeReactContext: WeakReference<ReactApplicationContext>? = null
+    private val pendingWidgetRoute = AtomicReference<String?>(null)
+
+    @JvmStatic
+    fun setPendingWidgetRoute(route: String?) {
+      if (route.isNullOrBlank()) return
+      pendingWidgetRoute.set(route)
+      try {
+        val ctx = activeReactContext?.get() ?: return
+        if (ctx.hasActiveReactInstance()) {
+          ctx.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
+            .emit("AwakenedWidgetNavigate", route)
+        }
+      } catch (_: Throwable) {
+      }
+    }
 
     @JvmStatic
     fun notifyWidgetAction() {

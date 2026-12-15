@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AUTO-GENERATED from src/app/theme.ts by scripts/sync-widget-tokens.mjs — DO NOT EDIT MANUALLY -->
+<!-- Explicit Light/Dark widget palettes & InkCard geometry tokens for in-app theme override -->
+<resources>
+  <!-- InkCard Geometry Tokens (matched to src/app/theme.ts radius / stroke / hardShadow) -->
+  <dimen name="widget_card_radius">20dp</dimen>
+  <dimen name="widget_cell_radius">14dp</dimen>
+  <dimen name="widget_pill_radius">12dp</dimen>
+  <dimen name="widget_progress_radius">4dp</dimen>
+  <dimen name="widget_stroke_width">3dp</dimen>
+  <dimen name="widget_shadow_offset">3dp</dimen>
+
+  <!-- Explicit Light Theme Widget Palette -->
+  <color name="widget_light_bg">#FBF8F3</color>
+  <color name="widget_light_surface">#FFFFFF</color>
+  <color name="widget_light_surface_variant">#F3EFE6</color>
+  <color name="widget_light_border">#16142B</color>
+  <color name="widget_light_cell_border">#767288</color>
+  <color name="widget_light_shadow">#16142B</color>
+  <color name="widget_light_primary">#FFB88A</color>
+  <color name="widget_light_on_primary">#16142B</color>
+  <color name="widget_light_accent">#9A4D1C</color>
+  <color name="widget_light_primary_container">#FFE3CC</color>
+  <color name="widget_light_on_primary_container">#16142B</color>
+  <color name="widget_light_success">#166534</color>
+  <color name="widget_light_warning">#9A4D1C</color>
+  <color name="widget_light_error">#B93827</color>
+  <color name="widget_light_on_surface">#16142B</color>
+  <color name="widget_light_on_surface_variant">#3A3752</color>
+  <color name="widget_light_on_surface_muted">#59556E</color>
+  <color name="widget_light_progress_track">#F3EFE6</color>
+  <color name="widget_light_progress_fill">#9A4D1C</color>
+  <color name="widget_light_tier_bronze">#A15B11</color>
+  <color name="widget_light_tier_silver">#656D83</color>
+  <color name="widget_light_tier_gold">#956219</color>
+  <color name="widget_light_tier_legend">#29739F</color>
+
+  <!-- Explicit Dark Theme Widget Palette -->
+  <color name="widget_dark_bg">#16142B</color>
+  <color name="widget_dark_surface">#1D1A36</color>
+  <color name="widget_dark_surface_variant">#262344</color>
+  <color name="widget_dark_border">#FFB88A</color>
+  <color name="widget_dark_cell_border">#7E799E</color>
+  <color name="widget_dark_shadow">#0B0A18</color>
+  <color name="widget_dark_primary">#FFB88A</color>
+  <color name="widget_dark_on_primary">#16142B</color>
+  <color name="widget_dark_accent">#FFB88A</color>
+  <color name="widget_dark_primary_container">#3B2D4A</color>
+  <color name="widget_dark_on_primary_container">#FFE3CC</color>
+  <color name="widget_dark_success">#6EE7B7</color>
+  <color name="widget_dark_warning">#FFE3CC</color>
+  <color name="widget_dark_error">#FF9E8A</color>
+  <color name="widget_dark_on_surface">#FBF8F3</color>
+  <color name="widget_dark_on_surface_variant">#D9D6DE</color>
+  <color name="widget_dark_on_surface_muted">#ACA7C0</color>
+  <color name="widget_dark_progress_track">#262344</color>
+  <color name="widget_dark_progress_fill">#FFB88A</color>
+  <color name="widget_dark_tier_bronze">#DD851F</color>
+  <color name="widget_dark_tier_silver">#94A3B8</color>
+  <color name="widget_dark_tier_gold">#F59E0B</color>
+  <color name="widget_dark_tier_legend">#38BDF8</color>
+
+  <!-- Dark Mode Custom Accent Card Border Tokens -->
+  <color name="widget_dark_border_ocean">#0EA5E9</color>
+  <color name="widget_dark_border_emerald">#10B981</color>
+  <color name="widget_dark_border_violet">#9165F6</color>
+  <color name="widget_dark_border_crimson">#F43F5E</color>
+  <color name="widget_dark_border_gold">#F59E0B</color>
+</resources>

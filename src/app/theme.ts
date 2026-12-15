@@ -1,4 +1,4 @@
-import { ThemeMode } from '../core/engine/types';
+import type { ThemeMode } from '../core/engine/types';
 
 /**
  * Awakened Design System — Central Semantic Tokens & WCAG 2.1 Contrast Engine
@@ -858,6 +858,145 @@ export function auditThemeContrast(theme: AppTheme): ContrastAuditEntry[] {
     { pair: 'workout / surfaceVariant', fg: theme.workout, bg: theme.surfaceVariant, level: 'normal' },
     { pair: 'focus / surfaceVariant', fg: theme.focus, bg: theme.surfaceVariant, level: 'normal' },
     { pair: 'mind / surfaceVariant', fg: theme.mind, bg: theme.surfaceVariant, level: 'normal' },
+  ];
+
+  return checks.map((c) => {
+    const ratio = getContrastRatio(c.fg, c.bg);
+    const required = c.level === 'normal' ? 4.5 : 3.0;
+    return {
+      ...c,
+      ratio,
+      required,
+      pass: ratio >= required,
+    };
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Unified Android App Widget Theme Tokens (Single Source of Truth)
+// ---------------------------------------------------------------------------
+
+export const WIDGET_METRICS = {
+  cardRadiusDp: radius.card,
+  cellRadiusDp: radius.input,
+  pillRadiusDp: 12,
+  progressRadiusDp: 4,
+  strokeDp: Math.round(stroke),
+  shadowOffsetDp: hardShadow.offset,
+} as const;
+
+export interface WidgetThemeTokens {
+  mode: ThemeMode;
+  accentPresetId: string;
+  windowBg: string;
+  cardBg: string;
+  cardBorder: string;
+  cardShadow: string;
+  cellBg: string;
+  cellBorder: string;
+  primary: string;
+  onPrimary: string;
+  primaryContainer: string;
+  onPrimaryContainer: string;
+  accent: string;
+  success: string;
+  warning: string;
+  error: string;
+  onSurface: string;
+  onSurfaceVariant: string;
+  onSurfaceMuted: string;
+  progressTrack: string;
+  progressFill: string;
+  tierBronze: string;
+  tierSilver: string;
+  tierGold: string;
+  tierLegend: string;
+}
+
+export function getCustomAccentPresetId(customAccent?: string | null): string {
+  if (!customAccent) return 'peach';
+  const norm = customAccent.trim().toUpperCase();
+  const found = CUSTOM_ACCENT_PRESETS.find((p) => p.color?.toUpperCase() === norm);
+  return found ? found.id : 'custom';
+}
+
+/**
+ * Derives WCAG 2.1 AA widget tokens directly from the active AppTheme.
+ * Used both at runtime (pushed to Android widgets via updateWidgetData) and at build time
+ * (by scripts/sync-widget-tokens.mjs to generate Android colors.xml & drawables).
+ */
+export function getWidgetThemeTokens(
+  theme: AppTheme,
+  rawCustomAccent?: string | null
+): WidgetThemeTokens {
+  const bronze = resolveDynamicSurface(TIER_COLORS.bronze, theme);
+  const silver = resolveDynamicSurface(TIER_COLORS.silver, theme);
+  const gold = resolveDynamicSurface(TIER_COLORS.gold, theme);
+  const legend = resolveDynamicSurface(TIER_COLORS.legend, theme);
+  const presetSource = rawCustomAccent !== undefined ? rawCustomAccent : theme.customAccent;
+
+  return {
+    mode: theme.mode,
+    accentPresetId: getCustomAccentPresetId(presetSource),
+    windowBg: theme.background,
+    cardBg: theme.surface,
+    cardBorder: theme.outline,
+    cardShadow: theme.shadow,
+    cellBg: theme.surfaceVariant,
+    cellBorder: theme.outlineVariant,
+    primary: theme.primary,
+    onPrimary: theme.onPrimary,
+    primaryContainer: theme.primaryContainer,
+    onPrimaryContainer: theme.onPrimaryContainer,
+    accent: theme.accent,
+    success: theme.success,
+    warning: theme.warning,
+    error: theme.error,
+    onSurface: theme.onSurface,
+    onSurfaceVariant: theme.onSurfaceVariant,
+    onSurfaceMuted: theme.textMuted,
+    progressTrack: theme.surfaceVariant,
+    progressFill: theme.accent,
+    tierBronze: bronze.accentText,
+    tierSilver: silver.accentText,
+    tierGold: gold.accentText,
+    tierLegend: legend.accentText,
+  };
+}
+
+/**
+ * Audits every foreground/background & UI contrast pair used across all 5 Android App Widgets.
+ */
+export function auditWidgetThemeContrast(
+  theme: AppTheme,
+  rawCustomAccent?: string | null
+): ContrastAuditEntry[] {
+  const w = getWidgetThemeTokens(theme, rawCustomAccent);
+  const checks: Array<{ pair: string; fg: string; bg: string; level: WcagLevel }> = [
+    { pair: 'widget onSurface / cardBg', fg: w.onSurface, bg: w.cardBg, level: 'normal' },
+    { pair: 'widget onSurface / cellBg', fg: w.onSurface, bg: w.cellBg, level: 'normal' },
+    { pair: 'widget onSurfaceVariant / cardBg', fg: w.onSurfaceVariant, bg: w.cardBg, level: 'normal' },
+    { pair: 'widget onSurfaceVariant / cellBg', fg: w.onSurfaceVariant, bg: w.cellBg, level: 'normal' },
+    { pair: 'widget onSurfaceMuted / cardBg', fg: w.onSurfaceMuted, bg: w.cardBg, level: 'normal' },
+    { pair: 'widget onSurfaceMuted / cellBg', fg: w.onSurfaceMuted, bg: w.cellBg, level: 'normal' },
+    { pair: 'widget accent / cardBg', fg: w.accent, bg: w.cardBg, level: 'normal' },
+    { pair: 'widget accent / cellBg', fg: w.accent, bg: w.cellBg, level: 'normal' },
+    { pair: 'widget onPrimary / primary', fg: w.onPrimary, bg: w.primary, level: 'normal' },
+    { pair: 'widget onPrimaryContainer / primaryContainer', fg: w.onPrimaryContainer, bg: w.primaryContainer, level: 'normal' },
+    { pair: 'widget success / cardBg', fg: w.success, bg: w.cardBg, level: 'normal' },
+    { pair: 'widget success / cellBg', fg: w.success, bg: w.cellBg, level: 'normal' },
+    { pair: 'widget warning / cardBg', fg: w.warning, bg: w.cardBg, level: 'normal' },
+    { pair: 'widget warning / cellBg', fg: w.warning, bg: w.cellBg, level: 'normal' },
+    { pair: 'widget error / cardBg', fg: w.error, bg: w.cardBg, level: 'normal' },
+    { pair: 'widget error / cellBg', fg: w.error, bg: w.cellBg, level: 'normal' },
+    { pair: 'widget cardBorder / cardBg (UI)', fg: w.cardBorder, bg: w.cardBg, level: 'ui' },
+    { pair: 'widget cellBorder / cardBg (UI)', fg: w.cellBorder, bg: w.cardBg, level: 'ui' },
+    { pair: 'widget cellBorder / cellBg (UI)', fg: w.cellBorder, bg: w.cellBg, level: 'ui' },
+    { pair: 'widget progressFill / progressTrack (UI)', fg: w.progressFill, bg: w.progressTrack, level: 'ui' },
+    { pair: 'widget tierBronze / cellBg', fg: w.tierBronze, bg: w.cellBg, level: 'normal' },
+    { pair: 'widget tierSilver / cellBg', fg: w.tierSilver, bg: w.cellBg, level: 'normal' },
+    { pair: 'widget tierGold / cellBg', fg: w.tierGold, bg: w.cellBg, level: 'normal' },
+    { pair: 'widget tierLegend / cellBg', fg: w.tierLegend, bg: w.cellBg, level: 'normal' },
   ];
 
   return checks.map((c) => {

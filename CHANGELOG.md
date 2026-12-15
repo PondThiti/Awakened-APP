@@ -4,6 +4,35 @@
 
 ---
 
+## [v0.10.9] - 2026-12-15
+
+เทียบจากเวอร์ชันก่อนหน้า: [`v0.10.8...v0.10.9`](https://github.com/PondThiti/Awakened-APP/compare/v0.10.8...v0.10.9)
+
+### เพิ่มใหม่
+- **ซิงก์โทเคนธีมวิดเจ็ตจากศูนย์กลางเดียว (`src/app/theme.ts` & `scripts/sync-widget-tokens.mjs`):**
+  - เพิ่ม `getWidgetThemeTokens()`, `WIDGET_METRICS`, และ `auditWidgetThemeContrast()` ใน `src/app/theme.ts` พร้อมสคริปต์ `npm run sync:widget-tokens` ที่สร้าง `res/values/colors.xml` (Light), `res/values-night/colors.xml` (Dark), `res/values/widget_tokens.xml`, InkCard vector drawables (รวม 5 สี Custom Accent ใน Dark Mode) และคัดลอกชุดไอคอนแอปจริง (`assets/icons/png/*.png`) ไปยัง `res/drawable-xxhdpi/ic_widget_*.png` โดยไม่เหลือค่าสี hardcode แยกในวิดเจ็ต
+- **ระบบธีมไดนามิก, ขนาดหลายระดับ และ Deep-Link สำหรับวิดเจ็ตทั้ง 5 ตัว (`AwakenedWidgetTheme.kt` + 5 `*WidgetProvider.kt`):**
+  - รองรับ Light / Dark / 6 ชุดสี Accent ตามธีมแอปและระบบ อัปเดตวิดเจ็ตทันทีเมื่อเปลี่ยนธีมหรือข้อมูล (พร้อมตัวกรอง payload ซ้ำเพื่อลดการกินแบต)
+  - ปรับเลย์เอาต์อัตโนมัติตามขนาดเล็ก / กลาง / ใหญ่ (`getAppWidgetOptions`), แสดงครบ 3 สถานะ (ปกติ / ยังไม่ซิงก์ / โหลดข้อมูลไม่ได้), และรองรับ Deep-Link แตะวิดเจ็ตหรือแต่ละช่องเพื่อเปิดหน้าปลายทางโดยตรง (`Home`, `Train`, `Track`, `Settings → Notifications`, `Trophy Room`)
+- **ตัวเลือกเวลาแบบเลื่อนวงล้อกลาง (`src/components/WheelTimePicker.tsx` & `wheelTimePickerUtils.ts`):**
+  - วงล้อ ชั่วโมง : นาที (และ AM/PM ในโหมด 12 ชั่วโมง) เลื่อนขึ้นลงด้วยแรงเฉื่อยและ snap เข้ากลางเสมอ พร้อมเอฟเฟกต์จาง/ย่อด้านบน-ล่างด้วย `useNativeDriver: true`, `getItemLayout`, `React.memo` และวนลูปไร้ขอบ (`23 → 00`, `59 → 00`, `12 → 1`)
+  - ตรวจจับรูปแบบ 12h / 24h ของเครื่องอัตโนมัติผ่าน Native Android `DateFormat.is24HourFormat` (`AwakenedNativeModule.is24HourFormat`), ให้ Haptic tick แบบนาฬิกาปลุกจริงผ่าน Android `HapticFeedbackConstants.CLOCK_TICK` / `VibrationEffect.EFFECT_TICK` (ไม่เสี่ยง Crash on Launch จาก `ExpoHaptics`), รองรับ TalkBack (`accessibilityRole="adjustable"` ปัดขึ้นลงได้) และแสดงข้อความสรุปเวลานับถอยหลังที่ปลอดภัยต่อการเปลี่ยนเขตเวลา/DST
+  - นำ `WheelTimePickerModal` มาใช้ร่วมกันทุกจุดที่ตั้งเวลาในแอป: นาฬิกาปลุกภารกิจ (`ProfileScreen`), เวลาแจ้งเตือนเควสเช้า/เที่ยง/ค่ำ (เปิดให้ปรับเวลาเองได้แล้ว!), และเวลาเข้านอน/ตื่นนอนในแบบสอบถาม Q17 (`OnboardingQuestionnaireScreen`)
+- **ชุดทดสอบอัตโนมัติ (`test/wheelTimePicker.test.ts` & ขยาย `test/themeContrast.test.ts`):**
+  - เพิ่ม 7 ชุดทดสอบสำหรับแปลง 12h ↔ 24h, วนลูป, กรณีขอบ `00:00`/`12:00`, `minuteStep = 5`, ค่าเริ่มต้นตอนแก้ไข vs สร้างใหม่, สรุปนับถอยหลัง/วันซ้ำ, การเชื่อมต่อ `scheduler` (ยกเลิกของเก่าก่อนเสมอ) และขยาย `themeContrast.test.ts` ตรวจความตรงกัน 1:1 ระหว่าง `theme.ts` กับ XML วิดเจ็ต, WCAG 2.1 AA ทุกชุดสี, ห้าม Mojibake, และตรวจ `includeFontPadding="true"`
+
+### แก้ไข
+- **ประหยัดแบตเตอรี่วิดเจ็ต:** เปลี่ยน `updatePeriodMillis` จาก `1800000` (30 นาที) เป็น `0` บนวิดเจ็ตทั้ง 5 ตัว ใช้การอัปเดตแบบ Event-driven จากแอป + เพิ่ม `ACTION_DATE_CHANGED` ใน `AwakenedBootReceiver` เพื่อรีเฟรชข้อมูลรายวันตอนเที่ยงคืนโดยไม่ปลุกเครื่องบ่อยเกินจำเป็น
+- **ปรับการแสดงผลภาษาไทยบนวิดเจ็ต:** เปิด `android:includeFontPadding="true"`, ขยายฟอนต์ขั้นต่ำเป็น `11sp` และเพิ่มระยะห่างแนวตั้งใน XML ทั้ง 5 วิดเจ็ตเพื่อป้องกันสระและวรรณยุกต์ภาษาไทยถูกตัด
+- **ปรับ `activity_awakened_alarm.xml` และ `alarm_btn_secondary.xml`:** ให้ใช้ `@color/widget_accent` และ `@color/widget_border` เพื่อให้หน้าจอนาฬิกาปลุกอ่านชัดทั้ง Light และ Dark Mode
+
+### แก้บั๊ก
+- **แก้ข้อความภาษาไทย/อีโมจิเพี้ยน (Mojibake)** ในไฟล์เลย์เอาต์วิดเจ็ตทั้ง 5 ไฟล์ (`awakened_widget*.xml`) โดยย้ายค่าเริ่มต้นทั้งหมดไปใช้ `@string/widget_default_*` แบบ UTF-8 ที่ถูกต้อง
+- **แก้ `TextClock` ในแดชบอร์ดวิดเจ็ต (`awakened_widget.xml`)** ที่เดิมล็อก `format12Hour="HH:mm"` ให้แสดง `h:mm a` ตามการตั้งค่าเครื่องจริง
+- **แก้เงื่อนไขซิงก์ `noonReminderTime` ใน `repository.tsx`** ให้ใช้ `!== false` ตรงกับ `scheduler.ts` สำหรับโปรไฟล์ที่อัปเกรดมาจากเวอร์ชันเก่า
+
+---
+
 ## [v0.10.8] - 2026-12-15
 
 เทียบจากเวอร์ชันก่อนหน้า: [`v0.10.7...v0.10.8`](https://github.com/PondThiti/Awakened-APP/compare/v0.10.7...v0.10.8)

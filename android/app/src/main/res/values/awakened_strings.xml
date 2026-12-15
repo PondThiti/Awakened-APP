@@ -1,7 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="awakened_widget_description">Awakened – แดชบอร์ดสรุปทั้งหมด</string>
   <string name="awakened_widget_quests_desc">Awakened – เควสประจำวัน</string>
   <string name="awakened_widget_clock_desc">Awakened – นาฬิกา &amp; เวลาปลุกแจ้งเตือน</string>
   <string name="awakened_widget_calorie_desc">Awakened – สรุปแคลอรี่วันนี้</string>
   <string name="awakened_widget_trophy_desc">Awakened – ห้องถ้วยรางวัล &amp; แรงค์</string>
+
+  <!-- Clean UTF-8 default / preview labels (Thai-safe, zero mojibake) -->
+  <string name="widget_default_brand">Awakened</string>
+  <string name="widget_default_rank">Rank E · Lv.1</string>
+  <string name="widget_default_quests_header">เควสประจำวัน</string>
+  <string name="widget_default_quests_label">ภารกิจ</string>
+  <string name="widget_default_clock_label">นาฬิกา</string>
+  <string name="widget_default_kcal_label">แคลอรี่</string>
+  <string name="widget_default_trophy_label">ถ้วยรางวัล</string>
+  <string name="widget_default_calorie_header">สรุปแคลอรี่วันนี้</string>
+  <string name="widget_default_calorie_macros">คาร์บ 0g · โปรตีน 0g · ไขมัน 0g</string>
+  <string name="widget_default_calorie_water">น้ำดื่มวันนี้: 0 มล.</string>
+  <string name="widget_default_clock_alarm">เวลาปลุก 07:00</string>
+  <string name="widget_default_clock_remind">แจ้งเตือนเควส: เช้า · เที่ยง · เย็น</string>
+  <string name="widget_default_trophy_header">ห้องถ้วยรางวัล</string>
+  <string name="widget_default_quest_1">ดื่มน้ำให้ครบเป้าหมาย</string>
+  <string name="widget_default_quest_2">ออกกำลังกายหรือเดิน 15 นาที</string>
+  <string name="widget_default_quest_3">บันทึกมื้ออาหารวันนี้</string>
+  <string name="widget_default_empty_hint">เปิดแอปเพื่อซิงก์ข้อมูล</string>
 </resources>

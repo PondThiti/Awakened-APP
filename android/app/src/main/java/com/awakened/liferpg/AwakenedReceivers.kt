@@ -148,6 +148,7 @@ class AwakenedBootReceiver : BroadcastReceiver() {
         Intent.ACTION_MY_PACKAGE_REPLACED,
         Intent.ACTION_TIME_CHANGED,
         Intent.ACTION_TIMEZONE_CHANGED,
+        Intent.ACTION_DATE_CHANGED,
         AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED -> {
           AwakenedScheduler.rearmAll(context)
           AwakenedWidgetProvider.updateAll(context)

@@ -1,19 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AUTO-GENERATED from src/app/theme.ts by scripts/sync-widget-tokens.mjs — DO NOT EDIT MANUALLY -->
+<!-- Awakened Light Theme (default day resources) -->
 <resources>
   <color name="splashscreen_background">#16142B</color>
   <color name="colorPrimary">#FFB88A</color>
   <color name="colorPrimaryDark">#16142B</color>
-  <color name="app_window_bg">#16142B</color>
-  <color name="app_hint_text">#A39EB8</color>
+  <color name="app_window_bg">#FBF8F3</color>
+  <color name="app_hint_text">#625E78</color>
 
-  <!-- Centralized WCAG 2.1 AA Widget Semantic Tokens (aligned with Awakened Dark Theme) -->
-  <color name="widget_bg">#16142B</color>
-  <color name="widget_surface">#1D1A36</color>
-  <color name="widget_surface_variant">#262344</color>
-  <color name="widget_border">#7E799E</color>
+  <!-- Centralized WCAG 2.1 AA Widget & Native Alarm Semantic Tokens -->
+  <color name="widget_bg">#FBF8F3</color>
+  <color name="widget_surface">#FFFFFF</color>
+  <color name="widget_surface_variant">#F3EFE6</color>
+  <color name="widget_border">#16142B</color>
+  <color name="widget_cell_border">#767288</color>
+  <color name="widget_shadow">#16142B</color>
   <color name="widget_primary">#FFB88A</color>
-  <color name="widget_success">#6EE7B7</color>
-  <color name="widget_warning">#FFE3CC</color>
-  <color name="widget_on_surface">#FBF8F3</color>
-  <color name="widget_on_surface_muted">#ACA7C0</color>
+  <color name="widget_accent">#9A4D1C</color>
+  <color name="widget_primary_container">#FFE3CC</color>
+  <color name="widget_on_primary_container">#16142B</color>
+  <color name="widget_success">#166534</color>
+  <color name="widget_warning">#9A4D1C</color>
+  <color name="widget_error">#B93827</color>
+  <color name="widget_on_surface">#16142B</color>
+  <color name="widget_on_surface_variant">#3A3752</color>
+  <color name="widget_on_surface_muted">#59556E</color>
+  <color name="widget_progress_track">#F3EFE6</color>
+  <color name="widget_progress_fill">#9A4D1C</color>
+  <color name="widget_tier_bronze">#A15B11</color>
+  <color name="widget_tier_silver">#656D83</color>
+  <color name="widget_tier_gold">#956219</color>
+  <color name="widget_tier_legend">#29739F</color>
   <color name="alarm_on_primary">#16142B</color>
 </resources>

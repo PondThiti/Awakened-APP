@@ -15,6 +15,12 @@ import {
 import { AppTheme, radius, resolveDynamicSurface, stroke } from '../../app/theme';
 import { AwakenMascot, DripEdge } from '../components/InkComponents';
 import {
+  WheelTimePickerModal,
+  formatTimeDisplay,
+  useDevice24HourFormat,
+} from '../../components/WheelTimePicker';
+import { parseTimeHHMM } from '../../services/scheduler';
+import {
   ActivityPreference,
   AgeBand,
   AwakeningPath,
@@ -158,6 +164,8 @@ export const OnboardingQuestionnaireScreen: React.FC<{
 }) => {
   const isTh = lang === 'th';
   const styles = useMemo(() => createStyles(theme), [theme]);
+  const deviceUse24h = useDevice24HourFormat();
+  const [sleepTimePickerField, setSleepTimePickerField] = useState<'bedtime' | 'wakeTime' | null>(null);
   const [draft, setDraft] = useState<OnboardingProfile>(initialDraft);
 
   // Build dynamic active steps (auto-skips Q11 if Age < 18 or injury flag is set per Section 3 & 8.1)
@@ -1627,7 +1635,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
           </View>
         )}
 
-        {/* Q17: Bedtime & Wake Time */}
+        {/* Q17: Bedtime & Wake Time (Shared WheelTimePickerModal + Quick Presets) */}
         {currentStep === 'Q17' && (
           <View style={styles.stepBlock}>
             <Text style={styles.qTitle}>
@@ -1635,54 +1643,120 @@ export const OnboardingQuestionnaireScreen: React.FC<{
                 ? 'ปกติคุณเข้านอนและตื่นประมาณกี่โมง?'
                 : 'Around what time do you usually go to bed and wake up?'}
             </Text>
-            <Text style={[styles.qHint, { marginBottom: 8 }]}>
-              {isTh ? 'เวลาเข้านอนโดยประมาณ:' : 'Typical Bedtime:'}
-            </Text>
+
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                marginBottom: 8,
+                gap: 8,
+              }}
+            >
+              <Text style={styles.qHint}>
+                {isTh ? 'เวลาเข้านอนโดยประมาณ:' : 'Typical Bedtime:'}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={isTh ? 'เลือกเวลาเข้านอนด้วยวงล้อ' : 'Pick bedtime with wheel'}
+                onPress={() => setSleepTimePickerField('bedtime')}
+                style={[
+                  styles.presetChip,
+                  styles.presetChipActive,
+                  { flexDirection: 'row', alignItems: 'center', gap: 6 },
+                ]}
+              >
+                <AppIcon name="clock" size={14} color={theme.onPrimaryContainer} />
+                <Text style={{ color: theme.onPrimaryContainer, fontWeight: '900' }}>
+                  {(() => {
+                    const p = parseTimeHHMM(draft.bedtime, 23, 0);
+                    return formatTimeDisplay(p.hour, p.minute, deviceUse24h);
+                  })()}
+                </Text>
+                <AppIcon name="edit" size={12} color={theme.onPrimaryContainer} />
+              </Pressable>
+            </View>
             <View style={styles.presetChipsRow}>
-              {['21:30', '22:00', '22:30', '23:00', '23:30', '00:00', '01:00'].map((tm) => (
-                <Pressable
-                  key={tm}
-                  style={[
-                    styles.presetChip,
-                    draft.bedtime === tm && styles.presetChipActive,
-                  ]}
-                  onPress={() => updateField('bedtime', tm)}
-                >
-                  <Text
-                    style={{
-                      color: draft.bedtime === tm ? theme.onPrimaryContainer : theme.onSurface,
-                      fontWeight: '800',
-                    }}
+              {['21:30', '22:00', '22:30', '23:00', '23:30', '00:00', '01:00'].map((tm) => {
+                const p = parseTimeHHMM(tm, 23, 0);
+                return (
+                  <Pressable
+                    key={tm}
+                    style={[
+                      styles.presetChip,
+                      draft.bedtime === tm && styles.presetChipActive,
+                    ]}
+                    onPress={() => updateField('bedtime', tm)}
                   >
-                    {tm}
-                  </Text>
-                </Pressable>
-              ))}
+                    <Text
+                      style={{
+                        color: draft.bedtime === tm ? theme.onPrimaryContainer : theme.onSurface,
+                        fontWeight: '800',
+                      }}
+                    >
+                      {formatTimeDisplay(p.hour, p.minute, deviceUse24h)}
+                    </Text>
+                  </Pressable>
+                );
+              })}
             </View>
 
-            <Text style={[styles.qHint, { marginTop: 18, marginBottom: 8 }]}>
-              {isTh ? 'เวลาตื่นนอนโดยประมาณ:' : 'Typical Wake-up Time:'}
-            </Text>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                marginTop: 18,
+                marginBottom: 8,
+                gap: 8,
+              }}
+            >
+              <Text style={styles.qHint}>
+                {isTh ? 'เวลาตื่นนอนโดยประมาณ:' : 'Typical Wake-up Time:'}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={isTh ? 'เลือกเวลาตื่นนอนด้วยวงล้อ' : 'Pick wake-up time with wheel'}
+                onPress={() => setSleepTimePickerField('wakeTime')}
+                style={[
+                  styles.presetChip,
+                  styles.presetChipActive,
+                  { flexDirection: 'row', alignItems: 'center', gap: 6 },
+                ]}
+              >
+                <AppIcon name="clock" size={14} color={theme.onPrimaryContainer} />
+                <Text style={{ color: theme.onPrimaryContainer, fontWeight: '900' }}>
+                  {(() => {
+                    const p = parseTimeHHMM(draft.wakeTime, 7, 0);
+                    return formatTimeDisplay(p.hour, p.minute, deviceUse24h);
+                  })()}
+                </Text>
+                <AppIcon name="edit" size={12} color={theme.onPrimaryContainer} />
+              </Pressable>
+            </View>
             <View style={styles.presetChipsRow}>
-              {['05:30', '06:00', '06:30', '07:00', '07:30', '08:00', '09:00'].map((tm) => (
-                <Pressable
-                  key={tm}
-                  style={[
-                    styles.presetChip,
-                    draft.wakeTime === tm && styles.presetChipActive,
-                  ]}
-                  onPress={() => updateField('wakeTime', tm)}
-                >
-                  <Text
-                    style={{
-                      color: draft.wakeTime === tm ? theme.onPrimaryContainer : theme.onSurface,
-                      fontWeight: '800',
-                    }}
+              {['05:30', '06:00', '06:30', '07:00', '07:30', '08:00', '09:00'].map((tm) => {
+                const p = parseTimeHHMM(tm, 7, 0);
+                return (
+                  <Pressable
+                    key={tm}
+                    style={[
+                      styles.presetChip,
+                      draft.wakeTime === tm && styles.presetChipActive,
+                    ]}
+                    onPress={() => updateField('wakeTime', tm)}
                   >
-                    {tm}
-                  </Text>
-                </Pressable>
-              ))}
+                    <Text
+                      style={{
+                        color: draft.wakeTime === tm ? theme.onPrimaryContainer : theme.onSurface,
+                        fontWeight: '800',
+                      }}
+                    >
+                      {formatTimeDisplay(p.hour, p.minute, deviceUse24h)}
+                    </Text>
+                  </Pressable>
+                );
+              })}
             </View>
           </View>
         )}
@@ -2063,6 +2137,36 @@ export const OnboardingQuestionnaireScreen: React.FC<{
           </View>
         </View>
       )}
+
+      <WheelTimePickerModal
+        visible={sleepTimePickerField !== null}
+        title={
+          sleepTimePickerField === 'bedtime'
+            ? isTh
+              ? 'เลือกเวลาเข้านอน'
+              : 'Pick Bedtime'
+            : isTh
+            ? 'เลือกเวลาตื่นนอน'
+            : 'Pick Wake-up Time'
+        }
+        initialValue={
+          sleepTimePickerField === 'bedtime'
+            ? draft.bedtime || '23:00'
+            : draft.wakeTime || '07:00'
+        }
+        lang={lang}
+        defaultMinuteStep={5}
+        allowStepToggle
+        summaryMode="sleep"
+        hapticsEnabled={soundEnabled}
+        onCancel={() => setSleepTimePickerField(null)}
+        onConfirm={(picked) => {
+          if (sleepTimePickerField) {
+            updateField(sleepTimePickerField, picked);
+          }
+          setSleepTimePickerField(null);
+        }}
+      />
     </SafeAreaView>
   );
 };

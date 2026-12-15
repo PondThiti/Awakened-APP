@@ -55,6 +55,9 @@ interface AwakenedNativeApi {
   canAuthenticateBiometric(): Promise<boolean>;
   authenticateBiometric(title: string, subtitle: string): Promise<boolean>;
   consumePendingWidgetActions(): Promise<string>;
+  consumePendingWidgetRoute(): Promise<string | null>;
+  is24HourFormat(): Promise<boolean>;
+  performWheelTickHaptic(): void;
   getRandomBytesHex(length: number): string;
 }
 
@@ -223,12 +226,45 @@ export function nativeTestAlarmSound(play: boolean): void {
 // Non-notification Native Utilities (Widgets, Avatar, Biometric, etc.)
 // ------------------------------------------------------------------
 
+let lastSerializedWidgetPayload: string | null = null;
+
 export function updateWidgetData(payload: Record<string, unknown>): void {
   try {
-    getNative()?.updateWidgetData?.(JSON.stringify(payload));
+    const serialized = JSON.stringify(payload);
+    if (serialized === lastSerializedWidgetPayload) return;
+    lastSerializedWidgetPayload = serialized;
+    getNative()?.updateWidgetData?.(serialized);
   } catch {
     // ignore
   }
+}
+
+export async function consumePendingWidgetRoute(): Promise<string | null> {
+  const n = getNative();
+  if (!n?.consumePendingWidgetRoute) return null;
+  const route = await safe(n.consumePendingWidgetRoute.bind(n), null as string | null);
+  return typeof route === 'string' && route.trim().length > 0 ? route.trim() : null;
+}
+
+/** Reads Android's system "Use 24-hour format" setting, or returns null when unavailable. */
+export async function getDeviceIs24HourFormat(): Promise<boolean | null> {
+  const n = getNative();
+  if (!n?.is24HourFormat) return null;
+  return safe(n.is24HourFormat.bind(n), null as boolean | null);
+}
+
+/** Triggers a subtle native Android CLOCK_TICK haptic (no ExpoHaptics startup crash risk). */
+export function performWheelTickHaptic(): boolean {
+  try {
+    const n = getNative();
+    if (n?.performWheelTickHaptic) {
+      n.performWheelTickHaptic();
+      return true;
+    }
+  } catch {
+    // ignore
+  }
+  return false;
 }
 
 export async function requestPinWidget(

@@ -3,7 +3,7 @@ package com.awakened.liferpg
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
-import android.graphics.Color
+import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
 
@@ -11,26 +11,62 @@ class AwakenedCalorieWidgetProvider : AppWidgetProvider() {
   override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
     for (id in appWidgetIds) {
       try {
-        appWidgetManager.updateAppWidget(id, buildViews(context))
+        val opts = appWidgetManager.getAppWidgetOptions(id)
+        appWidgetManager.updateAppWidget(id, buildViews(context, opts))
       } catch (_: Throwable) {}
     }
   }
 
-  override fun onAppWidgetOptionsChanged(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, newOptions: android.os.Bundle?) {
+  override fun onAppWidgetOptionsChanged(
+    context: Context,
+    appWidgetManager: AppWidgetManager,
+    appWidgetId: Int,
+    newOptions: Bundle?
+  ) {
     try {
-      appWidgetManager.updateAppWidget(appWidgetId, buildViews(context))
+      appWidgetManager.updateAppWidget(appWidgetId, buildViews(context, newOptions))
     } catch (_: Throwable) {}
   }
 
   companion object {
-    fun buildViews(context: Context): RemoteViews {
+    fun buildViews(context: Context, options: Bundle? = null): RemoteViews {
       val views = RemoteViews(context.packageName, R.layout.awakened_widget_calorie)
-      views.setOnClickPendingIntent(R.id.widget_calorie_root, AwakenedWidgetProvider.clickIntent(context))
+      val size = WidgetSizeClass.fromOptions(options)
+      val dataResult = AwakenedWidgetTheme.readDataResult(context)
+      val data = (dataResult as? WidgetDataResult.Ok)?.data
+      val theme = AwakenedWidgetTheme.resolve(context, data)
+      val trackIntent = AwakenedWidgetTheme.routeClickIntent(
+        context,
+        AwakenedWidgetTheme.ROUTE_TRACK,
+        7130
+      )
 
-      val data = AwakenedWidgetProvider.readData(context)
+      AwakenedWidgetTheme.applyCardBackground(views, R.id.widget_calorie_root, theme)
+      views.setOnClickPendingIntent(R.id.widget_calorie_root, trackIntent)
+
       if (data == null) {
+        val isError = dataResult is WidgetDataResult.Error
         views.setViewVisibility(R.id.widget_calorie_content, View.GONE)
         views.setViewVisibility(R.id.widget_calorie_empty, View.VISIBLE)
+        AwakenedWidgetTheme.setTintedIcon(
+          context,
+          views,
+          R.id.widget_calorie_empty_icon,
+          R.drawable.ic_widget_fire,
+          if (isError) theme.error else theme.warning,
+          22
+        )
+        views.setTextViewText(R.id.widget_calorie_empty_title, "Awakened · สรุปแคลอรี่")
+        views.setTextColor(
+          R.id.widget_calorie_empty_title,
+          if (isError) theme.error else theme.onSurface
+        )
+        views.setTextViewText(
+          R.id.widget_calorie_empty_hint,
+          if (isError) "โหลดข้อมูลแคลอรี่ไม่ได้ · แตะเพื่อซิงก์ใหม่"
+          else "เปิดแอปเพื่อซิงก์ข้อมูลแคลอรี่ / Open app to sync"
+        )
+        views.setTextColor(R.id.widget_calorie_empty_hint, theme.onSurfaceMuted)
         return views
       }
 
@@ -41,27 +77,77 @@ class AwakenedCalorieWidgetProvider : AppWidgetProvider() {
       val fresh = data.optString("dayKey", "") == AwakenedWidgetProvider.todayKey()
 
       val kcal = if (fresh) data.optInt("kcal", 0) else 0
-      val goal = data.optInt("kcalGoal", 2000)
+      val goal = data.optInt("kcalGoal", 2000).coerceAtLeast(1)
       val carbs = if (fresh) data.optInt("carbsG", 0) else 0
       val protein = if (fresh) data.optInt("proteinG", 0) else 0
       val fat = if (fresh) data.optInt("fatG", 0) else 0
       val water = if (fresh) data.optInt("waterMl", 0) else 0
+      val waterGoal = data.optInt("waterGoal", 2000).coerceAtLeast(1)
 
-      val pct = if (goal > 0) ((kcal.toDouble() / goal) * 100).toInt().coerceIn(0, 100) else 0
+      val pct = ((kcal.toDouble() / goal) * 100).toInt().coerceIn(0, 100)
 
+      AwakenedWidgetTheme.setTintedIcon(
+        context,
+        views,
+        R.id.widget_calorie_icon,
+        R.drawable.ic_widget_fire,
+        theme.warning,
+        16
+      )
       views.setTextViewText(R.id.widget_calorie_header, if (th) "สรุปแคลอรี่วันนี้" else "Calories Today")
+      views.setTextColor(R.id.widget_calorie_header, theme.onSurface)
+
+      AwakenedWidgetTheme.applyCellBackground(views, R.id.widget_calorie_pct, theme)
+      views.setTextViewText(R.id.widget_calorie_pct, "$pct%")
+      views.setTextColor(R.id.widget_calorie_pct, if (pct >= 100) theme.success else theme.warning)
+
       views.setTextViewText(R.id.widget_calorie_kcal, "$kcal")
+      views.setTextColor(R.id.widget_calorie_kcal, theme.warning)
       views.setTextViewText(R.id.widget_calorie_goal, "/ $goal kcal")
-      views.setProgressBar(R.id.widget_calorie_progress, 100, pct, false)
+      views.setTextColor(R.id.widget_calorie_goal, theme.onSurfaceMuted)
+
+      val barBmp = AwakenedWidgetTheme.createProgressBitmap(
+        context = context,
+        percent = pct,
+        trackColor = theme.progressTrack,
+        fillColor = if (pct >= 100) theme.success else theme.progressFill,
+        borderColor = theme.cellBorder,
+        widthDp = if (size.isCompactWidth) 180 else 240,
+        heightDp = 8
+      )
+      views.setImageViewBitmap(R.id.widget_calorie_progress_bar, barBmp)
 
       views.setTextViewText(
         R.id.widget_calorie_macros,
         if (th) "คาร์บ ${carbs}g · โปรตีน ${protein}g · ไขมัน ${fat}g"
         else "Carb ${carbs}g · Protein ${protein}g · Fat ${fat}g"
       )
-      views.setTextViewText(
-        R.id.widget_calorie_water,
-        if (th) "💧 น้ำดื่มวันนี้: $water มล." else "💧 Water today: ${water} ml"
+      views.setTextColor(R.id.widget_calorie_macros, theme.onSurfaceVariant)
+
+      AwakenedWidgetTheme.setTintedIcon(
+        context,
+        views,
+        R.id.widget_calorie_water_icon,
+        R.drawable.ic_widget_water,
+        theme.accent,
+        13
+      )
+      val waterText = if (size.isLargeHeight) {
+        if (th) "น้ำดื่มวันนี้: $water / $waterGoal มล." else "Water today: $water / $waterGoal ml"
+      } else {
+        if (th) "น้ำดื่มวันนี้: $water มล." else "Water today: $water ml"
+      }
+      views.setTextViewText(R.id.widget_calorie_water, waterText)
+      views.setTextColor(R.id.widget_calorie_water, theme.accent)
+
+      // Compact height: keep kcal + progress bar crisp without clipping Thai secondary lines
+      views.setViewVisibility(
+        R.id.widget_calorie_macros,
+        if (size.isCompactHeight) View.GONE else View.VISIBLE
+      )
+      views.setViewVisibility(
+        R.id.widget_calorie_water_row,
+        if (size.isCompactHeight) View.GONE else View.VISIBLE
       )
 
       return views

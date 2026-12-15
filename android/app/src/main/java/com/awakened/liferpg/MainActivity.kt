@@ -1,5 +1,7 @@
 package com.awakened.liferpg
 
+import android.content.Intent
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import com.facebook.react.ReactActivity
@@ -12,6 +14,29 @@ class MainActivity : ReactActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     setTheme(R.style.AppTheme)
     super.onCreate(null)
+    dispatchWidgetRoute(intent)
+  }
+
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    setIntent(intent)
+    dispatchWidgetRoute(intent)
+  }
+
+  override fun onConfigurationChanged(newConfig: Configuration) {
+    super.onConfigurationChanged(newConfig)
+    try {
+      AwakenedWidgetProvider.updateAll(this)
+    } catch (_: Throwable) {
+    }
+  }
+
+  private fun dispatchWidgetRoute(intent: Intent?) {
+    val route = intent?.getStringExtra(AwakenedWidgetTheme.EXTRA_WIDGET_ROUTE)
+    if (!route.isNullOrBlank()) {
+      AwakenedNativeModule.setPendingWidgetRoute(route)
+      intent.removeExtra(AwakenedWidgetTheme.EXTRA_WIDGET_ROUTE)
+    }
   }
 
   override fun onResume() {

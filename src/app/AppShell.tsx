@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
   AppState,
+  DeviceEventEmitter,
   Image,
   Pressable,
   SafeAreaView,
@@ -14,6 +15,7 @@ import { getTheme, radius, stroke } from './theme';
 import { ThemeProvider } from './ThemeContext';
 import { useAwakened } from '../data/repository';
 import { isAppLockEnabled } from '../core/utils/pinSecurity';
+import { consumePendingWidgetRoute } from '../services/nativeBridge';
 import { t } from '../l10n/translations';
 import { HomeScreen } from '../features/home/HomeScreen';
 import { TrackScreen } from '../features/track/TrackScreen';
@@ -41,6 +43,12 @@ import {
 
 export type NavTab = 'home' | 'track' | 'train' | 'journey' | 'profile';
 
+export interface ProfileDeepLinkRequest {
+  window: 'trophies' | 'settings';
+  settingsSubTab?: 'privacy' | 'personal_data' | 'notifications' | 'widgets';
+  token: number;
+}
+
 export const AppShell: React.FC = () => {
   const {
     db,
@@ -58,6 +66,7 @@ export const AppShell: React.FC = () => {
   } = useAwakened();
 
   const [activeTab, setActiveTab] = useState<NavTab>('home');
+  const [profileDeepLink, setProfileDeepLink] = useState<ProfileDeepLinkRequest | null>(null);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [isUnlocked, setIsUnlocked] = useState(false);
   const backgroundedAtRef = useRef<number | null>(null);
@@ -101,6 +110,64 @@ export const AppShell: React.FC = () => {
     setActiveTab(tab);
     recordTabVisited(tab);
   };
+
+  // Handle deep-link navigation when user taps any Awakened home-screen widget
+  useEffect(() => {
+    if (!isLoaded) return;
+    const applyWidgetRoute = (rawRoute: string | null | undefined) => {
+      if (!rawRoute) return;
+      const route = rawRoute.trim();
+      if (route === 'home' || route === 'track' || route === 'train' || route === 'journey') {
+        setActiveTab(route);
+        recordTabVisited(route);
+      } else if (route === 'profile') {
+        setActiveTab('profile');
+        recordTabVisited('profile');
+      } else if (route === 'profile:trophies') {
+        setActiveTab('profile');
+        recordTabVisited('profile');
+        setProfileDeepLink({ window: 'trophies', token: Date.now() });
+      } else if (route === 'profile:settings:notifications') {
+        setActiveTab('profile');
+        recordTabVisited('profile');
+        setProfileDeepLink({
+          window: 'settings',
+          settingsSubTab: 'notifications',
+          token: Date.now(),
+        });
+      } else if (route === 'profile:settings:widgets') {
+        setActiveTab('profile');
+        recordTabVisited('profile');
+        setProfileDeepLink({
+          window: 'settings',
+          settingsSubTab: 'widgets',
+          token: Date.now(),
+        });
+      }
+    };
+
+    const checkPendingRoute = async () => {
+      const pending = await consumePendingWidgetRoute();
+      if (pending) applyWidgetRoute(pending);
+    };
+
+    void checkPendingRoute();
+    const evtSub = DeviceEventEmitter.addListener('AwakenedWidgetNavigate', (route?: string) => {
+      // Consume atomic native slot first so AppState 'active' does not replay it
+      void consumePendingWidgetRoute().then((consumed) => {
+        applyWidgetRoute(consumed ?? route);
+      });
+    });
+    const appSub = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') {
+        void checkPendingRoute();
+      }
+    });
+    return () => {
+      evtSub.remove();
+      appSub.remove();
+    };
+  }, [isLoaded]);
 
   const theme = getTheme(db.profile.theme, db.profile.customAccentColor);
   const lang = db.profile.language;
@@ -288,7 +355,9 @@ export const AppShell: React.FC = () => {
           {activeTab === 'track' && <TrackScreen theme={theme} />}
           {activeTab === 'train' && <TrainScreen theme={theme} />}
           {activeTab === 'journey' && <JourneyScreen theme={theme} />}
-          {activeTab === 'profile' && <ProfileScreen theme={theme} />}
+          {activeTab === 'profile' && (
+            <ProfileScreen theme={theme} deepLinkRequest={profileDeepLink} />
+          )}
         </AnimatedScreenWrapper>
 
         {/* Animated Floating Quick Add FAB — Peach Circle with Thick Outline */}

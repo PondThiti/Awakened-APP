@@ -5,9 +5,9 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
-import androidx.core.content.ContextCompat
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -15,14 +15,20 @@ class AwakenedQuestsWidgetProvider : AppWidgetProvider() {
   override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
     for (id in appWidgetIds) {
       try {
-        appWidgetManager.updateAppWidget(id, buildViews(context))
+        val opts = appWidgetManager.getAppWidgetOptions(id)
+        appWidgetManager.updateAppWidget(id, buildViews(context, opts))
       } catch (_: Throwable) {}
     }
   }
 
-  override fun onAppWidgetOptionsChanged(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, newOptions: android.os.Bundle?) {
+  override fun onAppWidgetOptionsChanged(
+    context: Context,
+    appWidgetManager: AppWidgetManager,
+    appWidgetId: Int,
+    newOptions: Bundle?
+  ) {
     try {
-      appWidgetManager.updateAppWidget(appWidgetId, buildViews(context))
+      appWidgetManager.updateAppWidget(appWidgetId, buildViews(context, newOptions))
     } catch (_: Throwable) {}
   }
 
@@ -104,14 +110,40 @@ class AwakenedQuestsWidgetProvider : AppWidgetProvider() {
       }
     }
 
-    fun buildViews(context: Context): RemoteViews {
+    fun buildViews(context: Context, options: Bundle? = null): RemoteViews {
       val views = RemoteViews(context.packageName, R.layout.awakened_widget_quests)
-      views.setOnClickPendingIntent(R.id.widget_quests_root, AwakenedWidgetProvider.clickIntent(context))
+      val size = WidgetSizeClass.fromOptions(options)
+      val dataResult = AwakenedWidgetTheme.readDataResult(context)
+      val data = (dataResult as? WidgetDataResult.Ok)?.data
+      val theme = AwakenedWidgetTheme.resolve(context, data)
+      val trainIntent = AwakenedWidgetTheme.routeClickIntent(context, AwakenedWidgetTheme.ROUTE_TRAIN, 7110)
 
-      val data = AwakenedWidgetProvider.readData(context)
+      AwakenedWidgetTheme.applyCardBackground(views, R.id.widget_quests_root, theme)
+      views.setOnClickPendingIntent(R.id.widget_quests_root, trainIntent)
+
       if (data == null) {
+        val isError = dataResult is WidgetDataResult.Error
         views.setViewVisibility(R.id.widget_quests_content, View.GONE)
         views.setViewVisibility(R.id.widget_quests_empty, View.VISIBLE)
+        AwakenedWidgetTheme.setTintedIcon(
+          context,
+          views,
+          R.id.widget_quests_empty_icon,
+          R.drawable.ic_widget_quest,
+          if (isError) theme.error else theme.accent,
+          22
+        )
+        views.setTextViewText(R.id.widget_quests_empty_title, "Awakened · เควสประจำวัน")
+        views.setTextColor(
+          R.id.widget_quests_empty_title,
+          if (isError) theme.error else theme.onSurface
+        )
+        views.setTextViewText(
+          R.id.widget_quests_empty_hint,
+          if (isError) "โหลดรายการเควสไม่ได้ · แตะเพื่อซิงก์ใหม่"
+          else "เปิดแอปเพื่อซิงก์เควสวันนี้ / Open app to sync"
+        )
+        views.setTextColor(R.id.widget_quests_empty_hint, theme.onSurfaceMuted)
         return views
       }
 
@@ -126,40 +158,66 @@ class AwakenedQuestsWidgetProvider : AppWidgetProvider() {
       val questsTotal = data.optInt("questsTotal", 0)
       val xpEarnedToday = if (fresh) data.optInt("xpEarnedToday", 0) else 0
 
-      val colorPrimary = ContextCompat.getColor(context, R.color.widget_primary)
-      val colorSuccess = ContextCompat.getColor(context, R.color.widget_success)
-      val colorText = ContextCompat.getColor(context, R.color.widget_on_surface)
-      val colorMuted = ContextCompat.getColor(context, R.color.widget_on_surface_muted)
-
+      AwakenedWidgetTheme.setTintedIcon(
+        context,
+        views,
+        R.id.widget_quests_header_icon,
+        if (hideWhenLocked) R.drawable.ic_widget_lock else R.drawable.ic_widget_quest,
+        theme.accent,
+        16
+      )
       views.setTextViewText(R.id.widget_quests_header, if (th) "เควสประจำวัน" else "Daily Quests")
+      views.setTextColor(R.id.widget_quests_header, theme.onSurface)
+
+      AwakenedWidgetTheme.applyCellBackground(views, R.id.widget_quests_badge, theme)
       val allDone = questsTotal > 0 && questsDone >= questsTotal
 
       if (restDay) {
         val badgeText = if (questsTotal > 0) {
-          if (th) "วันพัก ไม่บังคับ · $questsDone/$questsTotal" else "Rest Optional · $questsDone/$questsTotal"
+          if (size.isCompactWidth) "$questsDone/$questsTotal"
+          else if (th) "วันพัก · $questsDone/$questsTotal"
+          else "Rest · $questsDone/$questsTotal"
         } else {
           if (th) "วันพักผ่อน" else "Rest Day"
         }
         views.setTextViewText(R.id.widget_quests_badge, badgeText)
-        views.setTextColor(R.id.widget_quests_badge, if (allDone) colorSuccess else colorMuted)
+        views.setTextColor(R.id.widget_quests_badge, if (allDone) theme.success else theme.onSurfaceMuted)
       } else {
         views.setTextViewText(R.id.widget_quests_badge, "$questsDone/$questsTotal")
-        views.setTextColor(R.id.widget_quests_badge, if (allDone) colorSuccess else colorPrimary)
+        views.setTextColor(R.id.widget_quests_badge, if (allDone) theme.success else theme.accent)
       }
 
       val questList = data.optJSONArray("questList") ?: JSONArray()
-      val itemIds = intArrayOf(R.id.quest_item_1, R.id.quest_item_2, R.id.quest_item_3, R.id.quest_item_4)
-      val textIds = intArrayOf(R.id.quest_text_1, R.id.quest_text_2, R.id.quest_text_3, R.id.quest_text_4)
-      val iconIds = intArrayOf(R.id.quest_icon_1, R.id.quest_icon_2, R.id.quest_icon_3, R.id.quest_icon_4)
+      val itemIds = intArrayOf(
+        R.id.quest_item_1,
+        R.id.quest_item_2,
+        R.id.quest_item_3,
+        R.id.quest_item_4,
+        R.id.quest_item_5
+      )
+      val textIds = intArrayOf(
+        R.id.quest_text_1,
+        R.id.quest_text_2,
+        R.id.quest_text_3,
+        R.id.quest_text_4,
+        R.id.quest_text_5
+      )
+      val iconIds = intArrayOf(
+        R.id.quest_icon_1,
+        R.id.quest_icon_2,
+        R.id.quest_icon_3,
+        R.id.quest_icon_4,
+        R.id.quest_icon_5
+      )
 
       if (hideWhenLocked) {
         views.setViewVisibility(R.id.quest_list_container, View.GONE)
         views.setViewVisibility(R.id.quest_rest_hint, View.VISIBLE)
-        views.setTextColor(R.id.quest_rest_hint, colorMuted)
+        views.setTextColor(R.id.quest_rest_hint, theme.onSurfaceMuted)
         views.setTextViewText(
           R.id.quest_rest_hint,
-          if (th) "🔒 ซ่อนรายละเอียดเมื่อล็อกแอป · เควสวันนี้ $questsDone/$questsTotal (แตะเพื่อเปิดแอป)"
-          else "🔒 Details hidden while locked · Quests today $questsDone/$questsTotal"
+          if (th) "ซ่อนรายละเอียดเมื่อล็อกแอป · เควสวันนี้ $questsDone/$questsTotal (แตะเพื่อเปิดแอป)"
+          else "Details hidden while locked · Quests today $questsDone/$questsTotal"
         )
         return views
       }
@@ -167,7 +225,7 @@ class AwakenedQuestsWidgetProvider : AppWidgetProvider() {
       if (questList.length() == 0) {
         views.setViewVisibility(R.id.quest_list_container, View.GONE)
         views.setViewVisibility(R.id.quest_rest_hint, View.VISIBLE)
-        views.setTextColor(R.id.quest_rest_hint, colorMuted)
+        views.setTextColor(R.id.quest_rest_hint, theme.onSurfaceMuted)
         views.setTextViewText(
           R.id.quest_rest_hint,
           if (th) "เปิดแอปเพื่อโหลดเควสวันนี้" else "Open app to load quests"
@@ -175,44 +233,61 @@ class AwakenedQuestsWidgetProvider : AppWidgetProvider() {
         return views
       }
 
-      // Show hint banner if all quests are completed OR if it's a rest day
+      // Show hint banner if all quests are completed OR on rest day (hide banner on ultra-compact height if items exist)
       if (allDone) {
         views.setViewVisibility(R.id.quest_rest_hint, View.VISIBLE)
-        views.setTextColor(R.id.quest_rest_hint, colorSuccess)
+        views.setTextColor(R.id.quest_rest_hint, theme.success)
         val xpSuffix = if (xpEarnedToday > 0) " (+${xpEarnedToday} XP)" else ""
         views.setTextViewText(
           R.id.quest_rest_hint,
-          if (th) "🎉 ทำครบทุกเควสวันนี้แล้ว!$xpSuffix"
-          else "🎉 All daily quests completed today!$xpSuffix"
+          if (th) "ทำครบทุกเควสวันนี้แล้ว!$xpSuffix"
+          else "All daily quests completed today!$xpSuffix"
         )
-      } else if (restDay) {
+      } else if (restDay && !size.isCompactHeight) {
         views.setViewVisibility(R.id.quest_rest_hint, View.VISIBLE)
-        views.setTextColor(R.id.quest_rest_hint, colorMuted)
+        views.setTextColor(R.id.quest_rest_hint, theme.onSurfaceMuted)
         views.setTextViewText(
           R.id.quest_rest_hint,
-          if (th) "🧘 วันพักไม่หัก EXP · แตะเควสเพื่อทำและรับ EXP ปกติได้"
-          else "🧘 Rest day (no penalty) · Tap any quest to complete for normal EXP"
+          if (th) "วันพักไม่หัก EXP · แตะเควสเพื่อทำและรับ EXP ปกติได้"
+          else "Rest day (no penalty) · Tap any quest to complete"
         )
       } else {
         views.setViewVisibility(R.id.quest_rest_hint, View.GONE)
       }
 
+      // Adapt visible quest rows cleanly to Small / Medium / Large widget heights
+      val maxVisibleRows = when {
+        size.isCompactHeight -> 2
+        size.isLargeHeight -> 5
+        else -> 4
+      }
+
       views.setViewVisibility(R.id.quest_list_container, View.VISIBLE)
-      for (i in 0 until 4) {
-        if (i < questList.length()) {
+      for (i in 0 until 5) {
+        if (i < maxVisibleRows && i < questList.length()) {
           val q = questList.getJSONObject(i)
           val title = q.optString("title", "")
           val done = q.optBoolean("done", false)
           val rewardXp = q.optInt("rewardXp", 0)
-          val displayTitle = if (rewardXp > 0) "$title (+${rewardXp} XP)" else title
+          val displayTitle = if (rewardXp > 0 && !size.isCompactWidth) {
+            "$title (+${rewardXp} XP)"
+          } else {
+            title
+          }
 
           views.setViewVisibility(itemIds[i], View.VISIBLE)
           views.setTextViewText(textIds[i], displayTitle)
-          views.setTextViewText(iconIds[i], if (done) "✔" else "⭕")
-          views.setTextColor(iconIds[i], if (done) colorSuccess else colorMuted)
-          views.setTextColor(textIds[i], if (done) colorMuted else colorText)
+          views.setTextColor(textIds[i], if (done) theme.onSurfaceMuted else theme.onSurface)
+          AwakenedWidgetTheme.setTintedIcon(
+            context,
+            views,
+            iconIds[i],
+            if (done) R.drawable.ic_widget_check else R.drawable.ic_widget_star,
+            if (done) theme.success else theme.accent,
+            14
+          )
           if (done) {
-            views.setOnClickPendingIntent(itemIds[i], AwakenedWidgetProvider.clickIntent(context))
+            views.setOnClickPendingIntent(itemIds[i], trainIntent)
           } else {
             views.setOnClickPendingIntent(itemIds[i], completeQuestPendingIntent(context, i))
           }

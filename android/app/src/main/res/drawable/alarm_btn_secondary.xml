@@ -4,6 +4,6 @@
     <solid android:color="@color/widget_surface_variant" />
     <stroke
         android:width="2dp"
-        android:color="@color/widget_primary" />
+        android:color="@color/widget_border" />
     <corners android:radius="14dp" />
 </shape>
