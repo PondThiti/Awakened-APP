@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AUTO-GENERATED from src/features/characters/characterShapes.ts by scripts/generate-character-assets.mjs — DO NOT EDIT MANUALLY -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/ic_launcher_volt_bg" />
+    <foreground android:drawable="@drawable/ic_launcher_volt_fg" />
+    <monochrome android:drawable="@drawable/ic_launcher_volt_mono" />
+</adaptive-icon>

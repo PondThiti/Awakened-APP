@@ -59,6 +59,8 @@ interface AwakenedNativeApi {
   is24HourFormat(): Promise<boolean>;
   performWheelTickHaptic(): void;
   getRandomBytesHex(length: number): string;
+  setAppIconForCharacter(characterId: string): Promise<boolean>;
+  getActiveCharacterIcon(): Promise<string>;
 }
 
 export interface PendingWidgetAction {
@@ -316,6 +318,12 @@ export async function authenticateBiometric(
   const n = getNative();
   if (!n?.authenticateBiometric) return false;
   return safe(() => n.authenticateBiometric!(title, subtitle), false);
+}
+
+export async function setAppIconForCharacter(characterId: string): Promise<boolean> {
+  const n = getNative();
+  if (!n?.setAppIconForCharacter) return false;
+  return safe(() => n.setAppIconForCharacter!(characterId), false);
 }
 
 export async function consumePendingWidgetActions(): Promise<PendingWidgetAction[]> {

@@ -85,6 +85,7 @@ import {
 } from '../core/utils/backupSecurity';
 import {
   consumePendingWidgetActions,
+  setAppIconForCharacter,
   updateWidgetData,
 } from '../services/nativeBridge';
 import { scheduler } from '../services/scheduler';
@@ -2622,6 +2623,7 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const updateProfile = (patch: Partial<UserProfile>) => {
+    const prevCharId = db.profile.characterId ?? 'inky';
     executeTransaction((draft) => {
       const nextCounters = { ...(draft.metricCounters ?? {}) };
       if (patch.hiddenDashboardCards !== undefined || patch.dashboardCardsOrder !== undefined) {
@@ -2642,6 +2644,9 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         directXpGained: 0,
       };
     });
+    if (patch.characterId && patch.characterId !== prevCharId) {
+      void setAppIconForCharacter(patch.characterId);
+    }
   };
 
   const exportBackupJson = (): string => {

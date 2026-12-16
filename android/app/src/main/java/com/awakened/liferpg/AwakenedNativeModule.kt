@@ -728,6 +728,25 @@ class AwakenedNativeModule(private val reactContext: ReactApplicationContext) :
   }
 
   @ReactMethod
+  fun setAppIconForCharacter(characterId: String, promise: Promise) {
+    try {
+      val switched = AwakenedIconSwitcher.applyCharacterIcon(reactContext, characterId)
+      promise.resolve(switched)
+    } catch (_: Throwable) {
+      promise.resolve(false)
+    }
+  }
+
+  @ReactMethod
+  fun getActiveCharacterIcon(promise: Promise) {
+    try {
+      promise.resolve(AwakenedIconSwitcher.getActiveCharacterIcon(reactContext))
+    } catch (_: Throwable) {
+      promise.resolve("inky")
+    }
+  }
+
+  @ReactMethod
   fun consumePendingWidgetActions(promise: Promise) {
     try {
       val prefs = reactContext.getSharedPreferences(AwakenedWidgetProvider.PREFS, Context.MODE_PRIVATE)
