@@ -52,6 +52,7 @@ import {
 } from '../../core/engine/onboardingEngine';
 import { generateDailyQuestsForDay } from '../../core/engine/questEngine';
 import { playSystemFeedback } from '../../services/soundService';
+import { fmt, t } from '../../l10n/translations';
 import { AppIcon, AppIconName, AwakenedBrandIcon } from '../components/AppIcons';
 import {
   AnimatedCard,
@@ -163,6 +164,8 @@ export const OnboardingQuestionnaireScreen: React.FC<{
   onFinishOnboarding,
 }) => {
   const isTh = lang === 'th';
+  const strings = t(lang);
+  const ob = strings.onboarding;
   const styles = useMemo(() => createStyles(theme), [theme]);
   const deviceUse24h = useDevice24HourFormat();
   const [sleepTimePickerField, setSleepTimePickerField] = useState<'bedtime' | 'wakeTime' | null>(null);
@@ -334,20 +337,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
   // Phase 1..4 ring segments
   const renderAwakeningRingHeader = () => {
     const canSkip = currentStep !== 'Q2' && currentStep !== 'Q21';
-    const phaseTitlesTh = [
-      '',
-      'ช่วงที่ 1 · ตัวตนและสายพลัง',
-      'ช่วงที่ 2 · ปลุกไฟในตัวคุณ',
-      'ช่วงที่ 3 · ประเมินค่าสถานะเริ่มต้น',
-      'ช่วงที่ 4 · พันธสัญญาแห่งการตื่นรู้',
-    ];
-    const phaseTitlesEn = [
-      '',
-      'Phase 1 · Player Profile & Class',
-      'Phase 2 · Emotional Trigger',
-      'Phase 3 · Base Stats & Constraints',
-      'Phase 4 · Awakening & Commitment',
-    ];
+    const phaseTitles = ['', ob.phase1, ob.phase2, ob.phase3, ob.phase4];
 
     return (
       <View>
@@ -360,7 +350,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
           <View style={styles.headerRow}>
             <Pressable onPress={goBack} style={styles.backBtn}>
               <Text style={{ color: theme.onHeaderSurface, fontWeight: '800', fontSize: 13 }}>
-                ← {isTh ? 'ย้อนกลับ' : 'Back'}
+                ← {strings.common.back}
               </Text>
             </Pressable>
 
@@ -385,7 +375,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
                 })}
               </View>
               <Text style={[styles.phaseLabel, { color: theme.onHeaderSurface }]}>
-                {isTh ? phaseTitlesTh[currentPhase] : phaseTitlesEn[currentPhase]}
+                {phaseTitles[currentPhase]}
               </Text>
             </View>
 
@@ -407,7 +397,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
               {canSkip && (
                 <Pressable onPress={goNext} style={styles.skipBtn}>
                   <Text style={{ color: theme.headerSubtle, fontWeight: '700', fontSize: 13 }}>
-                    {isTh ? 'ข้าม' : 'Skip'}
+                    {strings.common.skip}
                   </Text>
                 </Pressable>
               )}
@@ -440,7 +430,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
             ]}
           >
             <Text style={{ color: theme.onPrimaryContainer, fontWeight: '800', fontSize: 12 }}>
-              {isTh ? 'ภาษา: TH' : 'Lang: EN'}
+              {strings.common.langBadge}
             </Text>
           </Pressable>
         </View>
@@ -468,19 +458,15 @@ export const OnboardingQuestionnaireScreen: React.FC<{
           </AnimatedPulseView>
 
           <Text style={[styles.welcomeSystemBadge, { color: theme.secondary }]}>
-            ✦ AWAKENED · INK & PEACH ✦
+            ✦ AWAKENED ✦
           </Text>
 
           <Text style={[styles.welcomeQuoteMain, { color: theme.onBackground }]}>
-            {isTh
-              ? '“บางส่วนของคุณยังหลับอยู่\nและบางส่วนกำลังรอให้วันนี้มาถึง”'
-              : '“Part of you is still asleep.\nAnd part of you has been waiting for today.”'}
+            {ob.welcomeQuote}
           </Text>
 
           <Text style={[styles.welcomeSubDesc, { color: theme.onSurfaceVariant }]}>
-            {isTh
-              ? 'ตอบคำถามสั้น ๆ เพื่อสร้าง Status Window และ Daily Quest ที่ออกแบบมาเพื่อชีวิตจริงของคุณโดยเฉพาะ (ข้อมูลเก็บในเครื่อง 100%)'
-              : 'Answer a few quick questions to forge your personal Status Window and Daily Quests (100% on-device privacy).'}
+            {ob.welcomeSubDesc}
           </Text>
 
           {/* Mandatory Medical Disclaimer at Start (Section 8.2) */}
@@ -492,9 +478,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
           >
             <AppIcon name="shield" size={16} color={theme.secondary} />
             <Text style={[styles.disclaimerText, { color: theme.onSurface }]}>
-              {isTh
-                ? 'Awakened ไม่ใช่เครื่องมือทางการแพทย์ หากมีโรคประจำตัวหรืออาการผิดปกติ ควรปรึกษาแพทย์ก่อนเริ่มออกกำลังกาย'
-                : 'Awakened is not a medical device. Consult a physician before starting if you have medical conditions.'}
+              {ob.medicalDisclaimer}
             </Text>
           </View>
 
@@ -510,7 +494,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
             }}
           >
             <Text style={[styles.welcomePrimaryBtnText, { color: theme.onPrimary }]}>
-              {isTh ? '[ เริ่มปลุก ] →' : '[ Begin Awakening ] →'}
+              {ob.beginBtn}
             </Text>
           </AnimatedPressable>
 
@@ -519,9 +503,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
             onPress={() => onFinishOnboarding(draft, false)}
           >
             <Text style={[styles.welcomeSkipAllText, { color: theme.textMuted }]}>
-              {isTh
-                ? 'ยังไม่พร้อมตอบตอนนี้ — เข้าแอปด้วยค่าเริ่มต้นปลอดภัย'
-                : 'Not ready right now — Enter with safe defaults'}
+              {ob.skipAllBtn}
             </Text>
           </Pressable>
         </View>
@@ -544,17 +526,13 @@ export const OnboardingQuestionnaireScreen: React.FC<{
 
           <Animated.View style={{ opacity: interFade1, marginBottom: 22 }}>
             <Text style={[styles.interstitialQuote1, { color: theme.onBackground }]}>
-              {isTh
-                ? '“รู้ไหม? คนส่วนใหญ่ไม่ได้ล้มเหลวเพราะอ่อนแอ\nแต่ล้มเหลวเพราะใช้ ‘อารมณ์’ นำทาง\nแทนที่จะใช้ ‘ระบบ’...”'
-                : '“Most people do not fail because they are weak.\nThey fail because they rely on emotion\ninstead of a system...”'}
+              {ob.interstitialQuote1}
             </Text>
           </Animated.View>
 
           <Animated.View style={{ opacity: interFade2, marginBottom: 36 }}>
             <Text style={[styles.interstitialQuote2, { color: theme.success }]}>
-              {isTh
-                ? '“นับจากวินาทีนี้ ระบบจะเปลี่ยนเป้าหมายของคุณ\nให้กลายเป็นเควสที่จับต้องได้ในทุก ๆ วัน”'
-                : '“From this second forward, the System will turn your goals into tangible Daily Quests.”'}
+              {ob.interstitialQuote2}
             </Text>
           </Animated.View>
 
@@ -567,7 +545,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
             onPress={goNext}
           >
             <Text style={[styles.welcomePrimaryBtnText, { color: theme.onPrimary }]}>
-              {isTh ? '[ ต่อไป ]' : '[ Continue ]'}
+              {ob.continueBracketBtn}
             </Text>
           </AnimatedPressable>
         </View>
@@ -587,25 +565,25 @@ export const OnboardingQuestionnaireScreen: React.FC<{
     }> = [
       {
         key: 'STR',
-        label: isTh ? 'แข็งแรง (Strength)' : 'Strength',
+        label: ob.statStr,
         val: previewStats.STR,
         color: theme.warning,
       },
       {
         key: 'VIT',
-        label: isTh ? 'ความอึด (Vitality)' : 'Vitality',
+        label: ob.statVit,
         val: previewStats.VIT,
         color: theme.success,
       },
       {
         key: 'INT',
-        label: isTh ? 'ปัญญา/โฟกัส (Intellect)' : 'Intellect',
+        label: ob.statInt,
         val: previewStats.INT,
         color: theme.secondary,
       },
       {
         key: 'WIL',
-        label: isTh ? 'วินัย (Willpower)' : 'Willpower',
+        label: ob.statWil,
         val: previewStats.WIL,
         color: theme.error,
       },
@@ -629,7 +607,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
             <View style={styles.statusHeaderCenter}>
               <AwakenedBrandIcon size={56} />
               <Text style={[styles.statusTitleBanner, { color: theme.secondary }]}>
-                ✦ STATUS WINDOW ✦
+                ✦ {strings.home.systemStatus} ✦
               </Text>
               <View
                 style={[
@@ -638,7 +616,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
                 ]}
               >
                 <Text style={[styles.xpBonusBadgeText, { color: theme.onPrimaryContainer }]}>
-                  +50 XP {isTh ? 'โบนัสตื่นรู้ครั้งแรก!' : 'First Awakening Bonus!'}
+                  {ob.firstAwakeningBonus}
                 </Text>
               </View>
             </View>
@@ -652,22 +630,25 @@ export const OnboardingQuestionnaireScreen: React.FC<{
               <Text style={[styles.statusPlayerName, { color: theme.onSurface }]}>
                 {previewFinalized.nickname}{' '}
                 <Text style={{ color: theme.success, fontSize: 15 }}>
-                  · Rank E (Dormant) · Lv.1
+                  · Rank E · Lv.1
                 </Text>
               </Text>
               <Text style={[styles.statusMetaLine, { color: theme.onSurfaceVariant }]}>
-                {isTh ? 'สายหลัก:' : 'Path:'} {getPathLabel(previewFinalized.path, lang)}
+                {ob.pathLabel} {getPathLabel(previewFinalized.path, lang)}
               </Text>
               <Text style={[styles.statusMetaLine, { color: theme.onSurfaceVariant }]}>
-                {isTh ? 'คลาสเริ่มต้น:' : 'Starter Class:'} {classInfo.name}
+                {ob.starterClassLabel} {classInfo.name}
               </Text>
               <Text style={[styles.statusMetaLine, { color: theme.onSurfaceVariant }]}>
-                {isTh ? 'ระดับเริ่มต้น:' : 'Starting Tier:'} Tier {previewFinalized.startTier} / 4 · ~
-                {previewFinalized.minutesPerDay} {isTh ? 'นาที/วัน' : 'min/day'}
+                {ob.startingTierLabel}{' '}
+                {fmt(ob.tierFormat, {
+                  tier: previewFinalized.startTier,
+                  mins: previewFinalized.minutesPerDay,
+                })}
               </Text>
               {previewFinalized.quickWinsUntil && (
                 <Text style={[styles.statusMetaLine, { color: theme.success, marginTop: 4 }]}>
-                  ⚡ {isTh ? 'เปิดโหมด Quick Wins (7 วันแรกเน้นชนะไว ไม่ให้ไฟมอด)' : 'Quick Wins Mode Active (First 7 Days)'}
+                  {ob.quickWinsBanner}
                 </Text>
               )}
             </View>
@@ -703,7 +684,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
               ]}
             >
               <Text style={[styles.vowLabel, { color: theme.onPrimaryContainer }]}>
-                {isTh ? 'พันธสัญญา 66 วัน (Vow):' : '66-Day Vow:'}
+                {ob.vow66Label}
               </Text>
               <Text style={[styles.vowQuote, { color: theme.onPrimaryContainer }]}>
                 “{previewFinalized.vow}”
@@ -715,9 +696,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
 
             {/* First Day Quests Preview */}
             <Text style={[styles.questPreviewHeader, { color: theme.onSurface }]}>
-              {isTh
-                ? `เควสต์วันแรกของคุณ (${previewQuests.length} ข้อ):`
-                : `Your Day 1 Quests (${previewQuests.length}):`}
+              {fmt(ob.day1QuestsHeader, { count: previewQuests.length })}
             </Text>
             {previewQuests.map((q) => (
               <View
@@ -752,7 +731,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
               onPress={() => onFinishOnboarding(previewFinalized, true)}
             >
               <Text style={[styles.welcomePrimaryBtnText, { color: theme.onPrimary }]}>
-                {isTh ? '[ เริ่มเควสต์แรก ]' : '[ Start First Quest ]'}
+                {ob.startFirstQuestBtn}
               </Text>
             </AnimatedPressable>
           </AnimatedCard>
@@ -772,14 +751,10 @@ export const OnboardingQuestionnaireScreen: React.FC<{
         <View style={styles.welcomeContainer}>
           <AppIcon name="shield" size={48} color={theme.warning} />
           <Text style={[styles.welcomeQuoteMain, { color: theme.onBackground, marginTop: 16 }]}>
-            {isTh
-              ? 'ขออภัย แอปนี้ยังไม่รองรับผู้ใช้อายุต่ำกว่า 13 ปี'
-              : 'Awakened does not yet support users under 13'}
+            {ob.under13Title}
           </Text>
           <Text style={[styles.welcomeSubDesc, { color: theme.onSurfaceVariant }]}>
-            {isTh
-              ? 'เพื่อความปลอดภัยด้านสุขภาพและความเป็นส่วนตัว แนะนำให้ผู้ปกครองหรือครูช่วยดูแลกิจกรรมแทน ระบบจะไม่เก็บข้อมูลส่วนตัวใด ๆ ต่อ'
-              : 'For safety and privacy, we recommend parental guidance. No personal data is collected.'}
+            {ob.under13Desc}
           </Text>
           <AnimatedPressable
             reduceMotion={reduceMotion}
@@ -793,7 +768,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
             }}
           >
             <Text style={[styles.welcomePrimaryBtnText, { color: theme.onPrimary }]}>
-              {isTh ? '← กลับไปเลือกช่วงอายุใหม่' : '← Go back to Age Selection'}
+              {ob.under13BackBtn}
             </Text>
           </AnimatedPressable>
         </View>
@@ -888,18 +863,12 @@ export const OnboardingQuestionnaireScreen: React.FC<{
         {/* Q1: Nickname */}
         {currentStep === 'Q1' && (
           <View style={styles.stepBlock}>
-            <Text style={styles.qTitle}>
-              {isTh ? 'ให้เราเรียกคุณว่าอะไรดี?' : 'What should we call you?'}
-            </Text>
-            <Text style={styles.qHint}>
-              {isTh
-                ? 'ชื่อที่จะปรากฏบนหน้าต่างสถานะ (Status Window) และคำปฏิญาณของคุณ'
-                : 'Displayed on your Status Window and Awakening Vow.'}
-            </Text>
+            <Text style={styles.qTitle}>{ob.q1Title}</Text>
+            <Text style={styles.qHint}>{ob.q1Hint}</Text>
             <TextInput
               value={draft.nickname}
               onChangeText={(txt) => updateField('nickname', txt)}
-              placeholder="Player"
+              placeholder={strings.common.defaultPlayer}
               placeholderTextColor={theme.placeholder}
               selectionColor={theme.outlineFocus}
               cursorColor={theme.outlineFocus}
@@ -934,17 +903,11 @@ export const OnboardingQuestionnaireScreen: React.FC<{
         {/* Q2: Age Band (Mandatory) */}
         {currentStep === 'Q2' && (
           <View style={styles.stepBlock}>
-            <Text style={styles.qTitle}>
-              {isTh ? 'อายุอยู่ในช่วงไหน?' : 'Which age group are you in?'}
-            </Text>
-            <Text style={styles.qHint}>
-              {isTh
-                ? 'ใช้เพื่อตั้งค่าความปลอดภัยของเควสต์ตามช่วงวัย เก็บเฉพาะในเครื่องเท่านั้น'
-                : 'Used only for age-appropriate quest safety rules on your device.'}
-            </Text>
+            <Text style={styles.qTitle}>{ob.q2Title}</Text>
+            <Text style={styles.qHint}>{ob.q2Hint}</Text>
             {(
               [
-                { id: 'under_13', label: isTh ? 'ต่ำกว่า 13 ปี' : 'Under 13' },
+                { id: 'under_13', label: ob.ageUnder13 },
                 { id: '13-15', label: '13–15' },
                 { id: '16-17', label: '16–17' },
                 { id: '18-24', label: '18–24' },
@@ -952,7 +915,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
                 { id: '35-44', label: '35–44' },
                 { id: '45-54', label: '45–54' },
                 { id: '55-64', label: '55–64' },
-                { id: '65+', label: isTh ? '65 ปีขึ้นไป' : '65+' },
+                { id: '65+', label: ob.age65Plus },
               ] as Array<{ id: AgeBand; label: string }>
             ).map((opt) =>
               renderOptionCard({
@@ -964,11 +927,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
             {(draft.ageBand === '13-15' || draft.ageBand === '16-17') && (
               <View style={styles.safetyNoticeCard}>
                 <AppIcon name="shield" size={16} color={theme.secondary} />
-                <Text style={styles.safetyNoticeText}>
-                  {isTh
-                    ? 'โหมดปลอดภัยสำหรับวัยรุ่น: ควรให้ผู้ปกครองหรือครูทราบแผนของคุณ ระบบจะเน้นกีฬา การเคลื่อนไหว และการพักผ่อนที่เพียงพอ'
-                    : 'Teen Safety Mode: Please share your plan with a parent or teacher. Focuses on sports, movement, and healthy sleep.'}
-                </Text>
+                <Text style={styles.safetyNoticeText}>{ob.teenSafetyNotice}</Text>
               </View>
             )}
           </View>
@@ -977,22 +936,13 @@ export const OnboardingQuestionnaireScreen: React.FC<{
         {/* Q3: Gender */}
         {currentStep === 'Q3' && (
           <View style={styles.stepBlock}>
-            <Text style={styles.qTitle}>
-              {isTh ? 'เพศของคุณคือ?' : 'What is your gender?'}
-            </Text>
-            <Text style={styles.qHint}>
-              {isTh
-                ? 'ใช้เพื่อเลือกตัวอย่างเริ่มต้นเท่านั้น ปรับทุกอย่างได้เองภายหลัง ไม่จำกัดเควสต์ใด ๆ'
-                : 'Used only for initial examples. Does not restrict any quests.'}
-            </Text>
+            <Text style={styles.qTitle}>{ob.q3Title}</Text>
+            <Text style={styles.qHint}>{ob.q3Hint}</Text>
             {(
               [
-                { id: 'male', label: isTh ? 'ชาย' : 'Male' },
-                { id: 'female', label: isTh ? 'หญิง' : 'Female' },
-                {
-                  id: 'undisclosed',
-                  label: isTh ? 'อื่น ๆ / ไม่ต้องการระบุ' : 'Other / Prefer not to say',
-                },
+                { id: 'male', label: ob.genderMale },
+                { id: 'female', label: ob.genderFemale },
+                { id: 'undisclosed', label: ob.genderUndisclosed },
               ] as Array<{ id: GenderOption; label: string }>
             ).map((opt) =>
               renderOptionCard({
@@ -1007,44 +957,30 @@ export const OnboardingQuestionnaireScreen: React.FC<{
         {/* Q4: Main Path (Class) */}
         {currentStep === 'Q4' && (
           <View style={styles.stepBlock}>
-            <Text style={styles.qTitle}>
-              {isTh
-                ? 'เป้าหมายหลักที่คุณอยาก “รีเซ็ตตัวเอง” ที่สุดตอนนี้คืออะไร?'
-                : 'What is the main goal you want to reset right now?'}
-            </Text>
-            <Text style={styles.qHint}>
-              {isTh
-                ? 'เลือกสายหลักเพื่อกำหนดสัดส่วน Daily Quest ของคุณ'
-                : 'Choose your main path to shape your Daily Quest balance.'}
-            </Text>
+            <Text style={styles.qTitle}>{ob.q4Title}</Text>
+            <Text style={styles.qHint}>{ob.q4Hint}</Text>
             {(
               [
                 {
                   id: 'strength' as AwakeningPath,
                   icon: 'dumbbell' as AppIconName,
                   accent: theme.warning,
-                  title: 'สาย Strength & Physique',
-                  sub: isTh
-                    ? 'อยากแข็งแรงขึ้น เพิ่มกล้ามเนื้อ มีพลัง และรูปร่างที่ตัวเองภูมิใจ'
-                    : 'Build physical strength, muscle, energy, and confidence.',
+                  title: ob.pathStrengthTitle,
+                  sub: ob.pathStrengthSub,
                 },
                 {
                   id: 'discipline' as AwakeningPath,
                   icon: 'brain' as AppIconName,
                   accent: theme.secondary,
-                  title: 'สาย Iron Discipline',
-                  sub: isTh
-                    ? 'อยากชนะความขี้เกียจ เลิกผลัดวันประกันพรุ่ง จัดระเบียบชีวิตใหม่'
-                    : 'Overcome procrastination, sharpen focus, and build iron habits.',
+                  title: ob.pathDisciplineTitle,
+                  sub: ob.pathDisciplineSub,
                 },
                 {
                   id: 'full' as AwakeningPath,
                   icon: 'bolt' as AppIconName,
                   accent: theme.primary,
-                  title: 'สาย Full Awakening',
-                  sub: isTh
-                    ? 'อยากปั้นทั้งร่างกายและวินัยไปพร้อมกันอย่างสมดุล'
-                    : 'Forge both physical vitality and mental discipline together.',
+                  title: ob.pathFullTitle,
+                  sub: ob.pathFullSub,
                 },
               ]
             ).map((opt) =>
@@ -1063,36 +999,26 @@ export const OnboardingQuestionnaireScreen: React.FC<{
         {/* Q5: Daily Feeling */}
         {currentStep === 'Q5' && (
           <View style={styles.stepBlock}>
-            <Text style={styles.qTitle}>
-              {isTh
-                ? 'พูดกับตัวเองตรง ๆ... ตอนนี้คุณรู้สึกยังไงกับชีวิตประจำวันของตัวเอง?'
-                : 'Honestly... how do you feel about your daily routine right now?'}
-            </Text>
+            <Text style={styles.qTitle}>{ob.q5Title}</Text>
             {(
               [
                 {
                   id: 'uneasy' as DailyFeeling,
                   icon: 'fire' as AppIconName,
-                  title: isTh ? 'อึดอัด' : 'Restless',
-                  sub: isTh
-                    ? 'รู้สึกว่าปล่อยไปเยอะ และอยากเอาเวลาของตัวเองกลับคืนมา'
-                    : 'Feel like I have let things slide and want my time back.',
+                  title: ob.feelingUneasy,
+                  sub: ob.feelingUneasySub,
                 },
                 {
                   id: 'neutral' as DailyFeeling,
                   icon: 'activity' as AppIconName,
-                  title: isTh
-                    ? 'เฉย ๆ แต่ลึก ๆ รู้ว่าไปได้ไกลกว่านี้'
-                    : 'Okay, but I know I have untapped potential',
-                  sub: isTh
-                    ? 'ศักยภาพยังไม่ถูกใช้เต็มที่'
-                    : 'My true potential has not been unlocked yet.',
+                  title: ob.feelingNeutral,
+                  sub: ob.feelingNeutralSub,
                 },
                 {
                   id: 'satisfied' as DailyFeeling,
                   icon: 'bolt' as AppIconName,
-                  title: isTh ? 'ค่อนข้างพอใจ แต่อยากอัปเกรด' : 'Doing well, ready to level up',
-                  sub: isTh ? 'พร้อมก้าวขึ้นไปอีกขั้น' : 'Ready to push to the next tier.',
+                  title: ob.feelingSatisfied,
+                  sub: ob.feelingSatisfiedSub,
                 },
               ]
             ).map((opt) =>
@@ -1110,55 +1036,41 @@ export const OnboardingQuestionnaireScreen: React.FC<{
         {/* Q6: Big Bosses (Max 2) */}
         {currentStep === 'Q6' && (
           <View style={styles.stepBlock}>
-            <Text style={styles.qTitle}>
-              {isTh
-                ? '“บอสใหญ่” ที่ทำให้คุณล้มเลิกกลางคันทุกที คืออะไร?'
-                : 'Which “Big Boss” usually derails your progress?'}
-            </Text>
+            <Text style={styles.qTitle}>{ob.q6Title}</Text>
             <Text style={styles.qHint}>
-              {isTh
-                ? `เลือกได้สูงสุด 2 ข้อ (เลือกแล้ว ${draft.bosses.length}/2)`
-                : `Select up to 2 (${draft.bosses.length}/2 selected)`}
+              {fmt(ob.q6Hint, { count: draft.bosses.length })}
             </Text>
             {(
               [
                 {
                   id: 'fading_fire' as BossId,
                   icon: 'fire' as AppIconName,
-                  title: isTh ? 'ไฟมอดไว' : 'Fading Fire',
-                  sub: isTh
-                    ? 'ฮึดได้แค่ไม่กี่วัน พอเหนื่อยหรือยุ่งก็กลับไปแบบเดิม'
-                    : 'Motivated for a few days, then fade when tired or busy.',
+                  title: ob.bossFadingTitle,
+                  sub: ob.bossFadingSub,
                 },
                 {
                   id: 'self_defeat' as BossId,
                   icon: 'lock' as AppIconName,
-                  title: isTh ? 'แพ้ใจตัวเอง' : 'Distraction & Doomscrolling',
-                  sub: isTh
-                    ? 'ติดไถมือถือ นอนดึก ตื่นสาย คุมตัวเองไม่ได้'
-                    : 'Stuck scrolling phone, staying up late, hitting snooze.',
+                  title: ob.bossSelfDefeatTitle,
+                  sub: ob.bossSelfDefeatSub,
                 },
                 {
                   id: 'no_direction' as BossId,
                   icon: 'quest' as AppIconName,
-                  title: isTh ? 'ไร้ทิศทาง' : 'Overwhelmed / No Direction',
-                  sub: isTh
-                    ? 'ไม่รู้ว่าแต่ละวันต้องทำอะไร หรือแผนยากเกินไปจนท้อ'
-                    : 'Unsure what to do each day, or plans feel too complex.',
+                  title: ob.bossNoDirectionTitle,
+                  sub: ob.bossNoDirectionSub,
                 },
                 {
                   id: 'drained' as BossId,
                   icon: 'moon' as AppIconName,
-                  title: isTh ? 'หมดพลัง' : 'Drained Energy',
-                  sub: isTh
-                    ? 'เหนื่อยจากเรียน/ทำงานจนไม่อยากขยับ'
-                    : 'Exhausted from work or study with little energy left.',
+                  title: ob.bossDrainedTitle,
+                  sub: ob.bossDrainedSub,
                 },
                 {
                   id: 'no_time' as BossId,
                   icon: 'clock' as AppIconName,
-                  title: isTh ? 'ไม่มีเวลา' : 'No Time',
-                  sub: isTh ? 'ตารางชีวิตแน่นมาก' : 'Packed daily schedule.',
+                  title: ob.bossNoTimeTitle,
+                  sub: ob.bossNoTimeSub,
                 },
               ]
             ).map((opt) => {
@@ -1187,29 +1099,23 @@ export const OnboardingQuestionnaireScreen: React.FC<{
         {/* Q7: 6 Months Future Feel */}
         {currentStep === 'Q7' && (
           <View style={styles.stepBlock}>
-            <Text style={styles.qTitle}>
-              {isTh
-                ? 'จินตนาการถึงตัวเองในอีก 6 เดือนข้างหน้า... ถ้าวันนี้คุณกดปิดแอปแล้วกลับไปใช้ชีวิตแบบเดิม คุณจะรู้สึกยังไง?'
-                : 'Imagine yourself 6 months from now... if you close the app today and nothing changes, how will you feel?'}
-            </Text>
+            <Text style={styles.qTitle}>{ob.q7Title}</Text>
             {(
               [
                 {
                   id: 'regret' as FutureFeel,
-                  title: isTh ? 'เสียดาย' : 'Regretful',
-                  sub: isTh ? 'เสียดายที่ไม่ได้เริ่มสักที' : 'Wishing I had started today.',
+                  title: ob.futureRegret,
+                  sub: ob.futureRegretSub,
                 },
                 {
                   id: 'loop' as FutureFeel,
-                  title: isTh ? 'ติดอยู่ในลูปเดิม' : 'Stuck in the same loop',
-                  sub: isTh
-                    ? 'ทั้งที่รู้ว่าตัวเองทำได้มากกว่านี้'
-                    : 'Knowing I was capable of so much more.',
+                  title: ob.futureLoop,
+                  sub: ob.futureLoopSub,
                 },
                 {
                   id: 'start_now' as FutureFeel,
-                  title: isTh ? 'ไม่อยากให้เป็นแบบนั้น' : 'I refuse to let that happen',
-                  sub: isTh ? 'ฉันขอเริ่มตั้งแต่วันนี้!' : 'I am starting today!',
+                  title: ob.futureStartNow,
+                  sub: ob.futureStartNowSub,
                 },
               ]
             ).map((opt) =>
@@ -1227,20 +1133,12 @@ export const OnboardingQuestionnaireScreen: React.FC<{
         {/* Q8: 66-Day Vow */}
         {currentStep === 'Q8' && (
           <View style={styles.stepBlock}>
-            <Text style={styles.qTitle}>
-              {isTh
-                ? 'ถ้า 66 วันจากนี้ คุณเปลี่ยนได้เพียงเรื่องเดียว อยากให้เป็นเรื่องอะไร?'
-                : 'If you could transform one thing in the next 66 days, what would it be?'}
-            </Text>
-            <Text style={styles.qHint}>
-              {isTh
-                ? 'ประโยคนี้จะกลายเป็น Vow (คำมั่นประจำตัว) บนหน้า Home ของคุณทุกเช้า'
-                : 'This becomes your personal Vow displayed on your Home screen.'}
-            </Text>
+            <Text style={styles.qTitle}>{ob.q8Title}</Text>
+            <Text style={styles.qHint}>{ob.q8Hint}</Text>
             <TextInput
               value={draft.vow}
               onChangeText={(txt) => updateField('vow', txt)}
-              placeholder={isTh ? 'พิมพ์คำมั่นของคุณ หรือแตะเลือกด้านล่าง...' : 'Write your vow or tap below...'}
+              placeholder={ob.q8Placeholder}
               placeholderTextColor={theme.placeholder}
               selectionColor={theme.outlineFocus}
               cursorColor={theme.outlineFocus}
@@ -1249,10 +1147,10 @@ export const OnboardingQuestionnaireScreen: React.FC<{
             />
             <View style={styles.presetList}>
               {[
-                'ตื่นมาแล้วรู้สึกมีแรง',
-                'ทำสิ่งที่ตั้งใจให้ครบทุกวัน',
-                'กล้าเริ่มสิ่งที่เลื่อนมานาน',
-                'ไม่หอบเมื่อขึ้นบันได',
+                ob.vowSamples.v1,
+                ob.vowSamples.v2,
+                ob.vowSamples.v3,
+                ob.vowSamples.v4,
               ].map((sample) => (
                 <Pressable
                   key={sample}
@@ -1280,32 +1178,28 @@ export const OnboardingQuestionnaireScreen: React.FC<{
         {/* Q9: 3-Month Future Self */}
         {currentStep === 'Q9' && (
           <View style={styles.stepBlock}>
-            <Text style={styles.qTitle}>
-              {isTh
-                ? 'นึกถึงตัวคุณในอีก 3 เดือนที่ทุกอย่างเริ่มลงตัว ภาพนั้นเป็นอย่างไร?'
-                : 'Picture yourself 3 months from now when everything clicks. What does that look like?'}
-            </Text>
+            <Text style={styles.qTitle}>{ob.q9Title}</Text>
             {(
               [
                 {
                   id: 'strong_energetic' as FutureSelfId,
                   icon: 'bolt' as AppIconName,
-                  title: isTh ? 'แข็งแรงและมีพลังทั้งวัน' : 'Strong & energetic all day',
+                  title: ob.futureSelfStrong,
                 },
                 {
                   id: 'calm_controlled' as FutureSelfId,
                   icon: 'leaf' as AppIconName,
-                  title: isTh ? 'ใจนิ่งและคุมตัวเองได้' : 'Calm, focused, and in control',
+                  title: ob.futureSelfCalm,
                 },
                 {
                   id: 'confident' as FutureSelfId,
                   icon: 'crown' as AppIconName,
-                  title: isTh ? 'มั่นใจในตัวเอง' : 'Confident in myself',
+                  title: ob.futureSelfConfident,
                 },
                 {
                   id: 'role_model' as FutureSelfId,
                   icon: 'heart' as AppIconName,
-                  title: isTh ? 'เป็นแบบอย่างให้คนใกล้ตัว' : 'An inspiration to people around me',
+                  title: ob.futureSelfRoleModel,
                 },
               ]
             ).map((opt) =>
@@ -1322,29 +1216,13 @@ export const OnboardingQuestionnaireScreen: React.FC<{
         {/* Q10: Exercise Frequency */}
         {currentStep === 'Q10' && (
           <View style={styles.stepBlock}>
-            <Text style={styles.qTitle}>
-              {isTh
-                ? 'ปัจจุบันคุณออกกำลังกายบ่อยแค่ไหน?'
-                : 'How often do you currently exercise?'}
-            </Text>
+            <Text style={styles.qTitle}>{ob.q10Title}</Text>
             {(
               [
-                {
-                  val: 0 as const,
-                  title: isTh ? 'แทบไม่ขยับตัวเลย (สายนั่งหน้าจอ)' : 'Rarely / Mostly sedentary',
-                },
-                {
-                  val: 1 as const,
-                  title: isTh ? 'ออกบ้างนาน ๆ ที (1–2 ครั้ง/สัปดาห์)' : 'Occasionally (1–2 times/week)',
-                },
-                {
-                  val: 2 as const,
-                  title: isTh ? 'สม่ำเสมอ (3–4 ครั้ง/สัปดาห์)' : 'Consistent (3–4 times/week)',
-                },
-                {
-                  val: 3 as const,
-                  title: isTh ? 'ออกหนักเกือบทุกวัน' : 'Intense almost every day',
-                },
+                { val: 0 as const, title: ob.freq0 },
+                { val: 1 as const, title: ob.freq1 },
+                { val: 2 as const, title: ob.freq2 },
+                { val: 3 as const, title: ob.freq3 },
               ]
             ).map((opt) =>
               renderOptionCard({
@@ -1359,26 +1237,15 @@ export const OnboardingQuestionnaireScreen: React.FC<{
         {/* Q11: Push-up Memory Assessment */}
         {currentStep === 'Q11' && (
           <View style={styles.stepBlock}>
-            <Text style={styles.qTitle}>
-              {isTh
-                ? 'ทดสอบพละกำลังพื้นฐาน: ตามที่จำได้ คุณวิดพื้นติดต่อกันได้สูงสุดกี่ครั้งในเซตเดียว?'
-                : 'Baseline Strength: From memory, how many push-ups can you do in one set?'}
-            </Text>
-            <Text style={styles.qHint}>
-              {isTh
-                ? 'ตอบจากความจำ ไม่ต้องลงมือทดสอบตอนนี้ ใช้ประเมินค่า STR เริ่มต้นเท่านั้น'
-                : 'Answer from memory — no need to test right now. Used for initial STR.'}
-            </Text>
+            <Text style={styles.qTitle}>{ob.q11Title}</Text>
+            <Text style={styles.qHint}>{ob.q11Hint}</Text>
             {(
               [
-                {
-                  val: 0 as const,
-                  title: isTh ? 'น้อยกว่า 5 ครั้ง (หรือต้องวางเข่า)' : 'Fewer than 5 (or knee push-ups)',
-                },
-                { val: 1 as const, title: isTh ? '5–15 ครั้ง' : '5–15 reps' },
-                { val: 2 as const, title: isTh ? '16–30 ครั้ง' : '16–30 reps' },
-                { val: 3 as const, title: isTh ? 'มากกว่า 30 ครั้ง' : 'More than 30 reps' },
-                { val: null, title: isTh ? 'ไม่แน่ใจ / ข้ามไปก่อน' : 'Not sure / Skip for now' },
+                { val: 0 as const, title: ob.pushup0 },
+                { val: 1 as const, title: ob.pushup1 },
+                { val: 2 as const, title: ob.pushup2 },
+                { val: 3 as const, title: ob.pushup3 },
+                { val: null, title: ob.pushupSkip },
               ]
             ).map((opt) =>
               renderOptionCard({
@@ -1393,36 +1260,32 @@ export const OnboardingQuestionnaireScreen: React.FC<{
         {/* Q12: Equipment & Location */}
         {currentStep === 'Q12' && (
           <View style={styles.stepBlock}>
-            <Text style={styles.qTitle}>
-              {isTh
-                ? 'สถานที่และอุปกรณ์ที่คุณพร้อมใช้ทำเควสต์คือแบบไหน?'
-                : 'What space and equipment do you have available?'}
-            </Text>
+            <Text style={styles.qTitle}>{ob.q12Title}</Text>
             {(
               [
                 {
                   id: 'bodyweight' as EquipmentOption,
                   icon: 'home' as AppIconName,
-                  title: isTh ? 'มือเปล่าในห้อง (Bodyweight 100%)' : 'Bodyweight in my room',
-                  sub: isTh ? 'ท่าที่ใช้พื้นที่น้อย ไม่ต้องใช้อุปกรณ์' : 'Zero equipment, small space.',
+                  title: ob.equipBodyweight,
+                  sub: ob.equipBodyweightSub,
                 },
                 {
                   id: 'home_gym' as EquipmentOption,
                   icon: 'dumbbell' as AppIconName,
-                  title: isTh ? 'โฮมยิมขนาดย่อม' : 'Small Home Gym',
-                  sub: isTh ? 'ดัมเบล เสื่อโยคะ ยางยืด หรือบาร์โหน' : 'Dumbbells, mat, bands, or pull-up bar.',
+                  title: ob.equipHomeGym,
+                  sub: ob.equipHomeGymSub,
                 },
                 {
                   id: 'full_gym' as EquipmentOption,
                   icon: 'trophy' as AppIconName,
-                  title: isTh ? 'ฟิตเนสเต็มรูปแบบ' : 'Full Fitness Gym',
-                  sub: isTh ? 'เครื่องและเวทเทรนนิ่งครบ' : 'Full machines and free weights.',
+                  title: ob.equipFullGym,
+                  sub: ob.equipFullGymSub,
                 },
                 {
                   id: 'outdoor' as EquipmentOption,
                   icon: 'leaf' as AppIconName,
-                  title: isTh ? 'กลางแจ้ง' : 'Outdoors / Park',
-                  sub: isTh ? 'เดิน วิ่ง ปั่นจักรยาน' : 'Walking, running, cycling.',
+                  title: ob.equipOutdoor,
+                  sub: ob.equipOutdoorSub,
                 },
               ]
             ).map((opt) =>
@@ -1440,37 +1303,29 @@ export const OnboardingQuestionnaireScreen: React.FC<{
         {/* Q13: Available Minutes Per Day */}
         {currentStep === 'Q13' && (
           <View style={styles.stepBlock}>
-            <Text style={styles.qTitle}>
-              {isTh
-                ? 'วันหนึ่งคุณสละเวลามาทำเควสต์ให้ตัวเองได้กี่นาที?'
-                : 'How many minutes a day can you realistically commit?'}
-            </Text>
-            <Text style={styles.qHint}>
-              {isTh
-                ? 'เลือกเวลาที่ทำได้จริงแม้ในวันที่ยุ่งที่สุด (ระบบจะไม่จัดเควสต์เกินเวลานี้)'
-                : 'Pick what works even on your busiest days.'}
-            </Text>
+            <Text style={styles.qTitle}>{ob.q13Title}</Text>
+            <Text style={styles.qHint}>{ob.q13Hint}</Text>
             {(
               [
                 {
                   mins: 10 as const,
-                  title: isTh ? '5–10 นาที: Micro เริ่มจากนิดเดียว' : '5–10 min: Micro Start',
-                  sub: isTh ? 'เน้นสร้างนิสัยแบบไม่กดดัน' : 'Quick wins with zero friction.',
+                  title: ob.mins10Title,
+                  sub: ob.mins10Sub,
                 },
                 {
                   mins: 15 as const,
-                  title: isTh ? '10–15 นาที: เร็ว กระชับ' : '10–15 min: Fast & Consistent',
-                  sub: isTh ? 'สร้างนิสัยต่อเนื่องทุกวัน' : 'Build steady daily momentum.',
+                  title: ob.mins15Title,
+                  sub: ob.mins15Sub,
                 },
                 {
                   mins: 30 as const,
-                  title: isTh ? '20–30 นาที: กำลังดี' : '20–30 min: Balanced Session',
-                  sub: isTh ? 'ได้เหงื่อและเห็นผลชัดเจน' : 'Solid sweat and clear results.',
+                  title: ob.mins30Title,
+                  sub: ob.mins30Sub,
                 },
                 {
                   mins: 60 as const,
-                  title: isTh ? '45–60 นาที: จัดเต็มพร้อมลุยหนัก' : '45–60 min: Full Training',
-                  sub: isTh ? 'สำหรับคนที่มีเวลาทำตามตารางเต็มรูปแบบ' : 'Full dedicated workout & focus blocks.',
+                  title: ob.mins60Title,
+                  sub: ob.mins60Sub,
                 },
               ]
             ).map((opt) =>
@@ -1489,18 +1344,14 @@ export const OnboardingQuestionnaireScreen: React.FC<{
         {/* Q14: Best Time of Day */}
         {currentStep === 'Q14' && (
           <View style={styles.stepBlock}>
-            <Text style={styles.qTitle}>
-              {isTh
-                ? 'ช่วงไหนของวันที่คุณมีแรงและใจพร้อมที่สุด?'
-                : 'What time of day do you feel most energized?'}
-            </Text>
+            <Text style={styles.qTitle}>{ob.q14Title}</Text>
             {(
               [
-                { id: 'morning' as BestTimeOption, label: isTh ? 'ช่วงเช้า' : 'Morning' },
-                { id: 'noon' as BestTimeOption, label: isTh ? 'กลางวัน' : 'Midday / Noon' },
-                { id: 'evening' as BestTimeOption, label: isTh ? 'ช่วงเย็นหลังเลิกเรียน/งาน' : 'Evening' },
-                { id: 'night' as BestTimeOption, label: isTh ? 'ช่วงดึก' : 'Night' },
-                { id: 'varies' as BestTimeOption, label: isTh ? 'ไม่แน่นอน' : 'Varies by day' },
+                { id: 'morning' as BestTimeOption, label: ob.timeMorning },
+                { id: 'noon' as BestTimeOption, label: ob.timeNoon },
+                { id: 'evening' as BestTimeOption, label: ob.timeEvening },
+                { id: 'night' as BestTimeOption, label: ob.timeNight },
+                { id: 'varies' as BestTimeOption, label: ob.timeVaries },
               ]
             ).map((opt) =>
               renderOptionCard({
@@ -1517,47 +1368,18 @@ export const OnboardingQuestionnaireScreen: React.FC<{
           <View style={styles.stepBlock}>
             <View style={styles.privacyBanner}>
               <AppIcon name="lock" size={16} color={theme.secondary} />
-              <Text style={styles.privacyBannerText}>
-                {isTh
-                  ? 'ข้อมูลนี้เก็บเฉพาะในเครื่องของคุณ ใช้เพื่อเลือกเควสต์ที่ปลอดภัยเท่านั้น ข้ามได้'
-                  : 'Stored strictly on your device to filter safe quests only. Skippable.'}
-              </Text>
+              <Text style={styles.privacyBannerText}>{ob.q15PrivacyBanner}</Text>
             </View>
-            <Text style={styles.qTitle}>
-              {isTh
-                ? 'มีเรื่องร่างกายที่เราควรรู้ไว้ก่อนไหม? (เลือกได้หลายข้อ)'
-                : 'Any physical considerations we should know?'}
-            </Text>
+            <Text style={styles.qTitle}>{ob.q15Title}</Text>
             {(
               [
-                { id: 'none' as SafetyFlag, label: isTh ? 'ไม่มีข้อจำกัด' : 'None' },
-                {
-                  id: 'past_injury' as SafetyFlag,
-                  label: isTh
-                    ? 'เคยบาดเจ็บ / ปวดเข่า หลัง หรือข้อ (ลดท่ากระแทกสูง)'
-                    : 'Past knee, back, or joint pain (low-impact mode)',
-                },
-                {
-                  id: 'injured_now' as SafetyFlag,
-                  label: isTh
-                    ? 'กำลังบาดเจ็บอยู่ (ใช้ชุดเควสต์ฟื้นฟูเบา ๆ)'
-                    : 'Currently injured (recovery & gentle mobility only)',
-                },
-                {
-                  id: 'medical_limit' as SafetyFlag,
-                  label: isTh
-                    ? 'แพทย์เคยแนะนำให้จำกัดการออกกำลังกาย'
-                    : 'Doctor advised limiting exercise intensity',
-                },
-                {
-                  id: 'pregnancy' as SafetyFlag,
-                  label: isTh ? 'ตั้งครรภ์ / หลังคลอด' : 'Pregnant / Postpartum',
-                },
-                { id: 'unsure' as SafetyFlag, label: isTh ? 'ไม่แน่ใจ (เริ่มจากเบาไว้ก่อน)' : 'Not sure (start extra light)' },
-                {
-                  id: 'undisclosed' as SafetyFlag,
-                  label: isTh ? 'ไม่ต้องการระบุ' : 'Prefer not to say',
-                },
+                { id: 'none' as SafetyFlag, label: ob.safetyNone },
+                { id: 'past_injury' as SafetyFlag, label: ob.safetyPastInjury },
+                { id: 'injured_now' as SafetyFlag, label: ob.safetyInjuredNow },
+                { id: 'medical_limit' as SafetyFlag, label: ob.safetyMedicalLimit },
+                { id: 'pregnancy' as SafetyFlag, label: ob.safetyPregnancy },
+                { id: 'unsure' as SafetyFlag, label: ob.safetyUnsure },
+                { id: 'undisclosed' as SafetyFlag, label: ob.safetyUndisclosed },
               ]
             ).map((opt) => {
               const selected = draft.safetyFlags.includes(opt.id);
@@ -1585,16 +1407,8 @@ export const OnboardingQuestionnaireScreen: React.FC<{
         {/* Q16: Energy Level 1..5 */}
         {currentStep === 'Q16' && (
           <View style={styles.stepBlock}>
-            <Text style={styles.qTitle}>
-              {isTh
-                ? 'ช่วงนี้พลังงานของคุณอยู่ระดับไหน?'
-                : 'Where is your energy level lately?'}
-            </Text>
-            <Text style={styles.qHint}>
-              {isTh
-                ? '1 = หมดแรงมาก ←→ 5 = พลังเต็มพร้อมลุย'
-                : '1 = Completely drained ←→ 5 = Fully charged'}
-            </Text>
+            <Text style={styles.qTitle}>{ob.q16Title}</Text>
+            <Text style={styles.qHint}>{ob.q16Hint}</Text>
             <View style={styles.energyScaleRow}>
               {([1, 2, 3, 4, 5] as const).map((lvl) => {
                 const active = draft.energy === lvl;
@@ -1626,10 +1440,10 @@ export const OnboardingQuestionnaireScreen: React.FC<{
             </View>
             <View style={styles.energyLabelsRow}>
               <Text style={{ color: theme.onSurfaceVariant, fontSize: 12 }}>
-                {isTh ? '1 · หมดแรงมาก' : '1 · Very Low'}
+                {ob.energyLow}
               </Text>
               <Text style={{ color: theme.secondary, fontSize: 12, fontWeight: '700' }}>
-                {isTh ? '5 · พลังเต็ม' : '5 · High Energy'}
+                {ob.energyHigh}
               </Text>
             </View>
           </View>
@@ -1638,11 +1452,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
         {/* Q17: Bedtime & Wake Time (Shared WheelTimePickerModal + Quick Presets) */}
         {currentStep === 'Q17' && (
           <View style={styles.stepBlock}>
-            <Text style={styles.qTitle}>
-              {isTh
-                ? 'ปกติคุณเข้านอนและตื่นประมาณกี่โมง?'
-                : 'Around what time do you usually go to bed and wake up?'}
-            </Text>
+            <Text style={styles.qTitle}>{ob.q17Title}</Text>
 
             <View
               style={{
@@ -1653,12 +1463,10 @@ export const OnboardingQuestionnaireScreen: React.FC<{
                 gap: 8,
               }}
             >
-              <Text style={styles.qHint}>
-                {isTh ? 'เวลาเข้านอนโดยประมาณ:' : 'Typical Bedtime:'}
-              </Text>
+              <Text style={styles.qHint}>{ob.bedtimeLabel}</Text>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={isTh ? 'เลือกเวลาเข้านอนด้วยวงล้อ' : 'Pick bedtime with wheel'}
+                accessibilityLabel={ob.bedtimePickerA11y}
                 onPress={() => setSleepTimePickerField('bedtime')}
                 style={[
                   styles.presetChip,
@@ -1711,12 +1519,10 @@ export const OnboardingQuestionnaireScreen: React.FC<{
                 gap: 8,
               }}
             >
-              <Text style={styles.qHint}>
-                {isTh ? 'เวลาตื่นนอนโดยประมาณ:' : 'Typical Wake-up Time:'}
-              </Text>
+              <Text style={styles.qHint}>{ob.wakeTimeLabel}</Text>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={isTh ? 'เลือกเวลาตื่นนอนด้วยวงล้อ' : 'Pick wake-up time with wheel'}
+                accessibilityLabel={ob.wakeTimePickerA11y}
                 onPress={() => setSleepTimePickerField('wakeTime')}
                 style={[
                   styles.presetChip,
@@ -1764,36 +1570,20 @@ export const OnboardingQuestionnaireScreen: React.FC<{
         {/* Q18: Preferred Activities */}
         {currentStep === 'Q18' && (
           <View style={styles.stepBlock}>
-            <Text style={styles.qTitle}>
-              {isTh
-                ? 'อยากลองกิจกรรมแบบไหนบ้าง? (เลือกได้หลายข้อ)'
-                : 'Which activities do you enjoy or want to try?'}
-            </Text>
+            <Text style={styles.qTitle}>{ob.q18Title}</Text>
             <View style={styles.presetChipsRow}>
               {(
                 [
-                  { id: 'walk' as ActivityPreference, label: isTh ? 'เดิน' : 'Walking' },
-                  { id: 'run' as ActivityPreference, label: isTh ? 'วิ่ง' : 'Running' },
-                  {
-                    id: 'bodyweight' as ActivityPreference,
-                    label: isTh ? 'ท่าน้ำหนักตัว (Bodyweight)' : 'Bodyweight',
-                  },
-                  { id: 'weights' as ActivityPreference, label: isTh ? 'ยกน้ำหนัก / เวท' : 'Weights' },
-                  {
-                    id: 'yoga_stretch' as ActivityPreference,
-                    label: isTh ? 'โยคะ / ยืดเหยียด' : 'Yoga / Stretch',
-                  },
-                  { id: 'bike' as ActivityPreference, label: isTh ? 'ปั่นจักรยาน' : 'Cycling' },
-                  { id: 'swim' as ActivityPreference, label: isTh ? 'ว่ายน้ำ' : 'Swimming' },
-                  { id: 'dance' as ActivityPreference, label: isTh ? 'เต้น' : 'Dance' },
-                  {
-                    id: 'sport_martial' as ActivityPreference,
-                    label: isTh ? 'กีฬา / ศิลปะการต่อสู้' : 'Sports / Martial Arts',
-                  },
-                  {
-                    id: 'unsure' as ActivityPreference,
-                    label: isTh ? 'ไม่แน่ใจ ลองหลายอย่าง' : 'Open to anything',
-                  },
+                  { id: 'walk' as ActivityPreference, label: ob.actWalk },
+                  { id: 'run' as ActivityPreference, label: ob.actRun },
+                  { id: 'bodyweight' as ActivityPreference, label: ob.actBodyweight },
+                  { id: 'weights' as ActivityPreference, label: ob.actWeights },
+                  { id: 'yoga_stretch' as ActivityPreference, label: ob.actYoga },
+                  { id: 'bike' as ActivityPreference, label: ob.actBike },
+                  { id: 'swim' as ActivityPreference, label: ob.actSwim },
+                  { id: 'dance' as ActivityPreference, label: ob.actDance },
+                  { id: 'sport_martial' as ActivityPreference, label: ob.actSport },
+                  { id: 'unsure' as ActivityPreference, label: ob.actUnsure },
                 ]
               ).map((act) => {
                 const active = draft.activities.includes(act.id);
@@ -1832,69 +1622,28 @@ export const OnboardingQuestionnaireScreen: React.FC<{
         {/* Q19: Daily Discipline Quests (Max 3) */}
         {currentStep === 'Q19' && (
           <View style={styles.stepBlock}>
-            <Text style={styles.qTitle}>
-              {isTh
-                ? 'นอกจากเควสออกกำลังกาย คุณอยากให้ระบบบรรจุ “เควสฝึกวินัยประจำวัน” ข้อไหนเพิ่มเข้าไปบ้าง?'
-                : 'Which Daily Discipline Quests would you like in your rotation?'}
-            </Text>
+            <Text style={styles.qTitle}>{ob.q19Title}</Text>
             <Text style={styles.qHint}>
-              {isTh
-                ? `เลือกได้สูงสุด 3 ข้อ (เลือกแล้ว ${draft.disciplinePicks.length}/3)`
-                : `Select up to 3 (${draft.disciplinePicks.length}/3 selected)`}
+              {fmt(ob.q19Hint, { count: draft.disciplinePicks.length })}
             </Text>
             {(
               [
-                {
-                  id: 'no_snooze' as DisciplinePickId,
-                  title: isTh
-                    ? 'ตื่นนอนตามเวลาที่ตั้ง โดยไม่กดเลื่อนปลุก (No Snooze)'
-                    : 'Wake up on time without hitting Snooze',
-                },
+                { id: 'no_snooze' as DisciplinePickId, title: ob.discNoSnooze },
                 {
                   id: 'water_goal' as DisciplinePickId,
-                  title: isTh
-                    ? `ดื่มน้ำให้ครบเป้า (${draft.waterGoalMl} มล./วัน)`
-                    : `Hit daily water goal (${draft.waterGoalMl} ml/day)`,
+                  title: fmt(ob.discWaterGoal, { ml: draft.waterGoalMl }),
                 },
-                {
-                  id: 'no_social_30m' as DisciplinePickId,
-                  title: isTh
-                    ? 'งดไถโซเชียล 30 นาที หลังตื่นและก่อนนอน'
-                    : 'No social media 30m after waking & before bed',
-                },
-                {
-                  id: 'read_learn_15m' as DisciplinePickId,
-                  title: isTh
-                    ? 'อ่านหนังสือหรือเรียนรู้ทักษะใหม่ 15 นาที'
-                    : 'Read or learn a skill for 15 minutes',
-                },
+                { id: 'no_social_30m' as DisciplinePickId, title: ob.discNoSocial },
+                { id: 'read_learn_15m' as DisciplinePickId, title: ob.discReadLearn },
                 {
                   id: 'cold_shower' as DisciplinePickId,
-                  title: isTh
-                    ? 'อาบน้ำเย็นตอนเช้า ฝึกความแข็งแกร่งของใจ'
-                    : 'Morning cold shower for mental grit',
-                  warning: isTh
-                    ? 'หมายเหตุสุขภาพ: ไม่เหมาะกับบางคน เช่น ผู้มีโรคหัวใจหรือความดัน เริ่มจากน้ำเย็นพอทนและเวลาสั้น ๆ'
-                    : 'Health Note: Not suitable for heart/blood pressure conditions. Start mildly cool & brief.',
+                  title: ob.discColdShower,
+                  warning: ob.discColdShowerWarn,
                 },
-                {
-                  id: 'reduce_sugar_fried' as DisciplinePickId,
-                  title: isTh
-                    ? 'ลดน้ำหวาน / ของทอด / ของจุกจิกหลัง 2 ทุ่ม'
-                    : 'Reduce sugary drinks / fried foods / snacks after 8 PM',
-                },
-                {
-                  id: 'meditate_3m' as DisciplinePickId,
-                  title: isTh ? 'ทำสมาธิ / หายใจลึก 3 นาที' : '3-minute mindfulness / deep breathing',
-                },
-                {
-                  id: 'journal_short' as DisciplinePickId,
-                  title: isTh ? 'เขียนไดอารี่สั้น ๆ ทบทวนตัวเอง' : 'Write a short daily reflection journal',
-                },
-                {
-                  id: 'sleep_on_time' as DisciplinePickId,
-                  title: isTh ? 'เข้านอนตามเวลาที่ตั้ง' : 'Go to bed on time',
-                },
+                { id: 'reduce_sugar_fried' as DisciplinePickId, title: ob.discReduceSugar },
+                { id: 'meditate_3m' as DisciplinePickId, title: ob.discMeditate },
+                { id: 'journal_short' as DisciplinePickId, title: ob.discJournal },
+                { id: 'sleep_on_time' as DisciplinePickId, title: ob.discSleepOnTime },
               ]
             )
               .filter((item) => {
@@ -1962,38 +1711,28 @@ export const OnboardingQuestionnaireScreen: React.FC<{
         {/* Q20: Narrator Tone */}
         {currentStep === 'Q20' && (
           <View style={styles.stepBlock}>
-            <Text style={styles.qTitle}>
-              {isTh ? 'ให้เราพูดกับคุณแบบไหนดี?' : 'How should your System Guide speak to you?'}
-            </Text>
+            <Text style={styles.qTitle}>{ob.q20Title}</Text>
             {(
               [
                 {
                   id: 'gentle' as NarratorTone,
-                  title: isTh ? 'อ่อนโยน' : 'Gentle Guide',
-                  sub: isTh
-                    ? '“ขอบคุณที่ดูแลตัวเองวันนี้นะ · ไม่เป็นไร พรุ่งนี้ค่อยเริ่มใหม่”'
-                    : '“Thank you for taking care of yourself today.”',
+                  title: ob.narratorGentleTitle,
+                  sub: ob.narratorGentleSample,
                 },
                 {
                   id: 'friend' as NarratorTone,
-                  title: isTh ? 'เพื่อนสนิท' : 'Close Friend',
-                  sub: isTh
-                    ? '“เฮ้ย ทำได้จริงด้วย! +20 XP · ช่างมัน วันนี้พัก พรุ่งนี้ลุยกันใหม่”'
-                    : '“Hey, you nailed it! +20 XP”',
+                  title: ob.narratorFriendTitle,
+                  sub: ob.narratorFriendSample,
                 },
                 {
                   id: 'coach' as NarratorTone,
-                  title: isTh ? 'โค้ชเข้ม (ยังสุภาพ)' : 'Focused Coach (Respectful)',
-                  sub: isTh
-                    ? '“นี่แหละคือวินัย ไปต่อ! · เมื่อวานผ่านไปแล้ว วันนี้คือวันที่เริ่มใหม่ได้”'
-                    : '“That is discipline. Keep moving forward!”',
+                  title: ob.narratorCoachTitle,
+                  sub: ob.narratorCoachSample,
                 },
                 {
                   id: 'adventurer' as NarratorTone,
-                  title: isTh ? 'นักผจญภัย' : 'RPG Adventurer',
-                  sub: isTh
-                    ? '“ด่านนี้ผ่านแล้ว นักเดินทาง · แผนที่ยังอยู่ ออกเดินใหม่ได้เสมอ”'
-                    : '“Stage cleared, Traveler! The map remains open.”',
+                  title: ob.narratorAdventurerTitle,
+                  sub: ob.narratorAdventurerSample,
                 },
               ]
             ).map((opt) =>
@@ -2013,25 +1752,19 @@ export const OnboardingQuestionnaireScreen: React.FC<{
             <View style={{ alignItems: 'center', marginBottom: 14 }}>
               <AwakenedBrandIcon size={72} />
             </View>
-            <Text style={[styles.qTitle, { textAlign: 'center' }]}>
-              {isTh
-                ? 'ระบบคำนวณเส้นทางการพัฒนาของคุณเสร็จแล้ว'
-                : 'Your Awakening Path is Ready'}
-            </Text>
-            <Text style={[styles.qHint, { textAlign: 'center' }]}>
-              {isTh
-                ? 'ถ้าได้รับเควสประจำวัน คุณพร้อมจะลงมือทำทีละก้าวหรือไม่?'
-                : 'When your Daily Quests arrive, are you ready to take action step by step?'}
-            </Text>
+            <Text style={[styles.qTitle, { textAlign: 'center' }]}>{ob.q21Title}</Text>
+            <Text style={[styles.qHint, { textAlign: 'center' }]}>{ob.q21Hint}</Text>
 
             <View style={styles.pledgeVowCard}>
               <Text style={styles.pledgeVowText}>
-                {isTh
-                  ? `“ฉัน ${draft.nickname || 'Player'} ขอเริ่มตื่นขึ้น ณ วันนี้\nไม่ใช่เพื่อสมบูรณ์แบบ แต่เพื่อก้าวต่อไปทีละวัน”`
-                  : `“I, ${draft.nickname || 'Player'}, choose to awaken today.\nNot for perfection, but to move forward one day at a time.”`}
+                {fmt(ob.q21PledgeBody, {
+                  name: draft.nickname || strings.common.defaultPlayer,
+                })}
               </Text>
               <Text style={styles.pledgeGoalSub}>
-                Vow: “{draft.vow || (isTh ? 'ตื่นมาแล้วรู้สึกมีแรง' : 'Wake up feeling energized and ready')}”
+                {fmt(ob.q21VowLine, {
+                  vow: draft.vow || ob.q21DefaultVow,
+                })}
               </Text>
             </View>
 
@@ -2052,12 +1785,8 @@ export const OnboardingQuestionnaireScreen: React.FC<{
               />
               <Text style={styles.holdPledgeBtnText}>
                 {isHoldingPledge
-                  ? isTh
-                    ? `กำลังปลุกพลัง... ${holdPercent}%`
-                    : `Awakening... ${holdPercent}%`
-                  : isTh
-                  ? '[ กดค้าง 3 วินาที: ฉันยอมรับพันธสัญญา พร้อมเริ่มต้นเลเวล 1 ]'
-                  : '[ Hold 3 Seconds: I Accept the Pledge — Start Level 1 ]'}
+                  ? fmt(ob.q21Holding, { pct: holdPercent })
+                  : ob.q21HoldBtn}
               </Text>
             </Pressable>
 
@@ -2066,11 +1795,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
               style={styles.singleTapAccessBtn}
               onPress={triggerPledgeSuccess}
             >
-              <Text style={styles.singleTapAccessText}>
-                {isTh
-                  ? 'แตะครั้งเดียวเพื่อยอมรับพันธสัญญา (ทางเลือกเมื่อไม่สะดวกกดค้าง)'
-                  : 'Single-tap to accept pledge (Accessibility option)'}
-              </Text>
+              <Text style={styles.singleTapAccessText}>{ob.q21SingleTap}</Text>
             </Pressable>
 
             {/* Non-Confirmshaming Secondary Button (Section 0.3 & 4.5) */}
@@ -2078,17 +1803,13 @@ export const OnboardingQuestionnaireScreen: React.FC<{
               style={styles.notReadyBtn}
               onPress={() => onFinishOnboarding(draft, false)}
             >
-              <Text style={styles.notReadyBtnText}>
-                {isTh
-                  ? 'ยังไม่พร้อมตอนนี้ — กลับมาเมื่อไรก็ได้'
-                  : 'Not ready right now — Come back anytime'}
-              </Text>
+              <Text style={styles.notReadyBtnText}>{ob.q21NotReady}</Text>
             </Pressable>
           </View>
         )}
       </ScrollView>
 
-      {/* Bottom Next Bar for Q1..Q20 (Page Dots + Circular Peach Button at Bottom-Right per Section 2.2) */}
+      {/* Bottom Next Bar for Q1..Q20 */}
       {currentStep !== 'Q21' && (
         <View style={styles.bottomBar}>
           <View style={styles.bottomBarRow}>
@@ -2111,7 +1832,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
                 );
               })}
               <Text style={{ color: theme.onSurfaceVariant, fontSize: 12, fontWeight: '800', marginLeft: 6 }}>
-                {isTh ? 'แตะปุ่มกลมสีพีชเพื่อไปต่อ' : 'Tap the peach circle to continue'}
+                {ob.bottomContinueHint}
               </Text>
             </View>
 
@@ -2123,7 +1844,7 @@ export const OnboardingQuestionnaireScreen: React.FC<{
               ]}
               onPress={goNext}
               accessibilityRole="button"
-              accessibilityLabel={isTh ? 'ต่อไป' : 'Next'}
+              accessibilityLabel={strings.common.next}
             >
               <Text
                 style={[
@@ -2142,12 +1863,8 @@ export const OnboardingQuestionnaireScreen: React.FC<{
         visible={sleepTimePickerField !== null}
         title={
           sleepTimePickerField === 'bedtime'
-            ? isTh
-              ? 'เลือกเวลาเข้านอน'
-              : 'Pick Bedtime'
-            : isTh
-            ? 'เลือกเวลาตื่นนอน'
-            : 'Pick Wake-up Time'
+            ? ob.pickBedtimeTitle
+            : ob.pickWakeTimeTitle
         }
         initialValue={
           sleepTimePickerField === 'bedtime'

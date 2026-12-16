@@ -149,6 +149,7 @@ class AwakenedWidgetProvider : AppWidgetProvider() {
 
       if (data == null) {
         val isError = dataResult is WidgetDataResult.Error
+        val l10n = AwakenedL10n.localizedContext(context)
         views.setViewVisibility(R.id.widget_content, View.GONE)
         views.setViewVisibility(R.id.widget_empty, View.VISIBLE)
         AwakenedWidgetTheme.setTintedIcon(
@@ -159,12 +160,11 @@ class AwakenedWidgetProvider : AppWidgetProvider() {
           if (isError) theme.error else theme.accent,
           24
         )
-        views.setTextViewText(R.id.widget_empty_title, "Awakened")
+        views.setTextViewText(R.id.widget_empty_title, l10n.getString(R.string.widget_default_brand))
         views.setTextColor(R.id.widget_empty_title, if (isError) theme.error else theme.onSurface)
         views.setTextViewText(
           R.id.widget_empty_hint,
-          if (isError) "โหลดข้อมูลไม่ได้ · แตะเพื่อซิงก์ใหม่"
-          else "เปิดแอปเพื่อซิงก์ข้อมูล / Open app to sync"
+          l10n.getString(if (isError) R.string.widget_error_sync_hint else R.string.widget_empty_sync_hint)
         )
         views.setTextColor(R.id.widget_empty_hint, theme.onSurfaceMuted)
         return views
@@ -173,7 +173,8 @@ class AwakenedWidgetProvider : AppWidgetProvider() {
       views.setViewVisibility(R.id.widget_content, View.VISIBLE)
       views.setViewVisibility(R.id.widget_empty, View.GONE)
 
-      val th = data.optString("lang", "en") == "th"
+      val lang = AwakenedL10n.resolveLang(context, data.optString("lang", ""))
+      val l10n = AwakenedL10n.localizedContext(context, lang)
       val fresh = data.optString("dayKey", "") == todayKey()
 
       val name = data.optString("name", "").ifBlank { "Awakened" }
@@ -283,14 +284,14 @@ class AwakenedWidgetProvider : AppWidgetProvider() {
       views.setViewVisibility(R.id.widget_trophy_icon, iconVis)
 
       // Labels
-      views.setTextViewText(R.id.widget_quests_label, if (th) "ภารกิจ" else "Quests")
+      views.setTextViewText(R.id.widget_quests_label, l10n.getString(R.string.widget_label_quests))
       views.setTextViewText(
         R.id.widget_clock_label,
-        if (alarmTimeFormatted.isNotBlank()) (if (th) "ปลุก $alarmTimeFormatted" else "Alarm $alarmTimeFormatted")
-        else (if (th) "นาฬิกา" else "Clock")
+        if (alarmTimeFormatted.isNotBlank()) l10n.getString(R.string.widget_label_alarm_time, alarmTimeFormatted)
+        else l10n.getString(R.string.widget_label_clock)
       )
-      views.setTextViewText(R.id.widget_kcal_label, if (th) "แคลอรี่" else "Calories")
-      views.setTextViewText(R.id.widget_trophy_label, if (th) "ถ้วยรางวัล" else "Trophies")
+      views.setTextViewText(R.id.widget_kcal_label, l10n.getString(R.string.widget_label_calories))
+      views.setTextViewText(R.id.widget_trophy_label, l10n.getString(R.string.widget_label_trophies))
 
       views.setTextColor(R.id.widget_quests_label, theme.onSurfaceMuted)
       views.setTextColor(R.id.widget_clock_label, theme.onSurfaceMuted)
@@ -306,9 +307,9 @@ class AwakenedWidgetProvider : AppWidgetProvider() {
       }
       if (restDay) {
         val restText = if (questsTotal > 0) {
-          if (th) "พัก $questsDone/$questsTotal" else "Rest $questsDone/$questsTotal"
+          l10n.getString(R.string.widget_rest_progress, questsDone, questsTotal)
         } else {
-          if (th) "วันพัก" else "Rest"
+          l10n.getString(R.string.widget_rest_day)
         }
         views.setTextViewText(R.id.widget_quests_value, restText)
       } else {
@@ -361,11 +362,7 @@ class AwakenedWidgetProvider : AppWidgetProvider() {
 
       // Extra footer shown when widget is resized Large (tall)
       if (size.isLargeHeight) {
-        val footer = if (th) {
-          "สตรีคต่อเนื่อง $streak วัน · รับวันนี้ +$xpEarnedToday XP"
-        } else {
-          "Streak $streak days · Earned today +$xpEarnedToday XP"
-        }
+        val footer = l10n.getString(R.string.widget_footer_summary, streak, xpEarnedToday)
         views.setTextViewText(R.id.widget_footer_summary, footer)
         views.setTextColor(R.id.widget_footer_summary, theme.onSurfaceVariant)
         views.setViewVisibility(R.id.widget_footer_summary, View.VISIBLE)

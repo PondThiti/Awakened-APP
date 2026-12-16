@@ -46,6 +46,7 @@ class AwakenedClockWidgetProvider : AppWidgetProvider() {
       views.setOnClickPendingIntent(R.id.widget_clock_root, notifIntent)
 
       if (dataResult is WidgetDataResult.Error) {
+        val l10n = AwakenedL10n.localizedContext(context)
         views.setViewVisibility(R.id.widget_clock_content, View.GONE)
         views.setViewVisibility(R.id.widget_clock_error, View.VISIBLE)
         AwakenedWidgetTheme.setTintedIcon(
@@ -56,9 +57,9 @@ class AwakenedClockWidgetProvider : AppWidgetProvider() {
           theme.error,
           22
         )
-        views.setTextViewText(R.id.widget_clock_error_title, "Awakened")
+        views.setTextViewText(R.id.widget_clock_error_title, l10n.getString(R.string.widget_default_brand))
         views.setTextColor(R.id.widget_clock_error_title, theme.error)
-        views.setTextViewText(R.id.widget_clock_error_hint, "โหลดตารางปลุกไม่ได้ · แตะเพื่อซิงก์ใหม่")
+        views.setTextViewText(R.id.widget_clock_error_hint, l10n.getString(R.string.widget_clock_error_hint))
         views.setTextColor(R.id.widget_clock_error_hint, theme.onSurfaceMuted)
         return views
       }
@@ -66,7 +67,8 @@ class AwakenedClockWidgetProvider : AppWidgetProvider() {
       views.setViewVisibility(R.id.widget_clock_content, View.VISIBLE)
       views.setViewVisibility(R.id.widget_clock_error, View.GONE)
 
-      val th = data?.optString("lang", "th") != "en"
+      val lang = AwakenedL10n.resolveLang(context, data?.optString("lang", ""))
+      val l10n = AwakenedL10n.localizedContext(context, lang)
 
       // Scale live clock smoothly across Small / Medium / Large
       val clockSp = when {
@@ -94,7 +96,7 @@ class AwakenedClockWidgetProvider : AppWidgetProvider() {
           theme.onSurfaceMuted,
           13
         )
-        views.setTextViewText(R.id.widget_clock_alarm_text, "เปิดแอปเพื่อตั้งเวลาปลุก")
+        views.setTextViewText(R.id.widget_clock_alarm_text, l10n.getString(R.string.widget_clock_empty_alarm))
         views.setTextColor(R.id.widget_clock_alarm_text, theme.onSurfaceMuted)
         views.setViewVisibility(R.id.widget_clock_remind_row, View.GONE)
         return views
@@ -113,7 +115,7 @@ class AwakenedClockWidgetProvider : AppWidgetProvider() {
         )
         views.setTextViewText(
           R.id.widget_clock_alarm_text,
-          if (th) "ปลุก $formatted" else "Alarm $formatted"
+          l10n.getString(R.string.widget_label_alarm_time, formatted)
         )
         views.setTextColor(R.id.widget_clock_alarm_text, theme.warning)
       } else {
@@ -127,7 +129,7 @@ class AwakenedClockWidgetProvider : AppWidgetProvider() {
         )
         views.setTextViewText(
           R.id.widget_clock_alarm_text,
-          if (th) "ปิดนาฬิกาปลุกอยู่" else "Alarm Off"
+          l10n.getString(R.string.widget_clock_alarm_off)
         )
         views.setTextColor(R.id.widget_clock_alarm_text, theme.onSurfaceMuted)
       }
@@ -142,15 +144,15 @@ class AwakenedClockWidgetProvider : AppWidgetProvider() {
       val notifParts = mutableListOf<String>()
       if (morningRaw.isNotBlank()) {
         val f = AwakenedWidgetTheme.formatClockTime(context, morningRaw)
-        notifParts.add(if (th) "เช้า $f" else "Morn $f")
+        notifParts.add(l10n.getString(R.string.widget_clock_morning, f))
       }
       if (noonRaw.isNotBlank()) {
         val f = AwakenedWidgetTheme.formatClockTime(context, noonRaw)
-        notifParts.add(if (th) "เที่ยง $f" else "Noon $f")
+        notifParts.add(l10n.getString(R.string.widget_clock_noon, f))
       }
       if (eveningRaw.isNotBlank()) {
         val f = AwakenedWidgetTheme.formatClockTime(context, eveningRaw)
-        notifParts.add(if (th) "เย็น $f" else "Eve $f")
+        notifParts.add(l10n.getString(R.string.widget_clock_evening, f))
       }
 
       if (notifParts.isNotEmpty()) {
@@ -175,7 +177,7 @@ class AwakenedClockWidgetProvider : AppWidgetProvider() {
         )
         views.setTextViewText(
           R.id.widget_clock_remind_text,
-          if (th) "แจ้งเตือนเควส: ปิดอยู่" else "Reminders Off"
+          l10n.getString(R.string.widget_clock_reminders_off)
         )
         views.setTextColor(R.id.widget_clock_remind_text, theme.onSurfaceMuted)
       }

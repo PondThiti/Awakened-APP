@@ -14,7 +14,7 @@ import {
   WeeklyInkCardShowcase,
 } from '../components/InkComponents';
 import { useAwakened } from '../../data/repository';
-import { t } from '../../l10n/translations';
+import { fmt, t, TRANSLATIONS } from '../../l10n/translations';
 import { addDaysToDayKey, getLocalDayKey } from '../../core/utils/dateUtils';
 import {
   buildMonthGrid,
@@ -23,9 +23,6 @@ import {
   getWeekdayHeaders,
   parseDayKey,
   shiftMonth,
-  toDayKey,
-  MONTH_NAMES_TH,
-  MONTH_NAMES_EN,
 } from '../../core/utils/calendarUtils';
 import { AppIcon, AppIconName } from '../components/AppIcons';
 import {
@@ -35,118 +32,45 @@ import {
   AnimatedScreenWrapper,
 } from '../components/AnimatedComponents';
 
+type MoodLevelKey = keyof typeof TRANSLATIONS.th.journey.moodLevels;
+type MoodTagId = keyof typeof TRANSLATIONS.th.journey.moodTags;
+type QuickMoodNoteKey = keyof typeof TRANSLATIONS.th.journey.quickMoodNotes;
+
 const MOOD_LEVELS: ReadonlyArray<{
   level: number;
-  th: string;
-  en: string;
+  key: MoodLevelKey;
   symbol: string;
   icon: AppIconName;
-  vibeTh: string;
-  vibeEn: string;
-  reflectionTh: string;
-  reflectionEn: string;
 }> = [
-  {
-    level: 1,
-    th: 'ล้ามาก',
-    en: 'Exhausted',
-    symbol: '🌧️',
-    icon: 'moon',
-    vibeTh: 'พลังงานต่ำ · ต้องการการพักฟื้น',
-    vibeEn: 'Low battery · Needs gentle recovery',
-    reflectionTh: 'ร่างกายและใจกำลังขอเวลาพัก วันนี้ลดภาระที่ไม่จำเป็นและใจดีกับตัวเองให้มากที่สุดนะ',
-    reflectionEn: 'Your mind and body are asking for rest. Lower the bar today and be gentle with yourself.',
-  },
-  {
-    level: 2,
-    th: 'เหนื่อย',
-    en: 'Drained',
-    symbol: '🌥️',
-    icon: 'water',
-    vibeTh: 'อ่อนล้า · ค่อย ๆ ผ่อนจังหวะ',
-    vibeEn: 'Drained · Slow down your pace',
-    reflectionTh: 'ผ่านเรื่องที่ใช้พลังงานมาเยอะแล้ว ลองดื่มน้ำสักแก้ว ยืดเส้นเบา ๆ หรือพักสายตาสักครู่',
-    reflectionEn: 'You have spent a lot of energy. Sip some water, stretch lightly, or rest your eyes.',
-  },
-  {
-    level: 3,
-    th: 'เฉย ๆ',
-    en: 'Neutral',
-    symbol: '⛅',
-    icon: 'clock',
-    vibeTh: 'เรื่อย ๆ · จังหวะปกติของวัน',
-    vibeEn: 'Steady · Normal everyday rhythm',
-    reflectionTh: 'วันที่รู้สึกธรรมดาก็เป็นส่วนหนึ่งของการเดินทาง ค่อย ๆ ทำเควสต์เล็ก ๆ ไปตามจังหวะของตัวเอง',
-    reflectionEn: 'Ordinary days are part of the journey too. Take small quests at your own pace.',
-  },
-  {
-    level: 4,
-    th: 'สงบ',
-    en: 'Calm',
-    symbol: '🌊',
-    icon: 'shield',
-    vibeTh: 'นิ่งและสมดุล · มีสติอยู่กับปัจจุบัน',
-    vibeEn: 'Balanced & grounded · Present',
-    reflectionTh: 'จังหวะใจที่นิ่งและสงบเหมาะมากกับการโฟกัสอ่านหนังสือ วางแผน หรือพักใจเงียบ ๆ',
-    reflectionEn: 'A calm and grounded state—great for mindful focus, reading, or quiet reflection.',
-  },
-  {
-    level: 5,
-    th: 'ดี',
-    en: 'Good',
-    symbol: '🌿',
-    icon: 'check',
-    vibeTh: 'ปลอดโปร่ง · พร้อมลุยเควสต์ประจำวัน',
-    vibeEn: 'Clear & positive · Ready for daily quests',
-    reflectionTh: 'อารมณ์อยู่ในเกณฑ์ดี ลองใช้จังหวะนี้เก็บเควสต์สำคัญของวันนี้ให้สำเร็จกัน!',
-    reflectionEn: 'Good momentum! Use this steady energy to clear an important quest today.',
-  },
-  {
-    level: 6,
-    th: 'สดชื่น',
-    en: 'Energetic',
-    symbol: '⚡',
-    icon: 'bolt',
-    vibeTh: 'กระฉับกระเฉง · มีพลังโฟกัสสูง',
-    vibeEn: 'Vibrant · High focus and stamina',
-    reflectionTh: 'พลังงานกำลังไหลลื่น เหมาะกับการออกกำลังกายหรือลุยงานที่ต้องใช้สมาธิขั้นสูง',
-    reflectionEn: 'High energy flowing! Great time for a workout or deep focus session.',
-  },
-  {
-    level: 7,
-    th: 'ยอดเยี่ยม',
-    en: 'Inspired',
-    symbol: '✨',
-    icon: 'star',
-    vibeTh: 'เปี่ยมพลังใจ · แรงบันดาลใจเต็มเปี่ยม',
-    vibeEn: 'Peak inspiration · Full of life',
-    reflectionTh: 'พลังใจเต็มเปี่ยม! จดจำความรู้สึกดี ๆ ในวันนี้ไว้เป็นพลังใจให้ตัวเองในวันข้างหน้านะ',
-    reflectionEn: 'Peak inspiration! Capture what made today feel great so you can revisit it anytime.',
-  },
+  { level: 1, key: 'l1', symbol: '🌧️', icon: 'moon' },
+  { level: 2, key: 'l2', symbol: '🌥️', icon: 'water' },
+  { level: 3, key: 'l3', symbol: '⛅', icon: 'clock' },
+  { level: 4, key: 'l4', symbol: '🌊', icon: 'shield' },
+  { level: 5, key: 'l5', symbol: '🌿', icon: 'check' },
+  { level: 6, key: 'l6', symbol: '⚡', icon: 'bolt' },
+  { level: 7, key: 'l7', symbol: '✨', icon: 'star' },
 ];
 
 const MOOD_TAGS: ReadonlyArray<{
-  id: string;
-  th: string;
-  en: string;
+  id: MoodTagId;
   icon: AppIconName;
 }> = [
-  { id: 'rest', th: 'พักผ่อน', en: 'Rest', icon: 'moon' },
-  { id: 'work', th: 'งาน', en: 'Work', icon: 'quest' },
-  { id: 'study', th: 'เรียน/อ่าน', en: 'Study', icon: 'brain' },
-  { id: 'sleep', th: 'การนอน', en: 'Sleep', icon: 'clock' },
-  { id: 'workout', th: 'ออกกำลัง', en: 'Workout', icon: 'dumbbell' },
-  { id: 'family', th: 'คนรอบข้าง', en: 'Social', icon: 'heart' },
-  { id: 'meal', th: 'อาหาร/น้ำดื่ม', en: 'Nutrition', icon: 'meal' },
-  { id: 'focus', th: 'สมาธิ/โฟกัส', en: 'Deep Focus', icon: 'star' },
+  { id: 'rest', icon: 'moon' },
+  { id: 'work', icon: 'quest' },
+  { id: 'study', icon: 'brain' },
+  { id: 'sleep', icon: 'clock' },
+  { id: 'workout', icon: 'dumbbell' },
+  { id: 'family', icon: 'heart' },
+  { id: 'meal', icon: 'meal' },
+  { id: 'focus', icon: 'star' },
 ];
 
-const QUICK_MOOD_NOTES: ReadonlyArray<{ th: string; en: string }> = [
-  { th: 'นอนหลับได้เต็มอิ่ม', en: 'Slept well last night' },
-  { th: 'ทำเควสต์วันนี้สำเร็จตามเป้า', en: 'Completed today’s quests' },
-  { th: 'อยากพักสายตาและผ่อนคลาย', en: 'Need some quiet rest time' },
-  { th: 'ได้ขยับร่างกายแล้วสดชื่นขึ้น', en: 'Moved my body and feel refreshed' },
-  { th: 'ภูมิใจในก้าวเล็ก ๆ ของวันนี้', en: 'Proud of today’s small wins' },
+const QUICK_MOOD_NOTE_KEYS: ReadonlyArray<QuickMoodNoteKey> = [
+  'n1',
+  'n2',
+  'n3',
+  'n4',
+  'n5',
 ];
 
 export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
@@ -167,6 +91,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
   const [subTab, setSubTab] = useState<'journal' | 'mood' | 'calendar' | 'recap'>('journal');
   const lang = db.profile.language;
   const strings = t(lang);
+  const jr = strings.journey;
   const isTh = lang === 'th';
   const reduceMotion = db.profile.reduceEffects;
 
@@ -234,10 +159,14 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
     {
       id: 'wk_hydration',
       weekLabel: 'CARD #01',
-      titleTh: 'ผู้พิทักษ์หยดน้ำ',
-      titleEn: 'Keeper of the Ink Drop',
-      captionTh: `ดื่มน้ำวันนี้ ${todayMetrics.water_ml.toLocaleString()} ml เติมความสดชื่น`,
-      captionEn: `${todayMetrics.water_ml.toLocaleString()} ml logged — steady hydration`,
+      titleTh: TRANSLATIONS.th.journey.weeklyCards.c1Title,
+      titleEn: TRANSLATIONS.en.journey.weeklyCards.c1Title,
+      captionTh: fmt(TRANSLATIONS.th.journey.weeklyCards.c1Caption, {
+        ml: todayMetrics.water_ml.toLocaleString(),
+      }),
+      captionEn: fmt(TRANSLATIONS.en.journey.weeklyCards.c1Caption, {
+        ml: todayMetrics.water_ml.toLocaleString(),
+      }),
       badgeText: 'VIT ✦',
       mood: 'happy',
       seed: 1,
@@ -246,10 +175,10 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
     {
       id: 'wk_rest',
       weekLabel: 'CARD #02',
-      titleTh: 'พักก็คือแผนอย่างหนึ่ง',
-      titleEn: 'Rest Is Part of the Plan',
-      captionTh: 'รู้จักพักในวันที่ร่างกายต้องการ',
-      captionEn: 'Honoring recovery days without guilt',
+      titleTh: TRANSLATIONS.th.journey.weeklyCards.c2Title,
+      titleEn: TRANSLATIONS.en.journey.weeklyCards.c2Title,
+      captionTh: TRANSLATIONS.th.journey.weeklyCards.c2Caption,
+      captionEn: TRANSLATIONS.en.journey.weeklyCards.c2Caption,
       badgeText: 'REST ✦',
       mood: 'sleep',
       seed: 2,
@@ -258,10 +187,14 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
     {
       id: 'wk_focus',
       weekLabel: 'CARD #03',
-      titleTh: 'นักรบสมาธิเงียบ',
-      titleEn: 'Silent Focus Weaver',
-      captionTh: `สะสมเวลาโฟกัส ${todayMetrics.weekly_focus_min} นาทีในสัปดาห์นี้`,
-      captionEn: `${todayMetrics.weekly_focus_min} focus minutes this week`,
+      titleTh: TRANSLATIONS.th.journey.weeklyCards.c3Title,
+      titleEn: TRANSLATIONS.en.journey.weeklyCards.c3Title,
+      captionTh: fmt(TRANSLATIONS.th.journey.weeklyCards.c3Caption, {
+        mins: todayMetrics.weekly_focus_min,
+      }),
+      captionEn: fmt(TRANSLATIONS.en.journey.weeklyCards.c3Caption, {
+        mins: todayMetrics.weekly_focus_min,
+      }),
       badgeText: 'INT ✦',
       mood: 'calm',
       seed: 3,
@@ -270,16 +203,22 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
     {
       id: 'wk_consistency',
       weekLabel: 'CARD #04',
-      titleTh: 'ก้าวเล็ก ๆ ที่ไม่หยุดเดิน',
-      titleEn: 'Unbroken Small Steps',
-      captionTh: `ต่อเนื่อง ${streakState.currentStreak} วัน · ทำตามจังหวะตัวเอง`,
-      captionEn: `${streakState.currentStreak}-day rhythm at your own pace`,
+      titleTh: TRANSLATIONS.th.journey.weeklyCards.c4Title,
+      titleEn: TRANSLATIONS.en.journey.weeklyCards.c4Title,
+      captionTh: fmt(TRANSLATIONS.th.journey.weeklyCards.c4Caption, {
+        streak: streakState.currentStreak,
+      }),
+      captionEn: fmt(TRANSLATIONS.en.journey.weeklyCards.c4Caption, {
+        streak: streakState.currentStreak,
+      }),
       badgeText: 'STR/WIL',
       mood: 'proud',
       seed: 4,
       unlocked: streakState.currentStreak > 0 || db.activities.length > 0,
     },
   ];
+
+  const activeMoodCopy = jr.moodLevels[activeMoodMeta.key];
 
   return (
     <View style={[styles.container, { backgroundColor: theme.bg }]}>
@@ -309,13 +248,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 <View style={styles.inlineIconRow}>
                   <AppIcon name="journal" size={18} color={theme.mind} />
                   <Text style={[styles.cardTitle, { color: theme.text }]}>
-                    {editingId
-                      ? isTh
-                        ? 'แก้ไขไดอารี่'
-                        : 'Edit Journal'
-                      : isTh
-                      ? 'เขียนบันทึกประจำวัน'
-                      : 'Write Daily Journal'}
+                    {editingId ? jr.editJournalTitle : jr.writeJournalTitle}
                   </Text>
                 </View>
                 <Text
@@ -326,15 +259,15 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     marginBottom: 10,
                   }}
                 >
-                  {strings.journey.journalHint} ({charCount}/20 {isTh ? 'ตัวอักษร' : 'chars'})
+                  {jr.journalHint} ({charCount}/20 {strings.common.charsUnit})
                 </Text>
 
                 <View style={[styles.chipRow, { marginBottom: 10 }]}>
                   {(
                     [
-                      { id: 'reflection', icon: 'brain' as AppIconName, label: isTh ? 'ทบทวนตัวเอง' : 'Reflection' },
-                      { id: 'gratitude', icon: 'heart' as AppIconName, label: isTh ? 'ขอบคุณสิ่งดี ๆ' : 'Gratitude' },
-                      { id: 'wins', icon: 'trophy' as AppIconName, label: isTh ? 'ความสำเร็จเล็ก ๆ' : 'Small Wins' },
+                      { id: 'reflection', icon: 'brain' as AppIconName, label: jr.catReflection },
+                      { id: 'gratitude', icon: 'heart' as AppIconName, label: jr.catGratitude },
+                      { id: 'wins', icon: 'trophy' as AppIconName, label: jr.catWins },
                     ]
                   ).map((c) => {
                     const active = journalCat === c.id;
@@ -375,7 +308,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 <TextInput
                   value={journalTitle}
                   onChangeText={setJournalTitle}
-                  placeholder={isTh ? 'หัวข้อวันนี้ (ไม่บังคับ)...' : 'Entry title (optional)...'}
+                  placeholder={jr.journalTitlePlaceholder}
                   placeholderTextColor={theme.placeholder}
                   selectionColor={theme.outlineFocus}
                   cursorColor={theme.outlineFocus}
@@ -395,11 +328,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   onChangeText={setJournalBody}
                   multiline
                   numberOfLines={4}
-                  placeholder={
-                    isTh
-                      ? 'วันนี้เกิดอะไรขึ้นบ้าง? คุณได้เรียนรู้อะไร หรืออยากขอบคุณตัวเองเรื่องอะไร...'
-                      : 'What happened today? What small win are you proud of?'
-                  }
+                  placeholder={jr.journalBodyPlaceholder}
                   placeholderTextColor={theme.placeholder}
                   selectionColor={theme.outlineFocus}
                   cursorColor={theme.outlineFocus}
@@ -433,13 +362,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   }}
                 >
                   <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>
-                    {editingId
-                      ? isTh
-                        ? 'บันทึกการแก้ไข'
-                        : 'Save Changes'
-                      : isTh
-                      ? 'บันทึกไดอารี่ (+15 XP เมื่อ ≥20 ตัวอักษร)'
-                      : 'Save Journal (+15 XP if ≥20 chars)'}
+                    {editingId ? jr.saveChangesBtn : jr.saveJournalBtn}
                   </Text>
                 </AnimatedPressable>
               </AnimatedCard>
@@ -453,7 +376,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 <TextInput
                   value={searchText}
                   onChangeText={setSearchText}
-                  placeholder={isTh ? 'ค้นหาข้อความหรือวันที่ (YYYY-MM-DD)...' : 'Search journal entries...'}
+                  placeholder={jr.searchJournalPlaceholder}
                   placeholderTextColor={theme.placeholder}
                   selectionColor={theme.outlineFocus}
                   cursorColor={theme.outlineFocus}
@@ -499,7 +422,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       >
                         <AppIcon name="edit" size={13} color={theme.secondary} />
                         <Text style={{ color: theme.secondary, fontSize: 12, fontWeight: '700' }}>
-                          {isTh ? 'แก้ไข' : 'Edit'}
+                          {strings.common.edit}
                         </Text>
                       </Pressable>
                       <Pressable
@@ -509,12 +432,8 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         <AppIcon name="trash" size={13} color={theme.danger} />
                         <Text style={{ color: theme.danger, fontSize: 12, fontWeight: '700' }}>
                           {j.xpAwarded > 0
-                            ? isTh
-                              ? `ลบ (-${j.xpAwarded} XP)`
-                              : `Delete (-${j.xpAwarded} XP)`
-                            : isTh
-                            ? 'ลบ'
-                            : 'Delete'}
+                            ? fmt(jr.deleteWithXp, { xp: j.xpAwarded })
+                            : strings.common.delete}
                         </Text>
                       </Pressable>
                     </View>
@@ -545,7 +464,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   <View style={styles.inlineIconRow}>
                     <AppIcon name="heart" size={18} color={theme.secondary} />
                     <Text style={[styles.cardTitle, { color: theme.text }]}>
-                      {isTh ? 'สำรวจคลื่นอารมณ์ตอนนี้' : 'Mood Pulse Check-in'}
+                      {jr.moodPulseTitle}
                     </Text>
                   </View>
                   <View
@@ -559,12 +478,8 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   >
                     <Text style={{ color: theme.onPrimaryContainer, fontSize: 11, fontWeight: '900' }}>
                       {todayMoodLogs.length < 2
-                        ? isTh
-                          ? '+5 XP · วันนี้ ' + todayMoodLogs.length + '/2'
-                          : '+5 XP · Today ' + todayMoodLogs.length + '/2'
-                        : isTh
-                        ? 'ครบโควต้า XP วันนี้ (' + todayMoodLogs.length + ')'
-                        : 'Daily XP Cap Reached'}
+                        ? fmt(jr.moodQuotaRemaining, { count: todayMoodLogs.length })
+                        : fmt(jr.moodQuotaReached, { count: todayMoodLogs.length })}
                     </Text>
                   </View>
                 </View>
@@ -573,9 +488,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 <View style={[styles.inlineIconRow, { marginTop: 6, marginBottom: 12 }]}>
                   <AppIcon name="star" size={13} color={theme.mind} />
                   <Text style={{ color: theme.textSecondary, fontSize: 12 }}>
-                    {isTh
-                      ? `รู้จักเฉดอารมณ์ของตัวเองแล้ว ${distinctMoodLevelsCount}/7 ระดับ (ครบ 5 เฉดปลดล็อกถ้วยรางวัล)`
-                      : `Explored ${distinctMoodLevelsCount}/7 mood shades (5+ unlocks badge)`}
+                    {fmt(jr.moodVarietyProgress, { count: distinctMoodLevelsCount })}
                   </Text>
                 </View>
 
@@ -620,7 +533,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                             fontWeight: '900',
                           }}
                         >
-                          {isTh ? activeMoodMeta.th : activeMoodMeta.en}
+                          {activeMoodCopy.label}
                         </Text>
                       </View>
                       <Text
@@ -631,7 +544,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                           marginTop: 2,
                         }}
                       >
-                        {isTh ? activeMoodMeta.vibeTh : activeMoodMeta.vibeEn}
+                        {activeMoodCopy.vibe}
                       </Text>
                     </View>
                   </View>
@@ -666,7 +579,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       marginTop: 8,
                     }}
                   >
-                    {isTh ? activeMoodMeta.reflectionTh : activeMoodMeta.reflectionEn}
+                    {activeMoodCopy.reflection}
                   </Text>
                 </View>
 
@@ -680,7 +593,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     marginBottom: 8,
                   }}
                 >
-                  {isTh ? 'เลือกระดับความรู้สึก (1 = ล้ามาก → 7 = ยอดเยี่ยม):' : 'Select Mood Level (1 → 7):'}
+                  {jr.selectMoodLevelHint}
                 </Text>
 
                 <View
@@ -731,6 +644,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 <View style={styles.moodGrid}>
                   {MOOD_LEVELS.slice(0, 6).map((m) => {
                     const active = selectedMood === m.level;
+                    const copy = jr.moodLevels[m.key];
                     return (
                       <AnimatedPressable
                         key={m.level}
@@ -777,7 +691,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                             marginTop: 4,
                           }}
                         >
-                          {isTh ? m.th : m.en}
+                          {copy.label}
                         </Text>
                         <Text
                           numberOfLines={1}
@@ -787,7 +701,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                             marginTop: 2,
                           }}
                         >
-                          {isTh ? m.en : `Level ${m.level}`}
+                          {fmt(jr.moodLevelBadge, { level: m.level })}
                         </Text>
                       </AnimatedPressable>
                     );
@@ -797,6 +711,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 {/* Featured Full-Width Apex Card for Level 7 (Inspired) */}
                 {(() => {
                   const m7 = MOOD_LEVELS[6];
+                  const m7Copy = jr.moodLevels[m7.key];
                   const active = selectedMood === m7.level;
                   return (
                     <AnimatedPressable
@@ -820,10 +735,10 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                                 fontWeight: '900',
                               }}
                             >
-                              Lv.7 {isTh ? `${m7.th} (${m7.en})` : m7.en}
+                              Lv.7 {m7Copy.label}
                             </Text>
                             <Text style={{ color: active ? theme.onPrimaryContainer : theme.textSecondary, fontSize: 11 }}>
-                              {isTh ? m7.vibeTh : m7.vibeEn}
+                              {m7Copy.vibe}
                             </Text>
                           </View>
                         </View>
@@ -860,7 +775,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     marginBottom: 8,
                   }}
                 >
-                  {isTh ? 'บริบทที่ส่งผลต่อความรู้สึกตอนนี้:' : 'What is influencing your mood?'}
+                  {jr.moodInfluencePrompt}
                 </Text>
                 <View style={styles.chipRow}>
                   {MOOD_TAGS.map((tag) => {
@@ -881,7 +796,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         onPress={() => {
                           setSelectedTags((prev) =>
                             prev.includes(tag.id)
-                              ? prev.filter((t) => t !== tag.id)
+                              ? prev.filter((item) => item !== tag.id)
                               : [...prev, tag.id]
                           );
                         }}
@@ -899,7 +814,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                               fontWeight: '800',
                             }}
                           >
-                            {isTh ? tag.th : tag.en}
+                            {jr.moodTags[tag.id]}
                           </Text>
                         </View>
                       </AnimatedPressable>
@@ -917,14 +832,14 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     marginBottom: 6,
                   }}
                 >
-                  {isTh ? 'ประโยคบันทึกไว (แตะเพื่อเติมข้อความ):' : 'Quick reflection prompts:'}
+                  {jr.quickMoodNotesPrompt}
                 </Text>
                 <View style={styles.chipRow}>
-                  {QUICK_MOOD_NOTES.map((prompt, idx) => {
-                    const text = isTh ? prompt.th : prompt.en;
+                  {QUICK_MOOD_NOTE_KEYS.map((noteKey) => {
+                    const text = jr.quickMoodNotes[noteKey];
                     return (
                       <Pressable
-                        key={idx}
+                        key={noteKey}
                         style={[
                           styles.quickPromptChip,
                           {
@@ -949,11 +864,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 <TextInput
                   value={moodNote}
                   onChangeText={setMoodNote}
-                  placeholder={
-                    isTh
-                      ? 'บันทึกความรู้สึกหรือสิ่งเล็ก ๆ ที่อยากบอกตัวเอง (ไม่บังคับ)...'
-                      : 'Write a short note to yourself (optional)...'
-                  }
+                  placeholder={jr.moodNotePlaceholder}
                   placeholderTextColor={theme.placeholder}
                   selectionColor={theme.outlineFocus}
                   cursorColor={theme.outlineFocus}
@@ -980,9 +891,13 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   }}
                 >
                   <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>
-                    {isTh
-                      ? `บันทึกอารมณ์ "${activeMoodMeta.th}" (${todayMoodLogs.length < 2 ? '+5 XP' : 'บันทึกเพิ่ม'})`
-                      : `Log "${activeMoodMeta.en}" Mood (${todayMoodLogs.length < 2 ? '+5 XP' : 'Save'})`}
+                    {fmt(jr.logMoodBtn, {
+                      label: activeMoodCopy.label,
+                      suffix:
+                        todayMoodLogs.length < 2
+                          ? jr.logMoodSuffixXp
+                          : jr.logMoodSuffixSave,
+                    })}
                   </Text>
                 </AnimatedPressable>
               </AnimatedCard>
@@ -997,11 +912,11 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   <View style={styles.inlineIconRow}>
                     <AppIcon name="activity" size={18} color={theme.mind} />
                     <Text style={[styles.cardTitle, { color: theme.text }]}>
-                      {isTh ? 'คลื่นอารมณ์ 7 วันล่าสุด' : '7-Day Mood Rhythm'}
+                      {jr.moodRhythm7dTitle}
                     </Text>
                   </View>
                   <Text style={{ color: theme.textMuted, fontSize: 11 }}>
-                    {isTh ? 'ทั้งหมด ' + db.moods.length + ' ครั้ง' : db.moods.length + ' total logs'}
+                    {fmt(jr.moodTotalLogs, { count: db.moods.length })}
                   </Text>
                 </View>
 
@@ -1052,7 +967,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                             marginTop: 5,
                           }}
                         >
-                          {isToday ? (isTh ? 'วันนี้' : 'Today') : dk.slice(5)}
+                          {isToday ? strings.common.today : dk.slice(5)}
                         </Text>
                       </View>
                     );
@@ -1069,15 +984,13 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 <View style={[styles.inlineIconRow, { marginBottom: 10 }]}>
                   <AppIcon name="clock" size={18} color={theme.secondary} />
                   <Text style={[styles.cardTitle, { color: theme.text }]}>
-                    {isTh ? 'ประวัติการสำรวจความรู้สึก' : 'Recent Mood Logs'}
+                    {jr.recentMoodLogsTitle}
                   </Text>
                 </View>
 
                 {recentMoodLogs.length === 0 ? (
                   <Text style={{ color: theme.textMuted, fontSize: 12 }}>
-                    {isTh
-                      ? 'ยังไม่มีประวัติการบันทึกอารมณ์ ลองเลือกอารมณ์ด้านบนแล้วกดบันทึกได้เลย!'
-                      : 'No mood logs yet. Select your mood above to start tracking!'}
+                    {jr.emptyMoodLogs}
                   </Text>
                 ) : (
                   recentMoodLogs.map((entry) => {
@@ -1116,7 +1029,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                                   fontSize: 13,
                                 }}
                               >
-                                Lv.{meta.level} {isTh ? meta.th : meta.en}
+                                Lv.{meta.level} {jr.moodLevels[meta.key].label}
                               </Text>
                               <Text style={{ color: theme.textMuted, fontSize: 11 }}>
                                 {entry.dayKey} {timeStr ? `· ${timeStr}` : ''}
@@ -1147,12 +1060,8 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                             >
                               <Text style={{ color: theme.danger, fontSize: 10, fontWeight: '800' }}>
                                 {entry.xpAwarded > 0
-                                  ? isTh
-                                    ? `ลบ (-${entry.xpAwarded} XP)`
-                                    : `Del (-${entry.xpAwarded} XP)`
-                                  : isTh
-                                  ? 'ลบ'
-                                  : 'Del'}
+                                  ? fmt(jr.deleteWithXp, { xp: entry.xpAwarded })
+                                  : strings.common.deleteShort}
                               </Text>
                             </Pressable>
                           </View>
@@ -1180,7 +1089,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                                       fontWeight: '800',
                                     }}
                                   >
-                                    #{tagObj ? (isTh ? tagObj.th : tagObj.en) : tId}
+                                    #{tagObj ? jr.moodTags[tagObj.id] : tId}
                                   </Text>
                                 </View>
                               );
@@ -1282,7 +1191,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     }}
                   >
                     <Text style={{ color: theme.secondary, fontSize: 11, fontWeight: '800' }}>
-                      {isTh ? 'วันนี้' : 'Today'}
+                      {strings.common.today}
                     </Text>
                   </AnimatedPressable>
                 </View>
@@ -1291,7 +1200,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 {showCalendarPicker && (
                   <View style={[styles.calendarPickerBox, { backgroundColor: theme.bgSecondary, borderColor: theme.border }]}>
                     <Text style={{ color: theme.textMuted, fontSize: 11, fontWeight: '800', marginBottom: 6 }}>
-                      {isTh ? 'เลือกปี:' : 'Select Year:'}
+                      {jr.selectYearLabel}
                     </Text>
                     <View style={styles.chipRow}>
                       {[2024, 2025, 2026, 2027, 2028, 2029, 2030].map((y) => {
@@ -1317,7 +1226,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     </View>
 
                     <Text style={{ color: theme.textMuted, fontSize: 11, fontWeight: '800', marginTop: 10, marginBottom: 6 }}>
-                      {isTh ? 'เลือกเดือน:' : 'Select Month:'}
+                      {jr.selectMonthLabel}
                     </Text>
                     <View style={styles.calendarMonthGrid}>
                       {Array.from({ length: 12 }, (_, i) => {
@@ -1430,7 +1339,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                                   marginTop: -2,
                                 }}
                               >
-                                พัก✦
+                                {strings.ink.restMark}
                               </Text>
                             ) : isActiveDay ? (
                               <Text
@@ -1451,7 +1360,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   ))}
                 </View>
 
-                {/* Circle Indicators Legend (Section 3: วันที่ทำเควสต์ = วงกลมพีช, วันพัก = วงกลมขอบดำพื้นพีชอ่อนมีเครื่องหมายพิเศษ) */}
+                {/* Circle Indicators Legend */}
                 <View style={styles.calendarLegendRow}>
                   <View style={styles.legendItem}>
                     <View
@@ -1465,7 +1374,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       }}
                     />
                     <Text style={{ color: theme.text, fontSize: 11, fontWeight: '800' }}>
-                      {isTh ? 'วันที่มีกิจกรรม / ทำเควสต์' : 'Active / Quest Done'}
+                      {jr.legendActiveDay}
                     </Text>
                   </View>
                   <View style={styles.legendItem}>
@@ -1480,7 +1389,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       }}
                     />
                     <Text style={{ color: theme.text, fontSize: 11, fontWeight: '800' }}>
-                      {isTh ? 'วันพัก (พัก✦ ไม่นับเป็นวันขาด)' : 'Rest Day (Counts for Streak)'}
+                      {jr.legendRestDay}
                     </Text>
                   </View>
                 </View>
@@ -1501,7 +1410,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     <View style={styles.inlineIconRow}>
                       <AppIcon name="calendar" size={15} color={theme.secondary} />
                       <Text style={{ color: theme.text, fontSize: 14, fontWeight: '900' }}>
-                        {selectedDayKey} {isSelectedToday ? (isTh ? '(วันนี้)' : '(Today)') : ''}
+                        {selectedDayKey} {isSelectedToday ? jr.todayTag : ''}
                       </Text>
                     </View>
                     {selectedStreak && (
@@ -1523,12 +1432,8 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                           }}
                         >
                           {selectedStreak === 'active'
-                            ? isTh
-                              ? '✓ สำเร็จ'
-                              : '✓ Completed'
-                            : isTh
-                            ? 'พักผ่อน'
-                            : 'Rest Day'}
+                            ? jr.streakStatusActive
+                            : jr.streakStatusRest}
                         </Text>
                       </View>
                     )}
@@ -1536,21 +1441,21 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
 
                   <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
                     <View style={{ flex: 1, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.outlineVariant, padding: 8, borderRadius: 8 }}>
-                      <Text style={{ color: theme.textMuted, fontSize: 10 }}>{isTh ? 'กิจกรรม' : 'Activities'}</Text>
+                      <Text style={{ color: theme.textMuted, fontSize: 10 }}>{jr.dayDetailActivities}</Text>
                       <Text style={{ color: theme.onSurface, fontSize: 13, fontWeight: '800', marginTop: 2 }}>
-                        {selectedActivities.length} {isTh ? 'รายการ' : 'logs'}
+                        {fmt(jr.dayDetailActivitiesUnit, { count: selectedActivities.length })}
                       </Text>
                     </View>
                     <View style={{ flex: 1, backgroundColor: theme.primaryContainer, borderWidth: 1, borderColor: theme.outlineVariant, padding: 8, borderRadius: 8 }}>
-                      <Text style={{ color: theme.onPrimaryContainer, fontSize: 10, fontWeight: '700' }}>{isTh ? 'ไดอารี่' : 'Journals'}</Text>
+                      <Text style={{ color: theme.onPrimaryContainer, fontSize: 10, fontWeight: '700' }}>{jr.dayDetailJournals}</Text>
                       <Text style={{ color: theme.onPrimaryContainer, fontSize: 13, fontWeight: '900', marginTop: 2 }}>
-                        {selectedJournals.length} {isTh ? 'บันทึก' : 'entries'}
+                        {fmt(jr.dayDetailJournalsUnit, { count: selectedJournals.length })}
                       </Text>
                     </View>
                     <View style={{ flex: 1, backgroundColor: theme.warningContainer, borderWidth: 1, borderColor: theme.outlineVariant, padding: 8, borderRadius: 8 }}>
-                      <Text style={{ color: theme.onWarningContainer, fontSize: 10, fontWeight: '700' }}>{isTh ? 'อารมณ์' : 'Moods'}</Text>
+                      <Text style={{ color: theme.onWarningContainer, fontSize: 10, fontWeight: '700' }}>{jr.dayDetailMoods}</Text>
                       <Text style={{ color: theme.onWarningContainer, fontSize: 13, fontWeight: '900', marginTop: 2 }}>
-                        {selectedMoods.length} {isTh ? 'ครั้ง' : 'logs'}
+                        {fmt(jr.dayDetailMoodsUnit, { count: selectedMoods.length })}
                       </Text>
                     </View>
                   </View>
@@ -1573,7 +1478,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         const meta = MOOD_LEVELS.find((ml) => ml.level === m.moodLevel) ?? MOOD_LEVELS[3];
                         return (
                           <Text key={m.id} numberOfLines={1} style={{ color: theme.secondary, fontSize: 11, marginTop: 2 }}>
-                            {meta.symbol} Lv.{m.moodLevel} {isTh ? meta.th : meta.en} {m.note ? `— "${m.note}"` : ''}
+                            {meta.symbol} Lv.{m.moodLevel} {jr.moodLevels[meta.key].label} {m.note ? `— "${m.note}"` : ''}
                           </Text>
                         );
                       })}
@@ -1594,11 +1499,11 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               <View style={styles.inlineIconRow}>
                 <AppIcon name="activity" size={18} color={theme.secondary} />
                 <Text style={[styles.cardTitle, { color: theme.text }]}>
-                  {isTh ? 'สรุปการเดินทาง (Journey Recap)' : 'Journey Recap'}
+                  {jr.recapTitle}
                 </Text>
               </View>
               <Text style={{ color: theme.textMuted, fontSize: 11, marginTop: 4, marginBottom: 12 }}>
-                {strings.journey.recapDisclaimer}
+                {jr.recapDisclaimer}
               </Text>
 
               <View
@@ -1608,29 +1513,29 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 ]}
               >
                 <Text style={{ color: theme.text, fontWeight: '800', fontSize: 14 }}>
-                  {isTh
-                    ? `สัปดาห์นี้คุณมีวัน Active ${streakState.weeklyActiveDays} วัน และสะสมเวลาโฟกัส ${todayMetrics.weekly_focus_min} นาที`
-                    : `This week you logged ${streakState.weeklyActiveDays} active days and ${todayMetrics.weekly_focus_min} focus minutes.`}
+                  {fmt(jr.recapWeeklyLine, {
+                    days: streakState.weeklyActiveDays,
+                    mins: todayMetrics.weekly_focus_min,
+                  })}
                 </Text>
                 <Text style={{ color: theme.textSecondary, fontSize: 13, marginTop: 6 }}>
                   {topMood && topMood.count > 0
-                    ? isTh
-                      ? `จากการบันทึกของคุณ คุณเลือกอารมณ์ '${topMood.th}' ${topMood.count} ครั้ง`
-                      : `Based on your logs, you selected the mood '${topMood.en}' ${topMood.count} times.`
-                    : isTh
-                    ? 'ยังไม่มีการบันทึกอารมณ์ในสัปดาห์นี้ ลองบันทึกอารมณ์เพื่อดูสถิติย้อนหลังได้นะ'
-                    : 'No mood entries logged yet this week.'}
+                    ? fmt(jr.recapTopMoodLine, {
+                        mood: jr.moodLevels[topMood.key].label,
+                        count: topMood.count,
+                      })
+                    : jr.recapNoMoodLine}
                 </Text>
               </View>
 
               {/* Animated Mood Distribution Bars */}
               <Text style={{ color: theme.text, fontWeight: '800', marginTop: 12, marginBottom: 8 }}>
-                {isTh ? 'การกระจายอารมณ์ที่คุณเลือก:' : 'Mood Selection Distribution:'}
+                {jr.moodDistTitle}
               </Text>
               {moodDistribution.map((m) => (
                 <View key={m.level} style={styles.distRow}>
                   <Text style={{ width: 90, color: theme.textSecondary, fontSize: 12, fontWeight: '700' }}>
-                    Lv.{m.level} {isTh ? m.th : m.en}
+                    Lv.{m.level} {jr.moodLevels[m.key].label}
                   </Text>
                   <View style={{ flex: 1 }}>
                     <AnimatedProgressBar
@@ -1648,13 +1553,13 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 </View>
               ))}
 
-              {/* Section 4.4: สรุปรายสัปดาห์แบบการ์ดสะสม (Weekly Collectible Ink Cards) */}
+              {/* Weekly Collectible Ink Cards */}
               <View style={{ marginTop: 16, paddingTop: 14, borderTopWidth: 2, borderTopColor: theme.outlineVariant }}>
                 <WeeklyInkCardShowcase
                   cards={weeklyCards}
                   rankId={currentRank.id}
                   level={levelState.level}
-                  isTh={isTh}
+                  lang={lang}
                   theme={theme}
                 />
               </View>

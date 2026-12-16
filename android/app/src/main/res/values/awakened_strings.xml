@@ -1,27 +1,92 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="awakened_widget_description">Awakened – แดชบอร์ดสรุปทั้งหมด</string>
-  <string name="awakened_widget_quests_desc">Awakened – เควสประจำวัน</string>
-  <string name="awakened_widget_clock_desc">Awakened – นาฬิกา &amp; เวลาปลุกแจ้งเตือน</string>
-  <string name="awakened_widget_calorie_desc">Awakened – สรุปแคลอรี่วันนี้</string>
-  <string name="awakened_widget_trophy_desc">Awakened – ห้องถ้วยรางวัล &amp; แรงค์</string>
+  <!-- Widget picker descriptions -->
+  <string name="awakened_widget_description">Awakened – All-in-One Dashboard</string>
+  <string name="awakened_widget_quests_desc">Awakened – Daily Quests</string>
+  <string name="awakened_widget_clock_desc">Awakened – Clock &amp; Alarm Reminders</string>
+  <string name="awakened_widget_calorie_desc">Awakened – Calories Today</string>
+  <string name="awakened_widget_trophy_desc">Awakened – Trophy Room &amp; Rank</string>
 
-  <!-- Clean UTF-8 default / preview labels (Thai-safe, zero mojibake) -->
+  <!-- Widget XML preview defaults -->
   <string name="widget_default_brand">Awakened</string>
   <string name="widget_default_rank">Rank E · Lv.1</string>
-  <string name="widget_default_quests_header">เควสประจำวัน</string>
-  <string name="widget_default_quests_label">ภารกิจ</string>
-  <string name="widget_default_clock_label">นาฬิกา</string>
-  <string name="widget_default_kcal_label">แคลอรี่</string>
-  <string name="widget_default_trophy_label">ถ้วยรางวัล</string>
-  <string name="widget_default_calorie_header">สรุปแคลอรี่วันนี้</string>
-  <string name="widget_default_calorie_macros">คาร์บ 0g · โปรตีน 0g · ไขมัน 0g</string>
-  <string name="widget_default_calorie_water">น้ำดื่มวันนี้: 0 มล.</string>
-  <string name="widget_default_clock_alarm">เวลาปลุก 07:00</string>
-  <string name="widget_default_clock_remind">แจ้งเตือนเควส: เช้า · เที่ยง · เย็น</string>
-  <string name="widget_default_trophy_header">ห้องถ้วยรางวัล</string>
-  <string name="widget_default_quest_1">ดื่มน้ำให้ครบเป้าหมาย</string>
-  <string name="widget_default_quest_2">ออกกำลังกายหรือเดิน 15 นาที</string>
-  <string name="widget_default_quest_3">บันทึกมื้ออาหารวันนี้</string>
-  <string name="widget_default_empty_hint">เปิดแอปเพื่อซิงก์ข้อมูล</string>
+  <string name="widget_default_quests_header">Daily Quests</string>
+  <string name="widget_default_quests_label">Quests</string>
+  <string name="widget_default_clock_label">Clock</string>
+  <string name="widget_default_kcal_label">Calories</string>
+  <string name="widget_default_trophy_label">Trophies</string>
+  <string name="widget_default_calorie_header">Calories Today</string>
+  <string name="widget_default_calorie_macros">Carb 0g · Protein 0g · Fat 0g</string>
+  <string name="widget_default_calorie_water">Water today: 0 ml</string>
+  <string name="widget_default_clock_alarm">Alarm 07:00</string>
+  <string name="widget_default_clock_remind">Quest reminders: Morn · Noon · Eve</string>
+  <string name="widget_default_trophy_header">Trophy Room</string>
+  <string name="widget_default_quest_1">Hit your daily water goal</string>
+  <string name="widget_default_quest_2">Walk or exercise for 15 minutes</string>
+  <string name="widget_default_quest_3">Log a meal today</string>
+  <string name="widget_default_empty_hint">Open app to sync</string>
+
+  <!-- Alarm UI & Notification Channels -->
+  <string name="alarm_badge_label">AWAKENED ALARM</string>
+  <string name="alarm_default_title">Daily Mission Alarm</string>
+  <string name="alarm_dismiss_label">Dismiss</string>
+  <string name="alarm_snooze_label">Snooze 10 min</string>
+  <string name="alarm_dismiss_and_open">Dismiss &amp; Open Missions</string>
+  <string name="notif_channel_reminders_name">Daily Quest Reminders</string>
+  <string name="notif_channel_reminders_desc">Gentle daily reminders for quests, water, and check-ins</string>
+  <string name="notif_channel_alarm_name">Daily Mission Alarm</string>
+  <string name="notif_channel_alarm_desc">Full-screen daily mission alarm alerts</string>
+
+  <!-- Biometric Prompt Defaults -->
+  <string name="biometric_default_title">Unlock Awakened</string>
+  <string name="biometric_default_subtitle">Verify your identity</string>
+  <string name="biometric_cancel">Cancel</string>
+
+  <!-- Dashboard & Shared Widget Runtime Strings -->
+  <string name="widget_error_sync_hint">Failed to load data · Tap to resync</string>
+  <string name="widget_empty_sync_hint">Open app to sync data</string>
+  <string name="widget_label_quests">Quests</string>
+  <string name="widget_label_clock">Clock</string>
+  <string name="widget_label_alarm_time">Alarm %1$s</string>
+  <string name="widget_label_calories">Calories</string>
+  <string name="widget_label_trophies">Trophies</string>
+  <string name="widget_rest_day">Rest Day</string>
+  <string name="widget_rest_progress">Rest %1$d/%2$d</string>
+  <string name="widget_rest_badge_progress">Rest · %1$d/%2$d</string>
+  <string name="widget_footer_summary">Streak %1$d days · Today +%2$d XP</string>
+
+  <!-- Quests Widget -->
+  <string name="widget_quests_empty_title">Awakened · Daily Quests</string>
+  <string name="widget_quests_error_hint">Failed to load quests · Tap to resync</string>
+  <string name="widget_quests_empty_sync">Open app to sync today\'s quests</string>
+  <string name="widget_quests_header">Daily Quests</string>
+  <string name="widget_quests_hidden_locked">Hidden while locked · Quests today %1$d/%2$d</string>
+  <string name="widget_quests_load_hint">Open app to load today\'s quests</string>
+  <string name="widget_quests_all_done">All daily quests completed today!</string>
+  <string name="widget_quests_all_done_xp">All daily quests completed today! (+%1$d XP)</string>
+  <string name="widget_quests_rest_hint">Rest day (no penalty) · Tap any quest to complete</string>
+
+  <!-- Clock Widget -->
+  <string name="widget_clock_error_hint">Failed to load schedule · Tap to resync</string>
+  <string name="widget_clock_empty_alarm">Open app to set an alarm</string>
+  <string name="widget_clock_alarm_off">Alarm Off</string>
+  <string name="widget_clock_morning">Morn %1$s</string>
+  <string name="widget_clock_noon">Noon %1$s</string>
+  <string name="widget_clock_evening">Eve %1$s</string>
+  <string name="widget_clock_reminders_off">Reminders Off</string>
+
+  <!-- Calorie Widget -->
+  <string name="widget_calorie_empty_title">Awakened · Calories</string>
+  <string name="widget_calorie_error_hint">Failed to load calories · Tap to resync</string>
+  <string name="widget_calorie_empty_sync">Open app to sync calories</string>
+  <string name="widget_calorie_header">Calories Today</string>
+  <string name="widget_calorie_macros">Carb %1$dg · Protein %2$dg · Fat %3$dg</string>
+  <string name="widget_calorie_water">Water today: %1$d ml</string>
+  <string name="widget_calorie_water_goal">Water today: %1$d / %2$d ml</string>
+
+  <!-- Trophy Widget -->
+  <string name="widget_trophy_empty_title">Awakened · Trophy Room</string>
+  <string name="widget_trophy_error_hint">Failed to load trophies · Tap to resync</string>
+  <string name="widget_trophy_empty_sync">Open app to sync trophies</string>
+  <string name="widget_trophy_header">Trophy Room</string>
 </resources>

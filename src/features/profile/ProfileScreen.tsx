@@ -50,7 +50,7 @@ import {
   WeeklyInkCardShowcase,
 } from '../components/InkComponents';
 import { useAwakened } from '../../data/repository';
-import { t } from '../../l10n/translations';
+import { fmt, t, TRANSLATIONS } from '../../l10n/translations';
 import {
   AchievementCategory,
   AchievementDef,
@@ -124,6 +124,8 @@ export const ProfileScreen: React.FC<{
 
   const lang = db.profile.language;
   const strings = t(lang);
+  const pr = strings.profile;
+  const st = strings.settings;
   const isTh = lang === 'th';
   const reduceMotion = db.profile.reduceEffects;
 
@@ -231,11 +233,7 @@ export const ProfileScreen: React.FC<{
       }
       setPermDiag(diag);
       if (!diag.exactAlarmGranted) {
-        setScheduleFeedback(
-          isTh
-            ? 'บันทึกเวลาปลุกแล้ว แต่ยังไม่ได้สิทธิ์ "ตั้งเวลาแม่นยำ (Exact Alarm)" — แตะปุ่มตั้งค่าด้านบนเพื่อให้ปลุกตรงเวลาแม้เครื่องพักหน้าจอ'
-            : 'Alarm saved, but Exact Alarm permission is off. Tap the settings button above so it rings on time in Doze mode.'
-        );
+        setScheduleFeedback(st.alarmSavedNoExactFeedback);
       } else {
         setScheduleFeedback(null);
       }
@@ -359,11 +357,7 @@ export const ProfileScreen: React.FC<{
         granted = diag.notificationsGranted || granted;
       }
       if (!granted) {
-        setScheduleFeedback(
-          isTh
-            ? 'ยังไม่ได้รับสิทธิ์แจ้งเตือน กรุณากด "เปิดตั้งค่าการแจ้งเตือน" เพื่อให้ระบบเตือนเควสได้'
-            : 'Notification permission is denied. Tap "Open Notification Settings" to enable reminders.'
-        );
+        setScheduleFeedback(st.notifSlotDeniedFeedback);
         return;
       }
       setScheduleFeedback(null);
@@ -410,17 +404,9 @@ export const ProfileScreen: React.FC<{
       }
       setPermDiag(diag);
       if (!diag.exactAlarmGranted) {
-        setScheduleFeedback(
-          isTh
-            ? 'เปิดนาฬิกาปลุกแล้ว แต่ยังไม่ได้สิทธิ์ "ตั้งเวลาแม่นยำ (Exact Alarm)" — แตะปุ่มตั้งค่าด้านบนเพื่อให้ปลุกตรงเวลาแม้เครื่องพักหน้าจอ'
-            : 'Alarm enabled, but Exact Alarm permission is off. Tap the settings button above so it rings on time in Doze mode.'
-        );
+        setScheduleFeedback(st.alarmEnabledNoExactFeedback);
       } else if (!diag.notificationsGranted) {
-        setScheduleFeedback(
-          isTh
-            ? 'เปิดนาฬิกาปลุกแล้ว แต่สิทธิ์แจ้งเตือนยังปิดอยู่ — กรุณาอนุญาตการแจ้งเตือนเพื่อให้หน้าปลุกแสดงบนหน้าจอล็อกได้สมบูรณ์'
-            : 'Alarm enabled, but notifications are blocked. Allow notifications so the lockscreen alarm UI displays reliably.'
-        );
+        setScheduleFeedback(st.alarmEnabledNoNotifFeedback);
       } else {
         setScheduleFeedback(null);
       }
@@ -571,16 +557,20 @@ export const ProfileScreen: React.FC<{
     }
   };
 
-  // Collectible Weekly Ink Cards (Section 4.4 — stored in Me as a collection book)
+  // Collectible Weekly Ink Cards
   const weeklyCollectibleCards: WeeklyCollectibleCardData[] = useMemo(
     () => [
       {
         id: 'wk_hydration',
         weekLabel: 'CARD #01',
-        titleTh: 'ผู้พิทักษ์หยดน้ำ',
-        titleEn: 'Keeper of the Ink Drop',
-        captionTh: `ดื่มน้ำวันนี้ ${todayMetrics.water_ml.toLocaleString()} ml เติมความสดชื่น`,
-        captionEn: `${todayMetrics.water_ml.toLocaleString()} ml logged — steady hydration`,
+        titleTh: TRANSLATIONS.th.journey.weeklyCards.c1Title,
+        titleEn: TRANSLATIONS.en.journey.weeklyCards.c1Title,
+        captionTh: fmt(TRANSLATIONS.th.journey.weeklyCards.c1Caption, {
+          ml: todayMetrics.water_ml.toLocaleString(),
+        }),
+        captionEn: fmt(TRANSLATIONS.en.journey.weeklyCards.c1Caption, {
+          ml: todayMetrics.water_ml.toLocaleString(),
+        }),
         badgeText: 'VIT ✦',
         mood: 'happy',
         seed: 1,
@@ -591,10 +581,10 @@ export const ProfileScreen: React.FC<{
       {
         id: 'wk_rest',
         weekLabel: 'CARD #02',
-        titleTh: 'พักก็คือแผนอย่างหนึ่ง',
-        titleEn: 'Rest Is Part of the Plan',
-        captionTh: 'รู้จักพักในวันที่ร่างกายต้องการ',
-        captionEn: 'Honoring recovery days without guilt',
+        titleTh: TRANSLATIONS.th.journey.weeklyCards.c2Title,
+        titleEn: TRANSLATIONS.en.journey.weeklyCards.c2Title,
+        captionTh: TRANSLATIONS.th.journey.weeklyCards.c2Caption,
+        captionEn: TRANSLATIONS.en.journey.weeklyCards.c2Caption,
         badgeText: 'REST ✦',
         mood: 'sleep',
         seed: 2,
@@ -603,10 +593,14 @@ export const ProfileScreen: React.FC<{
       {
         id: 'wk_focus',
         weekLabel: 'CARD #03',
-        titleTh: 'นักรบสมาธิเงียบ',
-        titleEn: 'Silent Focus Weaver',
-        captionTh: `สะสมเวลาโฟกัส ${todayMetrics.weekly_focus_min} นาทีในสัปดาห์นี้`,
-        captionEn: `${todayMetrics.weekly_focus_min} focus minutes this week`,
+        titleTh: TRANSLATIONS.th.journey.weeklyCards.c3Title,
+        titleEn: TRANSLATIONS.en.journey.weeklyCards.c3Title,
+        captionTh: fmt(TRANSLATIONS.th.journey.weeklyCards.c3Caption, {
+          mins: todayMetrics.weekly_focus_min,
+        }),
+        captionEn: fmt(TRANSLATIONS.en.journey.weeklyCards.c3Caption, {
+          mins: todayMetrics.weekly_focus_min,
+        }),
         badgeText: 'INT ✦',
         mood: 'calm',
         seed: 3,
@@ -615,10 +609,14 @@ export const ProfileScreen: React.FC<{
       {
         id: 'wk_consistency',
         weekLabel: 'CARD #04',
-        titleTh: 'ก้าวเล็ก ๆ ที่ไม่หยุดเดิน',
-        titleEn: 'Unbroken Small Steps',
-        captionTh: `ต่อเนื่อง ${streakState.currentStreak} วัน · ทำตามจังหวะตัวเอง`,
-        captionEn: `${streakState.currentStreak}-day rhythm at your own pace`,
+        titleTh: TRANSLATIONS.th.journey.weeklyCards.c4Title,
+        titleEn: TRANSLATIONS.en.journey.weeklyCards.c4Title,
+        captionTh: fmt(TRANSLATIONS.th.journey.weeklyCards.c4Caption, {
+          streak: streakState.currentStreak,
+        }),
+        captionEn: fmt(TRANSLATIONS.en.journey.weeklyCards.c4Caption, {
+          streak: streakState.currentStreak,
+        }),
         badgeText: 'STR/WIL',
         mood: 'proud',
         seed: 4,
@@ -644,60 +642,55 @@ export const ProfileScreen: React.FC<{
   }> = [
     {
       id: 'personal_quests',
-      title: isTh ? 'ภารกิจส่วนตัว' : 'Personal Quests',
-      subtitle: isTh
-        ? 'เควสต์ที่กำหนดเอง และ เควสต์ประจำสัปดาห์ (Max 50 XP/วัน)'
-        : 'Custom quests & weekly milestone tracker',
+      title: pr.menu.personalQuestsTitle,
+      subtitle: pr.menu.personalQuestsSub,
       icon: 'quest',
       iconColor: theme.secondary,
-      badgeText: `${db.personalQuestTemplates.length} ${isTh ? 'เควสต์' : 'quests'}`,
+      badgeText: fmt(pr.menu.personalQuestsBadge, { count: db.personalQuestTemplates.length }),
     },
     {
       id: 'trophies',
-      title: isTh ? 'ห้องถ้วยรางวัล' : 'Trophy Room',
-      subtitle: isTh
-        ? `${visibleUnlockedCount} / ${visibleAchievements.length} ถ้วยรางวัล (${overallAchPct}%)`
-        : `${visibleUnlockedCount} / ${visibleAchievements.length} Trophies (${overallAchPct}%)`,
+      title: pr.menu.trophiesTitle,
+      subtitle: fmt(pr.menu.trophiesSub, {
+        unlocked: visibleUnlockedCount,
+        total: visibleAchievements.length,
+        pct: overallAchPct,
+      }),
       icon: 'trophy',
       iconColor: theme.warning,
       badgeText: `${overallAchPct}%`,
     },
     {
       id: 'all_ranks',
-      title: 'All Rank',
-      subtitle: isTh
-        ? `ทำเนียบแรงค์ทั้งหมด ${ranksToShow.length} ระดับ (เลื่อนการ์ดซ้าย-ขวา)`
-        : `All ${ranksToShow.length} Hunter Ranks (Horizontal Carousel)`,
+      title: pr.menu.allRanksTitle,
+      subtitle: fmt(pr.menu.allRanksSub, { count: ranksToShow.length }),
       icon: 'shield',
       iconColor: resolveDynamicSurface(currentRank.color, theme).accentText,
-      badgeText: currentRank.id === 'M' ? 'Rank M' : `${ranksToShow.length} Ranks`,
+      badgeText:
+        currentRank.id === 'M'
+          ? 'Rank M'
+          : fmt(pr.menu.allRanksBadge, { count: ranksToShow.length }),
     },
     {
       id: 'support',
-      title: isTh ? 'สนับสนุนผู้พัฒนา' : 'Support Developer',
-      subtitle: isTh
-        ? 'ร่วมสนับสนุนนักพัฒนาชาวไทย (พร้อมเพย์ / QR Code)'
-        : 'Support Thai solo developer (PromptPay / QR)',
+      title: pr.menu.supportTitle,
+      subtitle: pr.menu.supportSub,
       icon: 'heart',
       iconColor: theme.success,
-      badgeText: 'Donation',
+      badgeText: pr.menu.supportBadge,
     },
     {
       id: 'settings',
-      title: isTh ? 'การตั้งค่า' : 'Settings',
-      subtitle: isTh
-        ? 'ความเป็นส่วนตัว · กฎหัก EXP · ข้อมูลส่วนตัว · การแจ้งเตือน · วิดเจ็ต'
-        : 'Privacy · EXP Penalty · Personal Data · Notifications · Widgets',
+      title: pr.menu.settingsTitle,
+      subtitle: pr.menu.settingsSub,
       icon: 'settings',
       iconColor: theme.secondary,
-      badgeText: 'Config',
+      badgeText: pr.menu.settingsBadge,
     },
     {
       id: 'more',
-      title: isTh ? 'เพิ่มเติม' : 'More',
-      subtitle: isTh
-        ? 'ข้อจำกัดความรับผิดชอบ และ ข้อมูลแอป v0.10.9'
-        : 'Health Disclaimer & Open Source (v0.10.9)',
+      title: pr.menu.moreTitle,
+      subtitle: fmt(pr.menu.moreSub, { version: '0.10.9' }),
       icon: 'brain',
       iconColor: theme.textSecondary,
       badgeText: 'v0.10.9',
@@ -711,7 +704,7 @@ export const ProfileScreen: React.FC<{
         <ScreenHeader
           title={menuItems.find((m) => m.id === activeWindow)?.title ?? ''}
           onBack={() => setActiveWindow(null)}
-          backLabel={isTh ? 'ย้อนกลับ' : 'Back'}
+          backLabel={strings.common.back}
           theme={theme}
           reduceMotion={reduceMotion}
         />
@@ -744,7 +737,7 @@ export const ProfileScreen: React.FC<{
         <View style={{ backgroundColor: theme.headerSurface, paddingHorizontal: 15, paddingTop: 12, paddingBottom: 8 }}>
           <View style={styles.headerRowBetween}>
             <Text style={{ color: theme.headerAccent, fontSize: 11, fontWeight: '900', letterSpacing: 0.8 }}>
-              {isTh ? '✦ บัตรประจำตัวผู้ตื่นรู้ (ME)' : '✦ AWAKENED HUNTER CARD'}
+              {pr.hunterCardTag}
             </Text>
             <Text style={{ color: theme.onHeaderSurface, fontSize: 11, fontWeight: '800' }}>
               Lv.{levelState.level} · Rank {currentRank.id}
@@ -767,7 +760,7 @@ export const ProfileScreen: React.FC<{
             ]}
             onPress={() => setAvatarModalOpen(true)}
             accessibilityRole="button"
-            accessibilityLabel="Change Profile Avatar"
+            accessibilityLabel={pr.changeAvatarA11y}
           >
             {db.profile.avatarUri ? (
               <Image
@@ -830,7 +823,7 @@ export const ProfileScreen: React.FC<{
             <View style={styles.inlineIconRow}>
               <AppIcon name="edit" size={13} color={theme.secondary} />
               <Text style={{ color: theme.secondary, fontSize: 11, fontWeight: '800' }}>
-                {isTh ? 'เปลี่ยนรูปโปรไฟล์' : 'Change Avatar'}
+                {pr.changeAvatarBtn}
               </Text>
             </View>
           </AnimatedPressable>
@@ -847,13 +840,7 @@ export const ProfileScreen: React.FC<{
                 db.profile.avatarUri ?? null
               );
               setShortcutFeedback(
-                success
-                  ? isTh
-                    ? '✓ สร้างไอคอนแอปโปรไฟล์บนหน้าจอหลักแล้ว'
-                    : '✓ Pinned profile icon to home screen'
-                  : isTh
-                  ? 'อุปกรณ์นี้ไม่รองรับการปักหมุดไอคอนอัตโนมัติ'
-                  : 'Pinning shortcut not supported on this launcher'
+                success ? pr.pinShortcutSuccess : pr.pinShortcutUnsupported
               );
               setTimeout(() => setShortcutFeedback(null), 3500);
             }}
@@ -861,7 +848,7 @@ export const ProfileScreen: React.FC<{
             <View style={styles.inlineIconRow}>
               <AppIcon name="bolt" size={13} color={theme.warning} />
               <Text style={{ color: theme.warning, fontSize: 11, fontWeight: '800' }}>
-                {isTh ? 'ตั้งเป็นไอคอนแอปหน้าจอ' : 'Pin App Icon'}
+                {pr.pinAppIconBtn}
               </Text>
             </View>
           </AnimatedPressable>
@@ -916,7 +903,7 @@ export const ProfileScreen: React.FC<{
               <View style={styles.inlineIconRow}>
                 <AppIcon name="star" size={13} color={theme.onPrimaryContainer} />
                 <Text style={{ color: theme.onPrimaryContainer, fontSize: 11, fontWeight: '800' }}>
-                  {isTh ? 'คำสัตย์ปฏิญาณของฉัน' : 'My Hunter Vow'}
+                  {pr.myVowTitle}
                 </Text>
               </View>
               <Pressable
@@ -926,13 +913,7 @@ export const ProfileScreen: React.FC<{
                 }}
               >
                 <Text style={{ color: theme.accent, fontSize: 11, fontWeight: '900' }}>
-                  {vowReviewedBanner
-                    ? isTh
-                      ? '✓ ทบทวนคำสัตย์แล้ว'
-                      : '✓ Vow Reviewed'
-                    : isTh
-                    ? 'ทบทวนคำสัตย์'
-                    : 'Review Vow'}
+                  {vowReviewedBanner ? pr.vowReviewedDone : pr.vowReviewBtn}
                 </Text>
               </Pressable>
             </View>
@@ -961,14 +942,14 @@ export const ProfileScreen: React.FC<{
           <View style={[styles.inlineIconRow, { marginTop: 10 }]}>
             <AppIcon name="quest" size={14} color={theme.secondary} />
             <Text style={{ color: theme.textSecondary, fontSize: 12 }}>
-              {`${strings.profile.rankProgress}: Rank ${nextRank.id} – ${nextRank.name} (Lv. ${nextRank.min_level} / ${nextRank.min_total_xp.toLocaleString()} XP)`}
+              {`${pr.rankProgress}: Rank ${nextRank.id} – ${nextRank.name} (Lv. ${nextRank.min_level} / ${nextRank.min_total_xp.toLocaleString()} XP)`}
             </Text>
           </View>
         ) : (
           <View style={[styles.inlineIconRow, { marginTop: 10 }]}>
             <AppIcon name="crown" size={14} color={theme.secondary} />
             <Text style={{ color: theme.secondary, fontSize: 12, fontWeight: '800' }}>
-              {`MAX RANK · ${currentRank.id} – ${currentRank.name}`}
+              {fmt(pr.maxRankLabel, { id: currentRank.id, name: currentRank.name })}
             </Text>
           </View>
         )}
@@ -984,48 +965,65 @@ export const ProfileScreen: React.FC<{
             <View style={styles.inlineIconRow}>
               <AppIcon name="crown" size={14} color={theme.text} />
               <Text style={{ color: theme.text, fontWeight: '800', fontSize: 12 }}>
-                {strings.profile.monarchTrials}:
+                {pr.monarchTrials}:
               </Text>
             </View>
             <Text style={{ color: theme.textSecondary, fontSize: 11, marginTop: 4 }}>
-              • Level 221+: {levelState.level}/221 {monarchEligibility.levelMet ? '✓' : ''}
+              {fmt(pr.monarchTrialLevel, { current: levelState.level })} {monarchEligibility.levelMet ? '✓' : ''}
             </Text>
             <Text style={{ color: theme.textSecondary, fontSize: 11 }}>
-              • Active Days 365+: {monarchEligibility.currentActiveDays}/
-              {monarchEligibility.requiredActiveDays} {monarchEligibility.activeDaysMet ? '✓' : ''}
+              {fmt(pr.monarchTrialDays, {
+                current: monarchEligibility.currentActiveDays,
+                req: monarchEligibility.requiredActiveDays,
+              })}{' '}
+              {monarchEligibility.activeDaysMet ? '✓' : ''}
             </Text>
             <Text style={{ color: theme.textSecondary, fontSize: 11 }}>
-              • Badge Categories 5+: {monarchEligibility.currentBadgeCategories}/
-              {monarchEligibility.requiredBadgeCategories}{' '}
+              {fmt(pr.monarchTrialCategories, {
+                current: monarchEligibility.currentBadgeCategories,
+                req: monarchEligibility.requiredBadgeCategories,
+              })}{' '}
               {monarchEligibility.badgeCategoriesMet ? '✓' : ''}
             </Text>
             <Text style={{ color: theme.textSecondary, fontSize: 11 }}>
-              • {isTh ? 'ถ้วยทองแดงทั้งหมด' : 'All Bronze Trophies'}: {monarchEligibility.bronzeCount}/
-              {monarchEligibility.totalBronze} {monarchEligibility.bronzeMet ? '✓' : ''}
+              {fmt(pr.monarchTrialBronze, {
+                current: monarchEligibility.bronzeCount,
+                req: monarchEligibility.totalBronze,
+              })}{' '}
+              {monarchEligibility.bronzeMet ? '✓' : ''}
             </Text>
             <Text style={{ color: theme.textSecondary, fontSize: 11 }}>
-              • {isTh ? 'ถ้วยเงินทั้งหมด' : 'All Silver Trophies'}: {monarchEligibility.silverCount}/
-              {monarchEligibility.totalSilver} {monarchEligibility.silverMet ? '✓' : ''}
+              {fmt(pr.monarchTrialSilver, {
+                current: monarchEligibility.silverCount,
+                req: monarchEligibility.totalSilver,
+              })}{' '}
+              {monarchEligibility.silverMet ? '✓' : ''}
             </Text>
             <Text style={{ color: theme.textSecondary, fontSize: 11 }}>
-              • {isTh ? 'ถ้วยทองครึ่งหนึ่งจากทั้งหมด (50%)' : 'Half of Gold Trophies (50%)'}: {monarchEligibility.goldCount}/
-              {monarchEligibility.requiredGold} {monarchEligibility.goldMet ? '✓' : ''}
+              {fmt(pr.monarchTrialGold, {
+                current: monarchEligibility.goldCount,
+                req: monarchEligibility.requiredGold,
+              })}{' '}
+              {monarchEligibility.goldMet ? '✓' : ''}
             </Text>
             <Text style={{ color: theme.textSecondary, fontSize: 11 }}>
-              • {isTh ? 'ถ้วยเพชร 10 อัน' : '10 Diamond Trophies'}: {monarchEligibility.diamondCount}/
-              {monarchEligibility.requiredDiamond} {monarchEligibility.diamondMet ? '✓' : ''}
+              {fmt(pr.monarchTrialDiamond, {
+                current: monarchEligibility.diamondCount,
+                req: monarchEligibility.requiredDiamond,
+              })}{' '}
+              {monarchEligibility.diamondMet ? '✓' : ''}
             </Text>
           </View>
         )}
         </View>
       </AnimatedCard>
 
-      {/* Collectible Weekly Ink Card Book (Section 4.4 — สมุดสะสมการ์ดประจำสัปดาห์ในหน้า Me) */}
+      {/* Collectible Weekly Ink Card Book */}
       <WeeklyInkCardShowcase
         cards={weeklyCollectibleCards}
         rankId={currentRank.id}
         level={levelState.level}
-        isTh={isTh}
+        lang={lang}
         theme={theme}
       />
 
@@ -1102,20 +1100,18 @@ export const ProfileScreen: React.FC<{
         <View style={styles.inlineIconRow}>
           <AppIcon name="quest" size={18} color={theme.secondary} />
           <Text style={[styles.cardTitle, { color: theme.text }]}>
-            {strings.profile.personalQuests} (Max 50 XP/{isTh ? 'วัน' : 'day'})
+            {fmt(pr.personalQuestsHeader, { title: pr.personalQuests })}
           </Text>
         </View>
         <Text style={{ color: theme.textSecondary, fontSize: 12, marginTop: 4, marginBottom: 10 }}>
-          {isTh
-            ? 'สร้างภารกิจที่เข้ากับชีวิตของคุณเอง เช่น อ่านหนังสือ 20 นาที หรือฝึกภาษา'
-            : 'Create custom quests tailored to your life.'}
+          {pr.personalQuestsDesc}
         </Text>
 
         <View style={styles.inlineRow}>
           <TextInput
             value={newQuestTitle}
             onChangeText={setNewQuestTitle}
-            placeholder={isTh ? 'ชื่อภารกิจส่วนตัว...' : 'New personal quest...'}
+            placeholder={pr.personalQuestPlaceholder}
             placeholderTextColor={theme.placeholder}
             selectionColor={theme.outlineFocus}
             cursorColor={theme.outlineFocus}
@@ -1168,7 +1164,7 @@ export const ProfileScreen: React.FC<{
             }}
           >
             <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>
-              + {isTh ? 'เพิ่มเควสต์' : 'Add Quest'}
+              {pr.addQuestBtn}
             </Text>
           </AnimatedPressable>
         </View>
@@ -1198,14 +1194,14 @@ export const ProfileScreen: React.FC<{
                   onPress={() => completePersonalQuest(pq.id)}
                 >
                   <Text style={[styles.primaryBtnText, { color: theme.onSuccess }]}>
-                    {isTh ? 'ทำสำเร็จ' : 'Complete'}
+                    {pr.completeQuestBtn}
                   </Text>
                 </AnimatedPressable>
               ) : (
                 <View style={styles.inlineIconRow}>
                   <AppIcon name="check" size={14} color={theme.success} />
                   <Text style={{ color: theme.success, fontWeight: '800', fontSize: 12 }}>
-                    {isTh ? 'สำเร็จวันนี้แล้ว' : 'Done Today'}
+                    {pr.doneTodayLabel}
                   </Text>
                 </View>
               )}
@@ -1220,7 +1216,7 @@ export const ProfileScreen: React.FC<{
         <View style={[styles.inlineIconRow, { marginTop: 14, marginBottom: 8 }]}>
           <AppIcon name="calendar" size={16} color={theme.secondary} />
           <Text style={[styles.cardTitle, { color: theme.text }]}>
-            Weekly & Milestone Quests
+            {pr.weeklyMilestonesHeader}
           </Text>
         </View>
         {[...thisWeekQuests, ...db.milestoneQuests].map((mq) => (
@@ -1247,14 +1243,14 @@ export const ProfileScreen: React.FC<{
                 fontSize: 12,
               }}
             >
-              {mq.status === 'completed' ? 'DONE' : 'IN PROGRESS'}
+              {mq.status === 'completed' ? strings.common.done : strings.common.inProgress}
             </Text>
           </View>
         ))}
       </AnimatedCard>
       )}
 
-      {/* 3. Trophy Room — ห้องถ้วยรางวัล (199 Achievements, Section 5 & 7) */}
+      {/* 3. Trophy Room */}
       {activeWindow === 'trophies' && (
       <AnimatedCard
         index={2}
@@ -1266,7 +1262,7 @@ export const ProfileScreen: React.FC<{
           <View style={styles.inlineIconRow}>
             <AppIcon name="trophy" size={18} color={theme.warning} />
             <Text style={[styles.cardTitle, { color: theme.text }]}>
-              {isTh ? 'ห้องถ้วยรางวัล (Trophy Room)' : 'Trophy Room'}
+              {pr.trophyRoomTitle}
             </Text>
           </View>
           <Text style={{ color: theme.warning, fontWeight: '900', fontSize: 13 }}>
@@ -1328,9 +1324,7 @@ export const ProfileScreen: React.FC<{
             <View style={styles.inlineIconRow}>
               <AppIcon name="trophy" size={16} color={theme.onWarningContainer} />
               <Text style={{ color: theme.onWarningContainer, fontSize: 13, fontWeight: '900' }}>
-                {isTh
-                  ? '🏆 เปิดดูห้องถ้วยรางวัลทั้งหมด 199 รายการ (แตะเพื่อขยาย)'
-                  : '🏆 Expand Trophy Room (199 Achievements)'}
+                {fmt(pr.expandTrophyRoomBtn, { total: visibleAchievements.length })}
               </Text>
               <Text style={{ color: theme.onWarningContainer, fontSize: 12 }}>▼</Text>
             </View>
@@ -1347,7 +1341,7 @@ export const ProfileScreen: React.FC<{
             >
               <View style={styles.inlineIconRow}>
                 <Text style={{ color: theme.textSecondary, fontSize: 12, fontWeight: '800' }}>
-                  {isTh ? '▲ ย่อห้องถ้วยรางวัล' : '▲ Collapse Trophy Room'}
+                  {pr.collapseTrophyRoomBtn}
                 </Text>
               </View>
             </AnimatedPressable>
@@ -1369,19 +1363,13 @@ export const ProfileScreen: React.FC<{
             <View style={styles.inlineIconRow}>
               <AppIcon name="crown" size={15} color={theme.onWarningContainer} />
               <Text style={{ color: theme.onWarningContainer, fontWeight: '900', fontSize: 12 }}>
-                {isTh
-                  ? `ฉายาประจำหมวดหมู่ (${categoryTitlesProgress.filter((c) => c.isCompleted).length}/12 ฉายา)`
-                  : `Category Mastery Titles (${categoryTitlesProgress.filter((c) => c.isCompleted).length}/12)`}
+                {fmt(pr.categoryTitlesBtn, {
+                  done: categoryTitlesProgress.filter((c) => c.isCompleted).length,
+                })}
               </Text>
             </View>
             <Text style={{ color: theme.onWarningContainer, fontSize: 11, fontWeight: '800' }}>
-              {showTitlesDrawer
-                ? isTh
-                  ? 'ซ่อน ▲'
-                  : 'Hide ▲'
-                : isTh
-                ? 'เลือกฉายา ▼'
-                : 'Select Title ▼'}
+              {showTitlesDrawer ? pr.hideDrawer : pr.selectTitleDrawer}
             </Text>
           </View>
         </AnimatedPressable>
@@ -1446,13 +1434,9 @@ export const ProfileScreen: React.FC<{
                     }}
                   >
                     {isEquipped
-                      ? isTh
-                        ? 'สวมใส่แล้ว'
-                        : 'Equipped'
+                      ? pr.equippedLabel
                       : ct.isCompleted
-                      ? isTh
-                        ? 'แตะเพื่อสวมใส่'
-                        : 'Tap to Equip'
+                      ? pr.tapToEquipLabel
                       : `${Math.round((ct.unlockedCount / Math.max(1, ct.eligibleTotal)) * 100)}%`}
                   </Text>
                 </Pressable>
@@ -1461,7 +1445,7 @@ export const ProfileScreen: React.FC<{
           </View>
         )}
 
-        {/* Near Completion Section ("ใกล้ได้แล้ว" >= 70%, Section 7.1) */}
+        {/* Near Completion Section */}
         {nearCompletionAchievements.length > 0 && (
           <View
             style={[
@@ -1476,9 +1460,7 @@ export const ProfileScreen: React.FC<{
             <View style={[styles.inlineIconRow, { marginBottom: 8 }]}>
               <AppIcon name="fire" size={15} color={theme.onPrimaryContainer} />
               <Text style={{ color: theme.onPrimaryContainer, fontWeight: '900', fontSize: 12 }}>
-                {isTh
-                  ? 'ใกล้ปลดล็อกแล้ว (ความคืบหน้าสูงสุด)'
-                  : 'Near Completion'}
+                {pr.nearCompletionTitle}
               </Text>
             </View>
             {nearCompletionAchievements.map(({ achievement, current, target, percent }) => {
@@ -1515,11 +1497,7 @@ export const ProfileScreen: React.FC<{
         <TextInput
           value={searchAchievement}
           onChangeText={setSearchAchievement}
-          placeholder={
-            isTh
-              ? 'ค้นหาชื่อถ้วยรางวัล หรือเงื่อนไข...'
-              : 'Search achievements...'
-          }
+          placeholder={pr.searchAchievementsPlaceholder}
           placeholderTextColor={theme.placeholder}
           selectionColor={theme.outlineFocus}
           cursorColor={theme.outlineFocus}
@@ -1538,15 +1516,15 @@ export const ProfileScreen: React.FC<{
         <View style={[styles.chipRow, { marginTop: 8 }]}>
           {(
             [
-              { id: 'all', th: 'ทั้งหมด', en: 'All' },
-              { id: 'unlocked', th: 'ปลดล็อกแล้ว', en: 'Unlocked' },
-              { id: 'locked', th: 'ยังไม่ปลดล็อก', en: 'Locked' },
+              { id: 'all', label: pr.statusAll },
+              { id: 'unlocked', label: pr.statusUnlocked },
+              { id: 'locked', label: pr.statusLocked },
             ] as const
-          ).map((st) => {
-            const active = statusFilter === st.id;
+          ).map((sf) => {
+            const active = statusFilter === sf.id;
             return (
               <Pressable
-                key={st.id}
+                key={sf.id}
                 style={[
                   styles.chip,
                   {
@@ -1554,7 +1532,7 @@ export const ProfileScreen: React.FC<{
                     borderColor: active ? theme.outline : theme.border,
                   },
                 ]}
-                onPress={() => setStatusFilter(st.id)}
+                onPress={() => setStatusFilter(sf.id)}
               >
                 <Text
                   style={{
@@ -1563,7 +1541,7 @@ export const ProfileScreen: React.FC<{
                     fontWeight: '800',
                   }}
                 >
-                  {isTh ? st.th : st.en}
+                  {sf.label}
                 </Text>
               </Pressable>
             );
@@ -1594,7 +1572,7 @@ export const ProfileScreen: React.FC<{
                 fontWeight: '900',
               }}
             >
-              {isTh ? `ทั้งหมด (${visibleAchievements.length})` : `All (${visibleAchievements.length})`}
+              {fmt(pr.allCountChip, { count: visibleAchievements.length })}
             </Text>
           </Pressable>
 
@@ -1714,7 +1692,7 @@ export const ProfileScreen: React.FC<{
                   <View style={{ marginTop: 8 }}>
                     <View style={[styles.headerRowBetween, { marginBottom: 3 }]}>
                       <Text style={{ color: theme.textMuted, fontSize: 10 }}>
-                        {isTh ? 'ความคืบหน้า' : 'Progress'}
+                        {pr.progressLabel}
                       </Text>
                       <Text
                         style={{
@@ -1743,9 +1721,7 @@ export const ProfileScreen: React.FC<{
                       ✓{' '}
                       {unlockedAt
                         ? new Date(unlockedAt).toISOString().slice(0, 10)
-                        : isTh
-                        ? 'ปลดล็อกแล้ว'
-                        : 'Unlocked'}
+                        : pr.unlockedLabel}
                     </Text>
                     <Pressable onPress={() => toggleFeaturedBadge(ach.id)}>
                       <Text
@@ -1755,13 +1731,7 @@ export const ProfileScreen: React.FC<{
                           fontWeight: '900',
                         }}
                       >
-                        {isPinned
-                          ? isTh
-                            ? '★ ติดโปรไฟล์แล้ว'
-                            : '★ Pinned'
-                          : isTh
-                          ? '+ ติดโปรไฟล์'
-                          : '+ Pin'}
+                        {isPinned ? pr.pinnedBadge : pr.pinBadge}
                       </Text>
                     </Pressable>
                   </View>
@@ -1781,7 +1751,7 @@ export const ProfileScreen: React.FC<{
             >
               <View style={styles.inlineIconRow}>
                 <Text style={{ color: theme.textSecondary, fontSize: 12, fontWeight: '800' }}>
-                  {isTh ? '▲ ย่อห้องถ้วยรางวัล' : '▲ Collapse Trophy Room'}
+                  {pr.collapseTrophyRoomBtn}
                 </Text>
               </View>
             </AnimatedPressable>
@@ -1790,7 +1760,7 @@ export const ProfileScreen: React.FC<{
       </AnimatedCard>
       )}
 
-      {/* 4. All Ranks Horizontal Snap Carousel (Section 2 & 3) */}
+      {/* 4. All Ranks Horizontal Snap Carousel */}
       {activeWindow === 'all_ranks' && (
         <AnimatedCard
           index={0}
@@ -1812,13 +1782,11 @@ export const ProfileScreen: React.FC<{
             <View style={styles.inlineIconRow}>
               <AppIcon name="shield" size={18} color={theme.secondary} />
               <Text style={[styles.cardTitle, { color: theme.text }]}>
-                {isTh
-                  ? `ทำเนียบแรงค์ (${ranksToShow.length} ระดับ)`
-                  : `Hunter Ranks (${ranksToShow.length} Tiers)`}
+                {fmt(pr.allRanksHeader, { count: ranksToShow.length })}
               </Text>
             </View>
             <Text style={{ color: theme.textMuted, fontSize: 11, fontWeight: '700' }}>
-              {isTh ? '← เลื่อนซ้าย-ขวา →' : '← Swipe →'}
+              {pr.swipeHint}
             </Text>
           </View>
 
@@ -1958,16 +1926,10 @@ export const ProfileScreen: React.FC<{
                           }}
                         >
                           {isCurrent
-                            ? isTh
-                              ? '● คุณอยู่ตรงนี้'
-                              : '● YOU ARE HERE'
+                            ? pr.rankStatusCurrent
                             : isCleared
-                            ? isTh
-                              ? '✓ ผ่านระดับนี้แล้ว'
-                              : '✓ CLEARED'
-                            : isTh
-                            ? '🔒 ยังไม่ถึงระดับ'
-                            : '🔒 LOCKED'}
+                            ? pr.rankStatusCleared
+                            : pr.rankStatusLocked}
                         </Text>
                       </View>
                     </View>
@@ -2052,7 +2014,7 @@ export const ProfileScreen: React.FC<{
                       }}
                     >
                       <Text style={{ color: theme.secondary, fontSize: 11, fontWeight: '900' }}>
-                        {isTh ? '⚔️ ความหมายในระบบเกม' : '⚔️ In-Game Lore'}
+                        {pr.rankInGameLore}
                       </Text>
                       <Text
                         style={{
@@ -2077,7 +2039,7 @@ export const ProfileScreen: React.FC<{
                       }}
                     >
                       <Text style={{ color: theme.success, fontSize: 11, fontWeight: '900' }}>
-                        {isTh ? '🌱 ความหมายในชีวิตจริง' : '🌱 Real-Life Meaning'}
+                        {pr.rankRealLife}
                       </Text>
                       <Text
                         style={{
@@ -2147,7 +2109,7 @@ export const ProfileScreen: React.FC<{
             <View style={styles.inlineIconRow}>
               <Text style={{ fontSize: 18 }}>💚</Text>
               <Text style={[styles.cardTitle, { color: theme.text }]}>
-                {isTh ? 'สนับสนุนผู้พัฒนา (Donation)' : 'Support Developer (Donation)'}
+                {pr.supportHeader}
               </Text>
             </View>
             <View
@@ -2161,15 +2123,13 @@ export const ProfileScreen: React.FC<{
               }}
             >
               <Text style={{ color: theme.onSuccessContainer, fontSize: 10, fontWeight: '900' }}>
-                {isTh ? 'ประเทศไทยเท่านั้น' : 'Thailand Only'}
+                {pr.thailandOnlyBadge}
               </Text>
             </View>
           </View>
 
           <Text style={{ color: theme.textSecondary, fontSize: 12, marginTop: 6, lineHeight: 18 }}>
-            {isTh
-              ? 'ทุกการสนับสนุนช่วยให้โปรเจกต์ Awakened Life RPG พัฒนาต่อเนื่องและไม่มีโฆษณาคั่น ขอบคุณมากครับ!'
-              : 'Your support helps keep Awakened Life RPG ad-free and continuously updated. Thank you!'}
+            {pr.supportDesc}
           </Text>
 
           <View
@@ -2185,7 +2145,7 @@ export const ProfileScreen: React.FC<{
             <View style={styles.inlineIconRow}>
               <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: theme.success }} />
               <Text style={{ color: theme.text, fontSize: 13, fontWeight: '800' }}>
-                {isTh ? 'ธนาคารกสิกรไทย (KBANK)' : 'Kasikorn Bank (KBANK)'}
+                {pr.bankName}
               </Text>
             </View>
             <Text
@@ -2203,10 +2163,10 @@ export const ProfileScreen: React.FC<{
             <View style={[styles.inlineIconRow, { marginTop: 6 }]}>
               <AppIcon name="user" size={13} color={theme.textSecondary} />
               <Text style={{ color: theme.textSecondary, fontSize: 12, fontWeight: '700' }}>
-                {isTh ? 'ชื่อบัญชี:' : 'Account Name:'}
+                {pr.accountNameLabel}
               </Text>
               <Text style={{ color: theme.text, fontSize: 13, fontWeight: '900' }}>
-                นาย ฐิติวุฒน์ วงศ์ละคร
+                {pr.accountHolderName}
               </Text>
             </View>
 
@@ -2230,13 +2190,7 @@ export const ProfileScreen: React.FC<{
               <View style={styles.inlineIconRow}>
                 <AppIcon name="edit" size={14} color={theme.onSuccess} />
                 <Text style={{ color: theme.onSuccess, fontWeight: '900', fontSize: 12 }}>
-                  {copiedDonation
-                    ? isTh
-                      ? '✓ คัดลอกเลขบัญชี 1638680528 แล้ว'
-                      : '✓ Copied KBANK 1638680528'
-                    : isTh
-                    ? 'คัดลอกเลขบัญชี (นาย ฐิติวุฒน์ วงศ์ละคร)'
-                    : 'Copy Account (Thitiwut Wonglakhon)'}
+                  {copiedDonation ? pr.copiedAccountBtn : pr.copyAccountBtn}
                 </Text>
               </View>
             </AnimatedPressable>
@@ -2255,7 +2209,7 @@ export const ProfileScreen: React.FC<{
           <View style={[styles.inlineIconRow, { marginBottom: 12 }]}>
             <AppIcon name="settings" size={18} color={theme.secondary} />
             <Text style={[styles.cardTitle, { color: theme.text }]}>
-              {strings.profile.settings}
+              {pr.settings}
             </Text>
           </View>
 
@@ -2266,10 +2220,10 @@ export const ProfileScreen: React.FC<{
             contentContainerStyle={{ gap: 6, paddingBottom: 10 }}
           >
             {[
-              { id: 'privacy', label: isTh ? '🔒 ตั้งค่าความเป็นส่วนตัว' : '🔒 Privacy & Security' },
-              { id: 'personal_data', label: isTh ? '👤 จัดการข้อมูลส่วนตัว' : '👤 Personal Data' },
-              { id: 'notifications', label: isTh ? '🔔 การแจ้งเตือน' : '🔔 Notifications' },
-              { id: 'widgets', label: isTh ? '📱 วิดเจ็ต' : '📱 Widgets' },
+              { id: 'privacy', label: st.tabPrivacy },
+              { id: 'personal_data', label: st.tabPersonalData },
+              { id: 'notifications', label: st.tabNotifications },
+              { id: 'widgets', label: st.tabWidgets },
             ].map((subTab) => {
               const active = settingsSubTab === subTab.id;
               return (
@@ -2305,7 +2259,7 @@ export const ProfileScreen: React.FC<{
           {settingsSubTab === 'privacy' && (
             <View style={{ marginTop: 4 }}>
               <Text style={{ color: theme.textSecondary, fontSize: 12, marginBottom: 8 }}>
-                {isTh ? 'ความปลอดภัยและการแสดงผลระบบ:' : 'Security & System Display:'}
+                {st.securityDisplayHeader}
               </Text>
 
               {/* App Lock PIN Chip */}
@@ -2343,12 +2297,8 @@ export const ProfileScreen: React.FC<{
                   />
                   <Text style={{ color: lockEnabled ? theme.onSuccessContainer : theme.text, fontWeight: '700', fontSize: 12 }}>
                     {lockEnabled
-                      ? isTh
-                        ? `ล็อกแอปด้วย PIN (${db.profile.appLockPinLength ?? 4} หลัก): เปิดแล้ว ✓ (แตะเพื่อจัดการ)`
-                        : `App Lock PIN (${db.profile.appLockPinLength ?? 4} digits): Enabled ✓ (Tap to manage)`
-                      : isTh
-                      ? 'เปิดใช้งานล็อกแอปด้วยรหัส PIN (App Lock)'
-                      : 'Enable App Lock (4 or 6 digit PIN)'}
+                      ? fmt(st.appLockEnabledChip, { digits: db.profile.appLockPinLength ?? 4 })
+                      : st.appLockEnableChip}
                   </Text>
                 </View>
               </AnimatedPressable>
@@ -2367,17 +2317,15 @@ export const ProfileScreen: React.FC<{
                   }}
                 >
                   <Text style={{ color: theme.text, fontSize: 12, fontWeight: '800' }}>
-                    {isTh
-                      ? '⏱ ล็อกอัตโนมัติเมื่อพับแอปไปพื้นหลัง:'
-                      : '⏱ Auto-lock timeout when backgrounded:'}
+                    {st.autoLockLabel}
                   </Text>
                   <View style={styles.chipRow}>
                     {(
                       [
-                        { sec: 0, th: 'ทันที', en: 'Immediately' },
-                        { sec: 30, th: '30 วินาที', en: '30 sec' },
-                        { sec: 60, th: '1 นาที', en: '1 min' },
-                        { sec: 300, th: '5 นาที', en: '5 min' },
+                        { sec: 0, label: st.timeoutImmediate },
+                        { sec: 30, label: st.timeout30s },
+                        { sec: 60, label: st.timeout1m },
+                        { sec: 300, label: st.timeout5m },
                       ] as const
                     ).map((opt) => {
                       const active = (db.profile.appLockTimeoutSec ?? 0) === opt.sec;
@@ -2402,7 +2350,7 @@ export const ProfileScreen: React.FC<{
                               fontWeight: active ? '900' : '700',
                             }}
                           >
-                            {isTh ? opt.th : opt.en}
+                            {opt.label}
                           </Text>
                         </AnimatedPressable>
                       );
@@ -2425,9 +2373,7 @@ export const ProfileScreen: React.FC<{
                     }
                   >
                     <Text style={{ color: theme.textSecondary, fontSize: 11.5, fontWeight: '700', flex: 1 }}>
-                      {isTh
-                        ? '🙈 ซ่อนชื่อเควสบนวิดเจ็ตหน้าจอหลักเมื่อเปิดล็อกแอป'
-                        : '🙈 Hide quest titles on home-screen widget when locked'}
+                      {st.hideWidgetQuestsLabel}
                     </Text>
                     <Text
                       style={{
@@ -2436,13 +2382,13 @@ export const ProfileScreen: React.FC<{
                         fontSize: 12,
                       }}
                     >
-                      {db.profile.hideQuestsOnWidgetWhenLocked ? (isTh ? 'เปิด' : 'ON') : (isTh ? 'ปิด' : 'OFF')}
+                      {db.profile.hideQuestsOnWidgetWhenLocked ? strings.common.on : strings.common.off}
                     </Text>
                   </Pressable>
                 </View>
               )}
 
-              {/* Inactivity EXP Penalty & Vacation Mode Settings (Section 1) */}
+              {/* Inactivity EXP Penalty & Vacation Mode Settings */}
               {(() => {
                 const penCfg = resolveInactivitySettings(db.profile.inactivitySettings);
                 const updatePenCfg = (patch: Partial<typeof penCfg>) => {
@@ -2469,7 +2415,7 @@ export const ProfileScreen: React.FC<{
                       <View style={styles.inlineIconRow}>
                         <AppIcon name="shield" size={15} color={theme.secondary} />
                         <Text style={{ color: theme.text, fontSize: 12.5, fontWeight: '800' }}>
-                          {isTh ? 'กฎหัก EXP 30% เมื่อขาดเควส 3 วันติด' : '3-Day Inactivity 30% EXP Penalty'}
+                          {st.penaltyCardTitle}
                         </Text>
                       </View>
                       <View style={styles.inlineIconRow}>
@@ -2495,36 +2441,26 @@ export const ProfileScreen: React.FC<{
                               fontWeight: '900',
                             }}
                           >
-                            {penCfg.enabled ? (isTh ? 'เปิด' : 'ON') : (isTh ? 'ปิด' : 'OFF')}
+                            {penCfg.enabled ? strings.common.on : strings.common.off}
                           </Text>
                         </Pressable>
                       </View>
                     </View>
 
                     <Text style={{ color: theme.textSecondary, fontSize: 11, lineHeight: 16 }}>
-                      {isTh
-                        ? '• มีระยะผ่อนผัน 2 วันแรก หากขาดครบ 3 วันติดต่อกันจะใช้โล่กันโทษ 1 ชิ้น หรือหัก 30% EXP\n• วันพักประจำสัปดาห์และโหมดลาพัก/ป่วยจะไม่ถูกนับเป็นวันขาด'
-                        : '• 2-day grace period. Missing 3 consecutive days consumes 1 Shield or deducts 30% EXP.\n• Rest days & Vacation/Sick mode are exempt.'}
+                      {st.penaltyCardDesc}
                     </Text>
 
                     {penCfg.enabled && (
                       <>
                         <Text style={{ color: theme.textSecondary, fontSize: 11, fontWeight: '700' }}>
-                          {isTh ? 'ฐานการคำนวณ 30%:' : '30% Calculation Base:'}
+                          {st.penaltyBaseLabel}
                         </Text>
                         <View style={styles.chipRow}>
                           {(
                             [
-                              {
-                                id: 'level' as const,
-                                th: 'เฉพาะ EXP ในเลเวลปัจจุบัน (เลเวลไม่ลด)',
-                                en: 'Current Level XP (Never de-levels)',
-                              },
-                              {
-                                id: 'total' as const,
-                                th: 'โหมดโหด: หักจาก EXP สะสมทั้งหมด',
-                                en: 'Hardcore: 30% of Total XP',
-                              },
+                              { id: 'level' as const, label: st.penaltyScopeLevel },
+                              { id: 'total' as const, label: st.penaltyScopeTotal },
                             ]
                           ).map((opt) => {
                             const active = penCfg.scope === opt.id;
@@ -2548,7 +2484,7 @@ export const ProfileScreen: React.FC<{
                                     fontWeight: active ? '900' : '600',
                                   }}
                                 >
-                                  {isTh ? opt.th : opt.en}
+                                  {opt.label}
                                 </Text>
                               </Pressable>
                             );
@@ -2556,21 +2492,13 @@ export const ProfileScreen: React.FC<{
                         </View>
 
                         <Text style={{ color: theme.textSecondary, fontSize: 11, fontWeight: '700' }}>
-                          {isTh ? 'เกณฑ์การรักษาสถิติรายวัน:' : 'Daily Completion Rule:'}
+                          {st.penaltyMissRuleLabel}
                         </Text>
                         <View style={styles.chipRow}>
                           {(
                             [
-                              {
-                                id: 'any' as const,
-                                th: 'ทำอย่างน้อย 1 เควส หรือโหมดวันรอด',
-                                en: 'At least 1 daily quest or Bad Day Mode',
-                              },
-                              {
-                                id: 'all' as const,
-                                th: 'ต้องทำครบทุกเควสประจำวัน',
-                                en: 'Must complete ALL daily quests',
-                              },
+                              { id: 'any' as const, label: st.penaltyRuleAny },
+                              { id: 'all' as const, label: st.penaltyRuleAll },
                             ]
                           ).map((opt) => {
                             const active = penCfg.missRule === opt.id;
@@ -2594,7 +2522,7 @@ export const ProfileScreen: React.FC<{
                                     fontWeight: active ? '900' : '600',
                                   }}
                                 >
-                                  {isTh ? opt.th : opt.en}
+                                  {opt.label}
                                 </Text>
                               </Pressable>
                             );
@@ -2602,21 +2530,13 @@ export const ProfileScreen: React.FC<{
                         </View>
 
                         <Text style={{ color: theme.textSecondary, fontSize: 11, fontWeight: '700' }}>
-                          {isTh ? 'ความถี่เมื่อหายไปนาน:' : 'Repeat Behavior:'}
+                          {st.penaltyRepeatLabel}
                         </Text>
                         <View style={styles.chipRow}>
                           {(
                             [
-                              {
-                                id: 'every3days' as const,
-                                th: 'หักซ้ำทุกๆ 3 วันที่ขาด (วันที่ 3, 6, 9...)',
-                                en: 'Every 3 missed days (Day 3, 6, 9...)',
-                              },
-                              {
-                                id: 'once' as const,
-                                th: 'หักครั้งเดียวต่อรอบที่หายไป',
-                                en: 'Once per missed streak',
-                              },
+                              { id: 'every3days' as const, label: st.penaltyRepeatEvery3 },
+                              { id: 'once' as const, label: st.penaltyRepeatOnce },
                             ]
                           ).map((opt) => {
                             const active = penCfg.repeat === opt.id;
@@ -2640,7 +2560,7 @@ export const ProfileScreen: React.FC<{
                                     fontWeight: active ? '900' : '600',
                                   }}
                                 >
-                                  {isTh ? opt.th : opt.en}
+                                  {opt.label}
                                 </Text>
                               </Pressable>
                             );
@@ -2663,9 +2583,7 @@ export const ProfileScreen: React.FC<{
                           onPress={() => setVacationMode(null)}
                         >
                           <Text style={{ color: theme.onSuccessContainer, fontSize: 11, fontWeight: '800' }}>
-                            {isTh
-                              ? `🏖️ โหมดลาพักถึง ${db.profile.vacationUntilDayKey} (แตะเพื่อปิด)`
-                              : `🏖️ Vacation until ${db.profile.vacationUntilDayKey} (Tap to end)`}
+                            {fmt(st.vacationChipActive, { date: db.profile.vacationUntilDayKey ?? '' })}
                           </Text>
                         </AnimatedPressable>
                       ) : (
@@ -2680,7 +2598,7 @@ export const ProfileScreen: React.FC<{
                             onPress={() => setVacationMode(days)}
                           >
                             <Text style={{ color: theme.textSecondary, fontSize: 11, fontWeight: '700' }}>
-                              {isTh ? `🏖️ พัก/ป่วย ${days} วัน` : `🏖️ Pause ${days}d`}
+                              {fmt(st.vacationChipBtn, { days })}
                             </Text>
                           </AnimatedPressable>
                         ))
@@ -2698,13 +2616,7 @@ export const ProfileScreen: React.FC<{
                   onPress={() => updateProfile({ soundEnabled: !db.profile.soundEnabled })}
                 >
                   <Text style={{ color: theme.text, fontWeight: '700', fontSize: 12 }}>
-                    {db.profile.soundEnabled
-                      ? isTh
-                        ? 'เสียงเอฟเฟกต์: เปิด'
-                        : 'Sound Effects: ON'
-                      : isTh
-                      ? 'เสียงเอฟเฟกต์: ปิด'
-                      : 'Sound Effects: OFF'}
+                    {db.profile.soundEnabled ? st.soundOnChip : st.soundOffChip}
                   </Text>
                 </AnimatedPressable>
 
@@ -2721,13 +2633,7 @@ export const ProfileScreen: React.FC<{
                       color={db.profile.reduceEffects ? theme.textMuted : theme.success}
                     />
                     <Text style={{ color: theme.text, fontWeight: '700', fontSize: 12 }}>
-                      {db.profile.reduceEffects
-                        ? isTh
-                          ? 'ลดแอนิเมชัน: เปิด'
-                          : 'Reduce Motion: ON'
-                        : isTh
-                        ? 'แอนิเมชันเต็มรูปแบบ: เปิด'
-                        : 'Full Animations: ON'}
+                      {db.profile.reduceEffects ? st.reduceMotionOnChip : st.reduceMotionOffChip}
                     </Text>
                   </View>
                 </AnimatedPressable>
@@ -2747,13 +2653,7 @@ export const ProfileScreen: React.FC<{
                       color={db.profile.muteAchievementAlerts ? theme.textMuted : theme.warning}
                     />
                     <Text style={{ color: theme.text, fontWeight: '700', fontSize: 12 }}>
-                      {db.profile.muteAchievementAlerts
-                        ? isTh
-                          ? 'ปิดป๊อปอัปถ้วย: เปิด'
-                          : 'Mute Badges: ON'
-                        : isTh
-                        ? 'ป๊อปอัปถ้วย: แสดงปกติ'
-                        : 'Badge Popups: ON'}
+                      {db.profile.muteAchievementAlerts ? st.muteBadgesOnChip : st.muteBadgesOffChip}
                     </Text>
                   </View>
                 </AnimatedPressable>
@@ -2766,7 +2666,7 @@ export const ProfileScreen: React.FC<{
             <View style={{ marginTop: 4 }}>
               {/* Display Name */}
               <Text style={{ color: theme.textSecondary, fontSize: 12, marginBottom: 4 }}>
-                {isTh ? 'ชื่อผู้เล่น (Display Name):' : 'Display Name:'}
+                {st.displayNameLabel}
               </Text>
               <View style={[styles.inlineRow, { marginBottom: 10 }]}>
                 <TextInput
@@ -2788,9 +2688,9 @@ export const ProfileScreen: React.FC<{
                 <AnimatedPressable
                   reduceMotion={reduceMotion}
                   style={[styles.primaryBtn, { backgroundColor: theme.primary, borderColor: theme.outline }]}
-                  onPress={() => updateProfile({ displayName: nameInput.trim() || 'Hunter' })}
+                  onPress={() => updateProfile({ displayName: nameInput.trim() || strings.common.defaultName })}
                 >
-                  <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>{isTh ? 'เปลี่ยนชื่อ' : 'Save Name'}</Text>
+                  <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>{st.saveNameBtn}</Text>
                 </AnimatedPressable>
               </View>
 
@@ -2804,7 +2704,7 @@ export const ProfileScreen: React.FC<{
                   }
                 >
                   <Text style={{ color: theme.secondary, fontWeight: '800', fontSize: 12 }}>
-                    {isTh ? 'ภาษา: ไทย (แตะเพื่อเปลี่ยน EN)' : 'Language: EN (Tap for TH)'}
+                    {st.languageChip}
                   </Text>
                 </AnimatedPressable>
 
@@ -2822,7 +2722,7 @@ export const ProfileScreen: React.FC<{
                       color={theme.secondary}
                     />
                     <Text style={{ color: theme.secondary, fontWeight: '800', fontSize: 12 }}>
-                      {db.profile.theme === 'dark' ? 'Dark RPG Mode' : 'Light Mode'}
+                      {db.profile.theme === 'dark' ? strings.theme.darkMode : strings.theme.lightMode}
                     </Text>
                   </View>
                 </AnimatedPressable>
@@ -2830,12 +2730,15 @@ export const ProfileScreen: React.FC<{
 
               {/* Custom Theme Accent Selector (Live WCAG AA Auto-Contrast) */}
               <Text style={{ color: theme.textSecondary, fontSize: 12, marginBottom: 6 }}>
-                {isTh ? 'สีธีมหลัก (ปรับคอนทราสต์อัตโนมัติตาม WCAG AA):' : 'Theme Accent Color (Auto WCAG AA Contrast):'}
+                {st.accentColorLabel}
               </Text>
               <View style={[styles.chipRow, { marginBottom: 12 }]}>
                 {CUSTOM_ACCENT_PRESETS.map((preset) => {
                   const active = (db.profile.customAccentColor ?? null) === preset.color;
                   const swatchSurf = resolveDynamicSurface(preset.swatch, theme);
+                  const accentLabel =
+                    strings.theme.accents[preset.id as keyof typeof strings.theme.accents] ??
+                    (isTh ? preset.labelTh : preset.labelEn);
                   return (
                     <AnimatedPressable
                       key={preset.id}
@@ -2867,7 +2770,7 @@ export const ProfileScreen: React.FC<{
                             fontWeight: active ? '900' : '700',
                           }}
                         >
-                          {isTh ? preset.labelTh : preset.labelEn}
+                          {accentLabel}
                         </Text>
                       </View>
                     </AnimatedPressable>
@@ -2877,15 +2780,15 @@ export const ProfileScreen: React.FC<{
 
               {/* System Narrator Tone Selector */}
               <Text style={{ color: theme.textSecondary, fontSize: 12, marginBottom: 6 }}>
-                {isTh ? 'โทนเสียงผู้บรรยายของระบบ (System Narrator):' : 'System Narrator Tone:'}
+                {st.narratorLabel}
               </Text>
               <View style={[styles.chipRow, { marginBottom: 10 }]}>
                 {(
                   [
-                    { id: 'gentle', th: 'อ่อนโยน (Gentle)', en: 'Gentle' },
-                    { id: 'friend', th: 'เพื่อนลุย (Friend)', en: 'Friend' },
-                    { id: 'coach', th: 'โค้ชจริงจัง (Coach)', en: 'Coach' },
-                    { id: 'adventurer', th: 'นักผจญภัย (Adventurer)', en: 'Adventurer' },
+                    { id: 'gentle', label: st.narratorGentle },
+                    { id: 'friend', label: st.narratorFriend },
+                    { id: 'coach', label: st.narratorCoach },
+                    { id: 'adventurer', label: st.narratorAdventurer },
                   ] as const
                 ).map((tone) => {
                   const currentNarrator = db.onboarding?.narrator ?? 'gentle';
@@ -2913,7 +2816,7 @@ export const ProfileScreen: React.FC<{
                           fontWeight: '700',
                         }}
                       >
-                        {isTh ? tone.th : tone.en}
+                        {tone.label}
                       </Text>
                     </AnimatedPressable>
                   );
@@ -2922,7 +2825,7 @@ export const ProfileScreen: React.FC<{
 
               {/* Available Daily Time */}
               <Text style={{ color: theme.textSecondary, fontSize: 12, marginBottom: 6 }}>
-                {isTh ? 'เวลาว่างต่อวัน (มีผลต่อ Adaptive Plan):' : 'Available time/day (Adaptive Plan):'}
+                {st.availableTimeLabel}
               </Text>
               <View style={[styles.chipRow, { marginBottom: 10 }]}>
                 {[10, 15, 30, 60].map((mins) => {
@@ -2941,7 +2844,7 @@ export const ProfileScreen: React.FC<{
                       onPress={() => updateProfile({ availableMinutesPerDay: mins })}
                     >
                       <Text style={{ color: active ? theme.onStateSelected : theme.textSecondary, fontSize: 12, fontWeight: active ? '800' : '600' }}>
-                        {mins} {isTh ? 'นาที/วัน' : 'min/day'}
+                        {mins} {strings.common.minutesPerDay}
                       </Text>
                     </AnimatedPressable>
                   );
@@ -2965,9 +2868,7 @@ export const ProfileScreen: React.FC<{
                 <View style={styles.inlineIconRow}>
                   <AppIcon name="edit" size={14} color={theme.onPrimaryContainer} />
                   <Text style={{ color: theme.onPrimaryContainer, fontWeight: '900', fontSize: 13 }}>
-                    {isTh
-                      ? 'ปรับแผนของฉัน (แก้ไขคำตอบแบบสอบถามเริ่มต้น)'
-                      : 'Adjust My Plan (Edit Onboarding Questionnaire)'}
+                    {st.adjustPlanBtn}
                   </Text>
                 </View>
               </AnimatedPressable>
@@ -2976,7 +2877,7 @@ export const ProfileScreen: React.FC<{
               <View style={[styles.inlineIconRow, { marginTop: 4, marginBottom: 8 }]}>
                 <AppIcon name="shield" size={16} color={theme.secondary} />
                 <Text style={[styles.cardTitle, { color: theme.text }]}>
-                  {isTh ? 'จัดการข้อมูลสำรอง (Offline-First 100%)' : 'Offline Data & Backup'}
+                  {st.backupSectionTitle}
                 </Text>
               </View>
 
@@ -2987,16 +2888,12 @@ export const ProfileScreen: React.FC<{
                   onPress={() => {
                     const json = exportBackupJson();
                     setBackupJsonBox(json);
-                    setBackupStatusMsg(
-                      isTh
-                        ? 'สร้างข้อมูลสำรอง JSON สำเร็จ (คัดลอกข้อความด้านล่างเก็บไว้ได้เลย)'
-                        : 'Exported JSON backup below.'
-                    );
+                    setBackupStatusMsg(st.backupExportSuccess);
                   }}
                 >
                   <View style={styles.inlineIconRow}>
                     <AppIcon name="export" size={14} color={theme.onPrimary} />
-                    <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>{strings.profile.exportData}</Text>
+                    <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>{pr.exportData}</Text>
                   </View>
                 </AnimatedPressable>
 
@@ -3011,7 +2908,7 @@ export const ProfileScreen: React.FC<{
                 >
                   <View style={styles.inlineIconRow}>
                     <AppIcon name="import" size={14} color={theme.onSuccess} />
-                    <Text style={[styles.primaryBtnText, { color: theme.onSuccess }]}>{strings.profile.importData}</Text>
+                    <Text style={[styles.primaryBtnText, { color: theme.onSuccess }]}>{pr.importData}</Text>
                   </View>
                 </AnimatedPressable>
               </View>
@@ -3027,11 +2924,7 @@ export const ProfileScreen: React.FC<{
                 onChangeText={setBackupJsonBox}
                 multiline
                 numberOfLines={3}
-                placeholder={
-                  isTh
-                    ? 'กดปุ่ม Export เพื่อดู JSON หรือวาง JSON ที่นี่แล้วกด Import...'
-                    : 'Press Export to generate JSON, or paste backup JSON here to Import...'
-                }
+                placeholder={st.backupPlaceholder}
                 placeholderTextColor={theme.placeholder}
                 selectionColor={theme.outlineFocus}
                 cursorColor={theme.outlineFocus}
@@ -3057,7 +2950,7 @@ export const ProfileScreen: React.FC<{
                   <View style={styles.inlineIconRow}>
                     <AppIcon name="trash" size={12} color={theme.warning} />
                     <Text style={{ color: theme.warning, fontSize: 11, fontWeight: '700' }}>
-                      {isTh ? 'ลบเฉพาะประวัติอาหาร' : 'Clear Meals Only'}
+                      {st.clearMealsBtn}
                     </Text>
                   </View>
                 </AnimatedPressable>
@@ -3069,7 +2962,7 @@ export const ProfileScreen: React.FC<{
                   <View style={styles.inlineIconRow}>
                     <AppIcon name="trash" size={12} color={theme.warning} />
                     <Text style={{ color: theme.warning, fontSize: 11, fontWeight: '700' }}>
-                      {isTh ? 'ลบเฉพาะไดอารี่' : 'Clear Journals Only'}
+                      {st.clearJournalsBtn}
                     </Text>
                   </View>
                 </AnimatedPressable>
@@ -3108,11 +3001,7 @@ export const ProfileScreen: React.FC<{
                       fontSize: 13,
                     }}
                   >
-                    {resetConfirmStep === 0
-                      ? strings.profile.resetAllData
-                      : isTh
-                      ? 'ยืนยันขั้นที่ 2: แตะอีกครั้งเพื่อลบข้อมูลทั้งหมดถาวร'
-                      : 'Step 2 Confirm: Tap again to permanently wipe all data'}
+                    {resetConfirmStep === 0 ? pr.resetAllData : st.resetStep2Btn}
                   </Text>
                 </View>
               </AnimatedPressable>
@@ -3126,7 +3015,7 @@ export const ProfileScreen: React.FC<{
                 <View style={styles.inlineIconRow}>
                   <AppIcon name="clock" size={16} color={theme.secondary} />
                   <Text style={{ color: theme.text, fontSize: 13, fontWeight: '800' }}>
-                    {isTh ? 'สิทธิ์การแจ้งเตือนบนระบบ' : 'System Notification Permission'}
+                    {st.notifPermissionTitle}
                   </Text>
                 </View>
                 <View
@@ -3145,13 +3034,7 @@ export const ProfileScreen: React.FC<{
                       fontWeight: '900',
                     }}
                   >
-                    {notifGranted
-                      ? isTh
-                        ? '✓ อนุญาตแล้ว'
-                        : '✓ Allowed'
-                      : isTh
-                      ? 'รอการอนุญาต'
-                      : 'Permission Needed'}
+                    {notifGranted ? st.notifAllowedBadge : st.notifNeededBadge}
                   </Text>
                 </View>
               </View>
@@ -3168,9 +3051,7 @@ export const ProfileScreen: React.FC<{
                   }}
                 >
                   <Text style={{ color: theme.onPrimaryContainer, fontSize: 12, lineHeight: 18 }}>
-                    {isTh
-                      ? 'Android 13+ ต้องอนุญาตสิทธิ์การแจ้งเตือนก่อน เพื่อให้แอปเตือนเควสรายวันและแสดงหน้าปลุกบนหน้าจอล็อกได้'
-                      : 'Android 13+ requires Notification permission so Awakened can deliver reminders and lockscreen alarms.'}
+                    {st.notifAndroid13Desc}
                   </Text>
                   <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
                     <AnimatedPressable
@@ -3206,16 +3087,12 @@ export const ProfileScreen: React.FC<{
                             },
                           });
                         } else {
-                          setScheduleFeedback(
-                            isTh
-                              ? 'ระบบปฏิเสธสิทธิ์แจ้งเตือน กรุณากด "ตั้งค่าในระบบ" เพื่อเปิดอนุญาตด้วยตนเอง'
-                              : 'Permission was denied. Tap "System Settings" to allow notifications manually.'
-                          );
+                          setScheduleFeedback(st.notifDeniedFeedback);
                         }
                       }}
                     >
                       <Text style={{ color: theme.onPrimary, fontWeight: '900', fontSize: 12 }}>
-                        {isTh ? '🔔 อนุญาตการแจ้งเตือน' : '🔔 Allow Notifications'}
+                        {st.allowNotifBtn}
                       </Text>
                     </AnimatedPressable>
                     <Pressable
@@ -3231,7 +3108,7 @@ export const ProfileScreen: React.FC<{
                       onPress={() => scheduler.openNotificationSettings()}
                     >
                       <Text style={{ color: theme.onSurface, fontWeight: '800', fontSize: 11 }}>
-                        {isTh ? 'ตั้งค่าในระบบ' : 'System Settings'}
+                        {st.systemSettingsBtn}
                       </Text>
                     </Pressable>
                   </View>
@@ -3251,14 +3128,10 @@ export const ProfileScreen: React.FC<{
                   }}
                 >
                   <Text style={{ color: theme.onWarningContainer, fontSize: 12, fontWeight: '800' }}>
-                    {isTh
-                      ? '⚠ สิทธิ์ตั้งเวลาปลุกแม่นยำ (Exact Alarm) ยังปิดอยู่'
-                      : '⚠ Exact Alarm permission is disabled (Android 12+)'}
+                    {st.exactAlarmWarnTitle}
                   </Text>
                   <Text style={{ color: theme.onWarningContainer, fontSize: 11, lineHeight: 16, marginTop: 4 }}>
-                    {isTh
-                      ? 'หากไม่เปิดสิทธิ์นี้ นาฬิกาปลุกอาจดีเลย์เมื่อเข้าโหมดประหยัดพลังงาน (Doze Mode) กรุณาเปิด "Alarms & reminders" ให้ Awakened'
-                      : 'Without Exact Alarm permission, the alarm may be delayed in Doze mode. Enable "Alarms & reminders" for Awakened.'}
+                    {st.exactAlarmWarnBody}
                   </Text>
                   <Pressable
                     style={{
@@ -3272,7 +3145,7 @@ export const ProfileScreen: React.FC<{
                     onPress={() => scheduler.openExactAlarmSettings()}
                   >
                     <Text style={{ color: theme.onWarning, fontSize: 11, fontWeight: '900' }}>
-                      {isTh ? 'เปิดสิทธิ์ตั้งเวลาแม่นยำ' : 'Allow Exact Alarms'}
+                      {st.allowExactAlarmBtn}
                     </Text>
                   </Pressable>
                 </View>
@@ -3291,14 +3164,10 @@ export const ProfileScreen: React.FC<{
                   }}
                 >
                   <Text style={{ color: theme.onWarningContainer, fontSize: 12, fontWeight: '800' }}>
-                    {isTh
-                      ? '⚠ สิทธิ์แสดงหน้าปลุกเต็มจอบนหน้าจอล็อกยังปิดอยู่'
-                      : '⚠ Full-Screen Alarm permission is disabled (Android 14+)'}
+                    {st.fullScreenWarnTitle}
                   </Text>
                   <Text style={{ color: theme.onWarningContainer, fontSize: 11, lineHeight: 16, marginTop: 4 }}>
-                    {isTh
-                      ? 'Android 14+ ต้องเปิดสิทธิ์ Full-Screen Intent เพื่อให้หน้าปลุกเด้งขึ้นทันทีตอนหน้าจอล็อก'
-                      : 'Android 14+ requires Full-Screen Intent permission to wake the screen with the alarm UI while locked.'}
+                    {st.fullScreenWarnBody}
                   </Text>
                   <Pressable
                     style={{
@@ -3312,7 +3181,7 @@ export const ProfileScreen: React.FC<{
                     onPress={() => scheduler.openFullScreenIntentSettings()}
                   >
                     <Text style={{ color: theme.onWarning, fontSize: 11, fontWeight: '900' }}>
-                      {isTh ? 'อนุญาตหน้าปลุกเต็มจอ' : 'Allow Full-Screen Alarm'}
+                      {st.allowFullScreenBtn}
                     </Text>
                   </Pressable>
                 </View>
@@ -3336,7 +3205,7 @@ export const ProfileScreen: React.FC<{
                 </View>
               )}
 
-              {/* Daily Mission Alarm Clock Section (Mobile Phone Style) */}
+              {/* Daily Mission Alarm Clock Section */}
               <View
                 style={{
                   backgroundColor: theme.bgSecondary,
@@ -3352,12 +3221,10 @@ export const ProfileScreen: React.FC<{
                     <Text style={{ fontSize: 16 }}>⏰</Text>
                     <View style={{ flex: 1 }}>
                       <Text style={{ color: theme.text, fontSize: 13, fontWeight: '800' }}>
-                        {isTh ? 'นาฬิกาปลุกภารกิจประจำวัน' : 'Daily Mission Alarm Clock'}
+                        {st.dailyAlarmTitle}
                       </Text>
                       <Text style={{ color: theme.textMuted, fontSize: 11, flexShrink: 1 }}>
-                        {isTh
-                          ? 'ส่งเสียงปลุกระดับ USAGE_ALARM พร้อมปุ่ม Snooze'
-                          : 'Genuine USAGE_ALARM audio with snooze'}
+                        {st.dailyAlarmDesc}
                       </Text>
                     </View>
                   </View>
@@ -3382,12 +3249,12 @@ export const ProfileScreen: React.FC<{
                         fontWeight: '900',
                       }}
                     >
-                      {db.profile.alarm?.enabled ? (isTh ? 'เปิด' : 'ON') : (isTh ? 'ปิด' : 'OFF')}
+                      {db.profile.alarm?.enabled ? strings.common.on : strings.common.off}
                     </Text>
                   </AnimatedPressable>
                 </View>
 
-                {/* Alarm Time Selector (Wheel Time Picker Trigger + Live Countdown) */}
+                {/* Alarm Time Selector */}
                 <View
                   style={{
                     marginTop: 10,
@@ -3406,7 +3273,7 @@ export const ProfileScreen: React.FC<{
                   >
                     <View style={{ flex: 1 }}>
                       <Text style={{ color: theme.textSecondary, fontSize: 12, fontWeight: '700' }}>
-                        {isTh ? 'เวลาปลุกปัจจุบัน:' : 'Current Alarm Time:'}
+                        {st.currentAlarmTimeLabel}
                       </Text>
                       {db.profile.alarm?.enabled && (
                         <Text
@@ -3431,7 +3298,7 @@ export const ProfileScreen: React.FC<{
                     </View>
                     <Pressable
                       accessibilityRole="button"
-                      accessibilityLabel={isTh ? 'แก้ไขเวลาปลุกด้วยวงล้อ' : 'Edit alarm time'}
+                      accessibilityLabel={st.editAlarmA11y}
                       style={{
                         flexDirection: 'row',
                         alignItems: 'center',
@@ -3463,7 +3330,7 @@ export const ProfileScreen: React.FC<{
                   {/* Sound Test Button */}
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 10 }}>
                     <Text style={{ color: theme.textMuted, fontSize: 10.5, flex: 1, marginRight: 8 }}>
-                      {isTh ? 'แตะเวลาด้านบนเพื่อเลื่อนวงล้อปรับเวลาปลุกและวันซ้ำ' : 'Tap time above to open wheel picker & repeat days'}
+                      {st.alarmWheelHint}
                     </Text>
                     <Pressable
                       style={{
@@ -3488,7 +3355,7 @@ export const ProfileScreen: React.FC<{
                           fontWeight: '800',
                         }}
                       >
-                        {isAlarmTesting ? (isTh ? '⏹ หยุดทดสอบเสียงปลุก' : '⏹ Stop Alarm Test') : (isTh ? '🔊 ทดสอบเสียงนาฬิกาปลุก' : '🔊 Test Alarm Sound')}
+                        {isAlarmTesting ? st.stopAlarmTestBtn : st.testAlarmSoundBtn}
                       </Text>
                     </Pressable>
                   </View>
@@ -3508,19 +3375,17 @@ export const ProfileScreen: React.FC<{
                   }}
                 >
                   <Text style={{ color: theme.onPrimaryContainer, fontSize: 11.5, lineHeight: 17, fontWeight: '700' }}>
-                    {isTh
-                      ? `ℹ เวลาปลุก (${db.profile.alarm?.time}) ตรงกับเวลาแจ้งเตือนเควส — ระบบจะเปิดเฉพาะหน้าปลุกและระงับแจ้งเตือนธรรมดาในนาทีนั้นให้อัตโนมัติเพื่อไม่ให้ซ้อนกัน`
-                      : `ℹ Alarm (${db.profile.alarm?.time}) matches a reminder slot — Awakened automatically suppresses the duplicate reminder so only the alarm rings.`}
+                    {fmt(st.conflictBanner, { time: db.profile.alarm?.time ?? '' })}
                   </Text>
                 </View>
               )}
 
-              {/* 3 Time-of-Day Reminders: เช้า / เที่ยง / เย็น */}
+              {/* 3 Time-of-Day Reminders */}
               <Text style={{ color: theme.textSecondary, fontSize: 12, fontWeight: '700', marginTop: 14, marginBottom: 6 }}>
-                {isTh ? 'การแจ้งเตือนเควสประจำวัน (เช้า / เที่ยง / เย็น — แยกแชนเนล ไม่ใช้เสียงปลุก):' : 'Daily Quest Reminders (Morning / Noon / Evening — separate reminder channel):'}
+                {st.remindersSectionTitle}
               </Text>
 
-              {/* Morning (เช้า) */}
+              {/* Morning */}
               <View
                 style={{
                   flexDirection: 'row',
@@ -3537,15 +3402,15 @@ export const ProfileScreen: React.FC<{
               >
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: theme.text, fontSize: 12, fontWeight: '700' }}>
-                    🌅 {isTh ? 'แจ้งเตือนเควสตอนเช้า' : 'Morning Quest Reminder'}
+                    🌅 {st.morningReminderTitle}
                   </Text>
                   <Text style={{ color: theme.textMuted, fontSize: 10 }}>
-                    {isTh ? 'เริ่มทำภารกิจรายวันเพื่อสะสมแต้ม XP' : 'Start your daily quests and earn XP'}
+                    {st.morningReminderDesc}
                   </Text>
                 </View>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={isTh ? 'เปลี่ยนเวลาแจ้งเตือนตอนเช้า' : 'Edit morning reminder time'}
+                  accessibilityLabel={st.morningReminderEditA11y}
                   style={{
                     flexDirection: 'row',
                     alignItems: 'center',
@@ -3598,13 +3463,13 @@ export const ProfileScreen: React.FC<{
                     }}
                   >
                     {db.profile.notifications?.enabled && db.profile.notifications?.morningReminderEnabled
-                      ? 'ON'
-                      : 'OFF'}
+                      ? strings.common.on
+                      : strings.common.off}
                   </Text>
                 </AnimatedPressable>
               </View>
 
-              {/* Noon (เที่ยง) */}
+              {/* Noon */}
               <View
                 style={{
                   flexDirection: 'row',
@@ -3621,15 +3486,15 @@ export const ProfileScreen: React.FC<{
               >
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: theme.text, fontSize: 12, fontWeight: '700' }}>
-                    ☀️ {isTh ? 'แจ้งเตือนเควสตอนเที่ยง' : 'Noon Quest Reminder'}
+                    ☀️ {st.noonReminderTitle}
                   </Text>
                   <Text style={{ color: theme.textMuted, fontSize: 10 }}>
-                    {isTh ? 'เช็กความคืบหน้าระหว่างวัน บันทึกมื้อเที่ยง & ดื่มน้ำ' : 'Midday check-in, log lunch & hydrate'}
+                    {st.noonReminderDesc}
                   </Text>
                 </View>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={isTh ? 'เปลี่ยนเวลาแจ้งเตือนตอนเที่ยง' : 'Edit noon reminder time'}
+                  accessibilityLabel={st.noonReminderEditA11y}
                   style={{
                     flexDirection: 'row',
                     alignItems: 'center',
@@ -3682,13 +3547,13 @@ export const ProfileScreen: React.FC<{
                     }}
                   >
                     {db.profile.notifications?.enabled && db.profile.notifications?.noonReminderEnabled !== false
-                      ? 'ON'
-                      : 'OFF'}
+                      ? strings.common.on
+                      : strings.common.off}
                   </Text>
                 </AnimatedPressable>
               </View>
 
-              {/* Evening (เย็น) */}
+              {/* Evening */}
               <View
                 style={{
                   flexDirection: 'row',
@@ -3705,15 +3570,15 @@ export const ProfileScreen: React.FC<{
               >
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: theme.text, fontSize: 12, fontWeight: '700' }}>
-                    🌙 {isTh ? 'แจ้งเตือนเควสตอนค่ำ' : 'Evening Check-in'}
+                    🌙 {st.eveningReminderTitle}
                   </Text>
                   <Text style={{ color: theme.textMuted, fontSize: 10 }}>
-                    {isTh ? 'สรุปภารกิจก่อนหมดวันเพื่อรักษา Daily Streak' : 'Complete remaining quests to protect Streak'}
+                    {st.eveningReminderDesc}
                   </Text>
                 </View>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={isTh ? 'เปลี่ยนเวลาแจ้งเตือนตอนค่ำ' : 'Edit evening reminder time'}
+                  accessibilityLabel={st.eveningReminderEditA11y}
                   style={{
                     flexDirection: 'row',
                     alignItems: 'center',
@@ -3766,13 +3631,13 @@ export const ProfileScreen: React.FC<{
                     }}
                   >
                     {db.profile.notifications?.enabled && db.profile.notifications?.eveningReminderEnabled
-                      ? 'ON'
-                      : 'OFF'}
+                      ? strings.common.on
+                      : strings.common.off}
                   </Text>
                 </AnimatedPressable>
               </View>
 
-              {/* Doze Mode & Battery Optimization Guidance (Rule 8) */}
+              {/* Doze Mode & Battery Optimization Guidance */}
               <View
                 style={{
                   backgroundColor: theme.bgSecondary,
@@ -3785,7 +3650,7 @@ export const ProfileScreen: React.FC<{
               >
                 <View style={styles.headerRowBetween}>
                   <Text style={{ color: theme.text, fontSize: 12, fontWeight: '800', flex: 1, marginRight: 8 }}>
-                    {isTh ? '🔋 โหมดประหยัดแบตเตอรี่ / Doze Mode' : '🔋 Battery Optimization / Doze Mode'}
+                    {st.batteryTitle}
                   </Text>
                   <View
                     style={[
@@ -3810,19 +3675,13 @@ export const ProfileScreen: React.FC<{
                       }}
                     >
                       {permDiag.ignoringBatteryOptimizations
-                        ? isTh
-                          ? '✓ ไม่จำกัดแบต'
-                          : '✓ Unrestricted'
-                        : isTh
-                        ? 'แนะนำปรับตั้งค่า'
-                        : 'Optimized'}
+                        ? st.batteryUnrestrictedBadge
+                        : st.batteryOptimizedBadge}
                     </Text>
                   </View>
                 </View>
                 <Text style={{ color: theme.textMuted, fontSize: 11, lineHeight: 16, marginTop: 6 }}>
-                  {isTh
-                    ? 'นาฬิกาปลุกใช้ Exact Alarm (setAlarmClock) ที่รองรับ Doze Mode แต่ในเครื่องบางรุ่น (Xiaomi, Samsung, OPPO, Vivo, Huawei) หากปลุกไม่ตรงเวลาหรือเงียบตอนพักจอ แนะนำตั้งค่าแบตเตอรี่ของ Awakened เป็น "ไม่จำกัด (Unrestricted)"'
-                    : 'Alarms use setAlarmClock() for Doze compatibility. On Xiaomi, Samsung, OPPO, Vivo, or Huawei devices, set Battery usage to "Unrestricted" if background alarms are delayed.'}
+                  {st.batteryDesc}
                 </Text>
                 <Pressable
                   style={{
@@ -3838,7 +3697,7 @@ export const ProfileScreen: React.FC<{
                   onPress={() => scheduler.openBatteryOptimizationSettings()}
                 >
                   <Text style={{ color: theme.onSurface, fontSize: 11, fontWeight: '800' }}>
-                    {isTh ? '⚙ ตั้งค่าการประหยัดแบตเตอรี่' : '⚙ Battery Settings'}
+                    {st.batterySettingsBtn}
                   </Text>
                 </Pressable>
               </View>
@@ -3849,9 +3708,7 @@ export const ProfileScreen: React.FC<{
           {settingsSubTab === 'widgets' && (
             <View style={{ marginTop: 4 }}>
               <Text style={{ color: theme.textSecondary, fontSize: 12, lineHeight: 18, marginBottom: 10 }}>
-                {isTh
-                  ? 'คุณสามารถแยกเพิ่มวิดเจ็ต 4 แบบลงหน้าจอมือถือได้ตามต้องการ หรือกดค้างที่หน้าจอหลักของโทรศัพท์เพื่อเพิ่มวิดเจ็ต'
-                  : 'Add any of the 4 dedicated widgets directly to your home screen or long-press your home screen.'}
+                {st.widgetsIntro}
               </Text>
 
               {/* 4 Separate Widgets */}
@@ -3870,7 +3727,7 @@ export const ProfileScreen: React.FC<{
                     <View style={styles.inlineIconRow}>
                       <AppIcon name="quest" size={15} color={theme.secondary} />
                       <Text style={{ color: theme.text, fontSize: 13, fontWeight: '800' }}>
-                        {isTh ? '1. วิดเจ็ต เควสประจำวัน' : '1. Daily Quests Widget'}
+                        {st.widgetQuestsTitle}
                       </Text>
                     </View>
                     <AnimatedPressable
@@ -3878,21 +3735,17 @@ export const ProfileScreen: React.FC<{
                       style={[styles.primaryBtn, { backgroundColor: theme.primary, borderColor: theme.outline, paddingVertical: 4, paddingHorizontal: 10 }]}
                       onPress={async () => {
                         const res = await requestPinWidget('quests');
-                        setWidgetFeedback(
-                          res
-                            ? isTh ? '✓ ส่งคำขอเพิ่มวิดเจ็ตเควสประจำวันแล้ว' : '✓ Daily Quests widget pinned'
-                            : isTh ? 'คุณสามารถกดค้างที่หน้าจอหลักเพื่อเพิ่มวิดเจ็ต Awakened Daily Quests' : 'Long-press home screen to add Awakened Quests widget'
-                        );
+                        setWidgetFeedback(res ? st.widgetQuestsPinned : st.widgetQuestsFallback);
                         setTimeout(() => setWidgetFeedback(null), 4000);
                       }}
                     >
                       <Text style={{ color: theme.onPrimary, fontWeight: '900', fontSize: 11 }}>
-                        {isTh ? '+ เพิ่มวิดเจ็ต' : '+ Add Widget'}
+                        {st.addWidgetBtn}
                       </Text>
                     </AnimatedPressable>
                   </View>
                   <Text style={{ color: theme.textMuted, fontSize: 11, marginTop: 4 }}>
-                    {isTh ? 'แสดงรายการภารกิจวันนี้ ว่ามีเควสอะไรบ้าง และสถานะสำเร็จแล้วกี่ข้อ' : 'Shows today’s quest list and completed progress'}
+                    {st.widgetQuestsDesc}
                   </Text>
                 </View>
 
@@ -3910,7 +3763,7 @@ export const ProfileScreen: React.FC<{
                     <View style={styles.inlineIconRow}>
                       <AppIcon name="clock" size={15} color={theme.secondary} />
                       <Text style={{ color: theme.text, fontSize: 13, fontWeight: '800' }}>
-                        {isTh ? '2. วิดเจ็ต นาฬิกา & การแจ้งเตือน' : '2. Clock & Alerts Widget'}
+                        {st.widgetClockTitle}
                       </Text>
                     </View>
                     <AnimatedPressable
@@ -3918,21 +3771,17 @@ export const ProfileScreen: React.FC<{
                       style={[styles.primaryBtn, { backgroundColor: theme.primary, borderColor: theme.outline, paddingVertical: 4, paddingHorizontal: 10 }]}
                       onPress={async () => {
                         const res = await requestPinWidget('clock');
-                        setWidgetFeedback(
-                          res
-                            ? isTh ? '✓ ส่งคำขอเพิ่มวิดเจ็ตนาฬิกาแล้ว' : '✓ Clock widget pinned'
-                            : isTh ? 'คุณสามารถกดค้างที่หน้าจอหลักเพื่อเพิ่มวิดเจ็ต Awakened Clock' : 'Long-press home screen to add Awakened Clock widget'
-                        );
+                        setWidgetFeedback(res ? st.widgetClockPinned : st.widgetClockFallback);
                         setTimeout(() => setWidgetFeedback(null), 4000);
                       }}
                     >
                       <Text style={{ color: theme.onPrimary, fontWeight: '900', fontSize: 11 }}>
-                        {isTh ? '+ เพิ่มวิดเจ็ต' : '+ Add Widget'}
+                        {st.addWidgetBtn}
                       </Text>
                     </AnimatedPressable>
                   </View>
                   <Text style={{ color: theme.textMuted, fontSize: 11, marginTop: 4 }}>
-                    {isTh ? 'แสดงเวลาปัจจุบัน เวลาที่ตั้งปลุก และรอบเตือนภารกิจ (เช้า 08:00 | เที่ยง 12:00 | เย็น 20:00)' : 'Shows clock time, alarm time, and quest notification schedules'}
+                    {st.widgetClockDesc}
                   </Text>
                 </View>
 
@@ -3950,7 +3799,7 @@ export const ProfileScreen: React.FC<{
                     <View style={styles.inlineIconRow}>
                       <Text style={{ fontSize: 14 }}>🔥</Text>
                       <Text style={{ color: theme.text, fontSize: 13, fontWeight: '800' }}>
-                        {isTh ? '3. วิดเจ็ต สรุปแคลอรี่' : '3. Calorie Summary Widget'}
+                        {st.widgetCalorieTitle}
                       </Text>
                     </View>
                     <AnimatedPressable
@@ -3958,21 +3807,17 @@ export const ProfileScreen: React.FC<{
                       style={[styles.primaryBtn, { backgroundColor: theme.primary, borderColor: theme.outline, paddingVertical: 4, paddingHorizontal: 10 }]}
                       onPress={async () => {
                         const res = await requestPinWidget('calorie');
-                        setWidgetFeedback(
-                          res
-                            ? isTh ? '✓ ส่งคำขอเพิ่มวิดเจ็ตสรุปแคลอรี่แล้ว' : '✓ Calorie widget pinned'
-                            : isTh ? 'คุณสามารถกดค้างที่หน้าจอหลักเพื่อเพิ่มวิดเจ็ต Awakened Calories' : 'Long-press home screen to add Awakened Calorie widget'
-                        );
+                        setWidgetFeedback(res ? st.widgetCaloriePinned : st.widgetCalorieFallback);
                         setTimeout(() => setWidgetFeedback(null), 4000);
                       }}
                     >
                       <Text style={{ color: theme.onPrimary, fontWeight: '900', fontSize: 11 }}>
-                        {isTh ? '+ เพิ่มวิดเจ็ต' : '+ Add Widget'}
+                        {st.addWidgetBtn}
                       </Text>
                     </AnimatedPressable>
                   </View>
                   <Text style={{ color: theme.textMuted, fontSize: 11, marginTop: 4 }}>
-                    {isTh ? 'แสดงแคลอรี่ที่บริโภค / เผาผลาญ ปริมาณน้ำดื่ม และสารอาหาร คาร์บ/โปรตีน/ไขมัน' : 'Shows consumed & burned kcal, water intake, and macros'}
+                    {st.widgetCalorieDesc}
                   </Text>
                 </View>
 
@@ -3990,7 +3835,7 @@ export const ProfileScreen: React.FC<{
                     <View style={styles.inlineIconRow}>
                       <AppIcon name="trophy" size={15} color={theme.warning} />
                       <Text style={{ color: theme.text, fontSize: 13, fontWeight: '800' }}>
-                        {isTh ? '4. วิดเจ็ต ถ้วยรางวัล' : '4. Trophy Room Widget'}
+                        {st.widgetTrophyTitle}
                       </Text>
                     </View>
                     <AnimatedPressable
@@ -3998,21 +3843,17 @@ export const ProfileScreen: React.FC<{
                       style={[styles.primaryBtn, { backgroundColor: theme.primary, borderColor: theme.outline, paddingVertical: 4, paddingHorizontal: 10 }]}
                       onPress={async () => {
                         const res = await requestPinWidget('trophy');
-                        setWidgetFeedback(
-                          res
-                            ? isTh ? '✓ ส่งคำขอเพิ่มวิดเจ็ตถ้วยรางวัลแล้ว' : '✓ Trophy widget pinned'
-                            : isTh ? 'คุณสามารถกดค้างที่หน้าจอหลักเพื่อเพิ่มวิดเจ็ต Awakened Trophies' : 'Long-press home screen to add Awakened Trophy widget'
-                        );
+                        setWidgetFeedback(res ? st.widgetTrophyPinned : st.widgetTrophyFallback);
                         setTimeout(() => setWidgetFeedback(null), 4000);
                       }}
                     >
                       <Text style={{ color: theme.onPrimary, fontWeight: '900', fontSize: 11 }}>
-                        {isTh ? '+ เพิ่มวิดเจ็ต' : '+ Add Widget'}
+                        {st.addWidgetBtn}
                       </Text>
                     </AnimatedPressable>
                   </View>
                   <Text style={{ color: theme.textMuted, fontSize: 11, marginTop: 4 }}>
-                    {isTh ? 'แสดงจำนวนถ้วยรางวัลที่ปลดล็อกแล้ว แยกตามระดับ Bronze / Silver / Gold / Legend' : 'Shows unlocked trophies breakdown by tier'}
+                    {st.widgetTrophyDesc}
                   </Text>
                 </View>
               </View>
@@ -4033,18 +3874,14 @@ export const ProfileScreen: React.FC<{
                   ]}
                   onPress={async () => {
                     const res = await requestPinWidget('all');
-                    setWidgetFeedback(
-                      res
-                        ? isTh ? '✓ ส่งคำขอเพิ่มวิดเจ็ตรวมแล้ว' : '✓ All-in-one widget pinned'
-                        : isTh ? 'คุณสามารถกดค้างที่หน้าจอหลักเพื่อเพิ่มวิดเจ็ต' : 'Long-press to add widget'
-                    );
+                    setWidgetFeedback(res ? st.widgetAllInOnePinned : st.widgetAllInOneFallback);
                     setTimeout(() => setWidgetFeedback(null), 4000);
                   }}
                 >
                   <View style={styles.inlineIconRow}>
                     <AppIcon name="bolt" size={13} color={theme.onPrimaryContainer} />
                     <Text style={{ color: theme.onPrimaryContainer, fontWeight: '900', fontSize: 11 }}>
-                      {isTh ? 'วิดเจ็ตรวมทั้งหมด' : 'All-in-One Widget'}
+                      {st.widgetAllInOneBtn}
                     </Text>
                   </View>
                 </AnimatedPressable>
@@ -4066,18 +3903,14 @@ export const ProfileScreen: React.FC<{
                       db.profile.displayName,
                       db.profile.avatarUri ?? null
                     );
-                    setShortcutFeedback(
-                      res
-                        ? isTh ? '✓ สร้างไอคอนโปรไฟล์บนหน้าจอหลักแล้ว' : '✓ Profile icon pinned'
-                        : isTh ? 'อุปกรณ์นี้ไม่รองรับการปักหมุดไอคอนอัตโนมัติ' : 'Not supported on launcher'
-                    );
+                    setShortcutFeedback(res ? pr.pinShortcutSuccess : pr.pinShortcutUnsupported);
                     setTimeout(() => setShortcutFeedback(null), 4000);
                   }}
                 >
                   <View style={styles.inlineIconRow}>
                     <AppIcon name="user" size={13} color={theme.onWarningContainer} />
                     <Text style={{ color: theme.onWarningContainer, fontWeight: '900', fontSize: 11 }}>
-                      {isTh ? 'ปักหมุดไอคอนโปรไฟล์' : 'Pin Profile Icon'}
+                      {st.pinProfileShortcutBtn}
                     </Text>
                   </View>
                 </AnimatedPressable>
@@ -4093,7 +3926,7 @@ export const ProfileScreen: React.FC<{
         </AnimatedCard>
       )}
 
-      {/* 6. Health Disclaimer & Open-Source Credits (Profile Footer / More) */}
+      {/* 6. Health Disclaimer & Open-Source Credits */}
       {activeWindow === 'more' && (
         <AnimatedCard
           index={0}
@@ -4112,7 +3945,7 @@ export const ProfileScreen: React.FC<{
             <View style={[styles.inlineIconRow, { flexShrink: 1, marginRight: 8 }]}>
               <AppIcon name="brain" size={18} color={theme.secondary} />
               <Text style={[styles.cardTitle, { color: theme.text, flexShrink: 1 }]}>
-                {isTh ? 'เพิ่มเติม (ข้อจำกัดความรับผิดชอบ)' : 'More & Health Disclaimer'}
+                {pr.moreHeader}
               </Text>
             </View>
             <AnimatedPressable
@@ -4130,12 +3963,8 @@ export const ProfileScreen: React.FC<{
             >
               <Text style={{ color: theme.onPrimaryContainer, fontSize: 11, fontWeight: '800' }}>
                 {Number(achievementMetrics['event:credits_viewed'] ?? 0) >= 1
-                  ? isTh
-                    ? '✓ อ่านแล้ว'
-                    : '✓ Read'
-                  : isTh
-                  ? 'ยืนยันการอ่าน'
-                  : 'Acknowledge'}
+                  ? pr.acknowledgedBtn
+                  : pr.acknowledgeBtn}
               </Text>
             </AnimatedPressable>
           </View>
@@ -4149,7 +3978,7 @@ export const ProfileScreen: React.FC<{
               flexWrap: 'wrap',
             }}
           >
-            {strings.profile.disclaimerBody}
+            {pr.disclaimerBody}
           </Text>
           <View
             style={{
@@ -4192,7 +4021,7 @@ export const ProfileScreen: React.FC<{
           >
             <View style={styles.headerRowBetween}>
               <Text style={[styles.cardTitle, { color: theme.text }]}>
-                {isTh ? 'เลือกรูปโปรไฟล์' : 'Choose Profile Picture'}
+                {pr.avatarModalTitle}
               </Text>
               <Pressable onPress={() => setAvatarModalOpen(false)}>
                 <Text style={{ color: theme.textMuted, fontSize: 16 }}>✕</Text>
@@ -4217,7 +4046,7 @@ export const ProfileScreen: React.FC<{
               <View style={styles.inlineIconRow}>
                 <AppIcon name="edit" size={15} color={theme.onPrimary} />
                 <Text style={{ color: theme.onPrimary, fontWeight: '900', fontSize: 13 }}>
-                  {isTh ? 'เลือกรูปจากเครื่อง / แกลเลอรี' : 'Choose from Device / Gallery'}
+                  {pr.chooseFromGalleryBtn}
                 </Text>
               </View>
             </AnimatedPressable>
@@ -4242,7 +4071,7 @@ export const ProfileScreen: React.FC<{
                 }}
               >
                 <Text style={{ color: theme.onErrorContainer, fontWeight: '800', fontSize: 12 }}>
-                  {isTh ? 'ลบรูปโปรไฟล์ (ใช้อวตารเริ่มต้น)' : 'Remove Custom Avatar'}
+                  {pr.removeAvatarBtn}
                 </Text>
               </AnimatedPressable>
             )}
@@ -4252,41 +4081,29 @@ export const ProfileScreen: React.FC<{
               onPress={() => setAvatarModalOpen(false)}
             >
               <Text style={{ color: theme.textSecondary, fontSize: 12 }}>
-                {isTh ? 'ยกเลิก' : 'Cancel'}
+                {strings.common.cancel}
               </Text>
             </Pressable>
           </View>
         </View>
       </Modal>
 
-      {/* Unified Wheel Time Picker Modal (Shared for Mission Alarm + Morning/Noon/Evening Reminders) */}
+      {/* Unified Wheel Time Picker Modal */}
       <WheelTimePickerModal
         visible={timePickerTarget !== null}
         title={
           timePickerTarget?.kind === 'alarm'
-            ? isTh
-              ? 'ตั้งนาฬิกาปลุกภารกิจ'
-              : 'Mission Alarm Clock'
+            ? st.alarmPickerTitle
             : timePickerTarget?.slot === 'morning'
-            ? isTh
-              ? 'เวลาแจ้งเตือนเควสตอนเช้า'
-              : 'Morning Quest Reminder'
+            ? st.morningPickerTitle
             : timePickerTarget?.slot === 'noon'
-            ? isTh
-              ? 'เวลาแจ้งเตือนเควสตอนเที่ยง'
-              : 'Noon Quest Reminder'
-            : isTh
-            ? 'เวลาแจ้งเตือนเควสตอนค่ำ'
-            : 'Evening Quest Reminder'
+            ? st.noonPickerTitle
+            : st.eveningPickerTitle
         }
         subtitle={
           timePickerTarget?.kind === 'alarm'
-            ? isTh
-              ? 'เลื่อนวงล้อเพื่อเลือกเวลาปลุก (วนลูปได้ 24 ชม. / 12 ชม. ตามเครื่อง)'
-              : 'Scroll the wheel to pick alarm time (respects device 12h/24h format)'
-            : isTh
-            ? 'เลื่อนวงล้อเพื่อปรับเวลาแจ้งเตือนเควส (แชนเนลแจ้งเตือนปกติ ไม่ใช้เสียงปลุก)'
-            : 'Scroll to adjust reminder time (uses standard reminder channel)'
+            ? st.alarmPickerSubtitle
+            : st.reminderPickerSubtitle
         }
         initialValue={
           timePickerTarget?.kind === 'alarm'
@@ -4305,12 +4122,8 @@ export const ProfileScreen: React.FC<{
         hapticsEnabled={db.profile.soundEnabled}
         saveLabel={
           timePickerTarget?.kind === 'alarm'
-            ? isTh
-              ? '✓ บันทึกเวลาปลุก'
-              : '✓ Save Alarm'
-            : isTh
-            ? '✓ บันทึกเวลาแจ้งเตือน'
-            : '✓ Save Reminder'
+            ? st.saveAlarmLabel
+            : st.saveReminderLabel
         }
         onCancel={() => {
           toggleAlarmSoundPreview(false);
@@ -4324,18 +4137,20 @@ export const ProfileScreen: React.FC<{
             <View>
               {/* Repeat Days */}
               <Text style={{ color: theme.textSecondary, fontSize: 12, fontWeight: '700', marginBottom: 6 }}>
-                {isTh ? 'ทำซ้ำในวัน:' : 'Repeat on Days:'}
+                {st.repeatDaysLabel}
               </Text>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 }}>
-                {[
-                  { id: 1, th: 'จ', en: 'M' },
-                  { id: 2, th: 'อ', en: 'T' },
-                  { id: 3, th: 'พ', en: 'W' },
-                  { id: 4, th: 'พฤ', en: 'T' },
-                  { id: 5, th: 'ศ', en: 'F' },
-                  { id: 6, th: 'ส', en: 'S' },
-                  { id: 7, th: 'อา', en: 'S' },
-                ].map((day) => {
+                {(
+                  [
+                    { id: 1, key: 'd1' },
+                    { id: 2, key: 'd2' },
+                    { id: 3, key: 'd3' },
+                    { id: 4, key: 'd4' },
+                    { id: 5, key: 'd5' },
+                    { id: 6, key: 'd6' },
+                    { id: 7, key: 'd7' },
+                  ] as const
+                ).map((day) => {
                   const sel = alarmRepeatDays.includes(day.id);
                   return (
                     <Pressable
@@ -4367,7 +4182,7 @@ export const ProfileScreen: React.FC<{
                           fontWeight: '800',
                         }}
                       >
-                        {isTh ? day.th : day.en}
+                        {strings.calendar.weekdaysNarrow[day.key]}
                       </Text>
                     </Pressable>
                   );
@@ -4389,10 +4204,10 @@ export const ProfileScreen: React.FC<{
               >
                 <View style={{ flex: 1, marginRight: 8 }}>
                   <Text style={{ color: theme.text, fontSize: 12, fontWeight: '700' }}>
-                    {isTh ? '🔊 เสียงนาฬิกาปลุกของระบบ' : '🔊 System Alarm Sound'}
+                    {st.systemAlarmSoundTitle}
                   </Text>
                   <Text style={{ color: theme.textMuted, fontSize: 10 }}>
-                    {isTh ? 'ใช้เสียงปลุกจริงระดับ USAGE_ALARM ของเครื่อง' : 'Plays genuine Android alarm sound'}
+                    {st.systemAlarmSoundDesc}
                   </Text>
                 </View>
                 <Pressable
@@ -4415,7 +4230,7 @@ export const ProfileScreen: React.FC<{
                       fontWeight: '800',
                     }}
                   >
-                    {isAlarmTesting ? (isTh ? '⏹ หยุดเสียง' : '⏹ Stop') : (isTh ? '▶ ทดสอบเสียง' : '▶ Test Sound')}
+                    {isAlarmTesting ? st.stopSoundBtn : st.testSoundBtn}
                   </Text>
                 </Pressable>
               </View>
@@ -4442,7 +4257,7 @@ export const ProfileScreen: React.FC<{
               <View style={styles.inlineIconRow}>
                 <AppIcon name="lock" size={18} color={theme.secondary} />
                 <Text style={[styles.cardTitle, { color: theme.text }]}>
-                  {isTh ? 'ระบบล็อกแอป (App Lock)' : 'App Lock Manager'}
+                  {st.appLockModalTitle}
                 </Text>
               </View>
               <Pressable onPress={() => setAppLockModalOpen(false)}>
@@ -4464,23 +4279,17 @@ export const ProfileScreen: React.FC<{
                   }}
                 >
                   <Text style={{ color: theme.onSuccessContainer, fontSize: 12, fontWeight: '800' }}>
-                    {isTh
-                      ? `✓ กำลังเปิดใช้งานการล็อกแอปด้วยรหัส PIN (${db.profile.appLockPinLength ?? 4} หลัก)`
-                      : `✓ App Lock is currently ENABLED (${db.profile.appLockPinLength ?? 4}-digit PIN)`}
+                    {fmt(st.appLockActiveBannerTitle, { digits: db.profile.appLockPinLength ?? 4 })}
                   </Text>
                   <Text style={{ color: theme.onSuccessContainer, fontSize: 11, marginTop: 2 }}>
-                    {isTh
-                      ? 'ระบบเก็บรหัสแบบ Salted SHA-256 และมีรหัสกู้คืน (Recovery Code) สำหรับกรณีลืมรหัส'
-                      : 'Secured with Salted SHA-256 and offline Recovery Code.'}
+                    {st.appLockActiveBannerDesc}
                   </Text>
                 </View>
 
                 {!pinVerified ? (
                   <View style={{ alignItems: 'center' }}>
                     <Text style={{ color: theme.textSecondary, fontSize: 13, fontWeight: '700', marginBottom: 6, textAlign: 'center' }}>
-                      {isTh
-                        ? `กรอกรหัส PIN ปัจจุบัน (${db.profile.appLockPinLength ?? 4} หลัก)`
-                        : `Enter current ${db.profile.appLockPinLength ?? 4}-digit PIN`}
+                      {fmt(st.enterCurrentPinPrompt, { digits: db.profile.appLockPinLength ?? 4 })}
                     </Text>
 
                     <BankPinDots
@@ -4505,7 +4314,7 @@ export const ProfileScreen: React.FC<{
                         theme={theme}
                         soundEnabled={db.profile.soundEnabled}
                         leftActionType="clear"
-                        leftActionLabel={isTh ? 'ล้าง' : 'Clear'}
+                        leftActionLabel={strings.common.clear}
                         onLeftActionPress={() => {
                           setAppLockError(null);
                           setVerifyCurrentPin('');
@@ -4529,7 +4338,7 @@ export const ProfileScreen: React.FC<{
                                 setPinVerified(true);
                                 setVerifyCurrentPin('');
                               } else {
-                                setAppLockError(isTh ? 'รหัส PIN ไม่ถูกต้อง' : 'Incorrect PIN');
+                                setAppLockError(st.incorrectPinError);
                                 setTimeout(() => setVerifyCurrentPin(''), 450);
                               }
                             }
@@ -4562,7 +4371,7 @@ export const ProfileScreen: React.FC<{
                           appLockFailedAttempts: 0,
                           appLockLockedUntilMs: null,
                         });
-                        setAppLockSuccessMsg(isTh ? '✓ ปิดใช้งานการล็อกแอปแล้ว' : '✓ App lock disabled');
+                        setAppLockSuccessMsg(st.appLockDisabledSuccess);
                         setTimeout(() => {
                           setAppLockModalOpen(false);
                           setPinVerified(false);
@@ -4570,7 +4379,7 @@ export const ProfileScreen: React.FC<{
                       }}
                     >
                       <Text style={{ color: theme.onErrorContainer, fontWeight: '900', fontSize: 13 }}>
-                        {isTh ? '🔓 ปิดการใช้งานการล็อกแอป (Disable Lock)' : '🔓 Disable App Lock'}
+                        {st.disableAppLockBtn}
                       </Text>
                     </AnimatedPressable>
 
@@ -4589,7 +4398,7 @@ export const ProfileScreen: React.FC<{
                       }}
                     >
                       <Text style={{ color: theme.onPrimary, fontWeight: '900', fontSize: 13 }}>
-                        {isTh ? '🔑 เปลี่ยนรหัส PIN ใหม่ (4 หรือ 6 หลัก)' : '🔑 Change PIN (4 or 6 digits)'}
+                        {st.changePinBtn}
                       </Text>
                     </AnimatedPressable>
 
@@ -4616,9 +4425,7 @@ export const ProfileScreen: React.FC<{
                       }}
                     >
                       <Text style={{ color: theme.onWarningContainer, fontWeight: '900', fontSize: 12 }}>
-                        {isTh
-                          ? '🛡️ ออกรหัสกู้คืนใหม่ (Generate Recovery Code)'
-                          : '🛡️ Generate New Recovery Code'}
+                        {st.genRecoveryBtn}
                       </Text>
                     </AnimatedPressable>
 
@@ -4641,7 +4448,7 @@ export const ProfileScreen: React.FC<{
                       }}
                     >
                       <Text style={{ color: theme.text, fontSize: 12, fontWeight: '700' }}>
-                        {isTh ? 'สแกนลายนิ้วมือ / Biometric' : 'Fingerprint / Biometric'}
+                        {st.biometricToggleLabel}
                       </Text>
                       <Text
                         style={{
@@ -4650,7 +4457,7 @@ export const ProfileScreen: React.FC<{
                           fontSize: 12,
                         }}
                       >
-                        {db.profile.appLockBiometricEnabled ? (isTh ? 'เปิด' : 'ON') : (isTh ? 'ปิด' : 'OFF')}
+                        {db.profile.appLockBiometricEnabled ? strings.common.on : strings.common.off}
                       </Text>
                     </Pressable>
 
@@ -4677,9 +4484,7 @@ export const ProfileScreen: React.FC<{
                   }}
                 >
                   <Text style={{ color: theme.onWarningContainer, fontSize: 12, fontWeight: '900' }}>
-                    {isTh
-                      ? '🛡️ รหัสกู้คืนกรณีลืม PIN (Recovery Code)'
-                      : '🛡️ Emergency Recovery Code'}
+                    {st.recoveryCodeHeader}
                   </Text>
                   <Text
                     style={{
@@ -4700,9 +4505,7 @@ export const ProfileScreen: React.FC<{
                       lineHeight: 16,
                     }}
                   >
-                    {isTh
-                      ? 'โปรดคัดลอกหรือจดรหัสนี้เก็บไว้ในที่ปลอดภัย! หากคุณลืมรหัส PIN คุณสามารถใช้รหัสนี้ปลดล็อกแอปได้โดยที่ข้อมูลและเลเวลไม่หาย'
-                      : 'Save this code in a safe place! If you forget your PIN, you can use this code to unlock the app without losing your data.'}
+                    {st.recoveryCodeWarn}
                   </Text>
                 </View>
 
@@ -4729,13 +4532,7 @@ export const ProfileScreen: React.FC<{
                       fontSize: 12,
                     }}
                   >
-                    {copiedRecoveryCode
-                      ? isTh
-                        ? '✓ คัดลอกรหัสกู้คืนแล้ว'
-                        : '✓ Recovery Code Copied'
-                      : isTh
-                      ? '📋 คัดลอกรหัสกู้คืน (Copy Recovery Code)'
-                      : '📋 Copy Recovery Code'}
+                    {copiedRecoveryCode ? st.copiedRecoveryBtn : st.copyRecoveryBtn}
                   </Text>
                 </AnimatedPressable>
 
@@ -4751,7 +4548,7 @@ export const ProfileScreen: React.FC<{
                   }}
                 >
                   <Text style={{ color: theme.onPrimary, fontWeight: '900', fontSize: 13 }}>
-                    {isTh ? '✓ จดบันทึกแล้ว เสร็จสิ้น' : '✓ I Saved It — Done'}
+                    {st.savedRecoveryDoneBtn}
                   </Text>
                 </AnimatedPressable>
               </View>
@@ -4794,7 +4591,7 @@ export const ProfileScreen: React.FC<{
                               fontWeight: active ? '900' : '700',
                             }}
                           >
-                            {isTh ? `รหัส ${len} หลัก` : `${len}-Digit PIN`}
+                            {fmt(st.pinLenChoice, { len })}
                           </Text>
                         </Pressable>
                       );
@@ -4804,12 +4601,8 @@ export const ProfileScreen: React.FC<{
 
                 <Text style={{ color: theme.textSecondary, fontSize: 13, fontWeight: '700', textAlign: 'center', marginBottom: 4 }}>
                   {appLockStep === 'enter_pin'
-                    ? isTh
-                      ? `กำหนดรหัส PIN ${appLockPinLenChoice} หลักใหม่`
-                      : `Enter new ${appLockPinLenChoice}-digit PIN`
-                    : isTh
-                    ? `ยืนยันรหัส PIN ${appLockPinLenChoice} หลักอีกครั้ง`
-                    : `Confirm new ${appLockPinLenChoice}-digit PIN`}
+                    ? fmt(st.enterNewPinPrompt, { len: appLockPinLenChoice })
+                    : fmt(st.confirmNewPinPrompt, { len: appLockPinLenChoice })}
                 </Text>
 
                 {/* Banking-Style PIN Dots */}
@@ -4842,7 +4635,7 @@ export const ProfileScreen: React.FC<{
                     theme={theme}
                     soundEnabled={db.profile.soundEnabled}
                     leftActionType="clear"
-                    leftActionLabel={isTh ? 'ล้าง' : 'Clear'}
+                    leftActionLabel={strings.common.clear}
                     onLeftActionPress={() => {
                       setAppLockError(null);
                       if (appLockStep === 'enter_pin') {
@@ -4903,7 +4696,7 @@ export const ProfileScreen: React.FC<{
                               setAppLockConfirmPin('');
                               setAppLockStep('show_recovery');
                             } else {
-                              setAppLockError(isTh ? 'รหัส PIN ไม่ตรงกัน กรุณากรอกใหม่' : 'PINs do not match, try again');
+                              setAppLockError(st.pinMismatchError);
                               setTimeout(() => setAppLockConfirmPin(''), 450);
                             }
                           }
@@ -4926,7 +4719,7 @@ export const ProfileScreen: React.FC<{
                   }}
                 >
                   <Text style={{ color: theme.textSecondary, fontSize: 12 }}>
-                    {appLockStep === 'confirm_pin' ? (isTh ? '← ย้อนกลับ' : '← Back') : (isTh ? 'ยกเลิก' : 'Cancel')}
+                    {appLockStep === 'confirm_pin' ? `← ${strings.common.back}` : strings.common.cancel}
                   </Text>
                 </Pressable>
               </View>

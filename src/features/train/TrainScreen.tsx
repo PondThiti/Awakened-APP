@@ -11,7 +11,7 @@ import {
 import { AppTheme, radius, stroke } from '../../app/theme';
 import { SegmentedTabs } from '../components/InkComponents';
 import { useAwakened } from '../../data/repository';
-import { t } from '../../l10n/translations';
+import { fmt, t } from '../../l10n/translations';
 import {
   TrainingDayType,
   WorkoutSetItem,
@@ -34,27 +34,31 @@ import {
   AnimatedScreenWrapper,
 } from '../components/AnimatedComponents';
 
+type ExerciseKey = keyof ReturnType<typeof t>['train']['exercises'];
+
 interface ExerciseItem {
   id: string;
-  en: string;
-  th: string;
+  key: ExerciseKey;
 }
 
 const EXERCISES: ExerciseItem[] = [
-  { id: 'Push-up', en: 'Push-up', th: 'วิดพื้น' },
-  { id: 'Sit-up', en: 'Sit-up', th: 'ซิทอัพ' },
-  { id: 'Squat', en: 'Squat', th: 'สควอท' },
-  { id: 'Plank (sec)', en: 'Plank (sec)', th: 'แพลงก์ (วินาที)' },
-  { id: 'Lunges', en: 'Lunges', th: 'ก้าวขาย่อ' },
-  { id: 'Pull-up', en: 'Pull-up', th: 'ดึงข้อ' },
-  { id: 'Burpee', en: 'Burpee', th: 'เบอร์ปี' },
-  { id: 'Jumping Jacks', en: 'Jumping Jacks', th: 'กระโดดตบ' },
+  { id: 'Push-up', key: 'pushup' },
+  { id: 'Sit-up', key: 'situp' },
+  { id: 'Squat', key: 'squat' },
+  { id: 'Plank (sec)', key: 'plank' },
+  { id: 'Lunges', key: 'lunges' },
+  { id: 'Pull-up', key: 'pullup' },
+  { id: 'Burpee', key: 'burpee' },
+  { id: 'Jumping Jacks', key: 'jumpingJacks' },
 ];
 
-function getExerciseDisplayName(exerciseId: string, isTh: boolean): string {
+function getExerciseDisplayName(
+  exerciseId: string,
+  exercises: ReturnType<typeof t>['train']['exercises']
+): string {
   const match = EXERCISES.find((e) => e.id.toLowerCase() === exerciseId.toLowerCase());
   if (match) {
-    return isTh ? `${match.th} (${match.en})` : match.en;
+    return exercises[match.key];
   }
   return exerciseId;
 }
@@ -91,7 +95,7 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
   const [subTab, setSubTab] = useState<'reps' | 'timer' | 'pomodoro' | 'plan' | 'history'>('reps');
   const lang = db.profile.language;
   const strings = t(lang);
-  const isTh = lang === 'th';
+  const tr = strings.train;
   const reduceMotion = db.profile.reduceEffects;
 
   // 1. Rep Counter state
@@ -182,13 +186,13 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 <View style={styles.inlineIconRow}>
                   <AppIcon name="dumbbell" size={18} color={theme.workout} />
                   <Text style={[styles.cardTitle, { color: theme.text }]}>
-                    {isTh ? 'นับจำนวนครั้ง & เซต (Rep Counter)' : 'Exercise Rep & Set Counter'}
+                    {tr.repCounterTitle}
                   </Text>
                 </View>
                 <View style={styles.inlineIconRow}>
                   <AppIcon name="shield" size={12} color={theme.success} />
                   <Text style={{ color: theme.success, fontSize: 10, fontWeight: '700' }}>
-                    Wakelock
+                    {tr.wakelockBadge}
                   </Text>
                 </View>
               </View>
@@ -216,7 +220,7 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                           fontSize: 12,
                         }}
                       >
-                        {isTh ? `${ex.th} (${ex.en})` : ex.en}
+                        {tr.exercises[ex.key]}
                       </Text>
                     </AnimatedPressable>
                   );
@@ -229,7 +233,7 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   setCustomExercise(txt);
                   if (txt.trim()) setSelectedExercise(txt.trim());
                 }}
-                placeholder={isTh ? 'หรือพิมพ์ชื่อท่าฝึกเอง...' : 'Or type custom exercise...'}
+                placeholder={tr.customExercisePlaceholder}
                 placeholderTextColor={theme.placeholder}
                 selectionColor={theme.outlineFocus}
                 cursorColor={theme.outlineFocus}
@@ -252,14 +256,15 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 ]}
               >
                 <Text style={{ color: theme.textSecondary, fontSize: 13, fontWeight: '700' }}>
-                  {getExerciseDisplayName(selectedExercise, isTh)} · {isTh ? `เซตที่ #${loggedSets.length + 1}` : `Set #${loggedSets.length + 1}`}
+                  {getExerciseDisplayName(selectedExercise, tr.exercises)} ·{' '}
+                  {fmt(tr.setNumber, { num: loggedSets.length + 1 })}
                 </Text>
                 <AnimatedNumberText
                   value={currentReps}
                   reduceMotion={reduceMotion}
                   style={[styles.repNumber, { color: theme.workout }]}
                 />
-                <Text style={{ color: theme.textMuted, fontSize: 12 }}>REPS</Text>
+                <Text style={{ color: theme.textMuted, fontSize: 12 }}>{tr.repsUnit}</Text>
 
                 <View style={styles.repBtnRow}>
                   <AnimatedPressable
@@ -303,7 +308,7 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   }}
                 >
                   <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>
-                    {strings.train.finishSet} (Set #{loggedSets.length + 1}) & พัก 60 วินาที
+                    {fmt(tr.finishSetWithRest, { num: loggedSets.length + 1 })}
                   </Text>
                 </AnimatedPressable>
 
@@ -312,13 +317,13 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     <View style={styles.inlineIconRow}>
                       <AppIcon name="clock" size={14} color={theme.warning} />
                       <Text style={{ color: theme.warning, fontWeight: '800', fontSize: 14 }}>
-                        {isTh ? 'เวลาพักระหว่างเซต:' : 'Rest Timer:'}{' '}
+                        {tr.restTimerLabel}{' '}
                         {formatDurationMMSS(restCountdownSec)}
                       </Text>
                     </View>
                     <Pressable onPress={() => setRestCountdownSec(0)}>
                       <Text style={{ color: theme.textMuted, fontSize: 12 }}>
-                        {isTh ? 'ข้ามเวลาพัก' : 'Skip Rest'}
+                        {tr.skipRestBtn}
                       </Text>
                     </Pressable>
                   </View>
@@ -329,18 +334,22 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               {loggedSets.length > 0 && (
                 <View style={{ marginTop: 14 }}>
                   <Text style={{ color: theme.text, fontWeight: '800', marginBottom: 6 }}>
-                    {isTh ? `เซตที่ทำแล้ว (${loggedSets.length} เซต):` : `Completed Sets (${loggedSets.length}):`}
+                    {fmt(tr.completedSetsHeader, { count: loggedSets.length })}
                   </Text>
                   {loggedSets.map((s, idx) => (
                     <Text key={idx} style={{ color: theme.textSecondary, fontSize: 13, marginBottom: 2 }}>
-                      • {isTh ? `เซตที่ #${s.setIndex}` : `Set #${s.setIndex}`}: {getExerciseDisplayName(s.exerciseName, isTh)} — {s.reps} reps
+                      {fmt(tr.completedSetRow, {
+                        num: s.setIndex,
+                        name: getExerciseDisplayName(s.exerciseName, tr.exercises),
+                        reps: s.reps,
+                      })}
                     </Text>
                   ))}
 
                   {/* Feeling 1-5 */}
                   <View style={[styles.chipRow, { marginTop: 10 }]}>
                     <Text style={{ color: theme.textSecondary, fontSize: 12, alignSelf: 'center' }}>
-                      {isTh ? 'ความรู้สึกหลังฝึก (1-5):' : 'Feeling (1-5):'}
+                      {tr.feelingLabel}
                     </Text>
                     {[1, 2, 3, 4, 5].map((f) => (
                       <AnimatedPressable
@@ -378,7 +387,10 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     onPress={() => {
                       const estDurationSec = Math.max(300, loggedSets.length * 180);
                       logWorkout(
-                        `${getExerciseDisplayName(selectedExercise, isTh)} (${loggedSets.length} sets)`,
+                        fmt(tr.strengthSessionTitle, {
+                          exercise: getExerciseDisplayName(selectedExercise, tr.exercises),
+                          sets: loggedSets.length,
+                        }),
                         {
                           workoutType: 'strength',
                           durationSec: estDurationSec,
@@ -386,7 +398,7 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                           planCompleted: loggedSets.length >= 3,
                           sets: loggedSets,
                         },
-                        `Completed ${loggedSets.length} sets`
+                        fmt(tr.strengthSessionNote, { sets: loggedSets.length })
                       );
                       setLoggedSets([]);
                       setRestCountdownSec(0);
@@ -395,7 +407,7 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     <View style={styles.inlineIconRow}>
                       <AppIcon name="trophy" size={16} color={theme.onSuccess} />
                       <Text style={[styles.primaryBtnText, { color: theme.onSuccess }]}>
-                        {strings.train.completeWorkout} {isTh ? '(+30 XP พื้นฐาน + โบนัส)' : '(+30 base XP + bonus)'}
+                        {tr.completeWorkout} {tr.completeWorkoutBonus}
                       </Text>
                     </View>
                   </AnimatedPressable>
@@ -414,13 +426,11 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               <View style={styles.inlineIconRow}>
                 <AppIcon name="clock" size={18} color={theme.secondary} />
                 <Text style={[styles.cardTitle, { color: theme.text }]}>
-                  {isTh ? 'จับเวลาออกกำลังกาย (Timestamp-Based)' : 'Workout Timer (Timestamp-Based)'}
+                  {tr.workoutTimerTitle}
                 </Text>
               </View>
               <Text style={{ color: theme.textSecondary, fontSize: 12, marginTop: 4 }}>
-                {isTh
-                  ? 'ทำงานต่อแม้พับหน้าจอหรือปิดแอป คำนวณเวลาจริงจาก Timestamp เสมอ'
-                  : 'Continues across backgrounding/reopening via wall-clock timestamps.'}
+                {tr.workoutTimerDesc}
               </Text>
 
               <View style={[styles.chipRow, { marginTop: 10 }]}>
@@ -447,7 +457,7 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                             fontSize: 12,
                           }}
                         >
-                          {wt.toUpperCase()}
+                          {tr.workoutTypes[wt]}
                         </Text>
                       </AnimatedPressable>
                     );
@@ -458,7 +468,7 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               {(workoutType === 'walk' || workoutType === 'run' || workoutType === 'bike') && (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10 }}>
                   <Text style={{ color: theme.textSecondary, fontSize: 12 }}>
-                    {isTh ? 'ระยะทาง (กม. - ไม่บังคับ):' : 'Distance (km - optional):'}
+                    {tr.distanceOptionalLabel}
                   </Text>
                   <TextInput
                     value={distanceKmInput}
@@ -499,9 +509,7 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   </Text>
                 </AnimatedPulseView>
                 <Text style={{ color: theme.textMuted, fontSize: 12 }}>
-                  {isTh
-                    ? '+30 XP พื้นฐาน และ +1 XP ทุก 2 นาที (สูงสุด +15 XP)'
-                    : '+30 base XP + 1 XP per 2 min (up to +15 XP)'}
+                  {tr.workoutXpHint}
                 </Text>
 
                 <View style={[styles.repBtnRow, { marginTop: 14 }]}>
@@ -523,7 +531,7 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       }
                     >
                       <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>
-                        {wTimer ? (isTh ? 'ทำต่อ (Resume)' : 'Resume') : isTh ? 'เริ่มจับเวลา' : 'Start Workout'}
+                        {wTimer ? tr.resumeBtn : tr.startWorkoutBtn}
                       </Text>
                     </AnimatedPressable>
                   ) : (
@@ -540,7 +548,9 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         })
                       }
                     >
-                      <Text style={[styles.primaryBtnText, { color: theme.onWarning }]}>{isTh ? 'พักชั่วคราว' : 'Pause'}</Text>
+                      <Text style={[styles.primaryBtnText, { color: theme.onWarning }]}>
+                        {tr.pauseBtn}
+                      </Text>
                     </AnimatedPressable>
                   )}
 
@@ -551,7 +561,7 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       onPress={() => {
                         const distKm = parseFloat(distanceKmInput);
                         logWorkout(
-                          `${workoutType.toUpperCase()} Session`,
+                          fmt(tr.workoutSessionLogTitle, { type: tr.workoutTypes[workoutType] }),
                           {
                             workoutType,
                             durationSec: Math.max(60, workoutElapsedSec),
@@ -565,7 +575,7 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       }}
                     >
                       <Text style={[styles.primaryBtnText, { color: theme.onSuccess }]}>
-                        {isTh ? 'จบและรับ XP' : 'Finish & Claim XP'}
+                        {tr.finishAndClaimBtn}
                       </Text>
                     </AnimatedPressable>
                   )}
@@ -584,17 +594,17 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               <View style={styles.inlineIconRow}>
                 <AppIcon name="quest" size={18} color={theme.focus} />
                 <Text style={[styles.cardTitle, { color: theme.text }]}>
-                  Pomodoro Focus Timer
+                  {tr.pomodoroTitle}
                 </Text>
               </View>
               <Text style={{ color: theme.textSecondary, fontSize: 12, marginTop: 4 }}>
-                {strings.train.pomodoroNote}
+                {tr.pomodoroNote}
               </Text>
 
               <TextInput
                 value={pomoTaskName}
                 onChangeText={setPomoTaskName}
-                placeholder={isTh ? 'สิ่งที่กำลังโฟกัส เช่น อ่านบทที่ 3, เขียนโค้ด...' : 'Task name...'}
+                placeholder={tr.pomodoroTaskPlaceholder}
                 placeholderTextColor={theme.placeholder}
                 selectionColor={theme.outlineFocus}
                 cursorColor={theme.outlineFocus}
@@ -612,9 +622,9 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               {/* Duration Presets */}
               <View style={[styles.chipRow, { marginTop: 10 }]}>
                 {[
-                  { min: 25, label: '25 min (Standard)' },
-                  { min: 15, label: '15 min (Short)' },
-                  { min: 45, label: '45 min (Deep)' },
+                  { min: 25, label: tr.pomoPreset25 },
+                  { min: 15, label: tr.pomoPreset15 },
+                  { min: 45, label: tr.pomoPreset45 },
                 ].map((p) => {
                   const active = pomoFocusMin === p.min && !pTimer;
                   return (
@@ -654,7 +664,7 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 ]}
               >
                 <Text style={{ color: theme.focus, fontWeight: '800', fontSize: 13 }}>
-                  {pomoTaskName.trim() || (isTh ? 'รอบโฟกัสปัจจุบัน' : 'Focus Session')}
+                  {pomoTaskName.trim() || tr.pomoDefaultSession}
                 </Text>
                 <AnimatedPulseView
                   active={Boolean(pTimer?.isRunning)}
@@ -680,13 +690,13 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                           startedAtMs: Date.now(),
                           accumulatedSec: pTimer?.accumulatedSec ?? 0,
                           targetSec: pTimer?.targetSec ?? pomoFocusMin * 60,
-                          label: pomoTaskName || 'Focus',
+                          label: pomoTaskName || tr.pomodoroTab,
                           mode: 'focus',
                         })
                       }
                     >
                       <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>
-                        {pTimer ? (isTh ? 'โฟกัสต่อ' : 'Resume') : isTh ? 'เริ่มโฟกัส' : 'Start Focus'}
+                        {pTimer ? tr.pomoResumeBtn : tr.pomoStartBtn}
                       </Text>
                     </AnimatedPressable>
                   ) : (
@@ -703,7 +713,9 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         })
                       }
                     >
-                      <Text style={[styles.primaryBtnText, { color: theme.onWarning }]}>{isTh ? 'พัก' : 'Pause'}</Text>
+                      <Text style={[styles.primaryBtnText, { color: theme.onWarning }]}>
+                        {tr.pomoPauseBtn}
+                      </Text>
                     </AnimatedPressable>
                   )}
 
@@ -714,7 +726,7 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       onPress={() => setPomodoroTimerState(null)}
                     >
                       <Text style={{ color: theme.danger, fontWeight: '800', fontSize: 12 }}>
-                        {isTh ? 'ยกเลิก (ไม่หัก XP)' : 'Cancel (0 Penalty)'}
+                        {tr.pomoCancelBtn}
                       </Text>
                     </AnimatedPressable>
                   )}
@@ -729,7 +741,7 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   onPress={() => {
                     playSystemFeedback('timerDone', db.profile.soundEnabled);
                     logPomodoro({
-                      taskName: pomoTaskName.trim() || (isTh ? 'โฟกัสงานสำเร็จ' : 'Pomodoro Session'),
+                      taskName: pomoTaskName.trim() || tr.pomoDoneTaskDefault,
                       focusSec: pomoFocusMin * 60,
                       plannedSec: pomoFocusMin * 60,
                       completed: true,
@@ -739,7 +751,7 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   }}
                 >
                   <Text style={[styles.primaryBtnText, { color: theme.onSuccess }]}>
-                    {isTh ? 'ยืนยันจบรอบโฟกัส (+15 XP)' : 'Complete Focus Round (+15 XP)'}
+                    {tr.pomoCompleteBtn}
                   </Text>
                 </AnimatedPressable>
               </View>
@@ -756,21 +768,19 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               <View style={styles.inlineIconRow}>
                 <AppIcon name="calendar" size={18} color={theme.secondary} />
                 <Text style={[styles.cardTitle, { color: theme.text }]}>
-                  {isTh ? 'ตารางฝึกซ้อมรายสัปดาห์ (วันพัก = ทำตามแผนสำเร็จ)' : 'Weekly Training Plan'}
+                  {tr.weeklyPlanTitle}
                 </Text>
               </View>
               <Text style={{ color: theme.textSecondary, fontSize: 12, marginTop: 4, marginBottom: 10 }}>
-                {isTh
-                  ? 'เลือกแม่แบบเริ่มต้น หรือแตะแต่ละวันเพื่อสลับประเภทการฝึกและวันพัก (Rest Day)'
-                  : 'Choose a preset template or tap any day to customize your schedule & Rest Days.'}
+                {tr.weeklyPlanDesc}
               </Text>
 
               <View style={[styles.chipRow, { marginBottom: 12 }]}>
                 {(
                   [
-                    { id: 'light', icon: 'leaf' as AppIconName, label: isTh ? 'แผนเริ่มต้น (เบา)' : 'Light Preset' },
-                    { id: 'balanced', icon: 'shield' as AppIconName, label: isTh ? 'แผนสมดุล (กลาง)' : 'Balanced Preset' },
-                    { id: 'flexible', icon: 'bolt' as AppIconName, label: isTh ? 'แผนอิสระ' : 'Flexible Preset' },
+                    { id: 'light', icon: 'leaf' as AppIconName, label: tr.presetLight },
+                    { id: 'balanced', icon: 'shield' as AppIconName, label: tr.presetBalanced },
+                    { id: 'flexible', icon: 'bolt' as AppIconName, label: tr.presetFlexible },
                   ] as const
                 ).map((pr) => (
                   <AnimatedPressable
@@ -793,9 +803,15 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               </View>
 
               {db.trainingPlan.map((day) => {
-                const dayNames = isTh
-                  ? ['จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์', 'อาทิตย์']
-                  : ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+                const dayNames = [
+                  strings.calendar.weekdaysFull.d1,
+                  strings.calendar.weekdaysFull.d2,
+                  strings.calendar.weekdaysFull.d3,
+                  strings.calendar.weekdaysFull.d4,
+                  strings.calendar.weekdaysFull.d5,
+                  strings.calendar.weekdaysFull.d6,
+                  strings.calendar.weekdaysFull.d7,
+                ];
                 const types: TrainingDayType[] = [
                   'upper',
                   'lower',
@@ -831,7 +847,7 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       </Text>
                       {isTodayWeekday && (
                         <Text style={{ color: theme.onPrimaryContainer, fontSize: 10, fontWeight: '800' }}>
-                          {isTh ? 'วันนี้' : 'TODAY'}
+                          {strings.common.today}
                         </Text>
                       )}
                     </View>
@@ -866,7 +882,7 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                                 fontWeight: '800',
                               }}
                             >
-                              {tp.toUpperCase()}
+                              {tr.planDayTypes[tp]}
                             </Text>
                           </Pressable>
                         );
@@ -882,12 +898,12 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   styles.primaryBtn,
                   { backgroundColor: theme.success, borderColor: theme.outline, marginTop: 12, alignItems: 'center' },
                 ]}
-                onPress={() => logRestDayCheckin('Scheduled Rest Day Check-in')}
+                onPress={() => logRestDayCheckin(tr.checkinPlannedRestNote)}
               >
                 <View style={styles.inlineIconRow}>
                   <AppIcon name="leaf" size={14} color={theme.onSuccess} />
                   <Text style={[styles.primaryBtnText, { color: theme.onSuccess }]}>
-                    {isTh ? 'เช็กอินวันพักตามแผนวันนี้ (+25 XP)' : 'Check-in Planned Rest Day (+25 XP)'}
+                    {tr.checkinPlannedRestBtn}
                   </Text>
                 </View>
               </AnimatedPressable>
@@ -904,7 +920,7 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               <View style={styles.inlineIconRow}>
                 <AppIcon name="chart" size={18} color={theme.workout} />
                 <Text style={[styles.cardTitle, { color: theme.text }]}>
-                  {isTh ? 'สถิติการฝึก & โฟกัส 7 วันย้อนหลัง' : '7-Day Workout & Focus Trends'}
+                  {tr.historyTitle}
                 </Text>
               </View>
 

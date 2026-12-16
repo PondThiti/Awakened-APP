@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { AppTheme, radius, stroke } from '../../app/theme';
 import { useTheme } from '../../app/ThemeContext';
+import { fmt, t } from '../../l10n/translations';
 import { CelebrationEvent, LanguageCode, LevelState, RankDef } from '../../core/engine/types';
 import { TIER_METADATA } from '../../core/engine/achievementEngine';
 import { AppIcon, AppIconName } from './AppIcons';
@@ -90,7 +91,7 @@ export const XpBar: React.FC<{
 }> = ({ levelState, theme, dailyRepeatableXp, lang, reduceMotion = false }) => {
   const pct = Math.min(100, Math.max(4, Math.round(levelState.progress * 100)));
   const softCapHit = dailyRepeatableXp >= 300;
-  const isDark = theme.mode === 'dark';
+  const cel = t(lang).celebration;
 
   // Section 4.2: ตอนได้ XP หยดหมึกหยดหนึ่งไหลจากด้านบนลงมาเติมแถบ XP (~600 ms)
   const prevXpRef = useRef(levelState.totalXp);
@@ -164,7 +165,7 @@ export const XpBar: React.FC<{
             Lv.{levelState.level}
           </AnimatedNumberText>
           <Text style={[styles.totalXpText, { color: theme.textMuted }]}>
-            {lang === 'th' ? 'XP สะสม' : 'Total'}: {levelState.totalXp.toLocaleString()} XP
+            {cel.xpTotal}: {levelState.totalXp.toLocaleString()} XP
           </Text>
         </View>
         <View
@@ -194,15 +195,13 @@ export const XpBar: React.FC<{
 
       <View style={styles.xpFooterRow}>
         <Text style={[styles.xpCapLabel, { color: theme.textMuted }]}>
-          {lang === 'th'
-            ? `XP กิจกรรมวันนี้: ${dailyRepeatableXp}/300`
-            : `Daily Activity XP: ${dailyRepeatableXp}/300`}
+          {fmt(cel.dailyActivityXp, { xp: dailyRepeatableXp })}
         </Text>
         {softCapHit && (
           <View style={styles.inlineIconRow}>
             <AppIcon name="leaf" size={12} color={theme.textSecondary} />
             <Text style={[styles.softCapWarning, { color: theme.textSecondary }]}>
-              {lang === 'th' ? 'วันนี้ทำเยอะแล้ว พักผ่อนได้นะ (โหมด 25% XP)' : 'Rest easy! 25% Soft Cap Active'}
+              {cel.softCapActive}
             </Text>
           </View>
         )}
@@ -262,8 +261,23 @@ export const CelebrationOverlay: React.FC<{
   const isMajor = event.tier >= 2;
   const badgeTierMeta = event.badge?.tier ? TIER_METADATA[event.badge.tier] : null;
   const extraBadges = event.additionalBadges ?? [];
-  const isDark = theme.mode === 'dark';
   const cardBg = theme.surface;
+  const cel = t(lang).celebration;
+  const tierLabel = badgeTierMeta
+    ? lang === 'th'
+      ? badgeTierMeta.label_th
+      : badgeTierMeta.label_en.toUpperCase()
+    : '';
+  const tierLabelNormal = badgeTierMeta
+    ? lang === 'th'
+      ? badgeTierMeta.label_th
+      : badgeTierMeta.label_en
+    : '';
+  const tierPerk = badgeTierMeta
+    ? lang === 'th'
+      ? badgeTierMeta.perk_th
+      : badgeTierMeta.perk_en
+    : '';
 
   return (
     <Modal transparent animationType="fade" visible={Boolean(event)} onRequestClose={onDismiss}>
@@ -289,24 +303,14 @@ export const CelebrationOverlay: React.FC<{
             <View style={[styles.celebrationInkHeader, { backgroundColor: theme.headerSurface }]}>
               <Text style={[styles.systemTag, { color: theme.headerAccent }]}>
                 {event.tier === 3
-                  ? lang === 'th'
-                    ? '✦ เลื่อนระดับแรงค์ใหม่!'
-                    : '✦ RANK PROMOTION!'
+                  ? cel.rankUpTag
                   : event.tier === 2
-                  ? lang === 'th'
-                    ? '✦ เลเวลอัปแล้วนะ!'
-                    : '✦ LEVEL UP!'
+                  ? cel.levelUpTag
                   : event.tier === 4
                   ? badgeTierMeta
-                    ? `${badgeTierMeta.badgeEmoji} ${
-                        lang === 'th'
-                          ? `ปลดล็อกถ้วยระดับ${badgeTierMeta.label_th}`
-                          : `${badgeTierMeta.label_en.toUpperCase()} TROPHY`
-                      }`
-                    : '✦ TROPHY UNLOCKED'
-                  : lang === 'th'
-                  ? '✦ ทำเควสต์สำเร็จ!'
-                  : '✦ QUEST COMPLETED'}
+                    ? `${badgeTierMeta.badgeEmoji} ${fmt(cel.trophyTierTag, { tier: tierLabel })}`
+                    : cel.trophyFallbackTag
+                  : cel.questDoneTag}
               </Text>
               <AwakenMascot
                 rankId={event.newRank?.id ?? 'C'}
@@ -346,13 +350,10 @@ export const CelebrationOverlay: React.FC<{
                     textAlign: 'center',
                   }}
                 >
-                  {lang === 'th'
-                    ? `🏆 ปลดล็อกอีก ${extraBadges.length} ใบพร้อมกัน (${
-                        showExtraBadges ? 'แตะเพื่อย่อ' : 'แตะเพื่อดู'
-                      })`
-                    : `🏆 +${extraBadges.length} more unlocked (${
-                        showExtraBadges ? 'tap to hide' : 'tap to view'
-                      })`}
+                  {fmt(cel.extraUnlocked, {
+                    count: extraBadges.length,
+                    action: showExtraBadges ? cel.tapToHide : cel.tapToView,
+                  })}
                 </Text>
                 {showExtraBadges && (
                   <View style={{ marginTop: 8, gap: 4 }}>
@@ -388,12 +389,8 @@ export const CelebrationOverlay: React.FC<{
                   }}
                 >
                   {badgeTierMeta
-                    ? lang === 'th'
-                      ? `ของแถมระดับ${badgeTierMeta.label_th}: ${badgeTierMeta.perk_th}`
-                      : `${badgeTierMeta.label_en} Reward: ${badgeTierMeta.perk_en}`
-                    : lang === 'th'
-                    ? 'ก้าวเล็ก ๆ ของวันนี้ กำลังพาคุณเติบโตขึ้นจริง ๆ นะ'
-                    : 'Every small step today is building real-life momentum.'}
+                    ? fmt(cel.tierReward, { tier: tierLabelNormal, perk: tierPerk })
+                    : cel.majorEncourage}
                 </Text>
               </View>
             )}
@@ -407,7 +404,7 @@ export const CelebrationOverlay: React.FC<{
               reduceMotion={reduceMotion}
             >
               <Text style={[styles.celebrationButtonText, { color: theme.onPrimary }]}>
-                {lang === 'th' ? 'ไปกันต่อเลย!' : 'Keep Going!'}
+                {cel.keepGoing}
               </Text>
             </AnimatedPressable>
           </View>
@@ -436,7 +433,7 @@ export const QuickAddFabModal: React.FC<{
   onQuickRestCheckin,
   reduceMotion = false,
 }) => {
-  const isTh = lang === 'th';
+  const qa = t(lang).quickAdd;
   const isDark = theme.mode === 'dark';
 
   return (
@@ -455,7 +452,7 @@ export const QuickAddFabModal: React.FC<{
             <View style={styles.inlineIconRow}>
               <AppIcon name="bolt" size={20} color={theme.secondary} />
               <Text style={[styles.sheetTitle, { color: theme.text }]}>
-                {isTh ? 'จดบันทึกไว (Quick Add)' : 'Quick Action Log'}
+                {qa.title}
               </Text>
             </View>
             <Pressable
@@ -472,7 +469,7 @@ export const QuickAddFabModal: React.FC<{
           <View style={[styles.inlineIconRow, { marginBottom: 8 }]}>
             <AppIcon name="water" size={16} color={theme.text} />
             <Text style={[styles.sheetSectionLabel, { color: theme.textSecondary }]}>
-              {isTh ? 'ดื่มน้ำอีกนิดไหม (+2 XP)' : 'Drink Water (+2 XP)'}
+              {qa.drinkWater}
             </Text>
           </View>
           <View style={styles.quickRow}>
@@ -502,7 +499,7 @@ export const QuickAddFabModal: React.FC<{
           <View style={[styles.inlineIconRow, { marginTop: 14, marginBottom: 8 }]}>
             <AppIcon name="quest" size={16} color={theme.text} />
             <Text style={[styles.sheetSectionLabel, { color: theme.textSecondary }]}>
-              {isTh ? 'เลือกสิ่งที่อยากทำตอนนี้' : 'Jump to Activity'}
+              {qa.jumpActivity}
             </Text>
           </View>
 
@@ -530,7 +527,7 @@ export const QuickAddFabModal: React.FC<{
                 <AppIcon name="meal" size={19} color={theme.onPrimaryContainer} />
               </View>
               <Text style={[styles.tileTitle, { color: theme.text }]}>
-                {isTh ? 'จดมื้ออาหาร / สแกนรูป' : 'Log Meal / Scan'}
+                {qa.logMealScan}
               </Text>
               <Text style={{ color: theme.textSecondary, fontSize: 11.5, fontWeight: '800' }}>
                 +8 XP
@@ -560,7 +557,7 @@ export const QuickAddFabModal: React.FC<{
                 <AppIcon name="dumbbell" size={19} color={theme.onPrimaryContainer} />
               </View>
               <Text style={[styles.tileTitle, { color: theme.text }]}>
-                {isTh ? 'ขยับร่างกาย / จับเวลาโฟกัส' : 'Workout / Focus'}
+                {qa.workoutFocus}
               </Text>
               <Text style={{ color: theme.textSecondary, fontSize: 11.5, fontWeight: '800' }}>
                 +15~55 XP
@@ -590,7 +587,7 @@ export const QuickAddFabModal: React.FC<{
                 <AppIcon name="journal" size={19} color={theme.onPrimaryContainer} />
               </View>
               <Text style={[styles.tileTitle, { color: theme.text }]}>
-                {isTh ? 'จดไดอารี่ & ความรู้สึก' : 'Journal & Mood'}
+                {qa.journalMood}
               </Text>
               <Text style={{ color: theme.textSecondary, fontSize: 11.5, fontWeight: '800' }}>
                 +5~15 XP
@@ -620,7 +617,7 @@ export const QuickAddFabModal: React.FC<{
                 <AppIcon name="leaf" size={19} color={theme.onPrimary} />
               </View>
               <Text style={[styles.tileTitle, { color: theme.onPrimaryContainer }]}>
-                {isTh ? 'วันนี้พักก็นับนะ (Rest)' : 'Rest Day Check-in'}
+                {qa.restCheckin}
               </Text>
               <Text style={{ color: theme.onPrimaryContainer, fontSize: 11.5, fontWeight: '900' }}>
                 +25 XP
@@ -650,7 +647,7 @@ export const ScreenHeader: React.FC<{
   icon,
   iconColor,
   onBack,
-  backLabel = 'ย้อนกลับ',
+  backLabel = t('th').common.back,
   rightSlot,
   theme,
   reduceMotion,

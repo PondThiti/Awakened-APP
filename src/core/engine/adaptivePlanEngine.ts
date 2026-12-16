@@ -1,4 +1,5 @@
 import { LanguageCode } from './types';
+import { fmt, t } from '../../l10n/translations';
 
 export interface AdaptivePlanInput {
   availableMinutesPerDay: number;
@@ -24,16 +25,14 @@ export interface AdaptivePlanRecommendation {
  */
 export function evaluateAdaptivePlan(input: AdaptivePlanInput): AdaptivePlanRecommendation[] {
   const recs: AdaptivePlanRecommendation[] = [];
-  const isTh = input.language === 'th';
+  const ap = t(input.language).engine.adaptivePlan;
 
   if (input.isRestModeToday) {
     recs.push({
       id: 'rec_recovery_active',
       type: 'recovery_mode',
-      title: isTh ? '🌿 โหมดวันพักและฟื้นฟู (Recovery Day)' : '🌿 Recovery Mode Active',
-      description: isTh
-        ? 'วันนี้คือวันพักตามแผน ระบบเปลี่ยน Daily Quest เป็นชุดดูแลตัวเองเบา ๆ (ดื่มน้ำ ยืดเหยียด เขียนบันทึก) การพักก็เป็นส่วนหนึ่งของความก้าวหน้า'
-        : 'Today is your recovery day. Daily Quests are switched to gentle self-care (hydration, stretching, journaling). Rest is part of growth.',
+      title: ap.recoveryTitle,
+      description: ap.recoveryDesc,
     });
   }
 
@@ -41,10 +40,8 @@ export function evaluateAdaptivePlan(input: AdaptivePlanInput): AdaptivePlanReco
     recs.push({
       id: 'rec_short_time',
       type: 'short_routine',
-      title: isTh ? '⚡ แผนกิจกรรมสั้น 10 นาที (Micro-Habits)' : '⚡ 10-Minute Micro-Habits Mode',
-      description: isTh
-        ? `คุณตั้งเวลาว่างไว้ ${input.availableMinutesPerDay} นาที/วัน ระบบจึงปรับเควสต์ให้เน้นกิจกรรมสั้น ๆ 10 นาทีที่ทำสำเร็จได้จริงโดยไม่ตึงเกินไป`
-        : `With ${input.availableMinutesPerDay} min/day available, quests prioritize quick 10-minute habits you can realistically complete.`,
+      title: ap.shortTitle,
+      description: fmt(ap.shortDesc, { mins: input.availableMinutesPerDay }),
     });
   }
 
@@ -53,11 +50,9 @@ export function evaluateAdaptivePlan(input: AdaptivePlanInput): AdaptivePlanReco
     recs.push({
       id: 'rec_lower_goal',
       type: 'lower_goal',
-      title: isTh ? '💡 ข้อเสนอปรับลดเป้าหมายให้พอดีชีวิต' : '💡 Gentle Goal Adjustment Available',
-      description: isTh
-        ? `ช่วง 2 สัปดาห์ที่ผ่านมาดูยุ่งกว่าปกติ อยากลองปรับเป้าสัปดาห์เป็น ${newGoal} วัน/สัปดาห์ไหม? (XP และเลเวลเดิมอยู่ครบ 100%)`
-        : `The last 2 weeks looked busy. Would you like to adjust your weekly target to ${newGoal} days/week? (Your XP and Level stay 100% intact.)`,
-      actionLabel: isTh ? `ปรับเป็น ${newGoal} วัน/สัปดาห์` : `Adjust to ${newGoal} days/week`,
+      title: ap.lowerGoalTitle,
+      description: fmt(ap.lowerGoalDesc, { days: newGoal }),
+      actionLabel: fmt(ap.lowerGoalAction, { days: newGoal }),
       suggestedWeeklyGoalDays: newGoal,
     });
   } else if (input.consecutiveWeeksExceededGoal >= 3 && input.currentWeeklyGoalDays < 6) {
@@ -65,11 +60,9 @@ export function evaluateAdaptivePlan(input: AdaptivePlanInput): AdaptivePlanReco
     recs.push({
       id: 'rec_raise_goal',
       type: 'raise_goal',
-      title: isTh ? '🔥 คุณทำเกินเป้าต่อเนื่อง 3 สัปดาห์แล้ว!' : '🔥 3 Weeks Above Target!',
-      description: isTh
-        ? `ความสม่ำเสมอของคุณยอดเยี่ยมมาก หากพร้อมท้าทายขึ้น สามารถเพิ่มเป้าสัปดาห์เป็น ${newGoal} วัน/สัปดาห์ได้ตามใจชอบ`
-        : `Your consistency has been stellar! If you'd like, you can raise your weekly target to ${newGoal} days/week.`,
-      actionLabel: isTh ? `เพิ่มเป็น ${newGoal} วัน/สัปดาห์` : `Increase to ${newGoal} days/week`,
+      title: ap.raiseGoalTitle,
+      description: fmt(ap.raiseGoalDesc, { days: newGoal }),
+      actionLabel: fmt(ap.raiseGoalAction, { days: newGoal }),
       suggestedWeeklyGoalDays: newGoal,
     });
   }
@@ -78,10 +71,8 @@ export function evaluateAdaptivePlan(input: AdaptivePlanInput): AdaptivePlanReco
     recs.push({
       id: 'rec_steady',
       type: 'steady',
-      title: isTh ? '✨ แผนปัจจุบันสมดุลดีแล้ว' : '✨ Current Plan is Balanced',
-      description: isTh
-        ? 'ก้าวต่อไปตามจังหวะของตัวเอง ความสม่ำเสมอสำคัญกว่าความสมบูรณ์แบบ'
-        : 'Keep going at your own pace. Consistency matters more than perfection.',
+      title: ap.steadyTitle,
+      description: ap.steadyDesc,
     });
   }
 

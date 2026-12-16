@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { AppTheme, radius, stroke } from '../../app/theme';
 import { LanguageCode, UserProfile } from '../../core/engine/types';
+import { fmt, t } from '../../l10n/translations';
 import {
   getLockoutDurationMs,
   verifyPin,
@@ -397,7 +398,8 @@ export const AppLockScreen: React.FC<AppLockScreenProps> = ({
   reduceMotion = false,
   soundEnabled = true,
 }) => {
-  const isTh = lang === 'th';
+  const strings = t(lang);
+  const lockStr = strings.lock;
   const pinLength: 4 | 6 =
     profile?.appLockPinLength === 6 || correctPin?.length === 6 ? 6 : 4;
 
@@ -447,10 +449,8 @@ export const AppLockScreen: React.FC<AppLockScreenProps> = ({
     if (isLockedOut && !resetPinOnSuccess) return;
     try {
       const ok = await authenticateBiometric(
-        isTh ? 'ปลดล็อก Awakened' : 'Unlock Awakened',
-        isTh
-          ? 'ยืนยันตัวตนด้วยลายนิ้วมือหรือรหัสล็อกหน้าจอเครื่อง'
-          : 'Verify with biometrics or device screen lock'
+        lockStr.biometricTitle,
+        lockStr.biometricSubtitle
       );
       if (ok) {
         if (resetPinOnSuccess) {
@@ -472,11 +472,7 @@ export const AppLockScreen: React.FC<AppLockScreenProps> = ({
         playSystemFeedback('rankUp', soundEnabled);
         setTimeout(() => onUnlock(), 150);
       } else if (resetPinOnSuccess) {
-        setRecoveryError(
-          isTh
-            ? 'ไม่สามารถยืนยันตัวตนด้วยระบบของเครื่องได้ กรุณาลองอีกครั้งหรือใช้ Recovery Code'
-            : 'Device verification was cancelled or failed. Try again or use Recovery Code.'
-        );
+        setRecoveryError(lockStr.biometricFailed);
       }
     } catch {
       // ignore
@@ -533,18 +529,10 @@ export const AppLockScreen: React.FC<AppLockScreenProps> = ({
         });
         if (cooldownMs > 0) {
           const sec = Math.ceil(cooldownMs / 1000);
-          setErrorMsg(
-            isTh
-              ? `พักจังหวะสักนิดนะ ลองใหม่ได้ในอีก ${sec} วินาที`
-              : `Let’s pause a moment. Try again in ${sec}s.`
-          );
+          setErrorMsg(fmt(lockStr.lockoutMsg, { sec }));
         } else {
           const left = Math.max(0, 5 - nextFails);
-          setErrorMsg(
-            isTh
-              ? `รหัสยังไม่ตรงนะ ลองดูอีกครั้ง (เหลืออีก ${left} ครั้ง)`
-              : `Not quite right. Try again (${left} tries left)`
-          );
+          setErrorMsg(fmt(lockStr.wrongPinMsg, { left }));
         }
         setTimeout(() => {
           setEnteredPin('');
@@ -567,11 +555,7 @@ export const AppLockScreen: React.FC<AppLockScreenProps> = ({
 
   const handleVerifyRecovery = () => {
     if (!profile?.appLockRecoveryCode) {
-      setRecoveryError(
-        isTh
-          ? 'ไม่พบรหัสกู้คืนในโปรไฟล์นี้ กรุณาใช้ปุ่มปลดล็อกด้วยระบบของเครื่องด้านล่าง'
-          : 'No recovery code found. Please use the Device Screen Lock button below.'
-      );
+      setRecoveryError(lockStr.noRecoveryCode);
       return;
     }
     if (verifyRecoveryCode(recoveryInput, profile.appLockRecoveryCode)) {
@@ -587,11 +571,7 @@ export const AppLockScreen: React.FC<AppLockScreenProps> = ({
       playSystemFeedback('rankUp', soundEnabled);
       onUnlock();
     } else {
-      setRecoveryError(
-        isTh
-          ? 'รหัสกู้คืนยังไม่ตรงนะ ลองตรวจสอบอีกครั้ง (เช่น AWK-XXXX-XXXX)'
-          : 'Recovery Code did not match. Please check again (e.g. AWK-XXXX-XXXX).'
-      );
+      setRecoveryError(lockStr.badRecoveryCode);
     }
   };
 
@@ -632,7 +612,7 @@ export const AppLockScreen: React.FC<AppLockScreenProps> = ({
             </View>
 
             <Text style={[styles.welcomeTitle, { color: theme.onHeaderSurface }]}>
-              {isTh ? 'กลับมาแล้วนะ!' : 'Welcome back!'}
+              {lockStr.welcomeBack}
             </Text>
             <Text style={[styles.hunterMeta, { color: theme.headerAccent }]} numberOfLines={1}>
               {displayName || 'HUNTER'} · {rankName}
@@ -651,16 +631,10 @@ export const AppLockScreen: React.FC<AppLockScreenProps> = ({
         <View style={styles.headerArea}>
           <Text style={[styles.instruction, { color: theme.text }]}>
             {isLockedOut
-              ? isTh
-                ? `⏳ พักสักครู่ รออีก ${remainingLockSec} วินาทีนะ`
-                : `⏳ Resting a bit. Wait ${remainingLockSec}s`
+              ? fmt(lockStr.instructionLocked, { sec: remainingLockSec })
               : mascotMood === 'happy'
-              ? isTh
-                ? '✦ ตื่นแล้ว! กำลังเปิดประตูมิติ...'
-                : '✦ Awake! Opening system...'
-              : isTh
-              ? 'กดรหัส PIN เพื่อปลุกมาสคอตและเข้าแอป'
-              : 'Enter PIN to wake Awaken & continue'}
+              ? lockStr.instructionAwake
+              : lockStr.instructionPrompt}
           </Text>
 
           {/* Ink-Drop PIN Dots */}
@@ -701,11 +675,7 @@ export const AppLockScreen: React.FC<AppLockScreenProps> = ({
               hasBiometric && biometricEnabled ? 'biometric' : 'none'
             }
             leftActionLabel={
-              hasBiometric && biometricEnabled
-                ? isTh
-                  ? 'สแกน'
-                  : 'Scan'
-                : undefined
+              hasBiometric && biometricEnabled ? lockStr.scanLabel : undefined
             }
             onLeftActionPress={
               hasBiometric && biometricEnabled
@@ -733,7 +703,7 @@ export const AppLockScreen: React.FC<AppLockScreenProps> = ({
                 textDecorationLine: 'underline',
               }}
             >
-              {isTh ? 'ลืมรหัส PIN?' : 'Forgot PIN?'}
+              {lockStr.forgotPin}
             </Text>
           </Pressable>
         </View>
@@ -763,7 +733,7 @@ export const AppLockScreen: React.FC<AppLockScreenProps> = ({
                   marginBottom: 6,
                 }}
               >
-                {isTh ? '🔑 ลืมรหัส PIN ใช่ไหม?' : '🔑 Forgot Your PIN?'}
+                {lockStr.forgotTitle}
               </Text>
 
               <Text
@@ -774,20 +744,14 @@ export const AppLockScreen: React.FC<AppLockScreenProps> = ({
                   marginBottom: 10,
                 }}
               >
-                {isTh
-                  ? 'กู้คืนการเข้าใช้งานได้โดยข้อมูลและเลเวลทั้งหมดยังอยู่ครบ 100% เลือกวิธีด้านล่างได้เลย:'
-                  : 'Recover access with 100% of your data and levels intact using either method below:'}
+                {lockStr.forgotDesc}
               </Text>
 
               {/* Option 1: Unlock & Reset via Android Biometric / Screen Lock (Recommended in Section 1.1) */}
               {hasBiometric && (
                 <View style={{ marginBottom: 12 }}>
                   <PillButton
-                    label={
-                      isTh
-                        ? 'ปลดล็อกด้วยลายนิ้วมือ / รหัสหน้าจอเครื่อง'
-                        : 'Unlock with Device Biometrics / Screen Lock'
-                    }
+                    label={lockStr.unlockBiometricBtn}
                     icon="scan"
                     variant="primary"
                     onPress={() => handleBiometricAuth(true)}
@@ -804,9 +768,7 @@ export const AppLockScreen: React.FC<AppLockScreenProps> = ({
                   marginBottom: 6,
                 }}
               >
-                {isTh
-                  ? 'หรือกรอกรหัสกู้คืน (Recovery Code) ที่จดไว้ตอนตั้ง PIN:'
-                  : 'Or enter the Recovery Code saved when setting your PIN:'}
+                {lockStr.recoveryCodeLabel}
               </Text>
 
               <TextInput
@@ -849,9 +811,7 @@ export const AppLockScreen: React.FC<AppLockScreenProps> = ({
 
               <View style={{ marginTop: 12 }}>
                 <PillButton
-                  label={
-                    isTh ? 'รีเซ็ต PIN ด้วย Recovery Code' : 'Reset PIN with Recovery Code'
-                  }
+                  label={lockStr.resetPinBtn}
                   variant="dark"
                   onPress={handleVerifyRecovery}
                 />
@@ -868,7 +828,7 @@ export const AppLockScreen: React.FC<AppLockScreenProps> = ({
                     fontWeight: '800',
                   }}
                 >
-                  {isTh ? 'ปิดหน้าต่าง' : 'Close'}
+                  {strings.common.closeWindow}
                 </Text>
               </Pressable>
             </View>

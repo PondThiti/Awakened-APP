@@ -12,6 +12,8 @@ import { AppTheme, radius, stroke } from '../../app/theme';
 import { useTheme } from '../../app/ThemeContext';
 import { AppIcon, AppIconName } from './AppIcons';
 import { triggerSelectionHaptic } from '../../services/soundService';
+import { t } from '../../l10n/translations';
+import { LanguageCode } from '../../core/engine/types';
 
 // ============================================================================
 // 1. DripEdge — Organic Asymmetric Ink Drip Border (Pure RN Views, Crash-Safe)
@@ -502,6 +504,7 @@ export interface DateDotProps {
   isSelected?: boolean;
   onPress?: () => void;
   theme?: AppTheme;
+  lang?: LanguageCode;
 }
 
 export const DateDot: React.FC<DateDotProps> = ({
@@ -512,6 +515,7 @@ export const DateDot: React.FC<DateDotProps> = ({
   isSelected = false,
   onPress,
   theme,
+  lang = 'th',
 }) => {
   const fallbackTheme = useTheme();
   const activeTheme = theme ?? fallbackTheme;
@@ -590,7 +594,7 @@ export const DateDot: React.FC<DateDotProps> = ({
               marginTop: -2,
             }}
           >
-            พัก✦
+            {t(lang).ink.restMark}
           </Text>
         )}
       </View>
@@ -604,10 +608,12 @@ export const DateDot: React.FC<DateDotProps> = ({
 export const InkDifficultyDrops: React.FC<{
   level: 1 | 2 | 3;
   isTh?: boolean;
-}> = ({ level, isTh = true }) => {
+  lang?: LanguageCode;
+}> = ({ level, isTh = true, lang }) => {
   const activeTheme = useTheme();
-  const labelsTh = { 1: 'เบา ๆ', 2: 'พอดี', 3: 'เข้มข้น' };
-  const labelsEn = { 1: 'Light', 2: 'Steady', 3: 'Intense' };
+  const resolvedLang: LanguageCode = lang ?? (isTh ? 'th' : 'en');
+  const diff = t(resolvedLang).ink.difficulty;
+  const label = level === 1 ? diff.light : level === 2 ? diff.steady : diff.intense;
 
   return (
     <View
@@ -653,7 +659,7 @@ export const InkDifficultyDrops: React.FC<{
           marginLeft: 2,
         }}
       >
-        {isTh ? labelsTh[level] : labelsEn[level]}
+        {label}
       </Text>
     </View>
   );
@@ -1253,9 +1259,12 @@ export const WeeklyInkCardShowcase: React.FC<{
   cards: ReadonlyArray<WeeklyCollectibleCardData>;
   rankId: string;
   level: number;
-  isTh: boolean;
+  isTh?: boolean;
+  lang?: LanguageCode;
   theme: AppTheme;
-}> = ({ cards, rankId, level, isTh, theme }) => {
+}> = ({ cards, rankId, level, isTh = true, lang, theme }) => {
+  const resolvedLang: LanguageCode = lang ?? (isTh ? 'th' : 'en');
+  const inkStr = t(resolvedLang).ink;
   return (
     <View style={{ gap: 10 }}>
       <View
@@ -1268,7 +1277,7 @@ export const WeeklyInkCardShowcase: React.FC<{
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <AppIcon name="star" size={16} color={theme.secondary} />
           <Text style={{ color: theme.text, fontSize: 15, fontWeight: '900' }}>
-            {isTh ? 'สมุดสะสมการ์ดหมึกรายสัปดาห์' : 'Weekly Collectible Ink Cards'}
+            {inkStr.weeklyCardsTitle}
           </Text>
         </View>
         <View
@@ -1282,8 +1291,7 @@ export const WeeklyInkCardShowcase: React.FC<{
           }}
         >
           <Text style={{ color: theme.onPrimaryContainer, fontSize: 11, fontWeight: '900' }}>
-            {cards.filter((c) => c.unlocked).length}/{cards.length}{' '}
-            {isTh ? 'ใบ' : 'Cards'}
+            {cards.filter((c) => c.unlocked).length}/{cards.length} {inkStr.cardsUnit}
           </Text>
         </View>
       </View>
@@ -1363,7 +1371,7 @@ export const WeeklyInkCardShowcase: React.FC<{
                   textAlign: 'center',
                 }}
               >
-                {isTh ? c.titleTh : c.titleEn}
+                {resolvedLang === 'th' ? c.titleTh : c.titleEn}
               </Text>
               <Text
                 numberOfLines={2}
@@ -1376,7 +1384,7 @@ export const WeeklyInkCardShowcase: React.FC<{
                   lineHeight: 14,
                 }}
               >
-                {isTh ? c.captionTh : c.captionEn}
+                {resolvedLang === 'th' ? c.captionTh : c.captionEn}
               </Text>
             </View>
           </View>

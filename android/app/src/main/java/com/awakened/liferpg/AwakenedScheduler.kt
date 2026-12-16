@@ -694,8 +694,8 @@ object AwakenedScheduler {
         .putString("days", days.sorted().joinToString(","))
         .putString("title", title)
         .putString("body", body)
-        .putString("snoozeLabel", snoozeLabel.ifBlank { DEFAULT_SNOOZE_LABEL })
-        .putString("dismissLabel", dismissLabel.ifBlank { DEFAULT_DISMISS_LABEL })
+        .putString("snoozeLabel", snoozeLabel.ifBlank { defaultSnoozeLabel(context) })
+        .putString("dismissLabel", dismissLabel.ifBlank { defaultDismissLabel(context) })
         .putBoolean("snoozeActive", false)
         .apply()
 
@@ -895,8 +895,8 @@ object AwakenedScheduler {
 
     val resolvedTitle = title ?: savedAlarmString(context, "title", "Awakened")
     val resolvedBody = body ?: savedAlarmString(context, "body", "")
-    val resolvedSnooze = snoozeLabel ?: savedAlarmString(context, "snoozeLabel", DEFAULT_SNOOZE_LABEL)
-    val resolvedDismiss = dismissLabel ?: savedAlarmString(context, "dismissLabel", DEFAULT_DISMISS_LABEL)
+    val resolvedSnooze = snoozeLabel ?: savedAlarmString(context, "snoozeLabel", defaultSnoozeLabel(context))
+    val resolvedDismiss = dismissLabel ?: savedAlarmString(context, "dismissLabel", defaultDismissLabel(context))
 
     val am = alarmManager(context)
     val oldSnooze = snoozeFirePendingIntent(context, alarmId)
@@ -1020,10 +1020,10 @@ object AwakenedScheduler {
     // Channel 1: Regular Reminders (IMPORTANCE_DEFAULT, standard notification sound, NO alarm sound)
     val reminderChannel = NotificationChannel(
       CHANNEL_REMINDERS,
-      "Daily Quest Reminders",
+      AwakenedL10n.getString(context, R.string.notif_channel_reminders_name),
       NotificationManager.IMPORTANCE_DEFAULT
     ).apply {
-      description = "Gentle daily reminders for quests, water, and check-ins"
+      description = AwakenedL10n.getString(context, R.string.notif_channel_reminders_desc)
       setSound(
         RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
         AudioAttributes.Builder()
@@ -1039,10 +1039,10 @@ object AwakenedScheduler {
     // because AwakenedAlarmPlayer exclusively owns the single USAGE_ALARM sound & vibration)
     val alarmChannel = NotificationChannel(
       CHANNEL_ALARM,
-      "Daily Mission Alarm",
+      AwakenedL10n.getString(context, R.string.notif_channel_alarm_name),
       NotificationManager.IMPORTANCE_HIGH
     ).apply {
-      description = "Full-screen daily mission alarm alerts"
+      description = AwakenedL10n.getString(context, R.string.notif_channel_alarm_desc)
       setSound(null, null)
       enableVibration(false)
       lockscreenVisibility = Notification.VISIBILITY_PUBLIC
@@ -1142,8 +1142,8 @@ object AwakenedScheduler {
       .setDeleteIntent(deletePi)
       .setAutoCancel(false)
       .setTimeoutAfter(ALARM_RING_DURATION_MS)
-      .addAction(0, dismissLabel.ifBlank { DEFAULT_DISMISS_LABEL }, dismissPi)
-      .addAction(0, snoozeLabel.ifBlank { DEFAULT_SNOOZE_LABEL }, snoozePi)
+      .addAction(0, dismissLabel.ifBlank { defaultDismissLabel(context) }, dismissPi)
+      .addAction(0, snoozeLabel.ifBlank { defaultSnoozeLabel(context) }, snoozePi)
       .build()
 
     notificationManager(context).notify(ALARM_NOTIFICATION_ID, notification)
@@ -1208,8 +1208,11 @@ object AwakenedScheduler {
     }
   }
 
-  fun defaultSnoozeLabel(): String = DEFAULT_SNOOZE_LABEL
-  fun defaultDismissLabel(): String = DEFAULT_DISMISS_LABEL
+  fun defaultSnoozeLabel(context: Context? = null): String =
+    if (context != null) AwakenedL10n.getString(context, R.string.alarm_snooze_label) else DEFAULT_SNOOZE_LABEL
+
+  fun defaultDismissLabel(context: Context? = null): String =
+    if (context != null) AwakenedL10n.getString(context, R.string.alarm_dismiss_label) else DEFAULT_DISMISS_LABEL
 
   fun savedAlarmString(context: Context, key: String, default: String): String =
     alarmPrefs(context).getString(key, default) ?: default

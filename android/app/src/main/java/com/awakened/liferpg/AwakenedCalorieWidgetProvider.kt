@@ -46,6 +46,7 @@ class AwakenedCalorieWidgetProvider : AppWidgetProvider() {
 
       if (data == null) {
         val isError = dataResult is WidgetDataResult.Error
+        val l10n = AwakenedL10n.localizedContext(context)
         views.setViewVisibility(R.id.widget_calorie_content, View.GONE)
         views.setViewVisibility(R.id.widget_calorie_empty, View.VISIBLE)
         AwakenedWidgetTheme.setTintedIcon(
@@ -56,15 +57,14 @@ class AwakenedCalorieWidgetProvider : AppWidgetProvider() {
           if (isError) theme.error else theme.warning,
           22
         )
-        views.setTextViewText(R.id.widget_calorie_empty_title, "Awakened · สรุปแคลอรี่")
+        views.setTextViewText(R.id.widget_calorie_empty_title, l10n.getString(R.string.widget_calorie_empty_title))
         views.setTextColor(
           R.id.widget_calorie_empty_title,
           if (isError) theme.error else theme.onSurface
         )
         views.setTextViewText(
           R.id.widget_calorie_empty_hint,
-          if (isError) "โหลดข้อมูลแคลอรี่ไม่ได้ · แตะเพื่อซิงก์ใหม่"
-          else "เปิดแอปเพื่อซิงก์ข้อมูลแคลอรี่ / Open app to sync"
+          l10n.getString(if (isError) R.string.widget_calorie_error_hint else R.string.widget_calorie_empty_sync)
         )
         views.setTextColor(R.id.widget_calorie_empty_hint, theme.onSurfaceMuted)
         return views
@@ -73,7 +73,8 @@ class AwakenedCalorieWidgetProvider : AppWidgetProvider() {
       views.setViewVisibility(R.id.widget_calorie_content, View.VISIBLE)
       views.setViewVisibility(R.id.widget_calorie_empty, View.GONE)
 
-      val th = data.optString("lang", "en") == "th"
+      val lang = AwakenedL10n.resolveLang(context, data.optString("lang", ""))
+      val l10n = AwakenedL10n.localizedContext(context, lang)
       val fresh = data.optString("dayKey", "") == AwakenedWidgetProvider.todayKey()
 
       val kcal = if (fresh) data.optInt("kcal", 0) else 0
@@ -94,7 +95,7 @@ class AwakenedCalorieWidgetProvider : AppWidgetProvider() {
         theme.warning,
         16
       )
-      views.setTextViewText(R.id.widget_calorie_header, if (th) "สรุปแคลอรี่วันนี้" else "Calories Today")
+      views.setTextViewText(R.id.widget_calorie_header, l10n.getString(R.string.widget_calorie_header))
       views.setTextColor(R.id.widget_calorie_header, theme.onSurface)
 
       AwakenedWidgetTheme.applyCellBackground(views, R.id.widget_calorie_pct, theme)
@@ -119,8 +120,7 @@ class AwakenedCalorieWidgetProvider : AppWidgetProvider() {
 
       views.setTextViewText(
         R.id.widget_calorie_macros,
-        if (th) "คาร์บ ${carbs}g · โปรตีน ${protein}g · ไขมัน ${fat}g"
-        else "Carb ${carbs}g · Protein ${protein}g · Fat ${fat}g"
+        l10n.getString(R.string.widget_calorie_macros, carbs, protein, fat)
       )
       views.setTextColor(R.id.widget_calorie_macros, theme.onSurfaceVariant)
 
@@ -133,9 +133,9 @@ class AwakenedCalorieWidgetProvider : AppWidgetProvider() {
         13
       )
       val waterText = if (size.isLargeHeight) {
-        if (th) "น้ำดื่มวันนี้: $water / $waterGoal มล." else "Water today: $water / $waterGoal ml"
+        l10n.getString(R.string.widget_calorie_water_goal, water, waterGoal)
       } else {
-        if (th) "น้ำดื่มวันนี้: $water มล." else "Water today: $water ml"
+        l10n.getString(R.string.widget_calorie_water, water)
       }
       views.setTextViewText(R.id.widget_calorie_water, waterText)
       views.setTextColor(R.id.widget_calorie_water, theme.accent)

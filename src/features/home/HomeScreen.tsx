@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { AppTheme, radius, stroke } from '../../app/theme';
 import { useAwakened } from '../../data/repository';
-import { t } from '../../l10n/translations';
+import { fmt, t } from '../../l10n/translations';
 import { PlayerStatKey } from '../../core/engine/types';
 import { RankBadge, XpBar } from '../components/SystemSharedComponents';
 import { AppIcon, AppIconName } from '../components/AppIcons';
@@ -40,34 +40,7 @@ import {
   getStarterClassLabel,
 } from '../../core/engine/onboardingEngine';
 
-const HUMAN_TIPS: ReadonlyArray<{
-  id: string;
-  tagTh: string;
-  tagEn: string;
-  titleTh: string;
-  titleEn: string;
-  bodyTh: string;
-  bodyEn: string;
-}> = [
-  {
-    id: 'tip_rest',
-    tagTh: 'มุมคิดวันพัก',
-    tagEn: 'Rest Philosophy',
-    titleTh: 'ทำไมวันพักก็สำคัญไม่แพ้วันลุย',
-    titleEn: 'Why rest days count just as much',
-    bodyTh: 'กล้ามเนื้อและสมาธิเติบโตตอนที่เราพัก วันไหนเหนื่อยมาก กด "วันนี้พัก" หรือ "วันนี้ขอเบา ๆ" ได้เลย ความต่อเนื่องไม่หายนะ',
-    bodyEn: 'Strength and focus grow during recovery. Tap "Rest Today" or "Light Day" whenever you need—your streak stays safe.',
-  },
-  {
-    id: 'tip_small',
-    tagTh: 'ก้าวเล็ก ๆ',
-    tagEn: 'Small Wins',
-    titleTh: 'ดื่มน้ำอีกสองแก้ว ก็ถือว่าดูแลตัวเองแล้ว',
-    titleEn: 'Two more glasses of water is already a win',
-    bodyTh: 'วันที่ยุ่งจนไม่มีเวลาออกกำลังกาย แค่ดื่มน้ำให้พอกับยืดเส้น 2 นาที ก็ช่วยให้ร่างกายไม่ล้าสะสมแล้ว',
-    bodyEn: 'On busy days, staying hydrated and stretching for 2 minutes keeps your momentum alive without burnout.',
-  },
-];
+const HUMAN_TIP_IDS = ['rest', 'small'] as const;
 
 export const HomeScreen: React.FC<{
   theme: AppTheme;
@@ -106,7 +79,7 @@ export const HomeScreen: React.FC<{
 
   const lang = db.profile.language;
   const strings = t(lang);
-  const isTh = lang === 'th';
+  const hs = strings.home;
   const reduceMotion = db.profile.reduceEffects;
   const isDark = theme.mode === 'dark';
 
@@ -118,8 +91,15 @@ export const HomeScreen: React.FC<{
   const isLightToday = db.profile.lightModeToday === todayKey;
 
   const weekDays = getDaysInWeekRange(todayKey, db.profile.weekStartDay);
-  const dayNamesTh = ['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.', 'อา.'];
-  const dayNamesEn = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+  const dayNames = [
+    strings.calendar.weekdaysShort.d1,
+    strings.calendar.weekdaysShort.d2,
+    strings.calendar.weekdaysShort.d3,
+    strings.calendar.weekdaysShort.d4,
+    strings.calendar.weekdaysShort.d5,
+    strings.calendar.weekdaysShort.d6,
+    strings.calendar.weekdaysShort.d7,
+  ];
 
   const hiddenCards = new Set(db.profile.hiddenDashboardCards ?? []);
   const toggleCardVisibility = (cardKey: string) => {
@@ -173,7 +153,11 @@ export const HomeScreen: React.FC<{
       .length
   );
 
-  const currentTip = HUMAN_TIPS[activeTipIdx % HUMAN_TIPS.length];
+  const activeTipKey = HUMAN_TIP_IDS[activeTipIdx % HUMAN_TIP_IDS.length];
+  const currentTip =
+    activeTipKey === 'rest'
+      ? { tag: hs.tips.restTag, title: hs.tips.restTitle, body: hs.tips.restBody }
+      : { tag: hs.tips.smallTag, title: hs.tips.smallTitle, body: hs.tips.smallBody };
 
   return (
     <ScrollView
@@ -184,10 +168,10 @@ export const HomeScreen: React.FC<{
       <View>
         <View style={styles.sectionHeaderRow}>
           <Text style={[styles.sectionHeaderTitle, { color: theme.text }]}>
-            {isTh ? 'ค่าสถานะ & กรองเควสต์' : 'Stats & Quest Filter'}
+            {hs.statsFilterTitle}
           </Text>
           <Text style={{ color: theme.textMuted, fontSize: 11.5, fontWeight: '800' }}>
-            {isTh ? 'แตะวงกลมเพื่อกรอง' : 'Tap circle to filter'}
+            {hs.statsFilterHint}
           </Text>
         </View>
         <ScrollView
@@ -196,7 +180,7 @@ export const HomeScreen: React.FC<{
           contentContainerStyle={styles.avatarChipsRow}
         >
           <AvatarChip
-            label={isTh ? 'ทั้งหมด' : 'ALL'}
+            label={strings.common.all}
             value={`${completedQuestsCount}/${todayQuests.length}`}
             icon="quest"
             selected={selectedStatFilter === 'ALL'}
@@ -310,18 +294,12 @@ export const HomeScreen: React.FC<{
               size={82}
               caption={
                 isRestToday
-                  ? isTh
-                    ? 'พักก็คือแผนอย่างหนึ่ง — วันนี้พักก็นับนะ'
-                    : 'Rest is part of the plan — today counts too'
+                  ? hs.mascotRestCaption
                   : isLightToday
-                  ? isTh
-                    ? 'โหมดวันนี้ขอเบา ๆ — ทำแค่ 2 อย่างก็ได้ XP เต็มนะ'
-                    : 'Light Day Mode — 2 gentle quests, full XP'
+                  ? hs.mascotLightCaption
                   : completedQuestsCount === todayQuests.length && todayQuests.length > 0
-                  ? isTh
-                    ? 'วันนี้เก็บครบหมดแล้ว เก่งมากเลย!'
-                    : 'All quests done for today! Great job!'
-                  : getNarratorMessages(db.onboarding?.narrator ?? 'system', lang).dailyGreeting
+                  ? hs.mascotAllDoneCaption
+                  : getNarratorMessages(db.onboarding?.narrator ?? 'friend', lang).dailyGreeting
               }
               reduceMotion={reduceMotion}
             />
@@ -396,15 +374,7 @@ export const HomeScreen: React.FC<{
           {/* Rest Day ("วันนี้พัก") & Light Day ("วันนี้ขอเบา ๆ") Action Row (Section 4.3 & 4.6) */}
           <View style={styles.recoveryBar}>
             <PillButton
-              label={
-                isRestToday
-                  ? isTh
-                    ? '✦ วันนี้พักอยู่ (แตะสลับ)'
-                    : '✦ Resting Today'
-                  : isTh
-                  ? 'วันนี้พัก'
-                  : 'Rest Today'
-              }
+              label={isRestToday ? hs.restToggleActive : hs.restToggleIdle}
               icon="leaf"
               variant={isRestToday ? 'primary' : 'soft'}
               size="sm"
@@ -413,15 +383,7 @@ export const HomeScreen: React.FC<{
             />
 
             <PillButton
-              label={
-                isLightToday
-                  ? isTh
-                    ? '✦ วันนี้ขอเบา ๆ (เปิดอยู่)'
-                    : '✦ Light Day ON'
-                  : isTh
-                  ? 'วันนี้ขอเบา ๆ'
-                  : 'Light Day'
-              }
+              label={isLightToday ? hs.lightToggleActive : hs.lightToggleIdle}
               icon="heart"
               variant={isLightToday ? 'dark' : 'outline'}
               size="sm"
@@ -433,15 +395,11 @@ export const HomeScreen: React.FC<{
           {isRestToday && (
             <View style={{ marginTop: 8 }}>
               <PillButton
-                label={
-                  isTh
-                    ? 'เช็กอินวันพัก (+25 XP · รักษาความต่อเนื่อง)'
-                    : 'Rest Day Check-in (+25 XP · Keeps Streak)'
-                }
+                label={hs.restCheckinBtn}
                 icon="check"
                 variant="primary"
                 size="sm"
-                onPress={() => logRestDayCheckin('Recovery check-in')}
+                onPress={() => logRestDayCheckin(hs.restCheckinLog)}
               />
             </View>
           )}
@@ -465,9 +423,7 @@ export const HomeScreen: React.FC<{
             >
               <AppIcon name="shield" size={13} color={theme.onPrimaryContainer} />
               <Text style={{ color: theme.onPrimaryContainer, fontSize: 11.5, fontWeight: '900' }}>
-                {isTh
-                  ? `โล่กันพลาด: ${db.profile.penaltyShields ?? 0}/3`
-                  : `Shields: ${db.profile.penaltyShields ?? 0}/3`}
+                {fmt(hs.shieldsPill, { count: db.profile.penaltyShields ?? 0 })}
               </Text>
             </View>
 
@@ -482,9 +438,7 @@ export const HomeScreen: React.FC<{
               >
                 <AppIcon name="leaf" size={13} color={theme.onPrimary} />
                 <Text style={{ color: theme.onPrimary, fontSize: 11.5, fontWeight: '900' }}>
-                  {isTh
-                    ? `ลาพัก/ป่วย ถึง ${db.profile.vacationUntilDayKey} (แตะเพื่อปิด)`
-                    : `Vacation until ${db.profile.vacationUntilDayKey} (Tap to end)`}
+                  {fmt(hs.vacationActivePill, { date: db.profile.vacationUntilDayKey })}
                 </Text>
               </AnimatedPressable>
             ) : (
@@ -498,7 +452,7 @@ export const HomeScreen: React.FC<{
               >
                 <AppIcon name="calendar" size={13} color={theme.onSurface} />
                 <Text style={{ color: theme.onSurface, fontSize: 11.5, fontWeight: '800' }}>
-                  {isTh ? 'โหมดลาพัก / ป่วย' : 'Vacation / Sick Mode'}
+                  {hs.vacationModeBtn}
                 </Text>
               </AnimatedPressable>
             )}
@@ -513,15 +467,13 @@ export const HomeScreen: React.FC<{
                 ]}
               >
                 <Text style={{ color: theme.onPrimaryContainer, fontSize: 11.5, fontWeight: '800' }}>
-                  {isTh
-                    ? 'ไม่สบายหรือเดินทาง พักระบบนับวันขาดไว้ก่อนได้เลย (ไม่เสีย EXP):'
-                    : 'Pause missed-day tracking while sick or traveling (no EXP loss):'}
+                  {hs.vacationDrawerHint}
                 </Text>
                 <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
                   {[1, 3, 7].map((days) => (
                     <PillButton
                       key={days}
-                      label={isTh ? `พัก ${days} วัน` : `${days}d`}
+                      label={fmt(hs.vacationDaysBtn, { days })}
                       variant="primary"
                       size="sm"
                       style={{ flex: 1 }}
@@ -538,11 +490,7 @@ export const HomeScreen: React.FC<{
           {db.onboarding && !db.onboarding.pledgedAt && (
             <View style={{ marginTop: 10 }}>
               <PillButton
-                label={
-                  isTh
-                    ? 'ทำคำปฏิญาณเริ่มต้นเพื่อรับ +50 XP'
-                    : 'Complete Awakening Pledge (+50 XP)'
-                }
+                label={hs.completePledgeBtn}
                 variant="soft"
                 size="sm"
                 onPress={reopenOnboarding}
@@ -558,9 +506,7 @@ export const HomeScreen: React.FC<{
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <AppIcon name="fire" size={18} color={theme.onPrimaryContainer} />
             <Text style={{ color: theme.onPrimaryContainer, fontSize: 14, fontWeight: '900', flex: 1 }}>
-              {isTh
-                ? `ไม่ได้แวะมา ${inactivityStatus.consecutiveMissedDays} วันติดแล้วนะ`
-                : `${inactivityStatus.consecutiveMissedDays} days away in a row`}
+              {fmt(hs.inactivityWarningTitle, { days: inactivityStatus.consecutiveMissedDays })}
             </Text>
           </View>
           <Text
@@ -572,13 +518,10 @@ export const HomeScreen: React.FC<{
               lineHeight: 18,
             }}
           >
-            {isTh
-              ? `วันนี้ลองกด "วันนี้ขอเบา ๆ" หรือทำเควสต์ให้ครบเพื่อรักษา ${
-                  db.profile.inactivitySettings?.penaltyPercent ?? 30
-                }% EXP (≈ ${inactivityStatus.estimatedPenaltyXp} XP) ไว้ด้วยกันนะ`
-              : `Tap "Light Day" or complete today’s quests to protect ${
-                  db.profile.inactivitySettings?.penaltyPercent ?? 30
-                }% total EXP (≈ ${inactivityStatus.estimatedPenaltyXp} XP).`}
+            {fmt(hs.inactivityWarningBody, {
+              pct: db.profile.inactivitySettings?.penaltyPercent ?? 30,
+              xp: inactivityStatus.estimatedPenaltyXp,
+            })}
           </Text>
         </InkCard>
       )}
@@ -598,9 +541,9 @@ export const HomeScreen: React.FC<{
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
                 <AppIcon name="bolt" size={18} color={theme.onPrimaryContainer} />
                 <Text style={{ color: theme.onPrimaryContainer, fontSize: 14, fontWeight: '900' }}>
-                  {isTh
-                    ? `ภารกิจทวงคืนพลัง (+${db.profile.activeComebackQuest.refundableXp} EXP)`
-                    : `Comeback Quest (+${db.profile.activeComebackQuest.refundableXp} EXP)`}
+                  {fmt(hs.comebackQuestTitle, {
+                    xp: db.profile.activeComebackQuest.refundableXp,
+                  })}
                 </Text>
               </View>
               <Pressable onPress={dismissComebackQuest} style={{ padding: 4 }}>
@@ -617,21 +560,19 @@ export const HomeScreen: React.FC<{
                 lineHeight: 18,
               }}
             >
-              {isTh
-                ? `กลับมาเริ่มกันใหม่นะ! ทำเควสต์วันนี้เพียง 1 ข้อเพื่อรับคืน +${db.profile.activeComebackQuest.refundableXp} EXP ทันที`
-                : `Welcome back! Complete 1 quest today to reclaim +${db.profile.activeComebackQuest.refundableXp} EXP.`}
+              {fmt(hs.comebackQuestBody, {
+                xp: db.profile.activeComebackQuest.refundableXp,
+              })}
             </Text>
 
             <View style={{ marginTop: 10 }}>
               <PillButton
                 label={
                   completedQuestsCount >= 1
-                    ? isTh
-                      ? `✦ รับคืน +${db.profile.activeComebackQuest.refundableXp} EXP เลย!`
-                      : `✦ Claim +${db.profile.activeComebackQuest.refundableXp} EXP!`
-                    : isTh
-                    ? `รอทำเควสต์วันนี้ (${completedQuestsCount}/1)`
-                    : `Complete 1 quest (${completedQuestsCount}/1)`
+                    ? fmt(hs.comebackClaimBtn, {
+                        xp: db.profile.activeComebackQuest.refundableXp,
+                      })
+                    : fmt(hs.comebackWaitingBtn, { done: completedQuestsCount })
                 }
                 variant="primary"
                 disabled={completedQuestsCount < 1}
@@ -645,16 +586,16 @@ export const HomeScreen: React.FC<{
       {showCustomize && (
         <InkCard theme={theme}>
           <Text style={[styles.cardTitle, { color: theme.text, marginBottom: 8 }]}>
-            {isTh ? 'เลือกการ์ดที่อยากแสดงบนหน้าแรก' : 'Toggle Dashboard Cards'}
+            {hs.customizeCardsTitle}
           </Text>
           <View style={styles.chipRow}>
             {(
               [
-                { key: 'quests', icon: 'quest' as AppIconName, label: isTh ? 'แผนวันนี้' : 'Quests' },
-                { key: 'water', icon: 'water' as AppIconName, label: isTh ? 'ดื่มน้ำไว' : 'Water' },
-                { key: 'streak', icon: 'fire' as AppIconName, label: isTh ? 'ปฏิทิน 7 วัน' : 'Streak' },
-                { key: 'stats', icon: 'chart' as AppIconName, label: isTh ? 'กราฟสถิติ' : 'Stats' },
-                { key: 'adaptive', icon: 'brain' as AppIconName, label: isTh ? 'บทความ & แผน' : 'Tips & Plan' },
+                { key: 'quests', icon: 'quest' as AppIconName, label: hs.cardOptionQuests },
+                { key: 'water', icon: 'water' as AppIconName, label: hs.cardOptionWater },
+                { key: 'streak', icon: 'fire' as AppIconName, label: hs.cardOptionStreak },
+                { key: 'stats', icon: 'chart' as AppIconName, label: hs.cardOptionStats },
+                { key: 'adaptive', icon: 'brain' as AppIconName, label: hs.cardOptionAdaptive },
               ]
             ).map((item) => {
               const active = !hiddenCards.has(item.key);
@@ -701,7 +642,7 @@ export const HomeScreen: React.FC<{
             <View style={styles.inlineIconRow}>
               <AppIcon name="quest" size={18} color={theme.text} />
               <Text style={[styles.cardTitle, { color: theme.text }]}>
-                {isTh ? 'แผนเควสต์วันนี้' : "Today's Quests"}
+                {hs.todayQuestsTitle}
                 {selectedStatFilter !== 'ALL' ? ` (${selectedStatFilter})` : ''}
               </Text>
             </View>
@@ -725,9 +666,7 @@ export const HomeScreen: React.FC<{
               ]}
             >
               <Text style={{ color: theme.onPrimaryContainer, fontSize: 11.5, fontWeight: '800', flex: 1 }}>
-                {isTh
-                  ? '✦ วันนี้มีเควสต์ชดเชยจากรอบก่อน ทำเท่าที่ไหวหรือสลับเป็นวันพักได้เสมอนะ'
-                  : '✦ Bonus catch-up intensity active today. Switch to Rest Day anytime if needed.'}
+                {hs.penaltyNotice}
               </Text>
             </View>
           )}
@@ -735,9 +674,7 @@ export const HomeScreen: React.FC<{
           {filteredQuests.length === 0 ? (
             <View style={{ paddingVertical: 14, alignItems: 'center' }}>
               <Text style={{ color: theme.textSecondary, fontSize: 13, fontWeight: '800' }}>
-                {isTh
-                  ? `วันนี้ไม่มีเควสต์หมวด ${selectedStatFilter} แตะ "ทั้งหมด" ด้านบนเพื่อดูเควสต์อื่นนะ`
-                  : `No ${selectedStatFilter} quests today. Tap "ALL" above to view all quests.`}
+                {fmt(hs.emptyFilteredQuests, { stat: selectedStatFilter })}
               </Text>
             </View>
           ) : (
@@ -795,7 +732,7 @@ export const HomeScreen: React.FC<{
                           },
                         ]}
                       >
-                        {isTh ? q.template.title_th : q.template.title_en}
+                        {lang === 'th' ? q.template.title_th : q.template.title_en}
                       </Text>
                     </View>
 
@@ -809,7 +746,7 @@ export const HomeScreen: React.FC<{
                         marginTop: 6,
                       }}
                     >
-                      <InkDifficultyDrops level={diffLevel} isTh={isTh} />
+                      <InkDifficultyDrops level={diffLevel} lang={lang} />
                       {isRecommended && (
                         <View
                           style={{
@@ -822,7 +759,7 @@ export const HomeScreen: React.FC<{
                           }}
                         >
                           <Text style={{ color: theme.onPrimary, fontSize: 9.5, fontWeight: '900' }}>
-                            {isTh ? 'แนะนำตอนนี้' : 'Suggested'}
+                            {hs.suggestedBadge}
                           </Text>
                         </View>
                       )}
@@ -871,7 +808,7 @@ export const HomeScreen: React.FC<{
                             <View style={styles.inlineIconRow}>
                               <AppIcon name="check" size={11} color={theme.onPrimary} />
                               <Text style={{ color: theme.onPrimary, fontSize: 10.5, fontWeight: '900' }}>
-                                {isTh ? 'ทำแล้ว' : 'Done'}
+                                {strings.common.done}
                               </Text>
                             </View>
                           </AnimatedPressable>
@@ -891,7 +828,7 @@ export const HomeScreen: React.FC<{
                             <View style={styles.inlineIconRow}>
                               <AppIcon name="swap" size={11} color={theme.onSurface} />
                               <Text style={{ color: theme.onSurface, fontSize: 10.5, fontWeight: '800' }}>
-                                {isTh ? 'เปลี่ยน' : 'Swap'}
+                                {strings.common.swap}
                               </Text>
                             </View>
                           </AnimatedPressable>
@@ -907,9 +844,7 @@ export const HomeScreen: React.FC<{
           <View style={[styles.inlineIconRow, { marginTop: 4 }]}>
             <AppIcon name="star" size={13} color={theme.textSecondary} />
             <Text style={{ color: theme.textSecondary, fontSize: 11.5, fontWeight: '700' }}>
-              {isTh
-                ? 'ทำครบทุกข้อรับโบนัส +30 XP · ถ้าวันนี้เหนื่อย กด "วันนี้ขอเบา ๆ" ด้านบนได้นะ'
-                : 'Complete all for +30 Bonus XP · Feeling tired? Tap "Light Day" above'}
+              {hs.dailyQuestFooter}
             </Text>
           </View>
         </InkCard>
@@ -922,7 +857,7 @@ export const HomeScreen: React.FC<{
             <View style={[styles.inlineIconRow, { flex: 1, marginRight: 8 }]}>
               <AppIcon name="water" size={18} color={theme.text} />
               <Text style={[styles.cardTitle, { color: theme.text, flexShrink: 1 }]}>
-                {isTh ? 'ดื่มน้ำอีกสักแก้วไหม' : strings.home.waterToday}
+                {hs.waterCardPrompt}
               </Text>
             </View>
             <AnimatedNumberText
@@ -966,7 +901,7 @@ export const HomeScreen: React.FC<{
             <View style={styles.inlineIconRow}>
               <AppIcon name="fire" size={18} color={theme.text} />
               <Text style={[styles.cardTitle, { color: theme.text }]}>
-                {isTh ? 'จังหวะความต่อเนื่อง 7 วัน' : strings.home.streakTitle}
+                {hs.streakCardTitle}
               </Text>
             </View>
             <View
@@ -976,7 +911,7 @@ export const HomeScreen: React.FC<{
               ]}
             >
               <Text style={{ color: theme.onPrimary, fontWeight: '900', fontSize: 12.5 }}>
-                {streakState.currentStreak} {isTh ? 'วันติด' : 'days'}
+                {fmt(hs.streakDaysBadge, { count: streakState.currentStreak })}
               </Text>
             </View>
           </View>
@@ -988,7 +923,7 @@ export const HomeScreen: React.FC<{
               return (
                 <DateDot
                   key={dk}
-                  subLabel={isTh ? dayNamesTh[idx] : dayNamesEn[idx]}
+                  subLabel={dayNames[idx]}
                   label={dk.slice(8)}
                   status={
                     st === 'active'
@@ -1001,6 +936,7 @@ export const HomeScreen: React.FC<{
                   }
                   isToday={isToday}
                   theme={theme}
+                  lang={lang}
                   onPress={() => onNavigateTab('journey')}
                 />
               );
@@ -1018,14 +954,15 @@ export const HomeScreen: React.FC<{
             }}
           >
             <Text style={{ color: theme.textSecondary, fontSize: 11.5, fontWeight: '800' }}>
-              {isTh
-                ? `สัปดาห์นี้ทำแล้ว ${streakState.weeklyActiveDays}/${streakState.weeklyGoalDays} วัน`
-                : `Weekly goal: ${streakState.weeklyActiveDays}/${streakState.weeklyGoalDays} days`}
+              {fmt(hs.weeklyGoalProgress, {
+                done: streakState.weeklyActiveDays,
+                goal: streakState.weeklyGoalDays,
+              })}
             </Text>
             <Text style={{ color: theme.textSecondary, fontSize: 11.5, fontWeight: '800' }}>
-              {isTh
-                ? `ตั๋วแช่แข็ง: ${streakState.freezeTokensRemaining}/2`
-                : `Freeze: ${streakState.freezeTokensRemaining}/2`}
+              {fmt(hs.freezeTokensProgress, {
+                count: streakState.freezeTokensRemaining,
+              })}
             </Text>
           </View>
         </InkCard>
@@ -1035,9 +972,9 @@ export const HomeScreen: React.FC<{
       {!hiddenCards.has('stats') && (
         <View style={styles.statsGrid}>
           <StatMiniCard
-            title={isTh ? 'น้ำดื่ม 7 วัน' : '7-Day Water'}
+            title={hs.statWaterTitle}
             value={`${todayMetrics.water_ml.toLocaleString()} ml`}
-            subtitle={isTh ? `เป้า ${db.profile.waterGoalMl} ml/วัน` : `Goal ${db.profile.waterGoalMl} ml`}
+            subtitle={fmt(hs.statWaterSub, { goal: db.profile.waterGoalMl })}
             icon="water"
             trendValues={water7Series}
             theme={theme}
@@ -1045,9 +982,9 @@ export const HomeScreen: React.FC<{
           />
 
           <StatMiniCard
-            title={isTh ? 'โฟกัส 7 วัน' : '7-Day Focus'}
-            value={`${todayMetrics.weekly_focus_min} ${isTh ? 'นาที' : 'min'}`}
-            subtitle={isTh ? `วันนี้ ${todayMetrics.pomodoro_count} รอบ` : `${todayMetrics.pomodoro_count} rounds today`}
+            title={hs.statFocusTitle}
+            value={`${todayMetrics.weekly_focus_min} ${strings.common.minutesShort}`}
+            subtitle={fmt(hs.statFocusSub, { rounds: todayMetrics.pomodoro_count })}
             icon="clock"
             trendValues={focus7Series}
             theme={theme}
@@ -1055,9 +992,9 @@ export const HomeScreen: React.FC<{
           />
 
           <StatMiniCard
-            title={isTh ? 'ขยับร่างกาย 7 วัน' : '7-Day Workout'}
-            value={`${todayMetrics.workout_min} ${isTh ? 'นาที' : 'min'}`}
-            subtitle={isTh ? `วันนี้ ${todayMetrics.workout_count} เซสชัน` : `${todayMetrics.workout_count} sessions today`}
+            title={hs.statWorkoutTitle}
+            value={`${todayMetrics.workout_min} ${strings.common.minutesShort}`}
+            subtitle={fmt(hs.statWorkoutSub, { sessions: todayMetrics.workout_count })}
             icon="dumbbell"
             trendValues={workout7Series}
             theme={theme}
@@ -1065,7 +1002,7 @@ export const HomeScreen: React.FC<{
           />
 
           <StatMiniCard
-            title={isTh ? 'มื้ออาหารวันนี้' : 'Meals & Kcal'}
+            title={hs.statMealsTitle}
             value={`${dailyNutrition.kcal.toLocaleString()} kcal`}
             subtitle={`P:${dailyNutrition.proteinG}g · C:${dailyNutrition.carbsG}g · F:${dailyNutrition.fatG}g`}
             icon="meal"
@@ -1089,7 +1026,7 @@ export const HomeScreen: React.FC<{
               }}
             >
               <Text style={{ color: theme.onInverseSurface, fontSize: 10.5, fontWeight: '900' }}>
-                {isTh ? currentTip.tagTh : currentTip.tagEn}
+                {currentTip.tag}
               </Text>
             </View>
             <Pressable
@@ -1104,13 +1041,13 @@ export const HomeScreen: React.FC<{
               }}
             >
               <Text style={{ color: theme.onSurface, fontSize: 11, fontWeight: '900' }}>
-                {isTh ? 'อ่านบทความถัดไป ›' : 'Next Tip ›'}
+                {hs.nextTipBtn}
               </Text>
             </Pressable>
           </View>
 
           <Text style={{ color: theme.onPrimaryContainer, fontSize: 15.5, fontWeight: '900', marginTop: 2 }}>
-            {isTh ? currentTip.titleTh : currentTip.titleEn}
+            {currentTip.title}
           </Text>
           <Text
             style={{
@@ -1121,7 +1058,7 @@ export const HomeScreen: React.FC<{
               lineHeight: 18,
             }}
           >
-            {isTh ? currentTip.bodyTh : currentTip.bodyEn}
+            {currentTip.body}
           </Text>
 
           {adaptiveRecommendations.slice(0, 1).map((rec) => (

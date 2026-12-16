@@ -123,6 +123,7 @@ class AwakenedQuestsWidgetProvider : AppWidgetProvider() {
 
       if (data == null) {
         val isError = dataResult is WidgetDataResult.Error
+        val l10n = AwakenedL10n.localizedContext(context)
         views.setViewVisibility(R.id.widget_quests_content, View.GONE)
         views.setViewVisibility(R.id.widget_quests_empty, View.VISIBLE)
         AwakenedWidgetTheme.setTintedIcon(
@@ -133,15 +134,14 @@ class AwakenedQuestsWidgetProvider : AppWidgetProvider() {
           if (isError) theme.error else theme.accent,
           22
         )
-        views.setTextViewText(R.id.widget_quests_empty_title, "Awakened · เควสประจำวัน")
+        views.setTextViewText(R.id.widget_quests_empty_title, l10n.getString(R.string.widget_quests_empty_title))
         views.setTextColor(
           R.id.widget_quests_empty_title,
           if (isError) theme.error else theme.onSurface
         )
         views.setTextViewText(
           R.id.widget_quests_empty_hint,
-          if (isError) "โหลดรายการเควสไม่ได้ · แตะเพื่อซิงก์ใหม่"
-          else "เปิดแอปเพื่อซิงก์เควสวันนี้ / Open app to sync"
+          l10n.getString(if (isError) R.string.widget_quests_error_hint else R.string.widget_quests_empty_sync)
         )
         views.setTextColor(R.id.widget_quests_empty_hint, theme.onSurfaceMuted)
         return views
@@ -150,7 +150,8 @@ class AwakenedQuestsWidgetProvider : AppWidgetProvider() {
       views.setViewVisibility(R.id.widget_quests_content, View.VISIBLE)
       views.setViewVisibility(R.id.widget_quests_empty, View.GONE)
 
-      val th = data.optString("lang", "en") == "th"
+      val lang = AwakenedL10n.resolveLang(context, data.optString("lang", ""))
+      val l10n = AwakenedL10n.localizedContext(context, lang)
       val fresh = data.optString("dayKey", "") == AwakenedWidgetProvider.todayKey()
       val restDay = data.optBoolean("restDay", false)
       val hideWhenLocked = data.optBoolean("hideQuestsWhenLocked", false)
@@ -166,7 +167,7 @@ class AwakenedQuestsWidgetProvider : AppWidgetProvider() {
         theme.accent,
         16
       )
-      views.setTextViewText(R.id.widget_quests_header, if (th) "เควสประจำวัน" else "Daily Quests")
+      views.setTextViewText(R.id.widget_quests_header, l10n.getString(R.string.widget_quests_header))
       views.setTextColor(R.id.widget_quests_header, theme.onSurface)
 
       AwakenedWidgetTheme.applyCellBackground(views, R.id.widget_quests_badge, theme)
@@ -175,10 +176,9 @@ class AwakenedQuestsWidgetProvider : AppWidgetProvider() {
       if (restDay) {
         val badgeText = if (questsTotal > 0) {
           if (size.isCompactWidth) "$questsDone/$questsTotal"
-          else if (th) "วันพัก · $questsDone/$questsTotal"
-          else "Rest · $questsDone/$questsTotal"
+          else l10n.getString(R.string.widget_rest_badge_progress, questsDone, questsTotal)
         } else {
-          if (th) "วันพักผ่อน" else "Rest Day"
+          l10n.getString(R.string.widget_rest_day)
         }
         views.setTextViewText(R.id.widget_quests_badge, badgeText)
         views.setTextColor(R.id.widget_quests_badge, if (allDone) theme.success else theme.onSurfaceMuted)
@@ -216,8 +216,7 @@ class AwakenedQuestsWidgetProvider : AppWidgetProvider() {
         views.setTextColor(R.id.quest_rest_hint, theme.onSurfaceMuted)
         views.setTextViewText(
           R.id.quest_rest_hint,
-          if (th) "ซ่อนรายละเอียดเมื่อล็อกแอป · เควสวันนี้ $questsDone/$questsTotal (แตะเพื่อเปิดแอป)"
-          else "Details hidden while locked · Quests today $questsDone/$questsTotal"
+          l10n.getString(R.string.widget_quests_hidden_locked, questsDone, questsTotal)
         )
         return views
       }
@@ -228,28 +227,26 @@ class AwakenedQuestsWidgetProvider : AppWidgetProvider() {
         views.setTextColor(R.id.quest_rest_hint, theme.onSurfaceMuted)
         views.setTextViewText(
           R.id.quest_rest_hint,
-          if (th) "เปิดแอปเพื่อโหลดเควสวันนี้" else "Open app to load quests"
+          l10n.getString(R.string.widget_quests_load_hint)
         )
         return views
       }
 
-      // Show hint banner if all quests are completed OR on rest day (hide banner on ultra-compact height if items exist)
+      // Show hint banner if all quests are completed OR on rest day
       if (allDone) {
         views.setViewVisibility(R.id.quest_rest_hint, View.VISIBLE)
         views.setTextColor(R.id.quest_rest_hint, theme.success)
-        val xpSuffix = if (xpEarnedToday > 0) " (+${xpEarnedToday} XP)" else ""
         views.setTextViewText(
           R.id.quest_rest_hint,
-          if (th) "ทำครบทุกเควสวันนี้แล้ว!$xpSuffix"
-          else "All daily quests completed today!$xpSuffix"
+          if (xpEarnedToday > 0) l10n.getString(R.string.widget_quests_all_done_xp, xpEarnedToday)
+          else l10n.getString(R.string.widget_quests_all_done)
         )
       } else if (restDay && !size.isCompactHeight) {
         views.setViewVisibility(R.id.quest_rest_hint, View.VISIBLE)
         views.setTextColor(R.id.quest_rest_hint, theme.onSurfaceMuted)
         views.setTextViewText(
           R.id.quest_rest_hint,
-          if (th) "วันพักไม่หัก EXP · แตะเควสเพื่อทำและรับ EXP ปกติได้"
-          else "Rest day (no penalty) · Tap any quest to complete"
+          l10n.getString(R.string.widget_quests_rest_hint)
         )
       } else {
         views.setViewVisibility(R.id.quest_rest_hint, View.GONE)

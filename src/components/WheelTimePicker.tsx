@@ -17,6 +17,7 @@ import {
 } from 'react-native';
 import { AppTheme, radius, stroke } from '../app/theme';
 import { useTheme } from '../app/ThemeContext';
+import { fmt, t } from '../l10n/translations';
 import { AppIcon } from '../features/components/AppIcons';
 import {
   getDeviceIs24HourFormat,
@@ -650,7 +651,7 @@ export const WheelTimePicker: React.FC<WheelTimePickerProps> = ({
     [resolved.hour, resolved.minute, resolvedUse24h]
   );
 
-  const isTh = lang === 'th';
+  const strings = t(lang);
 
   return (
     <View testID={testID} style={styles.root}>
@@ -660,14 +661,14 @@ export const WheelTimePicker: React.FC<WheelTimePickerProps> = ({
           style={[styles.columnLabel, { width: compactColWidth, color: theme.textMuted }]}
           numberOfLines={1}
         >
-          {isTh ? 'ชั่วโมง' : 'HOUR'}
+          {strings.timePicker.hourLabel}
         </Text>
         <View style={styles.colonSpacer} />
         <Text
           style={[styles.columnLabel, { width: compactColWidth, color: theme.textMuted }]}
           numberOfLines={1}
         >
-          {isTh ? 'นาที' : 'MIN'}
+          {strings.timePicker.minuteLabel}
         </Text>
         {!resolvedUse24h && (
           <>
@@ -676,7 +677,7 @@ export const WheelTimePicker: React.FC<WheelTimePickerProps> = ({
               style={[styles.columnLabel, { width: periodColWidth, color: theme.textMuted }]}
               numberOfLines={1}
             >
-              {isTh ? 'ช่วงเวลา' : 'AM/PM'}
+              {strings.timePicker.periodLabel}
             </Text>
           </>
         )}
@@ -692,9 +693,7 @@ export const WheelTimePicker: React.FC<WheelTimePickerProps> = ({
             borderColor: theme.outline,
           },
         ]}
-        accessibilityLabel={
-          isTh ? `ตัวเลือกเวลา ปัจจุบันเลือก ${formattedDisplay}` : `Time picker, selected ${formattedDisplay}`
-        }
+        accessibilityLabel={fmt(strings.timePicker.pickerA11y, { time: formattedDisplay })}
       >
         {/* Center Highlight Selection Band */}
         <View
@@ -724,7 +723,7 @@ export const WheelTimePicker: React.FC<WheelTimePickerProps> = ({
             width={compactColWidth}
             textColor={theme.onSurface}
             hapticsEnabled={hapticsEnabled}
-            accessibilityLabel={isTh ? 'เลือกชั่วโมง ปัดขึ้นลงเพื่อปรับค่า' : 'Hour wheel'}
+            accessibilityLabel={strings.timePicker.hourWheelA11y}
           />
 
           <View
@@ -750,7 +749,7 @@ export const WheelTimePicker: React.FC<WheelTimePickerProps> = ({
             width={compactColWidth}
             textColor={theme.onSurface}
             hapticsEnabled={hapticsEnabled}
-            accessibilityLabel={isTh ? 'เลือกนาที ปัดขึ้นลงเพื่อปรับค่า' : 'Minute wheel'}
+            accessibilityLabel={strings.timePicker.minuteWheelA11y}
           />
 
           {!resolvedUse24h && (
@@ -768,7 +767,7 @@ export const WheelTimePicker: React.FC<WheelTimePickerProps> = ({
                 textColor={theme.onSurface}
                 isPeriod
                 hapticsEnabled={hapticsEnabled}
-                accessibilityLabel={isTh ? 'เลือกช่วงเวลา AM หรือ PM' : 'AM or PM period wheel'}
+                accessibilityLabel={strings.timePicker.periodWheelA11y}
               />
             </>
           )}
@@ -857,7 +856,7 @@ export const WheelTimePickerModal: React.FC<WheelTimePickerModalProps> = ({
   onConfirm,
 }) => {
   const theme = useTheme();
-  const isTh = lang === 'th';
+  const strings = t(lang);
   const [step, setStep] = useState<1 | 5>(defaultMinuteStep);
   const [draftTime, setDraftTime] = useState<string>(() =>
     resolveWheelInitialTime(initialValue, { minuteStep: defaultMinuteStep }).normalized
@@ -920,7 +919,7 @@ export const WheelTimePickerModal: React.FC<WheelTimePickerModalProps> = ({
             <Pressable
               onPress={onCancel}
               accessibilityRole="button"
-              accessibilityLabel={isTh ? 'ปิดหน้าต่างเลือกเวลา' : 'Close time picker'}
+              accessibilityLabel={strings.timePicker.closeA11y}
               hitSlop={10}
               style={styles.closeBtn}
             >
@@ -933,7 +932,7 @@ export const WheelTimePickerModal: React.FC<WheelTimePickerModalProps> = ({
             {allowStepToggle && (
               <View style={styles.stepRow}>
                 <Text style={[styles.stepLabel, { color: theme.textSecondary }]}>
-                  {isTh ? 'ช่วงละ:' : 'Step:'}
+                  {strings.timePicker.stepLabel}
                 </Text>
                 <View style={styles.stepChips}>
                   {([1, 5] as const).map((opt) => {
@@ -958,7 +957,7 @@ export const WheelTimePickerModal: React.FC<WheelTimePickerModalProps> = ({
                             { color: active ? theme.onPrimary : theme.onSurfaceVariant },
                           ]}
                         >
-                          {isTh ? `${opt} นาที` : `${opt}m`}
+                          {fmt(strings.timePicker.stepOption, { step: opt })}
                         </Text>
                       </Pressable>
                     );
@@ -994,7 +993,7 @@ export const WheelTimePickerModal: React.FC<WheelTimePickerModalProps> = ({
                 ]}
               >
                 <Text style={[styles.actionBtnText, { color: theme.onSurfaceVariant }]}>
-                  {cancelLabel ?? (isTh ? 'ยกเลิก' : 'Cancel')}
+                  {cancelLabel ?? strings.common.cancel}
                 </Text>
               </Pressable>
 
@@ -1017,7 +1016,7 @@ export const WheelTimePickerModal: React.FC<WheelTimePickerModalProps> = ({
                       { color: pressed ? theme.onSurface : theme.onPrimary },
                     ]}
                   >
-                    {saveLabel ?? (isTh ? '✓ บันทึกเวลา' : '✓ Save Time')}
+                    {saveLabel ?? strings.timePicker.saveTime}
                   </Text>
                 )}
               </Pressable>

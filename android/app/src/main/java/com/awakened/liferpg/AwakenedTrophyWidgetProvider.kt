@@ -46,6 +46,7 @@ class AwakenedTrophyWidgetProvider : AppWidgetProvider() {
 
       if (data == null) {
         val isError = dataResult is WidgetDataResult.Error
+        val l10n = AwakenedL10n.localizedContext(context)
         views.setViewVisibility(R.id.widget_trophy_content, View.GONE)
         views.setViewVisibility(R.id.widget_trophy_empty, View.VISIBLE)
         AwakenedWidgetTheme.setTintedIcon(
@@ -56,15 +57,14 @@ class AwakenedTrophyWidgetProvider : AppWidgetProvider() {
           if (isError) theme.error else theme.tierGold,
           22
         )
-        views.setTextViewText(R.id.widget_trophy_empty_title, "Awakened · ห้องถ้วยรางวัล")
+        views.setTextViewText(R.id.widget_trophy_empty_title, l10n.getString(R.string.widget_trophy_empty_title))
         views.setTextColor(
           R.id.widget_trophy_empty_title,
           if (isError) theme.error else theme.onSurface
         )
         views.setTextViewText(
           R.id.widget_trophy_empty_hint,
-          if (isError) "โหลดข้อมูลถ้วยรางวัลไม่ได้ · แตะเพื่อซิงก์ใหม่"
-          else "เปิดแอปเพื่อซิงก์ถ้วยรางวัล / Open app to sync"
+          l10n.getString(if (isError) R.string.widget_trophy_error_hint else R.string.widget_trophy_empty_sync)
         )
         views.setTextColor(R.id.widget_trophy_empty_hint, theme.onSurfaceMuted)
         return views
@@ -73,7 +73,8 @@ class AwakenedTrophyWidgetProvider : AppWidgetProvider() {
       views.setViewVisibility(R.id.widget_trophy_content, View.VISIBLE)
       views.setViewVisibility(R.id.widget_trophy_empty, View.GONE)
 
-      val th = data.optString("lang", "en") == "th"
+      val lang = AwakenedL10n.resolveLang(context, data.optString("lang", ""))
+      val l10n = AwakenedL10n.localizedContext(context, lang)
       val rankId = data.optString("rankId", "E")
       val level = data.optInt("level", 1)
       val trophies = data.optInt("trophiesDone", 0)
@@ -93,7 +94,7 @@ class AwakenedTrophyWidgetProvider : AppWidgetProvider() {
         theme.tierGold,
         16
       )
-      views.setTextViewText(R.id.widget_trophy_header, if (th) "ห้องถ้วยรางวัล" else "Trophy Room")
+      views.setTextViewText(R.id.widget_trophy_header, l10n.getString(R.string.widget_trophy_header))
       views.setTextColor(R.id.widget_trophy_header, theme.onSurface)
 
       views.setTextViewText(R.id.widget_trophy_rank, "Rank $rankId · Lv.$level")

@@ -1,4 +1,5 @@
 import thaiFoodsJson from '../../assets/config/thai_foods.json';
+import { TRANSLATIONS } from '../l10n/translations';
 
 export interface ThaiFoodItem {
   id: string;
@@ -101,10 +102,8 @@ export function analyzeFoodImageOnDevice(
     strippedMetadata: true,
     sanitizedUri,
     candidates,
-    disclaimer_th:
-      'ค่าประมาณจากภาพ อาจคลาดเคลื่อนได้ ภาพไม่สามารถบอกปริมาณน้ำมัน น้ำตาล หรือเครื่องปรุงที่มองไม่เห็น แตะเพื่อปรับแก้ก่อนบันทึก',
-    disclaimer_en:
-      'Estimated from image. Photos cannot detect hidden oil, sugar, or sauces. Tap any value to adjust before logging.',
+    disclaimer_th: TRANSLATIONS.th.engine.foodScanner.disclaimer,
+    disclaimer_en: TRANSLATIONS.en.engine.foodScanner.disclaimer,
   };
 }
 

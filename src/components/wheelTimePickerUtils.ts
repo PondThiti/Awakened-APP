@@ -6,6 +6,8 @@
  * unit-tested in Vitest.
  */
 
+import { fmt, t } from '../l10n/translations';
+
 export type TimePeriod = 'AM' | 'PM';
 export type TimeSummaryMode = 'alarm' | 'reminder' | 'sleep';
 
@@ -288,49 +290,33 @@ export function formatTimeSummary(
 ): string {
   const lang = options?.lang ?? 'th';
   const mode = options?.mode ?? 'alarm';
+  const tp = t(lang).timePicker;
   const info = computeNextOccurrence(hour, minute, {
     now: options?.now,
     repeatDays: options?.repeatDays,
   });
 
-  if (lang === 'th') {
-    const prefix =
-      mode === 'alarm'
-        ? 'ปลุกในอีก'
-        : mode === 'reminder'
-        ? 'แจ้งเตือนในอีก'
-        : 'อีก';
-    const suffix = mode === 'sleep' ? ' จะถึงเวลานี้' : '';
-
-    if (info.isLessThanMinute) {
-      return mode === 'sleep' ? 'อีกไม่ถึง 1 นาที จะถึงเวลานี้' : `${prefix}ไม่ถึง 1 นาที`;
-    }
-
-    const parts: string[] = [];
-    if (info.days > 0) parts.push(`${info.days} วัน`);
-    if (info.hours > 0) parts.push(`${info.hours} ชั่วโมง`);
-    if (info.minutes > 0 || parts.length === 0) parts.push(`${info.minutes} นาที`);
-    return `${prefix} ${parts.join(' ')}${suffix}`;
-  }
-
-  const prefixEn =
-    mode === 'alarm'
-      ? 'Alarm in'
-      : mode === 'reminder'
-      ? 'Reminder in'
-      : 'Next in';
-
   if (info.isLessThanMinute) {
-    return `${prefixEn} less than 1 minute`;
+    if (mode === 'alarm') return tp.summaryAlarmLtMin;
+    if (mode === 'reminder') return tp.summaryReminderLtMin;
+    return tp.summarySleepLtMin;
   }
 
-  const partsEn: string[] = [];
-  if (info.days > 0) partsEn.push(`${info.days} ${info.days === 1 ? 'day' : 'days'}`);
-  if (info.hours > 0) partsEn.push(`${info.hours} ${info.hours === 1 ? 'hour' : 'hours'}`);
-  if (info.minutes > 0 || partsEn.length === 0) {
-    partsEn.push(`${info.minutes} ${info.minutes === 1 ? 'minute' : 'minutes'}`);
+  const parts: string[] = [];
+  if (info.days > 0) {
+    parts.push(fmt(info.days === 1 ? tp.unitDay : tp.unitDays, { count: info.days }));
   }
-  return `${prefixEn} ${partsEn.join(' ')}`;
+  if (info.hours > 0) {
+    parts.push(fmt(info.hours === 1 ? tp.unitHour : tp.unitHours, { count: info.hours }));
+  }
+  if (info.minutes > 0 || parts.length === 0) {
+    parts.push(fmt(info.minutes === 1 ? tp.unitMinute : tp.unitMinutes, { count: info.minutes }));
+  }
+
+  const joined = parts.join(' ');
+  if (mode === 'alarm') return fmt(tp.summaryAlarm, { parts: joined });
+  if (mode === 'reminder') return fmt(tp.summaryReminder, { parts: joined });
+  return fmt(tp.summarySleep, { parts: joined });
 }
 
 /** Returns a compact local timezone offset label such as "UTC+7" or "UTC-5:30". */

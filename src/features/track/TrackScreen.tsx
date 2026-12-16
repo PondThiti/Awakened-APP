@@ -12,7 +12,7 @@ import {
 import { AppTheme, radius, stroke } from '../../app/theme';
 import { SegmentedTabs } from '../components/InkComponents';
 import { DeleteActivityPreview, useAwakened } from '../../data/repository';
-import { t } from '../../l10n/translations';
+import { fmt, t } from '../../l10n/translations';
 import {
   ActivityType,
   CustomIntensity,
@@ -248,7 +248,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     onPress={() => logWater(Number(customWaterMl) || 200)}
                   >
                     <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>
-                      {isTh ? '+ บันทึกปริมาณกำหนดเอง' : '+ Log Custom ml'}
+                      {strings.track.logCustomWaterBtn}
                     </Text>
                   </AnimatedPressable>
                 </View>
@@ -263,7 +263,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 <View style={styles.inlineIconRow}>
                   <AppIcon name="chart" size={18} color={theme.water} />
                   <Text style={[styles.cardTitle, { color: theme.text }]}>
-                    {isTh ? 'กราฟการดื่มน้ำ 7 วันย้อนหลัง' : '7-Day Hydration History'}
+                    {strings.track.waterHistory7d}
                   </Text>
                 </View>
                 <View style={styles.chartRow}>
@@ -302,7 +302,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
 
                 <View style={[styles.inlineInputRow, { marginTop: 14 }]}>
                   <Text style={{ color: theme.textSecondary, fontSize: 12 }}>
-                    {isTh ? 'เป้าหมายน้ำ/วัน (ml):' : 'Daily Water Goal (ml):'}
+                    {strings.track.waterGoalLabel}
                   </Text>
                   <TextInput
                     value={goalInput}
@@ -332,7 +332,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     }
                   >
                     <Text style={{ color: theme.secondary, fontWeight: '800', fontSize: 12 }}>
-                      {isTh ? 'บันทึกเป้า' : 'Save Goal'}
+                      {strings.track.saveGoalBtn}
                     </Text>
                   </AnimatedPressable>
                 </View>
@@ -351,7 +351,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 <View style={styles.inlineIconRow}>
                   <AppIcon name="meal" size={18} color={theme.meal} />
                   <Text style={[styles.cardTitle, { color: theme.text }]}>
-                    {isTh ? 'บันทึกมื้ออาหาร (+8 XP)' : 'Log Meal (+8 XP)'}
+                    {strings.track.logMealTitle}
                   </Text>
                 </View>
                 <Text style={{ color: theme.success, fontSize: 12, marginTop: 4 }}>
@@ -373,7 +373,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     <View style={styles.inlineIconRow}>
                       <AppIcon name="meal" size={15} color={theme.meal} />
                       <Text style={{ color: theme.text, fontSize: 13, fontWeight: '800' }}>
-                        {isTh ? 'รวมแคลอรี่วันนี้ (สรุป)' : "Today's Calorie Summary"}
+                        {strings.track.calorieSummaryTitle}
                       </Text>
                     </View>
                     <Text style={{ color: theme.meal, fontSize: 15, fontWeight: '900' }}>
@@ -392,7 +392,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       }}
                     >
                       <Text style={{ color: theme.onPrimaryContainer, fontSize: 10, fontWeight: '700' }}>
-                        {isTh ? 'โปรตีน' : 'Protein'}
+                        {strings.track.proteinLabel}
                       </Text>
                       <Text style={{ color: theme.onPrimaryContainer, fontSize: 12, fontWeight: '900', marginTop: 2 }}>
                         {dailyNutrition.proteinG}g
@@ -408,7 +408,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       }}
                     >
                       <Text style={{ color: theme.onWarningContainer, fontSize: 10, fontWeight: '700' }}>
-                        {isTh ? 'คาร์โบไฮเดรต' : 'Carbs'}
+                        {strings.track.carbsLabel}
                       </Text>
                       <Text style={{ color: theme.onWarningContainer, fontSize: 12, fontWeight: '900', marginTop: 2 }}>
                         {dailyNutrition.carbsG}g
@@ -424,7 +424,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       }}
                     >
                       <Text style={{ color: theme.onErrorContainer, fontSize: 10, fontWeight: '700' }}>
-                        {isTh ? 'ไขมัน' : 'Fat'}
+                        {strings.track.fatLabel}
                       </Text>
                       <Text style={{ color: theme.onErrorContainer, fontSize: 12, fontWeight: '900', marginTop: 2 }}>
                         {dailyNutrition.fatG}g
@@ -443,12 +443,15 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     }}
                   >
                     <Text style={{ color: theme.textMuted, fontSize: 11 }}>
-                      {isTh
-                        ? `เช้า ${dailyNutrition.bySlot.breakfast} · กลางวัน ${dailyNutrition.bySlot.lunch} · เย็น ${dailyNutrition.bySlot.dinner} · ของว่าง ${dailyNutrition.bySlot.snack} kcal`
-                        : `B: ${dailyNutrition.bySlot.breakfast} · L: ${dailyNutrition.bySlot.lunch} · D: ${dailyNutrition.bySlot.dinner} · S: ${dailyNutrition.bySlot.snack} kcal`}
+                      {fmt(strings.track.calorieSlotLine, {
+                        breakfast: dailyNutrition.bySlot.breakfast,
+                        lunch: dailyNutrition.bySlot.lunch,
+                        dinner: dailyNutrition.bySlot.dinner,
+                        snack: dailyNutrition.bySlot.snack,
+                      })}
                     </Text>
                     <Text style={{ color: theme.textSecondary, fontSize: 11, fontWeight: '700' }}>
-                      {dailyNutrition.mealCount} {isTh ? 'มื้อ' : 'meals'}
+                      {fmt(strings.track.mealsCountUnit, { count: dailyNutrition.mealCount })}
                     </Text>
                   </View>
                 </View>
@@ -494,7 +497,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       {
                         id: 'create_template',
                         icon: 'plus' as AppIconName,
-                        label: isTh ? 'สร้างอาหารของฉัน' : 'Create My Food',
+                        label: strings.track.createMyFoodTab,
                       },
                     ] as const
                   ).map((m) => {
@@ -544,11 +547,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   <TextInput
                     value={searchQuery}
                     onChangeText={setSearchQuery}
-                    placeholder={
-                      isTh
-                        ? 'ค้นหาอาหารไทย เช่น กะเพรา, ข้าวมันไก่, ส้มตำ, โจ๊ก...'
-                        : 'Search Thai dishes e.g. Pad Thai, Kra Pao, Congee...'
-                    }
+                    placeholder={strings.track.searchFoodPlaceholder}
                     placeholderTextColor={theme.placeholder}
                     selectionColor={theme.outlineFocus}
                     cursorColor={theme.outlineFocus}
@@ -566,9 +565,9 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   {/* Portion Size Selector */}
                   <View style={[styles.chipRow, { marginBottom: 12 }]}>
                     {[
-                      { mult: 0.75, label: isTh ? 'จานเล็ก (0.75x)' : 'Small (0.75x)' },
-                      { mult: 1.0, label: isTh ? 'จานปกติ (1.0x)' : 'Regular (1.0x)' },
-                      { mult: 1.35, label: isTh ? 'พิเศษ/จานใหญ่ (1.35x)' : 'Large (1.35x)' },
+                      { mult: 0.75, label: strings.track.portionSmall },
+                      { mult: 1.0, label: strings.track.portionRegular },
+                      { mult: 1.35, label: strings.track.portionLarge },
                     ].map((p) => {
                       const active = portionMultiplier === p.mult;
                       return (
@@ -667,7 +666,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   <View style={styles.inlineIconRow}>
                     <AppIcon name="scan" size={18} color={theme.secondary} />
                     <Text style={[styles.cardTitle, { color: theme.text }]}>
-                      {strings.track.aiFoodScanner} (On-Device)
+                      {strings.track.scannerCardTitle}
                     </Text>
                   </View>
                   <Text style={{ color: theme.warning, fontSize: 12, marginTop: 4, lineHeight: 18 }}>
@@ -683,35 +682,41 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       <View style={styles.inlineIconRow}>
                         <AppIcon name="scan" size={16} color={theme.onPrimary} />
                         <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>
-                          {isTh ? 'เลือกรูป / ถ่ายรูปอาหาร' : 'Pick Photo / Camera'}
+                          {strings.track.pickPhotoBtn}
                         </Text>
                       </View>
                     </AnimatedPressable>
                   </View>
 
                   <Text style={{ color: theme.textSecondary, fontSize: 12, marginTop: 12, marginBottom: 6 }}>
-                    {isTh
-                      ? 'หรือทดสอบ AI จำแนกภาพอาหารจานด่วน (ลบพิกัด EXIF อัตโนมัติ):'
-                      : 'Or test on-device dish recognition preset (EXIF stripped):'}
+                    {strings.track.scannerPresetHint}
                   </Text>
                   <View style={styles.chipRow}>
                     {['ข้าวกะเพราไก่', 'ข้าวมันไก่', 'ผัดไทยกุ้งสด', 'ส้มตำไทย', 'ชาไทยเย็น'].map(
-                      (sample) => (
-                        <AnimatedPressable
-                          key={sample}
-                          reduceMotion={reduceMotion}
-                          style={[
-                            styles.chip,
-                            { backgroundColor: theme.bgSecondary, borderColor: theme.border },
-                          ]}
-                          onPress={() => handleRunSimulatedScan(sample)}
-                        >
-                          <View style={styles.inlineIconRow}>
-                            <AppIcon name="search" size={12} color={theme.secondary} />
-                            <Text style={{ color: theme.text, fontSize: 12 }}>{sample}</Text>
-                          </View>
-                        </AnimatedPressable>
-                      )
+                      (sample) => {
+                        const matchedDish = searchThaiFoodDatabase(sample, db.customFoods)[0];
+                        const displaySample = matchedDish
+                          ? isTh
+                            ? matchedDish.name_th
+                            : matchedDish.name_en
+                          : sample;
+                        return (
+                          <AnimatedPressable
+                            key={sample}
+                            reduceMotion={reduceMotion}
+                            style={[
+                              styles.chip,
+                              { backgroundColor: theme.bgSecondary, borderColor: theme.border },
+                            ]}
+                            onPress={() => handleRunSimulatedScan(sample)}
+                          >
+                            <View style={styles.inlineIconRow}>
+                              <AppIcon name="search" size={12} color={theme.secondary} />
+                              <Text style={{ color: theme.text, fontSize: 12 }}>{displaySample}</Text>
+                            </View>
+                          </AnimatedPressable>
+                        );
+                      }
                     )}
                   </View>
 
@@ -724,7 +729,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     >
                       <View style={styles.cardHeaderRow}>
                         <Text style={{ color: theme.secondary, fontWeight: '800', fontSize: 13 }}>
-                          Top-3 Candidates
+                          {strings.track.top3Candidates}
                         </Text>
                         <View
                           style={[
@@ -733,7 +738,9 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                           ]}
                         >
                           <Text style={{ color: theme.onWarningContainer, fontSize: 10, fontWeight: '800' }}>
-                            {strings.track.scanEstimateBadge} · EXIF Stripped
+                            {fmt(strings.track.exifStrippedBadge, {
+                              badge: strings.track.scanEstimateBadge,
+                            })}
                           </Text>
                         </View>
                       </View>
@@ -761,7 +768,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                                 #{idx + 1} {isTh ? cand.food.name_th : cand.food.name_en}
                               </Text>
                               <Text style={{ color: selected ? theme.onStateSelected : theme.meal, fontSize: 12, fontWeight: '700' }}>
-                                {isTh ? 'ประมาณ' : 'Est.'} {cand.food.calories_min}–
+                                {strings.track.approxLabel} {cand.food.calories_min}–
                                 {cand.food.calories_max} kcal
                               </Text>
                             </View>
@@ -785,7 +792,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
 
                       <View style={[styles.inlineInputRow, { marginTop: 8 }]}>
                         <Text style={{ color: theme.textSecondary, fontSize: 12 }}>
-                          {isTh ? 'ปรับแก้แคลอรีได้ (kcal):' : 'Adjust kcal:'}
+                          {strings.track.adjustKcalLabel}
                         </Text>
                         <TextInput
                           value={editableScanKcal}
@@ -834,7 +841,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                           }}
                         >
                           <Text style={[styles.primaryBtnText, { color: theme.onSuccess }]}>
-                            {isTh ? 'ยืนยัน (+8 XP)' : 'Confirm (+8 XP)'}
+                            {strings.track.confirmMealBtn}
                           </Text>
                         </AnimatedPressable>
                       </View>
@@ -858,19 +865,15 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     />
                     <Text style={[styles.cardTitle, { color: theme.text }]}>
                       {foodMode === 'create_template'
-                        ? isTh
-                          ? 'สร้างเทมเพลตอาหารของฉัน'
-                          : 'Save Custom Food Template'
-                        : isTh
-                        ? 'บันทึกอาหารด้วยตนเอง'
-                        : 'Manual Meal Log'}
+                        ? strings.track.createTemplateTitle
+                        : strings.track.manualMealTitle}
                     </Text>
                   </View>
 
                   <TextInput
                     value={manualFoodName}
                     onChangeText={setManualFoodName}
-                    placeholder={isTh ? 'ชื่อเมนูอาหาร...' : 'Food name...'}
+                    placeholder={strings.track.foodNamePlaceholder}
                     placeholderTextColor={theme.placeholder}
                     selectionColor={theme.outlineFocus}
                     cursorColor={theme.outlineFocus}
@@ -903,7 +906,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       />
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={{ color: theme.textMuted, fontSize: 11 }}>Protein (g)</Text>
+                      <Text style={{ color: theme.textMuted, fontSize: 11 }}>{strings.track.proteinLabel} (g)</Text>
                       <TextInput
                         value={manualProtein}
                         onChangeText={setManualProtein}
@@ -919,7 +922,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       />
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={{ color: theme.textMuted, fontSize: 11 }}>Carbs (g)</Text>
+                      <Text style={{ color: theme.textMuted, fontSize: 11 }}>{strings.track.carbsLabel} (g)</Text>
                       <TextInput
                         value={manualCarbs}
                         onChangeText={setManualCarbs}
@@ -935,7 +938,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       />
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={{ color: theme.textMuted, fontSize: 11 }}>Fat (g)</Text>
+                      <Text style={{ color: theme.textMuted, fontSize: 11 }}>{strings.track.fatLabel} (g)</Text>
                       <TextInput
                         value={manualFat}
                         onChangeText={setManualFat}
@@ -959,7 +962,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       { backgroundColor: theme.primary, borderColor: theme.outline, marginTop: 12, alignItems: 'center' },
                     ]}
                     onPress={() => {
-                      const name = manualFoodName.trim() || (isTh ? 'มื้ออาหารทั่วไป' : 'Custom Meal');
+                      const name = manualFoodName.trim() || strings.track.defaultManualMeal;
                       const kcal = Number(manualKcal) || 400;
                       if (foodMode === 'create_template') {
                         addCustomFoodTemplate({
@@ -992,12 +995,8 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   >
                     <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>
                       {foodMode === 'create_template'
-                        ? isTh
-                          ? 'บันทึกเป็นเทมเพลตอาหารของฉัน'
-                          : 'Save to My Food Templates'
-                        : isTh
-                        ? 'บันทึกมื้ออาหาร (+8 XP)'
-                        : 'Log Meal (+8 XP)'}
+                        ? strings.track.saveTemplateBtn
+                        : strings.track.logMealTitle}
                     </Text>
                   </AnimatedPressable>
                 </AnimatedCard>
@@ -1015,21 +1014,19 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               <View style={styles.inlineIconRow}>
                 <AppIcon name="bolt" size={18} color={theme.secondary} />
                 <Text style={[styles.cardTitle, { color: theme.text }]}>
-                  {isTh ? 'บันทึกกิจกรรมกำหนดเอง (สูงสุด 3 ครั้ง/วัน)' : 'Log Custom Activity (Max 3/day)'}
+                  {strings.track.customActivityTitle}
                 </Text>
               </View>
               <Text style={{ color: theme.textSecondary, fontSize: 12, marginTop: 4, marginBottom: 12 }}>
-                {isTh
-                  ? 'เช่น อ่านหนังสือ ยืดเหยียด เดินเล่น นั่งสมาธิ นอนพักผ่อน'
-                  : 'e.g., Reading, Stretching, Walking, Meditation, Nap'}
+                {strings.track.customActivityHint}
               </Text>
 
               <View style={[styles.chipRow, { marginBottom: 10 }]}>
                 {[
-                  isTh ? 'อ่านหนังสือ' : 'Reading',
-                  isTh ? 'ยืดเหยียด/สมาธิ' : 'Stretch/Meditate',
-                  isTh ? 'เดินเล่นรับลม' : 'Casual Walk',
-                  isTh ? 'นอนพักเร็ว' : 'Early Sleep',
+                  strings.track.presetReading,
+                  strings.track.presetStretch,
+                  strings.track.presetWalk,
+                  strings.track.presetSleep,
                 ].map((preset) => (
                   <AnimatedPressable
                     key={preset}
@@ -1048,7 +1045,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               <TextInput
                 value={customTitle}
                 onChangeText={setCustomTitle}
-                placeholder={isTh ? 'ชื่อกิจกรรม...' : 'Activity name...'}
+                placeholder={strings.track.activityNamePlaceholder}
                 placeholderTextColor={theme.placeholder}
                 selectionColor={theme.outlineFocus}
                 cursorColor={theme.outlineFocus}
@@ -1066,9 +1063,9 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               <View style={[styles.chipRow, { marginBottom: 10 }]}>
                 {(
                   [
-                    { id: 'light', label: isTh ? 'เบา (+5 XP)' : 'Light (+5 XP)' },
-                    { id: 'mid', label: isTh ? 'ปานกลาง (+10 XP)' : 'Medium (+10 XP)' },
-                    { id: 'hard', label: isTh ? 'เข้มข้น (+20 XP)' : 'Intense (+20 XP)' },
+                    { id: 'light', label: strings.track.intensityLight },
+                    { id: 'mid', label: strings.track.intensityMid },
+                    { id: 'hard', label: strings.track.intensityHard },
                   ] as const
                 ).map((lv) => {
                   const active = customIntensity === lv.id;
@@ -1113,9 +1110,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               >
                 <Text style={{ color: isBackdatedDemo ? theme.onWarningContainer : theme.textSecondary, fontSize: 12 }}>
                   {isBackdatedDemo ? '✓ ' : ''}
-                  {isTh
-                    ? 'บันทึกย้อนหลัง > 24 ชม. (ได้ XP 50% และไม่นับ Streak ตามกติกา 7.6)'
-                    : 'Backfill > 24h ago (50% XP, no Streak impact per Rule 7.6)'}
+                  {strings.track.backfillToggle}
                 </Text>
               </Pressable>
 
@@ -1125,7 +1120,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 onPress={() => {
                   const occ = isBackdatedDemo ? Date.now() - 30 * 3600 * 1000 : Date.now();
                   logCustomActivity(
-                    customTitle || (isTh ? 'กิจกรรมพัฒนาตัวเอง' : 'Self-Improvement'),
+                    customTitle || strings.track.defaultCustomActivity,
                     Number(customMinutes) || 20,
                     'min',
                     customIntensity,
@@ -1136,7 +1131,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 }}
               >
                 <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>
-                  {isTh ? 'บันทึกกิจกรรม' : 'Log Custom Activity'}
+                  {strings.track.logCustomActivityBtn}
                 </Text>
               </AnimatedPressable>
             </AnimatedCard>
@@ -1161,12 +1156,8 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   <AppIcon name="clock" size={18} color={theme.secondary} />
                   <Text style={[styles.cardTitle, { color: theme.text }]}>
                     {showLedgerView
-                      ? isTh
-                        ? 'สมุดบัญชี EXP (XP Ledger)'
-                        : 'XP Event Ledger'
-                      : isTh
-                      ? 'Timeline กิจกรรมทั้งหมด'
-                      : 'Activity Log Timeline'}
+                      ? strings.track.xpLedgerTitle
+                      : strings.track.timelineTitle}
                   </Text>
                 </View>
 
@@ -1192,12 +1183,8 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     }}
                   >
                     {showLedgerView
-                      ? isTh
-                        ? 'ดูรายการกิจกรรม'
-                        : 'Activity View'
-                      : isTh
-                      ? 'ดูบัญชี EXP'
-                      : 'XP Ledger'}
+                      ? strings.track.viewActivitiesBtn
+                      : strings.track.viewLedgerBtn}
                   </Text>
                 </AnimatedPressable>
               </View>
@@ -1242,11 +1229,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                             <Text style={{ color: theme.textMuted, fontSize: 11, marginTop: 2 }}>
                               {ev.dayKey ?? getLocalDayKey(ev.occurredAt)} ·{' '}
                               {formatTimeHHMM(ev.occurredAt)}
-                              {isPenalty
-                                ? isTh
-                                  ? ' · [รายการระบบ ลบไม่ได้]'
-                                  : ' · [Locked System Entry]'
-                                : ''}
+                              {isPenalty ? strings.track.lockedSystemEntry : ''}
                             </Text>
                           </View>
                           <Text
@@ -1290,7 +1273,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                                 fontWeight: '800',
                               }}
                             >
-                              {f.toUpperCase()}
+                              {strings.track.filterLabels[f]}
                             </Text>
                           </AnimatedPressable>
                         );
@@ -1320,7 +1303,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                               {getLocalDayKey(act.occurredAt, act.tzOffsetMin)}{' '}
                               {formatTimeHHMM(act.occurredAt)} · {act.value} {act.unit}
                               {act.mealDetail?.isEstimate ? ` (${strings.track.estimateBadge})` : ''}
-                              {act.isBackfilled ? ' · [Backfilled 50% XP]' : ''}
+                              {act.isBackfilled ? strings.track.backfilledTag : ''}
                             </Text>
                           </View>
 
@@ -1343,7 +1326,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                                 <Text
                                   style={{ color: theme.danger, fontSize: 10, fontWeight: '700' }}
                                 >
-                                  {isTh ? 'ลบ' : 'Del'}
+                                  {strings.common.deleteShort}
                                 </Text>
                               </View>
                             </AnimatedPressable>
@@ -1354,9 +1337,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
 
                   {db.activities.filter((a) => !a.deletedAt).length === 0 && (
                     <Text style={{ color: theme.textMuted, textAlign: 'center', padding: 20 }}>
-                      {isTh
-                        ? 'ยังไม่มีรายการบันทึกวันนี้ เริ่มกดดื่มน้ำหรือบันทึกอาหารได้เลย!'
-                        : 'No activities logged yet today.'}
+                      {strings.track.emptyTimeline}
                     </Text>
                   )}
                 </>
@@ -1398,7 +1379,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               <View style={styles.inlineIconRow}>
                 <AppIcon name="trash" size={18} color={theme.danger} />
                 <Text style={{ color: theme.text, fontSize: 16, fontWeight: '900' }}>
-                  {isTh ? 'ยืนยันการลบรายการ' : 'Confirm Activity Deletion'}
+                  {strings.track.deleteModalTitle}
                 </Text>
               </View>
 
@@ -1417,30 +1398,33 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 }}
               >
                 <Text style={{ color: theme.danger, fontSize: 14, fontWeight: '900' }}>
-                  {isTh
-                    ? `ลบรายการนี้จะ −${pendingDeletePreview.totalXpLoss} EXP (เลเวล ${pendingDeletePreview.oldLevel} → ${pendingDeletePreview.newLevel}) ยืนยันหรือไม่?`
-                    : `Deleting this item will deduct −${pendingDeletePreview.totalXpLoss} EXP (Lv.${pendingDeletePreview.oldLevel} → Lv.${pendingDeletePreview.newLevel}). Confirm?`}
+                  {fmt(strings.track.deleteImpactSummary, {
+                    loss: pendingDeletePreview.totalXpLoss,
+                    oldLv: pendingDeletePreview.oldLevel,
+                    newLv: pendingDeletePreview.newLevel,
+                  })}
                 </Text>
 
                 <Text style={{ color: theme.textMuted, fontSize: 11.5, marginTop: 2 }}>
-                  {isTh
-                    ? `• EXP จากรายการโดยตรง: −${pendingDeletePreview.directXp} XP`
-                    : `• Direct activity XP: −${pendingDeletePreview.directXp} XP`}
+                  {fmt(strings.track.deleteDirectXp, {
+                    xp: pendingDeletePreview.directXp,
+                  })}
                 </Text>
 
                 {pendingDeletePreview.revertedQuestXp > 0 && (
                   <Text style={{ color: theme.warning, fontSize: 11.5, fontWeight: '700' }}>
-                    {isTh
-                      ? `• ยกเลิกเควสที่เคยสำเร็จ: −${pendingDeletePreview.revertedQuestXp} XP (${pendingDeletePreview.revertedQuestTitles.join(', ')})`
-                      : `• Reverted quest XP: −${pendingDeletePreview.revertedQuestXp} XP (${pendingDeletePreview.revertedQuestTitles.join(', ')})`}
+                    {fmt(strings.track.deleteRevertedQuestXp, {
+                      xp: pendingDeletePreview.revertedQuestXp,
+                      titles: pendingDeletePreview.revertedQuestTitles.join(', '),
+                    })}
                   </Text>
                 )}
 
                 {pendingDeletePreview.revertedBonusXp > 0 && (
                   <Text style={{ color: theme.warning, fontSize: 11.5, fontWeight: '700' }}>
-                    {isTh
-                      ? `• ยกเลิกโบนัสครบทุกเควสรายวัน: −${pendingDeletePreview.revertedBonusXp} XP`
-                      : `• Reverted all-daily quest bonus: −${pendingDeletePreview.revertedBonusXp} XP`}
+                    {fmt(strings.track.deleteRevertedBonusXp, {
+                      xp: pendingDeletePreview.revertedBonusXp,
+                    })}
                   </Text>
                 )}
               </View>
@@ -1459,7 +1443,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   }}
                 >
                   <Text style={{ color: theme.textSecondary, fontWeight: '800', fontSize: 13 }}>
-                    {isTh ? 'ยกเลิก' : 'Cancel'}
+                    {strings.common.cancel}
                   </Text>
                 </Pressable>
 
@@ -1471,9 +1455,11 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     const res = deleteActivity(targetId);
                     setPendingDeletePreview(null);
                     setDeleteBanner(
-                      isTh
-                        ? `ลบรายการและหักคืน −${res.xpAmount} EXP เรียบร้อย (Lv.${oldLv} → Lv.${newLv})`
-                        : `Deleted item and reverted −${res.xpAmount} EXP (Lv.${oldLv} → Lv.${newLv}).`
+                      fmt(strings.track.deleteSuccessBanner, {
+                        xp: res.xpAmount,
+                        oldLv,
+                        newLv,
+                      })
                     );
                   }}
                   style={{
@@ -1485,7 +1471,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   }}
                 >
                   <Text style={{ color: theme.onError, fontWeight: '900', fontSize: 13 }}>
-                    {isTh ? 'ยืนยันลบรายการ' : 'Confirm Delete'}
+                    {strings.track.confirmDeleteBtn}
                   </Text>
                 </Pressable>
               </View>

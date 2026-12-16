@@ -1,71 +1,18 @@
+import { TRANSLATIONS } from '../../l10n/translations';
+
 /**
  * Calendar helpers – everything is derived from the phone's local clock (`new Date()`),
  * so month / year / "today" always follow the device date & timezone.
  */
 
-export const MONTH_NAMES_TH = [
-  'มกราคม',
-  'กุมภาพันธ์',
-  'มีนาคม',
-  'เมษายน',
-  'พฤษภาคม',
-  'มิถุนายน',
-  'กรกฎาคม',
-  'สิงหาคม',
-  'กันยายน',
-  'ตุลาคม',
-  'พฤศจิกายน',
-  'ธันวาคม',
-];
-
-export const MONTH_NAMES_TH_SHORT = [
-  'ม.ค.',
-  'ก.พ.',
-  'มี.ค.',
-  'เม.ย.',
-  'พ.ค.',
-  'มิ.ย.',
-  'ก.ค.',
-  'ส.ค.',
-  'ก.ย.',
-  'ต.ค.',
-  'พ.ย.',
-  'ธ.ค.',
-];
-
-export const MONTH_NAMES_EN = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
-
-export const MONTH_NAMES_EN_SHORT = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
+export const MONTH_NAMES_TH = Object.values(TRANSLATIONS.th.calendar.monthsLong);
+export const MONTH_NAMES_TH_SHORT = Object.values(TRANSLATIONS.th.calendar.monthsShort);
+export const MONTH_NAMES_EN = Object.values(TRANSLATIONS.en.calendar.monthsLong);
+export const MONTH_NAMES_EN_SHORT = Object.values(TRANSLATIONS.en.calendar.monthsShort);
 
 /** Weekday labels ordered Monday..Sunday (ISO weekday 1..7). */
-export const WEEKDAY_LABELS_TH = ['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.', 'อา.'];
-export const WEEKDAY_LABELS_EN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+export const WEEKDAY_LABELS_TH = Object.values(TRANSLATIONS.th.calendar.weekdaysShort);
+export const WEEKDAY_LABELS_EN = Object.values(TRANSLATIONS.en.calendar.weekdaysShort);
 
 export function toDayKey(year: number, monthIndex: number, day: number): string {
   return `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;

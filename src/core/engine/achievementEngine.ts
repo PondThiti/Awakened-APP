@@ -21,6 +21,7 @@ import {
   TrainingPlanDay,
 } from './types';
 import { getLocalDayKey, getWeekStartDayKey } from '../utils/dateUtils';
+import { TRANSLATIONS, fmt, t } from '../../l10n/translations';
 
 /**
  * Daily counting caps per Rule R5 in Awakened-Achievements.md:
@@ -59,37 +60,37 @@ export const TIER_METADATA: Record<
     xp: achievementsJson.tier_xp?.bronze ?? 25,
     color: TIER_COLORS.bronze,
     badgeEmoji: '🥉',
-    label_th: 'ทองแดง',
-    label_en: 'Bronze',
-    perk_th: 'ตราในห้องถ้วยรางวัล',
-    perk_en: 'Trophy Room Emblem',
+    label_th: TRANSLATIONS.th.engine.achievements.tiers.bronze.label,
+    label_en: TRANSLATIONS.en.engine.achievements.tiers.bronze.label,
+    perk_th: TRANSLATIONS.th.engine.achievements.tiers.bronze.perk,
+    perk_en: TRANSLATIONS.en.engine.achievements.tiers.bronze.perk,
   },
   silver: {
     xp: achievementsJson.tier_xp?.silver ?? 75,
     color: TIER_COLORS.silver,
     badgeEmoji: '🥈',
-    label_th: 'เงิน',
-    label_en: 'Silver',
-    perk_th: 'ตรา + เลือกแสดงบนโปรไฟล์ได้',
-    perk_en: 'Emblem + Profile Showcase',
+    label_th: TRANSLATIONS.th.engine.achievements.tiers.silver.label,
+    label_en: TRANSLATIONS.en.engine.achievements.tiers.silver.label,
+    perk_th: TRANSLATIONS.th.engine.achievements.tiers.silver.perk,
+    perk_en: TRANSLATIONS.en.engine.achievements.tiers.silver.perk,
   },
   gold: {
     xp: achievementsJson.tier_xp?.gold ?? 200,
     color: TIER_COLORS.gold,
     badgeEmoji: '🥇',
-    label_th: 'ทอง',
-    label_en: 'Gold',
-    perk_th: 'ตรา + ปลดล็อกสีธีมหนึ่งชุด',
-    perk_en: 'Emblem + Theme Accent',
+    label_th: TRANSLATIONS.th.engine.achievements.tiers.gold.label,
+    label_en: TRANSLATIONS.en.engine.achievements.tiers.gold.label,
+    perk_th: TRANSLATIONS.th.engine.achievements.tiers.gold.perk,
+    perk_en: TRANSLATIONS.en.engine.achievements.tiers.gold.perk,
   },
   legend: {
     xp: achievementsJson.tier_xp?.legend ?? 500,
     color: TIER_COLORS.legend,
     badgeEmoji: '💎',
-    label_th: 'ตำนาน',
-    label_en: 'Legend',
-    perk_th: 'ตรา + กรอบโปรไฟล์ + ฉายาพิเศษ',
-    perk_en: 'Emblem + Profile Frame + Special Title',
+    label_th: TRANSLATIONS.th.engine.achievements.tiers.legend.label,
+    label_en: TRANSLATIONS.en.engine.achievements.tiers.legend.label,
+    perk_th: TRANSLATIONS.th.engine.achievements.tiers.legend.perk,
+    perk_en: TRANSLATIONS.en.engine.achievements.tiers.legend.perk,
   },
 };
 
@@ -116,92 +117,30 @@ export interface CategoryMeta {
 /**
  * 12 Categories and their completion titles from Section 1 & Section 5 of Awakened-Achievements.md
  */
-export const ACHIEVEMENT_CATEGORIES: ReadonlyArray<CategoryMeta> = [
-  {
-    id: 'first',
-    name_th: 'เริ่มต้น',
-    name_en: 'First Steps',
-    title_th: 'นักเดินทางผู้เริ่มต้น',
-    title_en: 'The Beginner',
-  },
-  {
-    id: 'train',
-    name_th: 'ร่างกายและการฝึก',
-    name_en: 'Body & Training',
-    title_th: 'นักรบเหล็ก',
-    title_en: 'Iron Warrior',
-  },
-  {
-    id: 'life',
-    name_th: 'พื้นฐานชีวิตและการพัก',
-    name_en: 'Life & Rest',
-    title_th: 'ผู้ดูแลตัวเอง',
-    title_en: 'Self-Keeper',
-  },
-  {
-    id: 'focus',
-    name_th: 'โฟกัสและการเรียนรู้',
-    name_en: 'Focus & Learning',
-    title_th: 'จอมสมาธิ',
-    title_en: 'Focus Master',
-  },
-  {
-    id: 'will',
-    name_th: 'วินัยและความต่อเนื่อง',
-    name_en: 'Discipline & Streak',
-    title_th: 'ผู้มีวินัยเหล็ก',
-    title_en: 'Iron Discipline',
-  },
-  {
-    id: 'mind',
-    name_th: 'ไดอารี่และใจตัวเอง',
-    name_en: 'Journal & Mind',
-    title_th: 'ผู้รู้ใจตัวเอง',
-    title_en: 'Self-Aware',
-  },
-  {
-    id: 'food',
-    name_th: 'บันทึกอาหาร',
-    name_en: 'Food Logging',
-    title_th: 'นักจดมื้ออาหาร',
-    title_en: 'The Recorder',
-  },
-  {
-    id: 'rank',
-    name_th: 'เลเวลและแรงค์',
-    name_en: 'Level & Rank',
-    title_th: 'ผู้พิชิตแรงค์',
-    title_en: 'Rank Conqueror',
-  },
-  {
-    id: 'quest',
-    name_th: 'เควสต์',
-    name_en: 'Quests',
-    title_th: 'นักผจญภัยตัวจริง',
-    title_en: 'True Adventurer',
-  },
-  {
-    id: 'stat',
-    name_th: 'ค่าสถานะ',
-    name_en: 'Player Stats',
-    title_th: 'ผู้สมดุล',
-    title_en: 'The Balanced',
-  },
-  {
-    id: 'app',
-    name_th: 'รู้จักแอป',
-    name_en: 'Know the App',
-    title_th: 'ผู้รู้จักบ้านตัวเอง',
-    title_en: 'Home Keeper',
-  },
-  {
-    id: 'secret',
-    name_th: 'หมุดหมายยาว ๆ และของลับ',
-    name_en: 'Milestones & Secrets',
-    title_th: 'ผู้ค้นพบ',
-    title_en: 'The Finder',
-  },
+const ACHIEVEMENT_CATEGORY_IDS: ReadonlyArray<AchievementCategory> = [
+  'first',
+  'train',
+  'life',
+  'focus',
+  'will',
+  'mind',
+  'food',
+  'rank',
+  'quest',
+  'stat',
+  'app',
+  'secret',
 ];
+
+export const ACHIEVEMENT_CATEGORIES: ReadonlyArray<CategoryMeta> = ACHIEVEMENT_CATEGORY_IDS.map(
+  (id) => ({
+    id,
+    name_th: TRANSLATIONS.th.engine.achievements.categories[id].name,
+    name_en: TRANSLATIONS.en.engine.achievements.categories[id].name,
+    title_th: TRANSLATIONS.th.engine.achievements.categories[id].title,
+    title_en: TRANSLATIONS.en.engine.achievements.categories[id].title,
+  })
+);
 
 const RANK_ORDER: Record<string, number> = {
   E: 0,
@@ -338,21 +277,7 @@ export function getAchievementDisplayTitle(
 ): string {
   if (ach.id === 'boss_slayer' && bosses.length > 0) {
     const primaryBoss = bosses[0];
-    const bossNamesTh: Record<BossId, string> = {
-      fading_fire: 'ล้มบอสไฟมอดไว',
-      self_defeat: 'ล้มบอสแพ้ใจตัวเอง',
-      no_direction: 'ล้มบอสไร้ทิศทาง',
-      drained: 'ล้มบอสหมดพลัง',
-      no_time: 'ล้มบอสไม่มีเวลา',
-    };
-    const bossNamesEn: Record<BossId, string> = {
-      fading_fire: 'Fading Fire Slayer',
-      self_defeat: 'Self-Defeat Slayer',
-      no_direction: 'Chaos Slayer',
-      drained: 'Fatigue Slayer',
-      no_time: 'Time Boss Slayer',
-    };
-    return lang === 'th' ? bossNamesTh[primaryBoss] : bossNamesEn[primaryBoss];
+    return t(lang).engine.achievements.bossSlayerNames[primaryBoss];
   }
   return lang === 'th' ? ach.title_th : ach.title_en;
 }
@@ -361,32 +286,8 @@ export function getAchievementDisplayTitle(
  * Returns a gentle non-spoiler hint for hidden achievements (`hidden: true`) before they are unlocked (Section 7).
  */
 export function getSecretHint(ach: AchievementDef, lang: LanguageCode): string {
-  const hintsTh: Record<string, string> = {
-    swap_10: 'คำใบ้: ลองปรับเปลี่ยนภารกิจประจำวันให้เข้ากับจังหวะชีวิตของคุณ',
-    boss_slayer: 'คำใบ้: ยืนหยัดทำเควสต์ต่อกรกับบอสใหญ่ที่คุณเลือกไว้ตอนเริ่มต้น',
-    anniversary: 'คำใบ้: กลับมาพบกันในวันครบรอบแห่งการตื่นรู้',
-    new_year: 'คำใบ้: เริ่มต้นขยับตัวตั้งแต่วันแรกของศักราชใหม่',
-    songkran: 'คำใบ้: เติมความชุ่มฉ่ำในช่วงเทศกาลปีใหม่ไทย',
-    midnight: 'คำใบ้: ปิดจ๊อบภารกิจสำเร็จก่อนเข็มนาฬิกาข้ามวันใหม่เพียงเสี้ยวนาที',
-    early_bird: 'คำใบ้: พิชิตภารกิจตั้งแต่ฟ้ายังไม่สาง',
-    exact_xp: 'คำใบ้: ก้าวข้ามเลเวลด้วยแต้มสะสมที่ลงตัวเป๊ะไร้เศษเหลือ',
-    door_open: 'คำใบ้: ประตูบานนี้เปิดต้อนรับการกลับมาเสมอ ไม่ว่าคุณจะพักไปนานแค่ไหน',
-  };
-  const hintsEn: Record<string, string> = {
-    swap_10: 'Hint: Customize your daily quest selection several times.',
-    boss_slayer: 'Hint: Keep completing quests that counter your chosen Big Boss.',
-    anniversary: 'Hint: Log an activity on the 1-year anniversary of your Awakening.',
-    new_year: 'Hint: Make a move on the very first day of the year.',
-    songkran: 'Hint: Stay hydrated during the Thai New Year festival (Apr 13–15).',
-    midnight: 'Hint: Finish a quest right before the clock strikes midnight.',
-    early_bird: 'Hint: Complete a quest before the sun rises.',
-    exact_xp: 'Hint: Level up with your remaining XP landing on exactly zero.',
-    door_open: 'Hint: The door is always open when you return after a long break.',
-  };
-  if (lang === 'th') {
-    return hintsTh[ach.id] ?? 'คำใบ้: ถ้วยลับที่ซ่อนอยู่ในจังหวะพิเศษของการเดินทาง';
-  }
-  return hintsEn[ach.id] ?? 'Hint: A secret trophy hidden along your journey.';
+  const hints = t(lang).engine.achievements.secretHints as Record<string, string>;
+  return hints[ach.id] ?? hints.fallback;
 }
 
 export interface AchievementMetricsInput {
@@ -1036,20 +937,19 @@ export function buildMergedAchievementCelebration(
   const primaryTitle = getAchievementDisplayTitle(primary, lang, bosses);
   const tierMeta = TIER_METADATA[primary.tier] ?? TIER_METADATA.bronze;
 
+  const achStrings = t(lang).engine.achievements;
   const summaryText =
     others.length > 0
-      ? lang === 'th'
-        ? `ปลดล็อกอีก ${others.length} ใบ`
-        : `+${others.length} more unlocked`
+      ? fmt(achStrings.extraSummary, { count: others.length })
       : undefined;
 
   return {
     id: `ach_${primary.id}_${nowMs}`,
     tier: 4,
-    title:
-      lang === 'th'
-        ? `${tierMeta.badgeEmoji} ปลดล็อกถ้วยรางวัล: ${primaryTitle}`
-        : `${tierMeta.badgeEmoji} Achievement Unlocked: ${primaryTitle}`,
+    title: fmt(achStrings.unlockTitle, {
+      emoji: tierMeta.badgeEmoji,
+      title: primaryTitle,
+    }),
     subtitle:
       others.length > 0
         ? `${primary.description} (+${primary.xp} XP) · ${summaryText}`

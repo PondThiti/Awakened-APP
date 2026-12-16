@@ -1,5 +1,6 @@
 import type { UserProfile } from '../core/engine/types';
 import type { NativePermissionDiagnostics, NativeScheduleResult } from './nativeBridge';
+import { fmt, t } from '../l10n/translations';
 
 /**
  * Single Central Scheduler for Awakened Alarms & Notifications.
@@ -219,8 +220,8 @@ export function buildDesiredSchedules(profile: UserProfile): {
 } {
   const desired: ScheduledItem[] = [];
   const suppressedConflicts: string[] = [];
-  const isTh = profile.language === 'th';
-  const name = profile.displayName?.trim() || 'Hunter';
+  const s = t(profile.language);
+  const name = profile.displayName?.trim() || s.common.defaultName;
 
   const alarm = profile.alarm;
   const alarmEnabled = Boolean(alarm?.enabled);
@@ -236,12 +237,10 @@ export function buildDesiredSchedules(profile: UserProfile): {
       minute: alarmTime.minute,
       days: normalizeDays(alarm?.days),
       dateKey: null,
-      title: isTh ? '⏰ ได้เวลาภารกิจประจำวัน!' : '⏰ Time for Daily Missions!',
-      body: isTh
-        ? `ตื่นรู้และพิชิตภารกิจประจำวันเพื่อเลเวลอัป (${name})`
-        : `Rise and conquer today's missions to level up (${name})`,
-      snoozeLabel: isTh ? 'เลื่อน 10 นาที' : 'Snooze 10 min',
-      dismissLabel: isTh ? 'ปิดปลุก' : 'Dismiss',
+      title: s.scheduler.alarmTitle,
+      body: fmt(s.scheduler.alarmBody, { name }),
+      snoozeLabel: s.scheduler.snoozeLabel,
+      dismissLabel: s.scheduler.dismissLabel,
       skipToday: false,
     });
   }
@@ -259,28 +258,22 @@ export function buildDesiredSchedules(profile: UserProfile): {
         enabled: Boolean(notifs.morningReminderEnabled),
         id: SCHEDULE_IDS.morningReminder,
         time: parseTimeHHMM(notifs.morningReminderTime, 8, 0),
-        title: isTh ? 'ยังอยู่นี่นะ ไม่รีบ ✦' : 'Still right here, no rush ✦',
-        body: isTh
-          ? `อรุณสวัสดิ์ ${name} วันนี้ทำเท่าที่ไหวก็นับนะ แวะมาดื่มน้ำสักแก้วไหม`
-          : `Good morning ${name}! Even one small step counts today.`,
+        title: s.scheduler.morningTitle,
+        body: fmt(s.scheduler.morningBody, { name }),
       },
       {
         enabled: notifs.noonReminderEnabled !== false,
         id: SCHEDULE_IDS.noonReminder,
         time: parseTimeHHMM(notifs.noonReminderTime, 12, 0),
-        title: isTh ? 'พักเที่ยงแล้ว ดื่มน้ำสักแก้วนะ' : 'Midday pause — grab some water',
-        body: isTh
-          ? `ยังอยู่นี่นะ ไม่รีบ ${name} เติมพลังมื้อเที่ยงแล้วค่อยว่ากัน`
-          : `Take a breather ${name}. Enjoy lunch and hydrate at your own pace.`,
+        title: s.scheduler.noonTitle,
+        body: fmt(s.scheduler.noonBody, { name }),
       },
       {
         enabled: Boolean(notifs.eveningReminderEnabled),
         id: SCHEDULE_IDS.eveningReminder,
         time: parseTimeHHMM(notifs.eveningReminderTime, 20, 0),
-        title: isTh ? 'วันนี้เป็นยังไงบ้าง พักผ่อนได้นะ' : 'How was today? Rest easy',
-        body: isTh
-          ? 'แวะมาจดน้ำ อาหาร หรือกด "วันนี้ขอเบา ๆ" ก่อนพักผ่อนได้เลย ไม่กดดันนะ'
-          : 'Log a quick note or switch to Light Day mode before winding down—no pressure.',
+        title: s.scheduler.eveningTitle,
+        body: s.scheduler.eveningBody,
       },
     ];
 

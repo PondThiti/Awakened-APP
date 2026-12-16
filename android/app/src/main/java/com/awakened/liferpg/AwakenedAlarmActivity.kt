@@ -104,31 +104,48 @@ class AwakenedAlarmActivity : AppCompatActivity() {
   }
 
   private fun bindFromIntent(intent: Intent?) {
+    val lang = AwakenedL10n.resolveLang(this)
     alarmId = intent?.getStringExtra(AwakenedScheduler.EXTRA_ID)
       ?: AwakenedScheduler.DEFAULT_ALARM_ID
     alarmTitle = intent?.getStringExtra(AwakenedScheduler.EXTRA_TITLE)
-      ?: AwakenedScheduler.savedAlarmString(this, "title", "Awakened")
+      ?: AwakenedScheduler.savedAlarmString(
+        this,
+        "title",
+        AwakenedL10n.getString(this, R.string.alarm_default_title, lang)
+      )
     alarmBody = intent?.getStringExtra(AwakenedScheduler.EXTRA_BODY)
       ?: AwakenedScheduler.savedAlarmString(this, "body", "")
     snoozeLabel = intent?.getStringExtra(AwakenedScheduler.EXTRA_SNOOZE_LABEL)
-      ?: AwakenedScheduler.savedAlarmString(this, "snoozeLabel", AwakenedScheduler.defaultSnoozeLabel())
+      ?: AwakenedScheduler.savedAlarmString(
+        this,
+        "snoozeLabel",
+        AwakenedScheduler.defaultSnoozeLabel(this)
+      )
     dismissLabel = intent?.getStringExtra(AwakenedScheduler.EXTRA_DISMISS_LABEL)
-      ?: AwakenedScheduler.savedAlarmString(this, "dismissLabel", AwakenedScheduler.defaultDismissLabel())
+      ?: AwakenedScheduler.savedAlarmString(
+        this,
+        "dismissLabel",
+        AwakenedScheduler.defaultDismissLabel(this)
+      )
 
     val cal = Calendar.getInstance()
     val fallbackTime = "%02d:%02d".format(cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE))
     timeText = intent?.getStringExtra(AwakenedScheduler.EXTRA_TIME_TEXT) ?: fallbackTime
 
-    val isThai = dismissLabel.any { it in '\u0E00'..'\u0E7F' } ||
+    val resolvedLang = if (
+      dismissLabel.any { it in '\u0E00'..'\u0E7F' } ||
       alarmTitle.any { it in '\u0E00'..'\u0E7F' }
+    ) "th" else lang
 
+    findViewById<TextView>(R.id.alarm_badge_text).text =
+      AwakenedL10n.getString(this, R.string.alarm_badge_label, resolvedLang)
     findViewById<TextView>(R.id.alarm_clock_text).text = timeText
     findViewById<TextView>(R.id.alarm_title_text).text = alarmTitle
     findViewById<TextView>(R.id.alarm_body_text).text = alarmBody
     findViewById<Button>(R.id.alarm_dismiss_btn).text = dismissLabel
     findViewById<Button>(R.id.alarm_snooze_btn).text = snoozeLabel
     findViewById<Button>(R.id.alarm_open_app_btn).text =
-      if (isThai) "ปิดปลุกและเปิดภารกิจ" else "Dismiss & Open Missions"
+      AwakenedL10n.getString(this, R.string.alarm_dismiss_and_open, resolvedLang)
   }
 
   private fun setupButtons() {

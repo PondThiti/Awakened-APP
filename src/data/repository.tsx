@@ -38,6 +38,7 @@ import {
 import { computeLevelState } from '../core/engine/levelEngine';
 import { getRankForLevel, MonarchEligibility } from '../core/engine/rankEngine';
 import { getTheme, getWidgetThemeTokens } from '../app/theme';
+import { fmt, t } from '../l10n/translations';
 import {
   calculateActivityXp,
   canRevertXpOnDelete,
@@ -773,10 +774,9 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           newCelebrations.push({
             id: `quest_${res.updated.templateId}_${now}`,
             tier: 1,
-            title:
-              working.profile.language === 'th'
-                ? `ภารกิจสำเร็จ! +${res.updated.template.reward_xp} XP`
-                : `Quest Complete! +${res.updated.template.reward_xp} XP`,
+            title: fmt(t(working.profile.language).engine.repository.questCompleteTitle, {
+              xp: res.updated.template.reward_xp,
+            }),
             subtitle:
               working.profile.language === 'th'
                 ? res.updated.template.title_th
@@ -806,14 +806,10 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         newCelebrations.push({
           id: `all_daily_${now}`,
           tier: 1,
-          title:
-            working.profile.language === 'th'
-              ? `ครบทุก Daily Quest วันนี้! +${allDailyBonus} XP โบนัส`
-              : `All Daily Quests Complete! +${allDailyBonus} Bonus XP`,
-          subtitle:
-            working.profile.language === 'th'
-              ? 'ความสม่ำเสมอของคุณกำลังสร้างการเปลี่ยนแปลง'
-              : 'Your consistency is building real momentum.',
+          title: fmt(t(working.profile.language).engine.repository.allDailyDoneTitle, {
+            xp: allDailyBonus,
+          }),
+          subtitle: t(working.profile.language).engine.repository.allDailyDoneSub,
           xpGained: allDailyBonus,
         });
 
@@ -845,14 +841,10 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           newCelebrations.push({
             id: `comeback_refund_${now}`,
             tier: 1,
-            title:
-              working.profile.language === 'th'
-                ? `ภารกิจกู้คืนสำเร็จ! ได้รับคืน +${cq.refundableXp} XP (50%)`
-                : `Comeback Quest Complete! Refunded +${cq.refundableXp} XP (50%)`,
-            subtitle:
-              working.profile.language === 'th'
-                ? 'ยินดีต้อนรับกลับสู่ระบบ ก้าวต่อไปอย่างมั่นคง!'
-                : 'Welcome back to the System. Keep moving forward!',
+            title: fmt(t(working.profile.language).engine.repository.comebackCompleteTitle, {
+              xp: cq.refundableXp,
+            }),
+            subtitle: t(working.profile.language).engine.repository.comebackCompleteSub,
             xpGained: cq.refundableXp,
           });
         }
@@ -884,10 +876,9 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           newCelebrations.push({
             id: `weekly_${res.updated.templateId}_${now}`,
             tier: 1,
-            title:
-              working.profile.language === 'th'
-                ? `ภารกิจรายสัปดาห์สำเร็จ! +${res.updated.template.reward_xp} XP`
-                : `Weekly Quest Complete! +${res.updated.template.reward_xp} XP`,
+            title: fmt(t(working.profile.language).engine.repository.weeklyCompleteTitle, {
+              xp: res.updated.template.reward_xp,
+            }),
             subtitle:
               working.profile.language === 'th'
                 ? res.updated.template.title_th
@@ -922,10 +913,9 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           newCelebrations.push({
             id: `milestone_${res.updated.templateId}_${now}`,
             tier: 4,
-            title:
-              working.profile.language === 'th'
-                ? `บรรลุ Milestone ใหญ่! +${res.updated.template.reward_xp} XP`
-                : `Milestone Unlocked! +${res.updated.template.reward_xp} XP`,
+            title: fmt(t(working.profile.language).engine.repository.milestoneCompleteTitle, {
+              xp: res.updated.template.reward_xp,
+            }),
             subtitle:
               working.profile.language === 'th'
                 ? res.updated.template.title_th
@@ -1047,34 +1037,31 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
       // Check Level Up (Tier 2 Celebration)
       if (newLevelState.level > prevLevelState.level) {
+        const repoStr = t(working.profile.language).engine.repository;
         newCelebrations.push({
           id: `levelup_${newLevelState.level}_${now}`,
           tier: 2,
-          title:
-            working.profile.language === 'th'
-              ? `LEVEL UP! เลเวล ${newLevelState.level}`
-              : `LEVEL UP! Level ${newLevelState.level}`,
-          subtitle:
-            working.profile.language === 'th'
-              ? `คุณก้าวสู่ Lv ${newLevelState.level} แล้ว ทุกก้าวเล็ก ๆ มีความหมาย!`
-              : `You reached Level ${newLevelState.level}. Every small step counts!`,
+          title: fmt(repoStr.levelUpTitle, { level: newLevelState.level }),
+          subtitle: fmt(repoStr.levelUpSub, { level: newLevelState.level }),
           newLevel: newLevelState.level,
         });
       }
 
       // Check Rank Promotion (Tier 3 Celebration)
       if (newRankInfo.currentRank.id !== prevRankInfo.currentRank.id) {
+        const repoStr = t(working.profile.language).engine.repository;
+        const rankTitle =
+          working.profile.language === 'th'
+            ? newRankInfo.currentRank.title_th
+            : newRankInfo.currentRank.title_en;
         newCelebrations.push({
           id: `rankup_${newRankInfo.currentRank.id}_${now}`,
           tier: 3,
-          title:
-            working.profile.language === 'th'
-              ? `เลื่อนขั้นสู่ Rank ${newRankInfo.currentRank.id} – ${newRankInfo.currentRank.name}!`
-              : `PROMOTED TO RANK ${newRankInfo.currentRank.id} – ${newRankInfo.currentRank.name}!`,
-          subtitle:
-            working.profile.language === 'th'
-              ? `ฉายาใหม่: "${newRankInfo.currentRank.title_th}"`
-              : `New Title: "${newRankInfo.currentRank.title_en}"`,
+          title: fmt(repoStr.rankUpTitle, {
+            id: newRankInfo.currentRank.id,
+            name: newRankInfo.currentRank.name,
+          }),
+          subtitle: fmt(repoStr.rankUpSub, { title: rankTitle }),
           newRank: newRankInfo.currentRank,
         });
       }
@@ -1205,10 +1192,9 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       const newAct: ActivityRecord = {
         id: actId,
         type: 'water',
-        title:
-          draft.profile.language === 'th'
-            ? `ดื่มน้ำ ${cleanMl} มล.`
-            : `Drank ${cleanMl} ml water`,
+        title: fmt(t(draft.profile.language).engine.repository.waterLogTitle, {
+          ml: cleanMl,
+        }),
         value: cleanMl,
         unit: 'ml',
         occurredAt: now,
@@ -1515,10 +1501,7 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       const newAct: ActivityRecord = {
         id: actId,
         type: 'rest',
-        title:
-          draft.profile.language === 'th'
-            ? 'เช็กอินวันพักผ่อนตามแผน (Rest Day)'
-            : 'Planned Rest Day Check-in',
+        title: t(draft.profile.language).engine.repository.restCheckinDefaultTitle,
         value: 1,
         unit: 'day',
         note,
@@ -1814,7 +1797,9 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       const newJournal: JournalEntry = {
         id: now,
         entryDate: todayKey,
-        title: entry.title.trim() || (draft.profile.language === 'th' ? 'บันทึกประจำวัน' : 'Daily Note'),
+        title:
+          entry.title.trim() ||
+          t(draft.profile.language).engine.repository.defaultJournalTitle,
         body: entry.body,
         category: entry.category || 'general',
         createdAt: now,
@@ -2684,7 +2669,10 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       return result;
     }
     setDb(result.state);
-    return { ok: true, message: 'Backup restored successfully!' };
+    return {
+      ok: true,
+      message: t(result.state.profile.language).engine.repository.backupRestoredOk,
+    };
   };
 
   const deleteCategoryData = (category: 'meals' | 'journals' | 'moods') => {
@@ -2937,9 +2925,9 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         templateId: q.templateId,
         rewardXp: q.template.reward_xp,
         title: hideQuests
-          ? db.profile.language === 'th'
-            ? `ภารกิจลับ #${idx + 1} (ล็อกแอปอยู่)`
-            : `Hidden Mission #${idx + 1} (Locked)`
+          ? fmt(t(db.profile.language).engine.repository.hiddenWidgetQuest, {
+              num: idx + 1,
+            })
           : db.profile.language === 'th'
           ? q.template.title_th || q.template.title_en
           : q.template.title_en,

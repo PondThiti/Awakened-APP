@@ -387,8 +387,8 @@ class AwakenedNativeModule(private val reactContext: ReactApplicationContext) :
         dateKey = dateKey?.ifBlank { null },
         title = title,
         body = body,
-        snoozeLabel = snoozeLabel ?: AwakenedScheduler.defaultSnoozeLabel(),
-        dismissLabel = dismissLabel ?: AwakenedScheduler.defaultDismissLabel(),
+        snoozeLabel = snoozeLabel ?: AwakenedScheduler.defaultSnoozeLabel(reactContext),
+        dismissLabel = dismissLabel ?: AwakenedScheduler.defaultDismissLabel(reactContext),
         skipToday = skipToday
       )
       promise.resolve(status)
@@ -664,9 +664,20 @@ class AwakenedNativeModule(private val reactContext: ReactApplicationContext) :
       activity.runOnUiThread {
         try {
           val cancellationSignal = CancellationSignal()
+          val lang = AwakenedL10n.resolveLang(reactContext)
+          val resolvedTitle = if (title.isBlank()) {
+            AwakenedL10n.getString(reactContext, R.string.biometric_default_title, lang)
+          } else {
+            title
+          }
+          val resolvedSubtitle = if (subtitle.isBlank()) {
+            AwakenedL10n.getString(reactContext, R.string.biometric_default_subtitle, lang)
+          } else {
+            subtitle
+          }
           val builder = BiometricPrompt.Builder(activity)
-            .setTitle(if (title.isBlank()) "Awakened System Lock" else title)
-            .setSubtitle(if (subtitle.isBlank()) "Verify identity" else subtitle)
+            .setTitle(resolvedTitle)
+            .setSubtitle(resolvedSubtitle)
 
           if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             builder.setAllowedAuthenticators(
@@ -676,10 +687,8 @@ class AwakenedNativeModule(private val reactContext: ReactApplicationContext) :
             @Suppress("DEPRECATION")
             builder.setDeviceCredentialAllowed(true)
           } else {
-            builder.setNegativeButton(
-              if (subtitle.contains("ยกเลิก") || title.contains("ล็อก")) "ยกเลิก" else "Cancel",
-              activity.mainExecutor
-            ) { _, _ ->
+            val cancelLabel = AwakenedL10n.getString(reactContext, R.string.biometric_cancel, lang)
+            builder.setNegativeButton(cancelLabel, activity.mainExecutor) { _, _ ->
               promise.resolve(false)
             }
           }

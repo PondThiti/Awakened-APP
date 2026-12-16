@@ -9,6 +9,7 @@ import {
   SafetyFlag,
   StarterClassId,
 } from './types';
+import { t } from '../../l10n/translations';
 
 export function isMinorAgeBand(ageBand: AgeBand): boolean {
   return ageBand === 'under_13' || ageBand === '13-15' || ageBand === '16-17';
@@ -213,45 +214,26 @@ export function getStarterClassLabel(
   classId: StarterClassId,
   lang: LanguageCode
 ): { name: string; desc: string } {
-  const isTh = lang === 'th';
+  const classes = t(lang).engine.starterClasses;
   switch (classId) {
     case 'warrior':
-      return {
-        name: isTh ? 'นักรบ (Warrior)' : 'Warrior',
-        desc: isTh ? 'โดดเด่นด้านพละกำลังและความแข็งแกร่ง' : 'Focused on physical strength & power',
-      };
+      return classes.warrior;
     case 'monk':
-      return {
-        name: isTh ? 'นักพรต (Monk)' : 'Monk',
-        desc: isTh ? 'โดดเด่นด้านความนิ่งของจิตใจและวินัย' : 'Focused on mindfulness & iron discipline',
-      };
+      return classes.monk;
     case 'ranger':
-      return {
-        name: isTh ? 'นักเดินทาง (Ranger)' : 'Ranger',
-        desc: isTh ? 'โดดเด่นด้านความอึดและการเคลื่อนไหว' : 'Focused on endurance & outdoor movement',
-      };
+      return classes.ranger;
     case 'scholar':
-      return {
-        name: isTh ? 'นักปราชญ์ (Scholar)' : 'Scholar',
-        desc: isTh ? 'โดดเด่นด้านสมาธิและการเรียนรู้' : 'Focused on deep focus & continuous learning',
-      };
+      return classes.scholar;
     default:
-      return {
-        name: isTh ? 'ผู้ตื่นรู้ (Awakened)' : 'Awakened',
-        desc: isTh ? 'สมดุลทั้งร่างกาย จิตใจ และวินัย' : 'Balanced across body, mind, and discipline',
-      };
+      return classes.awakened;
   }
 }
 
 export function getPathLabel(path: AwakeningPath, lang: LanguageCode): string {
-  const isTh = lang === 'th';
-  if (path === 'strength') {
-    return isTh ? 'สาย Strength & Physique' : 'Strength & Physique';
-  }
-  if (path === 'discipline') {
-    return isTh ? 'สาย Iron Discipline' : 'Iron Discipline';
-  }
-  return isTh ? 'สาย Full Awakening' : 'Full Awakening';
+  const paths = t(lang).engine.paths;
+  if (path === 'strength') return paths.strength;
+  if (path === 'discipline') return paths.discipline;
+  return paths.full;
 }
 
 export function getNarratorMessages(
@@ -263,61 +245,17 @@ export function getNarratorMessages(
   onComeback: string;
   dailyGreeting: string;
 } {
-  const isTh = lang === 'th';
+  const narrators = t(lang).engine.narrators;
   switch (narrator) {
     case 'gentle':
-      return {
-        name: isTh ? 'อ่อนโยน' : 'Gentle Guide',
-        onSuccess: isTh
-          ? 'ขอบคุณที่ดูแลตัวเองวันนี้นะ'
-          : 'Thank you for taking care of yourself today.',
-        onComeback: isTh
-          ? 'ไม่เป็นไร พรุ่งนี้ค่อยเริ่มใหม่ ทุกอย่างที่สะสมยังอยู่'
-          : 'It is okay. Every bit of progress you built is still here.',
-        dailyGreeting: isTh
-          ? 'ค่อย ๆ ก้าวไปในจังหวะของตัวเองนะ วันนี้เริ่มจากเรื่องเล็ก ๆ กัน'
-          : 'Move at your own gentle pace today.',
-      };
+      return narrators.gentle;
     case 'coach':
-      return {
-        name: isTh ? 'โค้ชเข้ม (สุภาพ)' : 'Focused Coach',
-        onSuccess: isTh
-          ? 'นี่แหละคือวินัย ไปต่อ!'
-          : 'That is true discipline. Keep moving forward!',
-        onComeback: isTh
-          ? 'เมื่อวานผ่านไปแล้ว วันนี้คือวันที่เริ่มใหม่ได้'
-          : 'Yesterday is done. Today is a fresh rep.',
-        dailyGreeting: isTh
-          ? 'ระบบพร้อมแล้ว ลงมือทำตามแผนทีละข้อ พักได้เมื่อร่างกายต้องการ'
-          : 'System ready. Execute one step at a time.',
-      };
+      return narrators.coach;
     case 'adventurer':
-      return {
-        name: isTh ? 'นักผจญภัย' : 'Adventurer',
-        onSuccess: isTh
-          ? 'ด่านนี้ผ่านแล้ว นักเดินทาง'
-          : 'Stage cleared, Traveler!',
-        onComeback: isTh
-          ? 'แผนที่ยังอยู่ ออกเดินใหม่ได้เสมอ'
-          : 'The map remains open. Set forth whenever you are ready.',
-        dailyGreeting: isTh
-          ? 'เส้นทางวันนี้เปิดออกแล้ว เลือกเควสต์แรกแล้วออกเดินทางกันเลย'
-          : 'Today’s path is open. Begin your first quest.',
-      };
+      return narrators.adventurer;
     case 'friend':
     default:
-      return {
-        name: isTh ? 'เพื่อนสนิท' : 'Close Friend',
-        onSuccess: isTh
-          ? 'เฮ้ย ทำได้จริงด้วย! เยี่ยมมาก!'
-          : 'Hey, you nailed it! Awesome job!',
-        onComeback: isTh
-          ? 'ช่างมัน วันนี้พัก พรุ่งนี้ลุยกันใหม่'
-          : 'No worries! Start light today and we roll again.',
-        dailyGreeting: isTh
-          ? 'พร้อมลุยวันนี้หรือยัง? เก็บเควสต์ง่าย ๆ ชิ้นแรกกันก่อนเลย!'
-          : 'Ready for today? Let’s knock out an easy win first!',
-      };
+      return narrators.friend;
   }
 }
 

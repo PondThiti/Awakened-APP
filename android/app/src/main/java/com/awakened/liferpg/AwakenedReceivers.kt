@@ -85,13 +85,13 @@ class AwakenedAlarmReceiver : BroadcastReceiver() {
       ?: AwakenedScheduler.savedAlarmString(
         context,
         "snoozeLabel",
-        AwakenedScheduler.defaultSnoozeLabel()
+        AwakenedScheduler.defaultSnoozeLabel(context)
       )
     val dismissLabel = intent.getStringExtra(AwakenedScheduler.EXTRA_DISMISS_LABEL)
       ?: AwakenedScheduler.savedAlarmString(
         context,
         "dismissLabel",
-        AwakenedScheduler.defaultDismissLabel()
+        AwakenedScheduler.defaultDismissLabel(context)
       )
 
     if (isSnooze) {

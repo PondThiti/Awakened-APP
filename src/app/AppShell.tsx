@@ -448,7 +448,7 @@ export const AppShell: React.FC = () => {
         lang={lang}
         onQuickWater={(ml) => logWater(ml)}
         onNavigateTab={(tab) => handleSelectTab(tab)}
-        onQuickRestCheckin={() => logRestDayCheckin('Quick Rest Check-in')}
+        onQuickRestCheckin={() => logRestDayCheckin(strings.quickAdd.restCheckinNote)}
         reduceMotion={reduceMotion}
       />
 
