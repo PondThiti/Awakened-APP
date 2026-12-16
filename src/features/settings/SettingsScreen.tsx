@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import {
   AppTheme,
+  CHARACTER_THEME_SEEDS,
   CUSTOM_ACCENT_PRESETS,
   radius,
   stroke,
@@ -50,6 +51,8 @@ import {
   PenaltyRulesModal,
   VacationModeModal,
 } from './SettingsModals';
+import { CharacterPickerModal } from '../characters/CharacterPickerModal';
+import { getCharacterInfo, resolveCharacterId } from '../characters/characterDialogue';
 
 export type SettingsFocusSection =
   | 'privacy'
@@ -74,6 +77,8 @@ export const SettingsScreen: React.FC<{
   const {
     db,
     todayKey,
+    levelState,
+    currentRank,
     updateProfile,
     updateOnboardingDraft,
     reopenOnboarding,
@@ -101,6 +106,7 @@ export const SettingsScreen: React.FC<{
     null
   );
   const [displayNameOpen, setDisplayNameOpen] = useState(false);
+  const [characterModalOpen, setCharacterModalOpen] = useState(false);
   const [accentModalOpen, setAccentModalOpen] = useState(false);
   const [narratorModalOpen, setNarratorModalOpen] = useState(false);
   const [dailyTimeModalOpen, setDailyTimeModalOpen] = useState(false);
@@ -391,6 +397,11 @@ export const SettingsScreen: React.FC<{
     }
   };
 
+  const activeCharacterId = resolveCharacterId(db.profile.characterId);
+  const activeCharacterInfo = getCharacterInfo(lang, activeCharacterId);
+  const activeCharacterSwatch =
+    CHARACTER_THEME_SEEDS[activeCharacterId][db.profile.theme].primary;
+
   // Current display values
   const currentAccentPreset =
     CUSTOM_ACCENT_PRESETS.find(
@@ -535,6 +546,22 @@ export const SettingsScreen: React.FC<{
             sectionYRef.current.appearance = e.nativeEvent.layout.y;
           }}
         >
+          <SettingsRow
+            icon="user"
+            iconColor={theme.primary}
+            title={st.rowCharacter}
+            valueText={activeCharacterInfo.name}
+            valueSwatchColor={activeCharacterSwatch}
+            onPress={() => setCharacterModalOpen(true)}
+            onInfoPress={() =>
+              setInfoPopup({
+                title: st.infoCharacterTitle,
+                body: st.infoCharacterBody,
+              })
+            }
+            infoA11yTemplate={st.infoBtnA11y}
+            theme={theme}
+          />
           <SettingsRow
             icon={db.profile.theme === 'dark' ? 'moon' : 'sun'}
             iconColor={theme.secondary}
@@ -1364,6 +1391,21 @@ export const SettingsScreen: React.FC<{
         visible={displayNameOpen}
         theme={theme}
         onClose={() => setDisplayNameOpen(false)}
+      />
+
+      <CharacterPickerModal
+        visible={characterModalOpen}
+        currentCharacterId={activeCharacterId}
+        rankId={currentRank.id}
+        level={levelState.level}
+        theme={theme}
+        lang={lang}
+        soundEnabled={db.profile.soundEnabled}
+        reduceMotion={reduceMotion}
+        onSelect={(characterId) =>
+          updateProfile({ characterId, customAccentColor: null })
+        }
+        onClose={() => setCharacterModalOpen(false)}
       />
 
       <AccentColorModal

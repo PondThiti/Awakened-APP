@@ -173,6 +173,7 @@ const DEFAULT_PROFILE: UserProfile = {
   hiddenDashboardCards: [],
   language: 'th',
   theme: 'light',
+  characterId: 'inky',
   soundEnabled: true,
   reduceEffects: false,
   muteAchievementAlerts: false,
@@ -2902,12 +2903,17 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const xpEarnedToday = db.xpEvents
       .filter((e) => getLocalDayKey(e.occurredAt) === todayKey && e.amount > 0)
       .reduce((sum, e) => sum + e.amount, 0);
-    const activeTheme = getTheme(db.profile.theme, db.profile.customAccentColor);
+    const activeTheme = getTheme(
+      db.profile.theme,
+      db.profile.customAccentColor,
+      db.profile.characterId ?? 'inky'
+    );
     const widgetThemeTokens = getWidgetThemeTokens(activeTheme, db.profile.customAccentColor);
     updateWidgetData({
       dayKey: todayKey,
       lang: db.profile.language,
       themeMode: activeTheme.mode,
+      characterId: activeTheme.characterId,
       customAccentId: widgetThemeTokens.accentPresetId,
       themeTokens: widgetThemeTokens,
       name: db.profile.displayName || 'Hunter',
@@ -2969,6 +2975,7 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     todayKey,
     db.profile.language,
     db.profile.theme,
+    db.profile.characterId,
     db.profile.customAccentColor,
     db.profile.restModeToday,
     db.profile.displayName,

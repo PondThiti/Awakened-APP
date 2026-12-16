@@ -8,12 +8,14 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { AppTheme, radius, stroke } from '../../app/theme';
 import { useTheme } from '../../app/ThemeContext';
 import { AppIcon, AppIconName } from './AppIcons';
 import { triggerSelectionHaptic } from '../../services/soundService';
 import { t } from '../../l10n/translations';
-import { LanguageCode } from '../../core/engine/types';
+import { CharacterId, LanguageCode } from '../../core/engine/types';
+import { CharacterSvg } from '../characters/CharacterSvg';
 
 // ============================================================================
 // 1. DripEdge — Organic Asymmetric Ink Drip Border (Pure RN Views, Crash-Safe)
@@ -47,6 +49,60 @@ export const DripEdge: React.FC<DripEdgeProps> = ({
   const theme = useTheme();
   const dripColor = color ?? theme.headerSurface;
   const dripBgColor = bgColor ?? theme.background;
+  const motif = theme.characterMotif;
+
+  if (motif !== 'ink_drops') {
+    let wavePath = '';
+    if (motif === 'sakura_petals') {
+      // Soft scalloped sakura petal arches
+      wavePath =
+        'M 0 0 H 360 V 10 Q 340 24 320 12 Q 300 26 280 12 Q 260 22 240 12 Q 220 26 200 12 Q 180 24 160 12 Q 140 26 120 12 Q 100 22 80 12 Q 60 26 40 12 Q 20 24 0 10 Z';
+    } else if (motif === 'forest_leaves') {
+      // Gentle botanical leaf-tip waves
+      wavePath =
+        'M 0 0 H 360 V 10 C 335 24, 315 6, 290 16 C 265 26, 240 8, 215 18 C 190 26, 165 6, 140 16 C 115 26, 90 8, 65 18 C 40 26, 20 8, 0 14 Z';
+    } else if (motif === 'moon_stars') {
+      // Crisp moonlit ridge peaks
+      wavePath =
+        'M 0 0 H 360 V 10 L 332 22 L 304 10 L 274 25 L 244 11 L 212 22 L 180 8 L 148 24 L 116 11 L 84 23 L 54 10 L 26 22 L 0 10 Z';
+    } else if (motif === 'circuit_sparks') {
+      // Stepped tech circuit trace edge
+      wavePath =
+        'M 0 0 H 360 V 11 H 322 L 312 21 H 264 L 254 11 H 214 L 204 22 H 154 L 144 11 H 104 L 94 21 H 46 L 36 11 H 0 Z';
+    } else {
+      // flame_embers — lively flickering flame wave
+      wavePath =
+        'M 0 0 H 360 V 10 Q 345 25 326 11 Q 308 27 288 10 Q 268 24 250 12 Q 230 27 210 10 Q 190 25 170 11 Q 150 27 130 10 Q 110 24 90 12 Q 70 27 50 10 Q 30 25 14 11 L 0 16 Z';
+    }
+
+    return (
+      <View
+        pointerEvents="none"
+        style={[
+          {
+            width: '100%',
+            height,
+            backgroundColor: dripBgColor,
+            overflow: 'hidden',
+            transform: flip ? [{ scaleY: -1 }] : undefined,
+          },
+          style,
+        ]}
+      >
+        <Svg width="100%" height={height} viewBox="0 0 360 28" preserveAspectRatio="none">
+          <Path d={wavePath} fill={dripColor} />
+          {motif === 'circuit_sparks' && (
+            <>
+              <Circle cx="179" cy="24" r="2.2" fill={theme.headerAccent} />
+              <Circle cx="288" cy="24" r="2.2" fill={theme.headerAccent} />
+              <Circle cx="70" cy="24" r="2.2" fill={theme.headerAccent} />
+            </>
+          )}
+        </Svg>
+      </View>
+    );
+  }
+
   const pattern = DRIP_PATTERNS[Math.abs(seed) % DRIP_PATTERNS.length];
 
   return (
@@ -806,11 +862,12 @@ export const StatMiniCard: React.FC<StatMiniCardProps> = ({
 };
 
 // ============================================================================
-// 9. AwakenMascot — Shadow-Cat / Ink-Drop Mascot (8 Ranks + Expressive Poses)
+// 9. AwakenMascot — 6 Original SVG Companion Characters (8 Ranks + 6 Moods)
 // ============================================================================
 export type MascotMood = 'idle' | 'happy' | 'sleep' | 'dizzy' | 'calm' | 'proud';
 
 export interface AwakenMascotProps {
+  characterId?: CharacterId;
   rankId?: string;
   level?: number;
   mood?: MascotMood;
@@ -820,6 +877,7 @@ export interface AwakenMascotProps {
 }
 
 export const AwakenMascot: React.FC<AwakenMascotProps> = ({
+  characterId,
   rankId = 'E',
   level = 1,
   mood = 'idle',
@@ -828,17 +886,7 @@ export const AwakenMascot: React.FC<AwakenMascotProps> = ({
   reduceMotion = false,
 }) => {
   const activeTheme = useTheme();
-  const mascotColors = {
-    body: activeTheme.mascotBody,
-    accent: activeTheme.mascotAccent,
-    accentSoft: activeTheme.mascotAccentSoft,
-    aura: activeTheme.mascotAura,
-    blush: activeTheme.mascotBlush,
-    mouth: activeTheme.mascotMouth,
-    highlight: activeTheme.mascotHighlight,
-    badgeBg: activeTheme.mascotBadgeBg,
-    badgeText: activeTheme.mascotBadgeText,
-  };
+  const resolvedCharId: CharacterId = characterId ?? activeTheme.characterId;
   const floatAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -861,349 +909,45 @@ export const AwakenMascot: React.FC<AwakenMascotProps> = ({
     return () => loop.stop();
   }, [mood, reduceMotion]);
 
-  // Evolution stage by Rank (E -> D -> C -> B -> A -> S -> SS -> M)
-  const rankOrder = ['E', 'D', 'C', 'B', 'A', 'S', 'SS', 'M'];
-  const stageIdx = Math.max(0, rankOrder.indexOf(rankId));
-  const hasCatEars = stageIdx >= 1 || level >= 5;
-  const hasAuraRing = stageIdx >= 3 || level >= 25;
-  const hasCrown = stageIdx >= 6 || rankId === 'M' || rankId === 'SS';
-  const dropletCount = Math.min(4, Math.floor(stageIdx / 2) + 1);
-
-  const bodySize = Math.round(size * (0.76 + Math.min(0.18, stageIdx * 0.025)));
-  const earSize = Math.round(bodySize * 0.28);
+  const svgSize = Math.round(size * 1.18);
 
   return (
     <View style={{ alignItems: 'center', justifyContent: 'center' }}>
       <Animated.View
         style={{
-          width: size + 20,
-          height: size + 16,
+          width: svgSize + 8,
+          height: svgSize + 4,
           alignItems: 'center',
           justifyContent: 'center',
           transform: [{ translateY: floatAnim }],
         }}
       >
-        {/* Outer Peach Aura Ring for Mid/High Ranks */}
-        {hasAuraRing && (
+        <CharacterSvg
+          characterId={resolvedCharId}
+          mood={mood}
+          rankId={rankId}
+          level={level}
+          size={svgSize}
+        />
+
+        {/* Happy / Proud Level Sticker */}
+        {(mood === 'happy' || mood === 'proud') && size >= 64 && (
           <View
             style={{
               position: 'absolute',
-              width: bodySize + 22,
-              height: bodySize + 22,
-              borderRadius: (bodySize + 22) / 2,
-              backgroundColor: mascotColors.aura,
-              borderWidth: 2,
-              borderColor: mascotColors.accent,
-              borderStyle: stageIdx >= 5 ? 'solid' : 'dashed',
-            }}
-          />
-        )}
-
-        {/* Orbiting Ink Droplets */}
-        {Array.from({ length: dropletCount }).map((_, idx) => {
-          const positions: ViewStyle[] = [
-            { top: 4, left: 6 },
-            { top: 8, right: 6 },
-            { bottom: 10, left: 4 },
-            { bottom: 8, right: 8 },
-          ];
-          return (
-            <View
-              key={idx}
-              style={[
-                {
-                  position: 'absolute',
-                  width: 9,
-                  height: 9,
-                  backgroundColor: idx % 2 === 0 ? mascotColors.body : mascotColors.accent,
-                  borderWidth: 1.5,
-                  borderColor: mascotColors.body,
-                  borderTopLeftRadius: 2,
-                  borderTopRightRadius: 6,
-                  borderBottomLeftRadius: 6,
-                  borderBottomRightRadius: 6,
-                  transform: [{ rotate: '45deg' }],
-                },
-                positions[idx],
-              ]}
-            />
-          );
-        })}
-
-        {/* Monarch / SS Crown */}
-        {hasCrown && (
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'flex-end',
-              gap: 3,
-              marginBottom: -6,
-              zIndex: 5,
-            }}
-          >
-            <View
-              style={{
-                width: 8,
-                height: 10,
-                backgroundColor: mascotColors.accent,
-                borderWidth: 1.8,
-                borderColor: mascotColors.body,
-                borderTopLeftRadius: 3,
-                borderTopRightRadius: 6,
-                transform: [{ rotate: '-12deg' }],
-              }}
-            />
-            <View
-              style={{
-                width: 10,
-                height: 14,
-                backgroundColor: mascotColors.accent,
-                borderWidth: 1.8,
-                borderColor: mascotColors.body,
-                borderTopLeftRadius: 5,
-                borderTopRightRadius: 5,
-              }}
-            />
-            <View
-              style={{
-                width: 8,
-                height: 10,
-                backgroundColor: mascotColors.accent,
-                borderWidth: 1.8,
-                borderColor: mascotColors.body,
-                borderTopLeftRadius: 6,
-                borderTopRightRadius: 3,
-                transform: [{ rotate: '12deg' }],
-              }}
-            />
-          </View>
-        )}
-
-        {/* Shadow-Cat Ears */}
-        {hasCatEars && (
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              width: bodySize * 0.78,
-              marginBottom: -Math.round(earSize * 0.45),
-              zIndex: 1,
-            }}
-          >
-            <View
-              style={{
-                width: earSize,
-                height: earSize,
-                backgroundColor: mascotColors.body,
-                borderWidth: 2,
-                borderColor: mascotColors.accent,
-                borderTopLeftRadius: 4,
-                borderTopRightRadius: earSize * 0.6,
-                borderBottomLeftRadius: earSize * 0.5,
-                transform: [{ rotate: '-12deg' }],
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <View
-                style={{
-                  width: earSize * 0.42,
-                  height: earSize * 0.42,
-                  backgroundColor: mascotColors.accent,
-                  borderRadius: 3,
-                }}
-              />
-            </View>
-            <View
-              style={{
-                width: earSize,
-                height: earSize,
-                backgroundColor: mascotColors.body,
-                borderWidth: 2,
-                borderColor: mascotColors.accent,
-                borderTopRightRadius: 4,
-                borderTopLeftRadius: earSize * 0.6,
-                borderBottomRightRadius: earSize * 0.5,
-                transform: [{ rotate: '12deg' }],
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <View
-                style={{
-                  width: earSize * 0.42,
-                  height: earSize * 0.42,
-                  backgroundColor: mascotColors.accent,
-                  borderRadius: 3,
-                }}
-              />
-            </View>
-          </View>
-        )}
-
-        {/* Main Ink Body */}
-        <View
-          style={{
-            width: bodySize,
-            height: bodySize * 0.92,
-            borderTopLeftRadius: bodySize * 0.48,
-            borderTopRightRadius: bodySize * 0.48,
-            borderBottomLeftRadius: bodySize * 0.42,
-            borderBottomRightRadius: bodySize * 0.42,
-            backgroundColor: mascotColors.body,
-            borderWidth: 2.5,
-            borderColor: mascotColors.accent,
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 2,
-          }}
-        >
-          {/* Eyes Row */}
-          {mood === 'sleep' ? (
-            <View style={{ flexDirection: 'row', gap: bodySize * 0.18, marginTop: 4 }}>
-              <View
-                style={{
-                  width: bodySize * 0.18,
-                  height: 5,
-                  borderBottomWidth: 2.5,
-                  borderColor: mascotColors.accent,
-                  borderRadius: 6,
-                }}
-              />
-              <View
-                style={{
-                  width: bodySize * 0.18,
-                  height: 5,
-                  borderBottomWidth: 2.5,
-                  borderColor: mascotColors.accent,
-                  borderRadius: 6,
-                }}
-              />
-            </View>
-          ) : mood === 'dizzy' ? (
-            <View style={{ flexDirection: 'row', gap: bodySize * 0.16, alignItems: 'center' }}>
-              <Text style={{ color: mascotColors.accent, fontSize: bodySize * 0.22, fontWeight: '900' }}>
-                ＞
-              </Text>
-              <Text style={{ color: mascotColors.accent, fontSize: bodySize * 0.22, fontWeight: '900' }}>
-                ＜
-              </Text>
-            </View>
-          ) : (
-            <View style={{ flexDirection: 'row', gap: bodySize * 0.18, alignItems: 'center' }}>
-              {['left', 'right'].map((side) => (
-                <View
-                  key={side}
-                  style={{
-                    width: bodySize * 0.21,
-                    height:
-                      mood === 'calm' || stageIdx === 0
-                        ? bodySize * 0.14
-                        : bodySize * 0.21,
-                    borderRadius: bodySize * 0.12,
-                    backgroundColor: mascotColors.accent,
-                    alignItems: 'flex-end',
-                    justifyContent: 'flex-start',
-                    padding: 2,
-                  }}
-                >
-                  <View
-                    style={{
-                      width: bodySize * 0.06,
-                      height: bodySize * 0.06,
-                      borderRadius: bodySize * 0.03,
-                      backgroundColor: mascotColors.highlight,
-                    }}
-                  />
-                </View>
-              ))}
-            </View>
-          )}
-
-          {/* Cheek Blush & Mouth */}
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 8,
-              marginTop: 4,
-            }}
-          >
-            <View
-              style={{
-                width: 7,
-                height: 4,
-                borderRadius: 2,
-                backgroundColor: mascotColors.blush,
-              }}
-            />
-            <Text
-              style={{
-                color: mascotColors.mouth,
-                fontSize: 10,
-                fontWeight: '900',
-              }}
-            >
-              {mood === 'sleep'
-                ? '︵'
-                : mood === 'dizzy'
-                ? '﹏'
-                : mood === 'happy' || mood === 'proud'
-                ? 'ω'
-                : 'ㅅ'}
-            </Text>
-            <View
-              style={{
-                width: 7,
-                height: 4,
-                borderRadius: 2,
-                backgroundColor: mascotColors.blush,
-              }}
-            />
-          </View>
-        </View>
-
-        {/* Sleeping "zZ" Sticker Bubble */}
-        {mood === 'sleep' && (
-          <View
-            style={{
-              position: 'absolute',
-              top: 0,
+              top: 2,
               right: 0,
-              backgroundColor: mascotColors.badgeBg,
-              borderColor: mascotColors.body,
-              borderWidth: 2,
-              borderRadius: 999,
-              paddingHorizontal: 6,
-              paddingVertical: 2,
-              transform: [{ rotate: '10deg' }],
-              zIndex: 6,
-            }}
-          >
-            <Text style={{ color: mascotColors.badgeText, fontSize: 10, fontWeight: '900' }}>
-              zZ
-            </Text>
-          </View>
-        )}
-
-        {/* Happy / Proud Sparkle Sticker */}
-        {(mood === 'happy' || mood === 'proud') && (
-          <View
-            style={{
-              position: 'absolute',
-              top: 0,
-              right: -2,
-              backgroundColor: mascotColors.accent,
-              borderColor: mascotColors.body,
+              backgroundColor: activeTheme.primary,
+              borderColor: activeTheme.outline,
               borderWidth: 2,
               borderRadius: 999,
               paddingHorizontal: 6,
               paddingVertical: 1,
-              transform: [{ rotate: '12deg' }],
+              transform: [{ rotate: '10deg' }],
               zIndex: 6,
             }}
           >
-            <Text style={{ color: mascotColors.badgeText, fontSize: 9.5, fontWeight: '900' }}>
+            <Text style={{ color: activeTheme.onPrimary, fontSize: 9.5, fontWeight: '900' }}>
               ✦ Lv.{level}
             </Text>
           </View>
@@ -1214,18 +958,19 @@ export const AwakenMascot: React.FC<AwakenMascotProps> = ({
         <View
           style={{
             marginTop: 4,
-            backgroundColor: mascotColors.badgeBg,
-            borderColor: mascotColors.body,
+            backgroundColor: activeTheme.mascotBadgeBg,
+            borderColor: activeTheme.outline,
             borderWidth: 2,
             borderRadius: 999,
             paddingHorizontal: 12,
             paddingVertical: 4,
             transform: [{ rotate: '-1deg' }],
+            maxWidth: '94%',
           }}
         >
           <Text
             style={{
-              color: mascotColors.badgeText,
+              color: activeTheme.mascotBadgeText,
               fontSize: 11.5,
               fontWeight: '900',
               textAlign: 'center',

@@ -9,6 +9,7 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "sync:widget-tokens": "node scripts/sync-widget-tokens.mjs",
+    "sync:characters": "node scripts/generate-character-assets.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",

@@ -1,5 +1,13 @@
 export type LanguageCode = 'th' | 'en';
 export type ThemeMode = 'dark' | 'light';
+export type CharacterId = 'inky' | 'mochi' | 'sprout' | 'nyx' | 'volt' | 'ember';
+export type CharacterMotif =
+  | 'ink_drops'
+  | 'sakura_petals'
+  | 'forest_leaves'
+  | 'moon_stars'
+  | 'circuit_sparks'
+  | 'flame_embers';
 
 export type ActivityType = 'water' | 'meal' | 'workout' | 'focus' | 'custom' | 'rest';
 export type MealSlot = 'breakfast' | 'lunch' | 'dinner' | 'snack';
@@ -177,6 +185,7 @@ export interface UserProfile {
   hiddenDashboardCards: string[];
   language: LanguageCode;
   theme: ThemeMode;
+  characterId?: CharacterId;
   customAccentColor?: string | null;
   soundEnabled: boolean;
   reduceEffects: boolean;

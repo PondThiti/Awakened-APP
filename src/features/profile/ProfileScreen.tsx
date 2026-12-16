@@ -67,6 +67,8 @@ import {
   AnimatedProgressBar,
 } from '../components/AnimatedComponents';
 import { SettingsFocusRequest, SettingsScreen } from '../settings/SettingsScreen';
+import { CharacterPickerModal } from '../characters/CharacterPickerModal';
+import { resolveCharacterId } from '../characters/characterDialogue';
 
 export const ProfileScreen: React.FC<{
   theme: AppTheme;
@@ -103,6 +105,7 @@ export const ProfileScreen: React.FC<{
   // Trophy Room collapsed state
   const [isTrophyRoomExpanded, setIsTrophyRoomExpanded] = useState(false);
   const [avatarModalOpen, setAvatarModalOpen] = useState(false);
+  const [characterPickerOpen, setCharacterPickerOpen] = useState(false);
   const [copiedDonation, setCopiedDonation] = useState(false);
   const [shortcutFeedback, setShortcutFeedback] = useState<string | null>(null);
 
@@ -522,12 +525,20 @@ export const ProfileScreen: React.FC<{
               </View>
             )}
           </View>
-          <AwakenMascot
-            rankId={currentRank.id}
-            mood={db.profile.restModeToday === todayKey ? 'sleep' : 'proud'}
-            size={64}
-            reduceMotion={reduceMotion}
-          />
+          <Pressable
+            onPress={() => setCharacterPickerOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel={strings.characters.changeCompanionBtn}
+          >
+            <AwakenMascot
+              characterId={resolveCharacterId(db.profile.characterId)}
+              rankId={currentRank.id}
+              level={levelState.level}
+              mood={db.profile.restModeToday === todayKey ? 'sleep' : 'proud'}
+              size={64}
+              reduceMotion={reduceMotion}
+            />
+          </Pressable>
         </View>
 
         {/* Profile Avatar Actions */}
@@ -2080,6 +2091,19 @@ export const ProfileScreen: React.FC<{
           </View>
         </View>
       </Modal>
+
+      <CharacterPickerModal
+        visible={characterPickerOpen}
+        currentCharacterId={resolveCharacterId(db.profile.characterId)}
+        rankId={currentRank.id}
+        level={levelState.level}
+        theme={theme}
+        lang={lang}
+        soundEnabled={db.profile.soundEnabled}
+        reduceMotion={reduceMotion}
+        onSelect={(characterId) => updateProfile({ characterId, customAccentColor: null })}
+        onClose={() => setCharacterPickerOpen(false)}
+      />
 
     </View>
   );

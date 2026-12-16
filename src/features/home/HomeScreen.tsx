@@ -35,10 +35,11 @@ import {
   getWeekdayOneBased,
 } from '../../core/utils/dateUtils';
 import {
-  getNarratorMessages,
   getPathLabel,
   getStarterClassLabel,
 } from '../../core/engine/onboardingEngine';
+import { getCharacterSpeech, resolveCharacterId } from '../characters/characterDialogue';
+import { CharacterPickerModal } from '../characters/CharacterPickerModal';
 
 const HUMAN_TIP_IDS = ['rest', 'small'] as const;
 
@@ -73,6 +74,7 @@ export const HomeScreen: React.FC<{
   } = useAwakened();
 
   const [showCustomize, setShowCustomize] = useState(false);
+  const [characterPickerOpen, setCharacterPickerOpen] = useState(false);
   const [showVacationPicker, setShowVacationPicker] = useState(false);
   const [selectedStatFilter, setSelectedStatFilter] = useState<'ALL' | PlayerStatKey>('ALL');
   const [activeTipIdx, setActiveTipIdx] = useState(0);
@@ -277,9 +279,15 @@ export const HomeScreen: React.FC<{
             </AnimatedPressable>
           </View>
 
-          {/* Awaken Mascot — Sleeps on Rest Day, Happy when all quests done */}
-          <View style={{ marginVertical: 6 }}>
+          {/* Awaken Mascot — Sleeps on Rest Day, Proud when all quests done, tap to switch companion */}
+          <Pressable
+            style={{ marginVertical: 6 }}
+            onPress={() => setCharacterPickerOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel={strings.characters.changeCompanionBtn}
+          >
             <AwakenMascot
+              characterId={resolveCharacterId(db.profile.characterId)}
               rankId={currentRank.id}
               level={levelState.level}
               mood={
@@ -294,16 +302,16 @@ export const HomeScreen: React.FC<{
               size={82}
               caption={
                 isRestToday
-                  ? hs.mascotRestCaption
+                  ? getCharacterSpeech(lang, db.profile.characterId, 'sleep')
                   : isLightToday
-                  ? hs.mascotLightCaption
+                  ? getCharacterSpeech(lang, db.profile.characterId, 'calm')
                   : completedQuestsCount === todayQuests.length && todayQuests.length > 0
-                  ? hs.mascotAllDoneCaption
-                  : getNarratorMessages(db.onboarding?.narrator ?? 'friend', lang).dailyGreeting
+                  ? getCharacterSpeech(lang, db.profile.characterId, 'proud')
+                  : getCharacterSpeech(lang, db.profile.characterId, 'idle')
               }
               reduceMotion={reduceMotion}
             />
-          </View>
+          </Pressable>
         </View>
 
         <DripEdge
@@ -1081,6 +1089,19 @@ export const HomeScreen: React.FC<{
           ))}
         </InkCard>
       )}
+
+      <CharacterPickerModal
+        visible={characterPickerOpen}
+        currentCharacterId={resolveCharacterId(db.profile.characterId)}
+        rankId={currentRank.id}
+        level={levelState.level}
+        theme={theme}
+        lang={lang}
+        soundEnabled={db.profile.soundEnabled}
+        reduceMotion={reduceMotion}
+        onSelect={(characterId) => updateProfile({ characterId, customAccentColor: null })}
+        onClose={() => setCharacterPickerOpen(false)}
+      />
     </ScrollView>
   );
 };

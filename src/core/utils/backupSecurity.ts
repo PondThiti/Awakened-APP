@@ -1,4 +1,13 @@
-import { UserProfile } from '../engine/types';
+import { CharacterId, UserProfile } from '../engine/types';
+
+const VALID_CHARACTER_IDS: ReadonlySet<string> = new Set<CharacterId>([
+  'inky',
+  'mochi',
+  'sprout',
+  'nyx',
+  'volt',
+  'ember',
+]);
 
 const ARRAY_KEYS = [
   'activities',
@@ -238,6 +247,11 @@ export function validateAndNormalizeBackupJson<T extends { profile: UserProfile 
         rawProfile.theme === 'light' || rawProfile.theme === 'dark'
           ? rawProfile.theme
           : defaultProfile.theme,
+      characterId:
+        typeof rawProfile.characterId === 'string' &&
+        VALID_CHARACTER_IDS.has(rawProfile.characterId)
+          ? (rawProfile.characterId as CharacterId)
+          : defaultProfile.characterId ?? 'inky',
       // Never allow an untrusted backup to inject or overwrite local PIN/recovery secrets
       appLockPin: null,
       appLockPinHash: null,

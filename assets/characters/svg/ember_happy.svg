@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <path d="M 16 28 Q 21 34 16 40 Q 11 34 16 28 Z" fill="#F59E0B" stroke="#2E0D13" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+  <ellipse cx="60" cy="105.5" rx="25" ry="4.2" fill="#2E0D13" fill-opacity="0.16" />
+  <path d="M 83 86 C 95 88, 102 82, 103 73" fill="none" stroke="#2E0D13" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 83 86 C 95 88, 102 82, 103 73" fill="none" stroke="#CF323E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 103 50 C 112 58, 112 72, 103 75 C 94 72, 95 59, 103 50 Z" fill="#F59E0B" stroke="#2E0D13" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 103 59 C 107 64, 107 70, 103 72 C 99 70, 99 64, 103 59 Z" fill="#FEF9C3" />
+  <path d="M 33 62 C 20 50, 10 56, 13 68 Q 18 67 20 73 Q 25 73 29 79 Z" fill="#B91C2C" stroke="#2E0D13" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 30 65 C 22 59, 17 61, 18 67 Q 23 68 28 73 Z" fill="#FB923C" />
+  <path d="M 87 62 C 100 50, 110 56, 107 68 Q 102 67 100 73 Q 95 73 91 79 Z" fill="#B91C2C" stroke="#2E0D13" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 90 65 C 98 59, 103 61, 102 67 Q 97 68 92 73 Z" fill="#FB923C" />
+  <path d="M 40 46 C 32 39, 26 29, 32 23 C 40 25, 45 33, 50 42 Z" fill="#FCD34D" stroke="#2E0D13" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 35 34 Q 40 31 44 35" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 80 46 C 88 39, 94 29, 88 23 C 80 25, 75 33, 70 42 Z" fill="#FCD34D" stroke="#2E0D13" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 85 34 Q 80 31 76 35" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 55 42 L 60 32 L 65 42 Z" fill="#F59E0B" stroke="#2E0D13" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <ellipse cx="45" cy="99" rx="8.5" ry="5" fill="#9A1D28" stroke="#2E0D13" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+  <ellipse cx="75" cy="99" rx="8.5" ry="5" fill="#9A1D28" stroke="#2E0D13" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 60 41 C 80 41, 92 55, 91 75 C 90 93, 78 101, 60 101 C 42 101, 30 93, 29 75 C 28 55, 40 41, 60 41 Z" fill="#CF323E" stroke="#2E0D13" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 41 85 C 47 78, 73 78, 79 85 C 76 96, 68 98.5, 60 98.5 C 52 98.5, 44 96, 41 85 Z" fill="#FEF0B3" />
+  <path d="M 46 87 Q 60 90 74 87" fill="none" stroke="#E09F3E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 49 93 Q 60 95.5 71 93" fill="none" stroke="#E09F3E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 38 56 C 40 49, 45 46, 51 45" fill="none" stroke="#EB606B" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+  <ellipse cx="38" cy="76" rx="5.5" ry="3.2" fill="#FB7185" fill-opacity="0.72" />
+  <ellipse cx="82" cy="76" rx="5.5" ry="3.2" fill="#FB7185" fill-opacity="0.72" />
+  <path d="M 41 70 Q 47 62 53 70" fill="none" stroke="#FEF08A" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 67 70 Q 73 62 79 70" fill="none" stroke="#FEF08A" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="57.2" cy="74" r="1.1" fill="#2E0D13" />
+  <circle cx="62.8" cy="74" r="1.1" fill="#2E0D13" />
+  <path d="M 53 76 Q 60 85 67 76 Z" fill="#FB7185" stroke="#FEF08A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 94 36 Q 94 40.08 100 42 Q 94 43.92 94 48 Q 94 43.92 88 42 Q 94 40.08 94 36 Z" fill="#F59E0B" stroke="#2E0D13" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 25 40.5 Q 25 43.56 29.5 45 Q 25 46.44 25 49.5 Q 25 46.44 20.5 45 Q 25 43.56 25 40.5 Z" fill="#F59E0B" stroke="#2E0D13" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

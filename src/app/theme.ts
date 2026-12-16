@@ -1,4 +1,4 @@
-import type { ThemeMode } from '../core/engine/types';
+import type { CharacterId, CharacterMotif, ThemeMode } from '../core/engine/types';
 
 /**
  * Awakened Design System — Central Semantic Tokens & WCAG 2.1 Contrast Engine
@@ -15,6 +15,430 @@ export const colors = {
   peachSoft: '#FFE3CC',
   line: '#D9D6DE',
 } as const;
+
+export const CHARACTER_IDS: readonly CharacterId[] = [
+  'inky',
+  'mochi',
+  'sprout',
+  'nyx',
+  'volt',
+  'ember',
+] as const;
+
+export interface CharacterSvgPalette {
+  body: string;
+  shade: string;
+  highlight: string;
+  outline: string;
+  accent: string;
+  accentSoft: string;
+  accentDeep: string;
+  eyeFill: string;
+  pupil: string;
+  eyeGleam: string;
+  blush: string;
+  crown: string;
+  crownGem: string;
+  aura: string;
+  belly: string;
+  bellyLine: string;
+  ruff: string;
+  ruffShade: string;
+  moon: string;
+  visor: string;
+  spark: string;
+  dew: string;
+  horn: string;
+  wingOuter: string;
+  wingInner: string;
+  flameCore: string;
+  flowerCenter: string;
+  blossomPetal: string;
+  blossomCenter: string;
+}
+
+/**
+ * Canonical SVG vector palettes for all 6 Awakened companion characters.
+ * Shared across React Native SVG rendering and Android VectorDrawable generation.
+ */
+export const CHARACTER_PALETTES: Record<CharacterId, CharacterSvgPalette> = {
+  inky: {
+    body: '#1B1836',
+    shade: '#100E24',
+    highlight: '#453F75',
+    outline: '#0D0B1C',
+    accent: '#FFB88A',
+    accentSoft: '#FFE3CC',
+    accentDeep: '#9A4D1C',
+    eyeFill: '#FBF8F3',
+    pupil: '#16142B',
+    eyeGleam: '#FFFFFF',
+    blush: '#FF9B73',
+    crown: '#FFB88A',
+    crownGem: '#FBF8F3',
+    aura: '#FFE3CC',
+    belly: '#FBF8F3',
+    bellyLine: '#FFB88A',
+    ruff: '#FFE3CC',
+    ruffShade: '#FFB88A',
+    moon: '#FFE3CC',
+    visor: '#100E24',
+    spark: '#FFE3CC',
+    dew: '#FFE3CC',
+    horn: '#FFB88A',
+    wingOuter: '#1B1836',
+    wingInner: '#FFB88A',
+    flameCore: '#FFE3CC',
+    flowerCenter: '#FFD166',
+    blossomPetal: '#FFE3CC',
+    blossomCenter: '#FFB88A',
+  },
+  mochi: {
+    body: '#FFF6F9',
+    shade: '#F9DCE6',
+    highlight: '#FFFFFF',
+    outline: '#3B1C2E',
+    accent: '#FF85AB',
+    accentSoft: '#FFD4E2',
+    accentDeep: '#9D174D',
+    eyeFill: '#3B1C2E',
+    pupil: '#FFFFFF',
+    eyeGleam: '#FFFFFF',
+    blush: '#FF9BB8',
+    crown: '#FFD166',
+    crownGem: '#FF85AB',
+    aura: '#FFD6E5',
+    belly: '#FFF6F9',
+    bellyLine: '#F9DCE6',
+    ruff: '#FFD6E5',
+    ruffShade: '#F9DCE6',
+    moon: '#FFD166',
+    visor: '#3B1C2E',
+    spark: '#FFD6E5',
+    dew: '#FFE0EB',
+    horn: '#FFD166',
+    wingOuter: '#FF85AB',
+    wingInner: '#FFD4E2',
+    flameCore: '#FFF6F9',
+    flowerCenter: '#FFD166',
+    blossomPetal: '#FF85AB',
+    blossomCenter: '#FFD166',
+  },
+  sprout: {
+    body: '#4F9E6B',
+    shade: '#387B50',
+    highlight: '#7AC493',
+    outline: '#142E1F',
+    accent: '#8CE06C',
+    accentSoft: '#D8F3DC',
+    accentDeep: '#2D8A52',
+    eyeFill: '#142E1F',
+    pupil: '#FFFFFF',
+    eyeGleam: '#FFFFFF',
+    blush: '#F4A28C',
+    crown: '#F4C95D',
+    crownGem: '#8CE06C',
+    aura: '#D8F3DC',
+    belly: '#EAF8EE',
+    bellyLine: '#7AC493',
+    ruff: '#EAF8EE',
+    ruffShade: '#D8F3DC',
+    moon: '#F4C95D',
+    visor: '#142E1F',
+    spark: '#C4F7EA',
+    dew: '#C4F7EA',
+    horn: '#F4C95D',
+    wingOuter: '#2D8A52',
+    wingInner: '#8CE06C',
+    flameCore: '#FEF08A',
+    flowerCenter: '#F59E0B',
+    blossomPetal: '#FEF08A',
+    blossomCenter: '#F59E0B',
+  },
+  nyx: {
+    body: '#252E5E',
+    shade: '#161B3B',
+    highlight: '#455196',
+    outline: '#0C0F24',
+    accent: '#8B5CF6',
+    accentSoft: '#DDD6FE',
+    accentDeep: '#5B21B6',
+    eyeFill: '#FDE68A',
+    pupil: '#161B3B',
+    eyeGleam: '#FFFFFF',
+    blush: '#7C6CE0',
+    crown: '#FDE68A',
+    crownGem: '#8B5CF6',
+    aura: '#DDD6FE',
+    belly: '#E2DCFF',
+    bellyLine: '#C4B5FD',
+    ruff: '#E2DCFF',
+    ruffShade: '#C4B5FD',
+    moon: '#FDE68A',
+    visor: '#0C0F24',
+    spark: '#DDD6FE',
+    dew: '#DDD6FE',
+    horn: '#FDE68A',
+    wingOuter: '#252E5E',
+    wingInner: '#8B5CF6',
+    flameCore: '#FDE68A',
+    flowerCenter: '#FDE68A',
+    blossomPetal: '#DDD6FE',
+    blossomCenter: '#FDE68A',
+  },
+  volt: {
+    body: '#2A3142',
+    shade: '#1B202E',
+    highlight: '#4E5B78',
+    outline: '#0B0E17',
+    accent: '#38BDF8',
+    accentSoft: '#BAE6FD',
+    accentDeep: '#0284C7',
+    eyeFill: '#38BDF8',
+    pupil: '#0D1526',
+    eyeGleam: '#FFFFFF',
+    blush: '#0EA5E9',
+    crown: '#38BDF8',
+    crownGem: '#BAE6FD',
+    aura: '#BAE6FD',
+    belly: '#1B202E',
+    bellyLine: '#38BDF8',
+    ruff: '#BAE6FD',
+    ruffShade: '#38BDF8',
+    moon: '#BAE6FD',
+    visor: '#0D1526',
+    spark: '#BAE6FD',
+    dew: '#BAE6FD',
+    horn: '#38BDF8',
+    wingOuter: '#0284C7',
+    wingInner: '#38BDF8',
+    flameCore: '#BAE6FD',
+    flowerCenter: '#BAE6FD',
+    blossomPetal: '#BAE6FD',
+    blossomCenter: '#38BDF8',
+  },
+  ember: {
+    body: '#CF323E',
+    shade: '#9A1D28',
+    highlight: '#EB606B',
+    outline: '#2E0D13',
+    accent: '#F59E0B',
+    accentSoft: '#FDE68A',
+    accentDeep: '#B91C2C',
+    eyeFill: '#FEF08A',
+    pupil: '#2E0D13',
+    eyeGleam: '#FFFFFF',
+    blush: '#FB7185',
+    crown: '#F59E0B',
+    crownGem: '#CF323E',
+    aura: '#FDE68A',
+    belly: '#FEF0B3',
+    bellyLine: '#E09F3E',
+    ruff: '#FEF0B3',
+    ruffShade: '#FDE68A',
+    moon: '#FEF08A',
+    visor: '#2E0D13',
+    spark: '#FEF9C3',
+    dew: '#FEF9C3',
+    horn: '#FCD34D',
+    wingOuter: '#B91C2C',
+    wingInner: '#FB923C',
+    flameCore: '#FEF9C3',
+    flowerCenter: '#FEF08A',
+    blossomPetal: '#FDE68A',
+    blossomCenter: '#F59E0B',
+  },
+};
+
+export interface CharacterThemeModeSeed {
+  background: string;
+  surface: string;
+  surfaceVariant: string;
+  headerSurface: string;
+  primary: string;
+  headerSubtle: string;
+  outlineLight: string;
+  shadow: string;
+  iconBg: string;
+}
+
+export interface CharacterThemeSeed {
+  id: CharacterId;
+  motif: CharacterMotif;
+  light: CharacterThemeModeSeed;
+  dark: CharacterThemeModeSeed;
+}
+
+export const CHARACTER_THEME_SEEDS: Record<CharacterId, CharacterThemeSeed> = {
+  inky: {
+    id: 'inky',
+    motif: 'ink_drops',
+    light: {
+      background: '#FBF8F3',
+      surface: '#FFFFFF',
+      surfaceVariant: '#F3EFE6',
+      headerSurface: '#16142B',
+      primary: '#FFB88A',
+      headerSubtle: '#FFE3CC',
+      outlineLight: '#16142B',
+      shadow: '#16142B',
+      iconBg: '#FFE3CC',
+    },
+    dark: {
+      background: '#16142B',
+      surface: '#1D1A36',
+      surfaceVariant: '#262344',
+      headerSurface: '#121024',
+      primary: '#FFB88A',
+      headerSubtle: '#FFE3CC',
+      outlineLight: '#16142B',
+      shadow: '#0B0A18',
+      iconBg: '#16142B',
+    },
+  },
+  mochi: {
+    id: 'mochi',
+    motif: 'sakura_petals',
+    light: {
+      background: '#FFF6F8',
+      surface: '#FFFFFF',
+      surfaceVariant: '#FCE8F0',
+      headerSurface: '#461932',
+      primary: '#FF85AB',
+      headerSubtle: '#FFD6E5',
+      outlineLight: '#3B1C2E',
+      shadow: '#3B1C2E',
+      iconBg: '#FFE0EB',
+    },
+    dark: {
+      background: '#1E131B',
+      surface: '#2A1B26',
+      surfaceVariant: '#382433',
+      headerSurface: '#160D14',
+      primary: '#FF9EBC',
+      headerSubtle: '#FFD6E5',
+      outlineLight: '#3B1C2E',
+      shadow: '#0F080D',
+      iconBg: '#2A1B26',
+    },
+  },
+  sprout: {
+    id: 'sprout',
+    motif: 'forest_leaves',
+    light: {
+      background: '#F3FAF4',
+      surface: '#FFFFFF',
+      surfaceVariant: '#E3F3E6',
+      headerSurface: '#143222',
+      primary: '#4CA66B',
+      headerSubtle: '#D8F3DC',
+      outlineLight: '#142E1F',
+      shadow: '#142E1F',
+      iconBg: '#D8F3DC',
+    },
+    dark: {
+      background: '#101C15',
+      surface: '#182920',
+      surfaceVariant: '#22382B',
+      headerSurface: '#0B140F',
+      primary: '#6FD18D',
+      headerSubtle: '#C9F2D4',
+      outlineLight: '#142E1F',
+      shadow: '#070E0A',
+      iconBg: '#182920',
+    },
+  },
+  nyx: {
+    id: 'nyx',
+    motif: 'moon_stars',
+    light: {
+      background: '#F4F3FB',
+      surface: '#FFFFFF',
+      surfaceVariant: '#E7E4F8',
+      headerSurface: '#181A3D',
+      primary: '#6D5BD0',
+      headerSubtle: '#FDE68A',
+      outlineLight: '#151738',
+      shadow: '#151738',
+      iconBg: '#E4E0FA',
+    },
+    dark: {
+      background: '#0E1124',
+      surface: '#171C38',
+      surfaceVariant: '#22284F',
+      headerSurface: '#090B1A',
+      primary: '#A78BFA',
+      headerSubtle: '#FDE68A',
+      outlineLight: '#151738',
+      shadow: '#060712',
+      iconBg: '#171C38',
+    },
+  },
+  volt: {
+    id: 'volt',
+    motif: 'circuit_sparks',
+    light: {
+      background: '#F1F7FC',
+      surface: '#FFFFFF',
+      surfaceVariant: '#E1EEF9',
+      headerSurface: '#0D1726',
+      primary: '#0EA5E9',
+      headerSubtle: '#BAE6FD',
+      outlineLight: '#0F172A',
+      shadow: '#0F172A',
+      iconBg: '#D8F0FE',
+    },
+    dark: {
+      background: '#0B0F17',
+      surface: '#131A28',
+      surfaceVariant: '#1C263B',
+      headerSurface: '#070A10',
+      primary: '#38BDF8',
+      headerSubtle: '#BAE6FD',
+      outlineLight: '#0F172A',
+      shadow: '#05070C',
+      iconBg: '#131A28',
+    },
+  },
+  ember: {
+    id: 'ember',
+    motif: 'flame_embers',
+    light: {
+      background: '#FFF5F2',
+      surface: '#FFFFFF',
+      surfaceVariant: '#FCE6DF',
+      headerSurface: '#3A1016',
+      primary: '#D93844',
+      headerSubtle: '#FDE68A',
+      outlineLight: '#2E0D13',
+      shadow: '#2E0D13',
+      iconBg: '#FFE2DA',
+    },
+    dark: {
+      background: '#1A0E10',
+      surface: '#281519',
+      surfaceVariant: '#381E23',
+      headerSurface: '#12080A',
+      primary: '#F97316',
+      headerSubtle: '#FDE68A',
+      outlineLight: '#2E0D13',
+      shadow: '#0D0607',
+      iconBg: '#281519',
+    },
+  },
+};
+
+export function isValidCharacterId(id: unknown): id is CharacterId {
+  return typeof id === 'string' && (CHARACTER_IDS as readonly string[]).includes(id);
+}
+
+export function getCharacterDefaultAccent(
+  characterId: CharacterId = 'inky',
+  mode: ThemeMode = 'light'
+): string {
+  const seed = CHARACTER_THEME_SEEDS[characterId] ?? CHARACTER_THEME_SEEDS.inky;
+  return seed[mode].primary;
+}
 
 /**
  * Centralized Achievement Tier accent seeds (always resolved through resolveDynamicSurface).
@@ -84,6 +508,10 @@ export interface DynamicSurfaceTokens {
 
 export interface AppTheme {
   mode: ThemeMode;
+  characterId: CharacterId;
+  characterMotif: CharacterMotif;
+  patternColor: string;
+  patternAccent: string;
   customAccent?: string | null;
 
   // Base palette references (internal compatibility; UI should prefer semantic tokens below)
@@ -483,6 +911,10 @@ export function resolveDynamicSurface(
 
 export const DARK_THEME: AppTheme = {
   mode: 'dark',
+  characterId: 'inky',
+  characterMotif: 'ink_drops',
+  patternColor: 'rgba(255, 184, 138, 0.08)',
+  patternAccent: 'rgba(255, 227, 204, 0.06)',
   customAccent: null,
   ink: colors.ink,
   cream: colors.cream,
@@ -582,6 +1014,10 @@ export const DARK_THEME: AppTheme = {
 
 export const LIGHT_THEME: AppTheme = {
   mode: 'light',
+  characterId: 'inky',
+  characterMotif: 'ink_drops',
+  patternColor: 'rgba(22, 20, 43, 0.055)',
+  patternAccent: 'rgba(255, 184, 138, 0.14)',
   customAccent: null,
   ink: colors.ink,
   cream: colors.cream,
@@ -679,13 +1115,215 @@ export const LIGHT_THEME: AppTheme = {
   mind: '#16142B',
 };
 
+function buildCharacterBaseTheme(mode: ThemeMode, characterId: CharacterId): AppTheme {
+  const defaultBase = mode === 'light' ? LIGHT_THEME : DARK_THEME;
+  if (characterId === 'inky' || !CHARACTER_THEME_SEEDS[characterId]) {
+    return defaultBase;
+  }
+
+  const charSeed = CHARACTER_THEME_SEEDS[characterId];
+  const s = charSeed[mode];
+  const pal = CHARACTER_PALETTES[characterId];
+  const isDark = mode === 'dark';
+
+  const darkText = s.outlineLight;
+  const lightText = colors.cream;
+
+  const bg = s.background;
+  const surf = s.surface;
+  const surfVar = s.surfaceVariant;
+  const hdrSurf = s.headerSurface;
+
+  const onBg = isDark ? lightText : ensureContrast(darkText, bg, 7.0, lightText, darkText);
+  const onSurf = isDark ? lightText : ensureContrast(darkText, surf, 7.0, lightText, darkText);
+  const onSurfVar = isDark
+    ? ensureContrast(mixColors(lightText, s.primary, 0.15), [surf, surfVar], 5.5, lightText, darkText)
+    : ensureContrast(mixColors(darkText, surfVar, 0.2), [surf, surfVar], 5.5, lightText, darkText);
+
+  const onHdrSurf = onColorFor(hdrSurf, lightText, darkText, surf);
+
+  const rawPrimary = s.primary;
+  const candOnPrimary = onColorFor(rawPrimary, colors.white, darkText, surf);
+  const primary =
+    getContrastRatio(candOnPrimary, rawPrimary) >= 4.5
+      ? rawPrimary
+      : ensureContrast(rawPrimary, candOnPrimary, 4.6, colors.white, darkText);
+  const onPrimary = onColorFor(primary, colors.white, darkText, surf);
+
+  const primaryContainer = isDark
+    ? compositeOver(withAlpha(primary, 0.24), surf)
+    : compositeOver(withAlpha(primary, 0.2), surf);
+  const onPrimaryContainer = onColorFor(primaryContainer, lightText, darkText, surf);
+
+  const accent = ensureContrast(
+    primary,
+    [surf, bg, surfVar, primaryContainer],
+    4.5,
+    lightText,
+    darkText
+  );
+  const onAccent = onColorFor(accent, colors.white, darkText, surf);
+
+  const headerAccent = ensureContrast(primary, hdrSurf, 4.5, lightText, darkText);
+  const headerSubtle = ensureContrast(s.headerSubtle, hdrSurf, 4.5, lightText, darkText);
+  const headerChipBg = isDark ? primaryContainer : compositeOver(withAlpha(primary, 0.24), colors.white);
+  const onHeaderChip = onColorFor(headerChipBg, lightText, darkText, hdrSurf);
+
+  const outline = isDark
+    ? ensureContrast(primary, [bg, surf, surfVar], 3.2, lightText, darkText)
+    : ensureContrast(darkText, [bg, surf, surfVar], 4.5, lightText, darkText);
+  const outlineVariant = ensureContrast(
+    mixColors(outline, surf, isDark ? 0.45 : 0.45),
+    [bg, surf, surfVar],
+    3.1,
+    lightText,
+    darkText
+  );
+  const outlineFocus = ensureContrast(primary, [surf, surfVar], 3.2, lightText, darkText);
+
+  const textMuted = ensureContrast(
+    mixColors(onSurf, surf, 0.36),
+    [bg, surf, surfVar],
+    4.6,
+    lightText,
+    darkText
+  );
+  const placeholder = ensureContrast(
+    mixColors(onSurf, surf, 0.42),
+    [surf, surfVar],
+    4.6,
+    lightText,
+    darkText
+  );
+
+  const disabled = isDark ? mixColors(surfVar, lightText, 0.08) : mixColors(surfVar, darkText, 0.08);
+  const onDisabled = ensureContrast(
+    mixColors(onSurf, disabled, 0.45),
+    [disabled, surf],
+    3.2,
+    lightText,
+    darkText
+  );
+
+  const statePressed = isDark ? mixColors(surfVar, primary, 0.16) : mixColors(surfVar, darkText, 0.08);
+  const switchTrackOff = isDark ? mixColors(surfVar, lightText, 0.16) : mixColors(surfVar, darkText, 0.14);
+  const onSwitchOff = ensureContrast(onSurfVar, switchTrackOff, 4.6, lightText, darkText);
+
+  const success = ensureContrast(defaultBase.success, [surf, surfVar], 4.6, lightText, darkText);
+  const onSuccess = onColorFor(success, colors.white, darkText, surf);
+  const warning = ensureContrast(defaultBase.warning, [surf, surfVar], 4.6, lightText, darkText);
+  const onWarning = onColorFor(warning, colors.white, darkText, surf);
+  const error = ensureContrast(defaultBase.error, [surf, surfVar], 4.6, lightText, darkText);
+  const onError = onColorFor(error, colors.white, darkText, surf);
+
+  const switchTrackOn = ensureContrast(defaultBase.switchTrackOn, surfVar, 3.2, lightText, darkText);
+  const onSwitchOn = onColorFor(switchTrackOn, colors.white, darkText, surf);
+
+  const inverseSurface = isDark ? lightText : darkText;
+  const onInverseSurface = isDark ? darkText : lightText;
+
+  const categoryColor = isDark ? accent : onSurf;
+  const patternColor = isDark ? withAlpha(primary, 0.09) : withAlpha(darkText, 0.055);
+  const patternAccent = isDark ? withAlpha(headerSubtle, 0.08) : withAlpha(primary, 0.15);
+
+  return {
+    ...defaultBase,
+    mode,
+    characterId,
+    characterMotif: charSeed.motif,
+    patternColor,
+    patternAccent,
+    customAccent: null,
+
+    background: bg,
+    onBackground: onBg,
+    surface: surf,
+    onSurface: onSurf,
+    surfaceVariant: surfVar,
+    onSurfaceVariant: onSurfVar,
+    inverseSurface,
+    onInverseSurface,
+
+    headerSurface: hdrSurf,
+    onHeaderSurface: onHdrSurf,
+    headerAccent,
+    headerSubtle,
+    headerAvatarBg: colors.cream,
+    headerChipBg,
+    onHeaderChip,
+
+    primary,
+    onPrimary,
+    primaryContainer,
+    onPrimaryContainer,
+    accent,
+    onAccent,
+    secondary: accent,
+    onSecondary: onAccent,
+    primaryGlow: withAlpha(primary, isDark ? 0.22 : 0.28),
+
+    success,
+    onSuccess,
+    warning,
+    onWarning,
+    error,
+    onError,
+
+    outline,
+    outlineVariant,
+    outlineFocus,
+    stateHover: isDark ? withAlpha(lightText, 0.08) : withAlpha(darkText, 0.06),
+    statePressed,
+    stateSelected: primaryContainer,
+    onStateSelected: onPrimaryContainer,
+    switchTrackOn,
+    onSwitchOn,
+    switchTrackOff,
+    onSwitchOff,
+    disabled,
+    onDisabled,
+    placeholder,
+    link: accent,
+    shadow: s.shadow,
+
+    mascotBody: pal.body,
+    mascotAccent: headerAccent,
+    mascotAccentSoft: headerSubtle,
+    mascotAura: withAlpha(headerAccent, 0.22),
+    mascotBlush: withAlpha(pal.blush, 0.55),
+    mascotMouth: pal.eyeFill,
+    mascotHighlight: pal.eyeGleam,
+    mascotBadgeBg: headerChipBg,
+    mascotBadgeText: onHeaderChip,
+
+    bg,
+    bgSecondary: surfVar,
+    card: surf,
+    cardElevated: surfVar,
+    border: outline,
+    danger: error,
+    text: onSurf,
+    textSecondary: onSurfVar,
+    textMuted,
+    water: categoryColor,
+    meal: categoryColor,
+    workout: categoryColor,
+    focus: categoryColor,
+    mind: categoryColor,
+  };
+}
+
 /**
- * Resolves the active AppTheme for Light, Dark, or any user-selected custom accent color.
- * All derived tokens (onPrimary, primaryContainer, accent, link, outlineFocus, headerAccent)
- * are automatically contrast-corrected against WCAG 2.1 AA.
+ * Resolves the active AppTheme for Light, Dark, any companion character, and any
+ * user-selected custom accent color. All derived tokens are contrast-corrected against WCAG 2.1 AA.
  */
-export function getTheme(mode: ThemeMode, customPrimary?: string | null): AppTheme {
-  const base = mode === 'light' ? LIGHT_THEME : DARK_THEME;
+export function getTheme(
+  mode: ThemeMode,
+  customPrimary?: string | null,
+  characterId: CharacterId = 'inky'
+): AppTheme {
+  const safeCharId: CharacterId = isValidCharacterId(characterId) ? characterId : 'inky';
+  const base = buildCharacterBaseTheme(mode, safeCharId);
   if (!customPrimary || !isValidColor(customPrimary)) {
     return base;
   }
@@ -761,6 +1399,7 @@ export function getTheme(mode: ThemeMode, customPrimary?: string | null): AppThe
     primaryGlow: customGlow,
     mascotAccent: customHeaderAccent,
     mascotAura: withAlpha(customHeaderAccent, 0.22),
+    patternAccent: mode === 'dark' ? withAlpha(effectivePrimary, 0.09) : withAlpha(effectivePrimary, 0.14),
     water: mode === 'dark' ? customAccent : base.water,
     meal: mode === 'dark' ? customAccent : base.meal,
     workout: mode === 'dark' ? customAccent : base.workout,
@@ -887,6 +1526,7 @@ export const WIDGET_METRICS = {
 
 export interface WidgetThemeTokens {
   mode: ThemeMode;
+  characterId: CharacterId;
   accentPresetId: string;
   windowBg: string;
   cardBg: string;
@@ -937,6 +1577,7 @@ export function getWidgetThemeTokens(
 
   return {
     mode: theme.mode,
+    characterId: theme.characterId,
     accentPresetId: getCustomAccentPresetId(presetSource),
     windowBg: theme.background,
     cardBg: theme.surface,

@@ -29,10 +29,11 @@ import {
 } from '../features/components/SystemSharedComponents';
 import { AppLockScreen } from '../features/components/AppLockScreen';
 import { DripEdge } from '../features/components/InkComponents';
+import { CharacterBackdrop } from '../features/characters/CharacterBackdrop';
+import { CharacterSvg } from '../features/characters/CharacterSvg';
 import {
   AppIcon,
   AppIconName,
-  AwakenedBrandIcon,
 } from '../features/components/AppIcons';
 import {
   AnimatedPressable,
@@ -169,7 +170,11 @@ export const AppShell: React.FC = () => {
     };
   }, [isLoaded]);
 
-  const theme = getTheme(db.profile.theme, db.profile.customAccentColor);
+  const theme = getTheme(
+    db.profile.theme,
+    db.profile.customAccentColor,
+    db.profile.characterId ?? 'inky'
+  );
   const lang = db.profile.language;
   const strings = t(lang);
   const reduceMotion = db.profile.reduceEffects;
@@ -273,7 +278,15 @@ export const AppShell: React.FC = () => {
                   }}
                 />
               ) : (
-                <AwakenedBrandIcon size={32} />
+                <CharacterSvg
+                  characterId={theme.characterId}
+                  mood="idle"
+                  rankId={currentRank.id}
+                  level={levelState.level}
+                  size={34}
+                  includeParticles={false}
+                  includeShadow={false}
+                />
               )}
             </View>
           </AnimatedPulseView>
@@ -340,8 +353,9 @@ export const AppShell: React.FC = () => {
         height={22}
       />
 
-      {/* Main Content Area with Animated Tab Transitions & Floating +XP Toast */}
+      {/* Main Content Area with Character Motif Backdrop, Tab Transitions & Floating +XP Toast */}
       <View style={styles.mainBody}>
+        <CharacterBackdrop theme={theme} />
         <FloatingXpToast
           totalXp={levelState.totalXp}
           primaryColor={theme.primary}

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <path d="M 16 28.5 Q 16 32.24 21.5 34 Q 16 35.76 16 39.5 Q 16 35.76 10.5 34 Q 16 32.24 16 28.5 Z" fill="#FDE68A" stroke="#0C0F24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <ellipse cx="60" cy="105.5" rx="25" ry="4.2" fill="#0C0F24" fill-opacity="0.16" />
+  <path d="M 83 84 C 98 86, 108 74, 103 60 C 98 66, 92 67, 87 72 Z" fill="#252E5E" stroke="#0C0F24" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 103 60 C 105 66, 102 72, 97 73 C 97 68, 99 64, 103 60 Z" fill="#E2DCFF" />
+  <path d="M 33 55 L 31 19 L 53 43 Z" fill="#252E5E" stroke="#0C0F24" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+  <polygon points="35,48 35,28 47,42" fill="#8B5CF6" />
+  <path d="M 87 55 L 89 19 L 67 43 Z" fill="#252E5E" stroke="#0C0F24" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+  <polygon points="85,48 85,28 73,42" fill="#8B5CF6" />
+  <ellipse cx="45" cy="99" rx="8" ry="5" fill="#161B3B" stroke="#0C0F24" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+  <ellipse cx="75" cy="99" rx="8" ry="5" fill="#161B3B" stroke="#0C0F24" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 60 41 C 76 41, 88 51, 90 66 L 94 72 L 89 76 C 88 92, 76 101, 60 101 C 44 101, 32 92, 31 76 L 26 72 L 30 66 C 32 51, 44 41, 60 41 Z" fill="#252E5E" stroke="#0C0F24" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 40 87 C 46 82, 54 83, 60 88 C 66 83, 74 82, 80 87 C 76 96, 68 98.5, 60 98.5 C 52 98.5, 44 96, 40 87 Z" fill="#E2DCFF" />
+  <path d="M 52 91 Q 60 96 68 91" fill="none" stroke="#C4B5FD" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 62 49 A 5 5 0 1 0 62 58 A 3.6 3.6 0 1 1 62 49 Z" fill="#FDE68A" />
+  <ellipse cx="38" cy="76" rx="5.5" ry="3.2" fill="#7C6CE0" fill-opacity="0.35" />
+  <ellipse cx="82" cy="76" rx="5.5" ry="3.2" fill="#7C6CE0" fill-opacity="0.35" />
+  <path d="M 43 65 L 51 73 M 51 65 L 43 73" fill="none" stroke="#FDE68A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 69 65 L 77 73 M 77 65 L 69 73" fill="none" stroke="#FDE68A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+  <polygon points="57.5,73.5 62.5,73.5 60,76.5" fill="#0C0F24" />
+  <path d="M 53 79 Q 56.5 75 60 79 Q 63.5 83 67 79" fill="none" stroke="#FDE68A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 84 22 C 84 14, 102 14, 102 22 C 102 28, 88 28, 88 22 C 88 18, 97 18, 97 22" fill="none" stroke="#0C0F24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 84 22 C 84 14, 102 14, 102 22 C 102 28, 88 28, 88 22 C 88 18, 97 18, 97 22" fill="none" stroke="#8B5CF6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
