@@ -187,6 +187,7 @@ export interface UserProfile {
   theme: ThemeMode;
   characterId?: CharacterId;
   customAccentColor?: string | null;
+  systemModeEnabled?: boolean;
   soundEnabled: boolean;
   reduceEffects: boolean;
   muteAchievementAlerts?: boolean;
@@ -469,4 +470,38 @@ export interface CelebrationEvent {
   additionalBadges?: AchievementDef[];
   extraUnlockedCount?: number;
   summaryText?: string;
+}
+
+export type SystemEventKind =
+  | 'quest_new'
+  | 'quest_complete'
+  | 'level_up'
+  | 'rank_up'
+  | 'quest_deadline'
+  | 'penalty';
+
+export interface SystemOverlayEvent {
+  id: string;
+  kind: SystemEventKind;
+  codeTag: string;
+  title: string;
+  message: string;
+  detailLines?: string[];
+  accentTone: 'primary' | 'success' | 'warning' | 'danger';
+  soundType: 'xp' | 'quest' | 'levelUp' | 'rankUp' | 'timerDone';
+}
+
+export interface EmergencyQuestState {
+  id: string;
+  templateId: 'hydrate_sprint' | 'focus_sprint' | 'movement_surge' | 'recovery_breath';
+  titleTh: string;
+  titleEn: string;
+  captionTh: string;
+  captionEn: string;
+  durationSec: number;
+  rewardXp: number;
+  statKey: PlayerStatKey;
+  startedAtMs: number;
+  expiresAtMs: number;
+  isRestFriendly: boolean;
 }

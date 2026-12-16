@@ -79,6 +79,7 @@ export const SettingsScreen: React.FC<{
     todayKey,
     levelState,
     currentRank,
+    enqueueSystemEvent,
     updateProfile,
     updateOnboardingDraft,
     reopenOnboarding,
@@ -595,6 +596,36 @@ export const SettingsScreen: React.FC<{
               setInfoPopup({
                 title: st.infoAccentTitle,
                 body: st.infoAccentBody,
+              })
+            }
+            infoA11yTemplate={st.infoBtnA11y}
+            theme={theme}
+          />
+          <SettingsRow
+            icon="bolt"
+            iconColor={db.profile.systemModeEnabled ? theme.primary : theme.secondary}
+            title={st.rowSystemMode}
+            switchValue={Boolean(db.profile.systemModeEnabled)}
+            onToggleSwitch={() => {
+              const nextVal = !db.profile.systemModeEnabled;
+              updateProfile({ systemModeEnabled: nextVal });
+              if (nextVal) {
+                const sm = strings.systemMode;
+                enqueueSystemEvent({
+                  id: `sys_online_${Date.now()}`,
+                  kind: 'quest_new',
+                  codeTag: sm.activatedTag,
+                  title: sm.activatedTitle,
+                  message: sm.activatedMsg,
+                  accentTone: 'primary',
+                  soundType: 'levelUp',
+                });
+              }
+            }}
+            onInfoPress={() =>
+              setInfoPopup({
+                title: st.infoSystemModeTitle,
+                body: st.infoSystemModeBody,
               })
             }
             infoA11yTemplate={st.infoBtnA11y}

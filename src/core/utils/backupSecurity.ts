@@ -252,6 +252,10 @@ export function validateAndNormalizeBackupJson<T extends { profile: UserProfile 
         VALID_CHARACTER_IDS.has(rawProfile.characterId)
           ? (rawProfile.characterId as CharacterId)
           : defaultProfile.characterId ?? 'inky',
+      systemModeEnabled:
+        typeof rawProfile.systemModeEnabled === 'boolean'
+          ? rawProfile.systemModeEnabled
+          : Boolean(defaultProfile.systemModeEnabled ?? false),
       // Never allow an untrusted backup to inject or overwrite local PIN/recovery secrets
       appLockPin: null,
       appLockPinHash: null,

@@ -11,12 +11,19 @@ import {
   Text,
   View,
 } from 'react-native';
-import { getTheme, radius, stroke } from './theme';
+import { getSystemHudTokens, getTheme, radius, stroke } from './theme';
 import { ThemeProvider } from './ThemeContext';
 import { useAwakened } from '../data/repository';
 import { isAppLockEnabled } from '../core/utils/pinSecurity';
+import { getWeekdayOneBased } from '../core/utils/dateUtils';
+import {
+  formatCountdownMMSS,
+  getEmergencyRemainingSec,
+  isEmergencyExpired,
+} from '../core/engine/systemModeEngine';
+import { getAchievementCatalog } from '../core/engine/achievementEngine';
 import { consumePendingWidgetRoute } from '../services/nativeBridge';
-import { t } from '../l10n/translations';
+import { fmt, t } from '../l10n/translations';
 import { HomeScreen } from '../features/home/HomeScreen';
 import { TrackScreen } from '../features/track/TrackScreen';
 import { TrainScreen } from '../features/train/TrainScreen';
@@ -31,6 +38,8 @@ import { AppLockScreen } from '../features/components/AppLockScreen';
 import { DripEdge } from '../features/components/InkComponents';
 import { CharacterBackdrop } from '../features/characters/CharacterBackdrop';
 import { CharacterSvg } from '../features/characters/CharacterSvg';
+import { SystemEventModal } from '../features/systemMode/SystemEventModal';
+import { SystemStatusModal } from '../features/systemMode/SystemStatusModal';
 import {
   AppIcon,
   AppIconName,
@@ -54,10 +63,18 @@ export const AppShell: React.FC = () => {
   const {
     db,
     isLoaded,
+    todayKey,
     levelState,
     currentRank,
     celebrationQueue,
     dismissCelebration,
+    systemEventQueue,
+    dismissSystemEvent,
+    skipAllSystemEvents,
+    activeEmergencyQuest,
+    startEmergencyQuest,
+    completeEmergencyQuest,
+    cancelEmergencyQuest,
     recordTabVisited,
     logWater,
     logRestDayCheckin,
@@ -69,6 +86,8 @@ export const AppShell: React.FC = () => {
   const [activeTab, setActiveTab] = useState<NavTab>('home');
   const [profileDeepLink, setProfileDeepLink] = useState<ProfileDeepLinkRequest | null>(null);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
+  const [statusWindowOpen, setStatusWindowOpen] = useState(false);
+  const [emgTickNow, setEmgTickNow] = useState(Date.now());
   const [isUnlocked, setIsUnlocked] = useState(false);
   const backgroundedAtRef = useRef<number | null>(null);
 
@@ -178,8 +197,39 @@ export const AppShell: React.FC = () => {
   const lang = db.profile.language;
   const strings = t(lang);
   const reduceMotion = db.profile.reduceEffects;
+  const systemModeEnabled = Boolean(db.profile.systemModeEnabled);
+  const hudTokens = getSystemHudTokens(theme);
 
-  const currentCelebration = celebrationQueue[0] ?? null;
+  useEffect(() => {
+    if (!systemModeEnabled || !activeEmergencyQuest) return;
+    setEmgTickNow(Date.now());
+    const timer = setInterval(() => setEmgTickNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [systemModeEnabled, activeEmergencyQuest]);
+
+  const emergencyRemainingSec = getEmergencyRemainingSec(activeEmergencyQuest, emgTickNow);
+  const emergencyRunning = Boolean(
+    systemModeEnabled && activeEmergencyQuest && !isEmergencyExpired(activeEmergencyQuest, emgTickNow)
+  );
+
+  const isRestToday =
+    db.profile.restModeToday === todayKey ||
+    Boolean(db.profile.vacationUntilDayKey && todayKey <= db.profile.vacationUntilDayKey) ||
+    db.trainingPlan.find((d) => d.weekday === getWeekdayOneBased(todayKey))?.dayType === 'rest';
+
+  const equippedTitleDef = db.profile.selectedTitleId
+    ? getAchievementCatalog().find((a) => a.id === db.profile.selectedTitleId)
+    : null;
+  const equippedTitleText = equippedTitleDef
+    ? lang === 'th'
+      ? equippedTitleDef.title_th
+      : equippedTitleDef.title_en
+    : lang === 'th'
+    ? currentRank.title_th
+    : currentRank.title_en;
+
+  const activeSystemEvent = systemModeEnabled ? (systemEventQueue[0] ?? null) : null;
+  const currentCelebration = activeSystemEvent ? null : (celebrationQueue[0] ?? null);
 
   // FAB rotation animation when Quick Add modal opens
   const fabRotate = useRef(new Animated.Value(0)).current;
@@ -304,6 +354,33 @@ export const AppShell: React.FC = () => {
         </Pressable>
 
         <View style={styles.topActions}>
+          {systemModeEnabled && (
+            <AnimatedPressable
+              reduceMotion={reduceMotion}
+              style={[
+                styles.headerChip,
+                {
+                  backgroundColor: hudTokens.panelFlat,
+                  borderColor: emergencyRunning ? hudTokens.warning : hudTokens.glowBorder,
+                },
+              ]}
+              onPress={() => setStatusWindowOpen(true)}
+            >
+              <Text
+                style={{
+                  color: emergencyRunning ? hudTokens.warning : hudTokens.accent,
+                  fontWeight: '900',
+                  fontSize: 11,
+                  letterSpacing: 0.6,
+                }}
+              >
+                {emergencyRunning
+                  ? formatCountdownMMSS(emergencyRemainingSec)
+                  : strings.systemMode.statusChipLabel}
+              </Text>
+            </AnimatedPressable>
+          )}
+
           <AnimatedPressable
             reduceMotion={reduceMotion}
             style={[
@@ -352,6 +429,33 @@ export const AppShell: React.FC = () => {
         bgColor={theme.background}
         height={22}
       />
+
+      {/* Active Timed Emergency Quest Strip (System Mode only) */}
+      {emergencyRunning && activeEmergencyQuest && (
+        <Pressable
+          onPress={() => setStatusWindowOpen(true)}
+          style={[
+            styles.emergencyStrip,
+            {
+              backgroundColor: hudTokens.panelBg,
+              borderColor: hudTokens.warning,
+            },
+          ]}
+        >
+          <AppIcon name="bolt" size={14} color={hudTokens.warning} />
+          <Text
+            numberOfLines={1}
+            style={{ color: hudTokens.text, fontSize: 11.5, fontWeight: '900', flex: 1 }}
+          >
+            {lang === 'th' ? activeEmergencyQuest.titleTh : activeEmergencyQuest.titleEn}
+          </Text>
+          <Text style={{ color: hudTokens.warning, fontSize: 11.5, fontWeight: '900' }}>
+            {fmt(strings.systemMode.emergencyBannerLabel, {
+              time: formatCountdownMMSS(emergencyRemainingSec),
+            })}
+          </Text>
+        </Pressable>
+      )}
 
       {/* Main Content Area with Character Motif Backdrop, Tab Transitions & Floating +XP Toast */}
       <View style={styles.mainBody}>
@@ -475,6 +579,38 @@ export const AppShell: React.FC = () => {
         reduceMotion={reduceMotion}
       />
 
+      {/* Phase 7: System Mode Translucent Glowing Event Queue & Status Window */}
+      <SystemEventModal
+        event={activeSystemEvent}
+        queueLength={systemEventQueue.length}
+        theme={theme}
+        lang={lang}
+        soundEnabled={db.profile.soundEnabled}
+        reduceMotion={reduceMotion}
+        onDismiss={dismissSystemEvent}
+        onSkipAll={skipAllSystemEvents}
+      />
+
+      <SystemStatusModal
+        visible={statusWindowOpen}
+        displayName={db.profile.displayName || strings.common.defaultName}
+        characterId={theme.characterId}
+        levelState={levelState}
+        currentRank={currentRank}
+        equippedTitle={equippedTitleText}
+        playerStats={db.playerStats ?? { STR: 5, VIT: 5, INT: 5, WIL: 5 }}
+        isRestDay={Boolean(isRestToday)}
+        penaltyShields={db.profile.penaltyShields ?? 0}
+        activeEmergencyQuest={activeEmergencyQuest}
+        theme={theme}
+        lang={lang}
+        soundEnabled={db.profile.soundEnabled}
+        onStartEmergency={startEmergencyQuest}
+        onCompleteEmergency={completeEmergencyQuest}
+        onCancelEmergency={cancelEmergencyQuest}
+        onClose={() => setStatusWindowOpen(false)}
+      />
+
       {/* Full-screen PIN Lock (Section 1.1 & 4.8) */}
       {isAppLocked && (
         <AppLockScreen
@@ -558,6 +694,18 @@ const styles = StyleSheet.create({
   mainBody: {
     flex: 1,
     position: 'relative',
+  },
+  emergencyStrip: {
+    marginHorizontal: 14,
+    marginTop: 2,
+    marginBottom: 4,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   fabContainer: {
     position: 'absolute',

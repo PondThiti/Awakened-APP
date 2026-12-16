@@ -1779,3 +1779,92 @@ export function auditWidgetThemeContrast(
     };
   });
 }
+
+// ---------------------------------------------------------------------------
+// Phase 7: System Mode Translucent Glowing HUD Tokens (WCAG 2.1 AA Guaranteed)
+// ---------------------------------------------------------------------------
+
+export interface SystemHudTokens {
+  backdrop: string;
+  panelBg: string;
+  panelInner: string;
+  panelFlat: string;
+  glowBorder: string;
+  glowSoft: string;
+  text: string;
+  textMuted: string;
+  accent: string;
+  success: string;
+  warning: string;
+  danger: string;
+  btnBg: string;
+  onBtn: string;
+  secondaryBtnBg: string;
+  onSecondaryBtn: string;
+}
+
+export function getSystemHudTokens(theme: AppTheme): SystemHudTokens {
+  const panelFlat = '#0B1222';
+  const panelInnerFlat = '#131E36';
+  const hudWhite = '#F4F8FF';
+  const hudMuted = '#B7C7E4';
+  const darkInk = '#090E1B';
+
+  const glowBorder = ensureContrast(
+    theme.primary,
+    [panelFlat, panelInnerFlat],
+    4.6,
+    hudWhite,
+    darkInk
+  );
+  const success = ensureContrast('#4ADE80', [panelFlat, panelInnerFlat], 4.6, hudWhite, darkInk);
+  const warning = ensureContrast('#FBBF24', [panelFlat, panelInnerFlat], 4.6, hudWhite, darkInk);
+  const danger = ensureContrast('#FB7185', [panelFlat, panelInnerFlat], 4.6, hudWhite, darkInk);
+  const onBtn = onColorFor(glowBorder, hudWhite, darkInk, panelFlat);
+
+  return {
+    backdrop: 'rgba(4, 8, 18, 0.78)',
+    panelBg: 'rgba(11, 18, 34, 0.92)',
+    panelInner: 'rgba(19, 30, 54, 0.88)',
+    panelFlat,
+    glowBorder,
+    glowSoft: withAlpha(glowBorder, 0.22),
+    text: hudWhite,
+    textMuted: hudMuted,
+    accent: glowBorder,
+    success,
+    warning,
+    danger,
+    btnBg: glowBorder,
+    onBtn,
+    secondaryBtnBg: 'rgba(30, 44, 74, 0.85)',
+    onSecondaryBtn: hudWhite,
+  };
+}
+
+export function auditSystemHudContrast(theme: AppTheme): ContrastAuditEntry[] {
+  const h = getSystemHudTokens(theme);
+  const panelBgFlat = compositeOver(h.panelBg, h.panelFlat);
+  const panelInnerFlat = compositeOver(h.panelInner, h.panelFlat);
+  const secBtnFlat = compositeOver(h.secondaryBtnBg, h.panelFlat);
+
+  const checks: Array<{ pair: string; fg: string; bg: string; level: WcagLevel }> = [
+    { pair: 'hud text / panelBg', fg: h.text, bg: panelBgFlat, level: 'normal' },
+    { pair: 'hud textMuted / panelBg', fg: h.textMuted, bg: panelBgFlat, level: 'normal' },
+    { pair: 'hud text / panelInner', fg: h.text, bg: panelInnerFlat, level: 'normal' },
+    { pair: 'hud accent / panelBg', fg: h.accent, bg: panelBgFlat, level: 'normal' },
+    { pair: 'hud accent / panelInner', fg: h.accent, bg: panelInnerFlat, level: 'normal' },
+    { pair: 'hud success / panelBg', fg: h.success, bg: panelBgFlat, level: 'normal' },
+    { pair: 'hud warning / panelBg', fg: h.warning, bg: panelBgFlat, level: 'normal' },
+    { pair: 'hud danger / panelBg', fg: h.danger, bg: panelBgFlat, level: 'normal' },
+    { pair: 'hud onBtn / btnBg', fg: h.onBtn, bg: h.btnBg, level: 'normal' },
+    { pair: 'hud onSecondaryBtn / secondaryBtnBg', fg: h.onSecondaryBtn, bg: secBtnFlat, level: 'normal' },
+    { pair: 'hud glowBorder / panelBg (UI)', fg: h.glowBorder, bg: panelBgFlat, level: 'ui' },
+  ];
+
+  return checks.map((c) => {
+    const ratio = getContrastRatio(c.fg, c.bg);
+    const required = c.level === 'normal' ? 4.5 : 3.0;
+    return { ...c, ratio, required, pass: ratio >= required };
+  });
+}
