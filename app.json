@@ -24,6 +24,7 @@
         "USE_FULL_SCREEN_INTENT",
         "WAKE_LOCK",
         "RECEIVE_BOOT_COMPLETED",
+        "REQUEST_INSTALL_PACKAGES",
         "CAMERA",
         "VIBRATE"
       ]

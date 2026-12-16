@@ -61,7 +61,57 @@ interface AwakenedNativeApi {
   getRandomBytesHex(length: number): string;
   setAppIconForCharacter(characterId: string): Promise<boolean>;
   getActiveCharacterIcon(): Promise<string>;
+  canRequestPackageInstalls(): Promise<boolean>;
+  openInstallUnknownAppsSettings(): Promise<boolean>;
+  downloadAndVerifyUpdateApk(
+    downloadUrl: string,
+    fileName: string,
+    expectedSha256: string,
+    appVersion: string
+  ): Promise<NativeUpdateDownloadResult>;
+  cancelUpdateDownload(): void;
+  installVerifiedUpdateApk(filePath: string, expectedSha256: string): Promise<NativeInstallStatus>;
+  clearCachedUpdateApks(): Promise<boolean>;
 }
+
+export type NativeUpdateDownloadCode =
+  | 'OK'
+  | 'CANCELLED'
+  | 'OFFLINE'
+  | 'RATE_LIMITED'
+  | 'INVALID_URL'
+  | 'INVALID_FILENAME'
+  | 'INVALID_CHECKSUM'
+  | 'CHECKSUM_MISMATCH'
+  | 'FILE_TOO_LARGE'
+  | 'HTTP_ERROR'
+  | 'IO_ERROR'
+  | 'UNAVAILABLE';
+
+export interface NativeUpdateDownloadResult {
+  ok: boolean;
+  code: NativeUpdateDownloadCode;
+  filePath: string | null;
+  sha256: string | null;
+  bytesDownloaded: number;
+  httpStatus: number;
+}
+
+export interface NativeUpdateProgressEvent {
+  bytesDownloaded: number;
+  totalBytes: number;
+  percent: number;
+  phase: 'downloading' | 'verifying';
+}
+
+export type NativeInstallStatus =
+  | 'LAUNCHED'
+  | 'PERMISSION_REQUIRED'
+  | 'INVALID_CHECKSUM'
+  | 'FILE_NOT_FOUND'
+  | 'CHECKSUM_MISMATCH'
+  | 'INSTALLER_ERROR'
+  | 'UNAVAILABLE';
 
 export interface PendingWidgetAction {
   type: 'complete_quest' | 'water_250';
@@ -336,4 +386,65 @@ export async function consumePendingWidgetActions(): Promise<PendingWidgetAction
   } catch {
     return [];
   }
+}
+
+// ------------------------------------------------------------------
+// Native In-App Update Helpers (GitHub Releases + SHA-256 + FileProvider)
+// ------------------------------------------------------------------
+
+export async function canRequestPackageInstalls(): Promise<boolean> {
+  const n = getNative();
+  if (!n?.canRequestPackageInstalls) return false;
+  return safe(n.canRequestPackageInstalls.bind(n), false);
+}
+
+export async function openInstallUnknownAppsSettings(): Promise<boolean> {
+  const n = getNative();
+  if (!n?.openInstallUnknownAppsSettings) return false;
+  return safe(n.openInstallUnknownAppsSettings.bind(n), false);
+}
+
+export async function downloadAndVerifyUpdateApk(
+  downloadUrl: string,
+  fileName: string,
+  expectedSha256: string,
+  appVersion: string
+): Promise<NativeUpdateDownloadResult> {
+  const n = getNative();
+  const unavailable: NativeUpdateDownloadResult = {
+    ok: false,
+    code: 'UNAVAILABLE',
+    filePath: null,
+    sha256: null,
+    bytesDownloaded: 0,
+    httpStatus: 0,
+  };
+  if (!n?.downloadAndVerifyUpdateApk) return unavailable;
+  return safe(
+    () => n.downloadAndVerifyUpdateApk!(downloadUrl, fileName, expectedSha256, appVersion),
+    { ...unavailable, code: 'IO_ERROR' }
+  );
+}
+
+export function cancelUpdateDownload(): void {
+  try {
+    getNative()?.cancelUpdateDownload?.();
+  } catch {
+    // ignore
+  }
+}
+
+export async function installVerifiedUpdateApk(
+  filePath: string,
+  expectedSha256: string
+): Promise<NativeInstallStatus> {
+  const n = getNative();
+  if (!n?.installVerifiedUpdateApk) return 'UNAVAILABLE';
+  return safe(() => n.installVerifiedUpdateApk!(filePath, expectedSha256), 'INSTALLER_ERROR');
+}
+
+export async function clearCachedUpdateApks(): Promise<boolean> {
+  const n = getNative();
+  if (!n?.clearCachedUpdateApks) return false;
+  return safe(n.clearCachedUpdateApks.bind(n), false);
 }

@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import { getSystemHudTokens, getTheme, radius, stroke } from './theme';
+import { APP_VERSION } from './appVersion';
 import { ThemeProvider } from './ThemeContext';
 import { useAwakened } from '../data/repository';
 import { isAppLockEnabled } from '../core/utils/pinSecurity';
@@ -23,12 +24,20 @@ import {
 } from '../core/engine/systemModeEngine';
 import { getAchievementCatalog } from '../core/engine/achievementEngine';
 import { consumePendingWidgetRoute } from '../services/nativeBridge';
+import {
+  checkForGitHubUpdate,
+  getAppUpdateSnapshot,
+  setAppUpdateCheckResult,
+  shouldAutoCheckUpdate,
+  subscribeAppUpdateSnapshot,
+} from '../services/appUpdater';
 import { fmt, t } from '../l10n/translations';
 import { HomeScreen } from '../features/home/HomeScreen';
 import { TrackScreen } from '../features/track/TrackScreen';
 import { TrainScreen } from '../features/train/TrainScreen';
 import { JourneyScreen } from '../features/journey/JourneyScreen';
 import { ProfileScreen } from '../features/profile/ProfileScreen';
+import { AppUpdateModal } from '../features/settings/AppUpdateModal';
 import { OnboardingQuestionnaireScreen } from '../features/onboarding/OnboardingQuestionnaireScreen';
 import {
   CelebrationOverlay,
@@ -87,9 +96,20 @@ export const AppShell: React.FC = () => {
   const [profileDeepLink, setProfileDeepLink] = useState<ProfileDeepLinkRequest | null>(null);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [statusWindowOpen, setStatusWindowOpen] = useState(false);
+  const [updateModalOpen, setUpdateModalOpen] = useState(false);
+  const [availableUpdateVer, setAvailableUpdateVer] = useState<string | null>(
+    () => getAppUpdateSnapshot().availableRelease?.version ?? null
+  );
+  const autoUpdateCheckedRef = useRef(false);
   const [emgTickNow, setEmgTickNow] = useState(Date.now());
   const [isUnlocked, setIsUnlocked] = useState(false);
   const backgroundedAtRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return subscribeAppUpdateSnapshot((snap) => {
+      setAvailableUpdateVer(snap.availableRelease?.version ?? null);
+    });
+  }, []);
 
   const lockConfigured = isAppLockEnabled(db.profile);
 
@@ -125,6 +145,43 @@ export const AppShell: React.FC = () => {
   }, [lockConfigured, db.profile.appLockTimeoutSec]);
 
   const isAppLocked = isLoaded && lockConfigured && !isUnlocked;
+
+  // Automatic GitHub Releases update check (max once per 24h, disableable in Settings)
+  useEffect(() => {
+    if (!isLoaded || isAppLocked || !db.onboarding?.completed) return;
+    if (autoUpdateCheckedRef.current) return;
+    const enabled = db.profile.autoCheckUpdates !== false;
+    if (!shouldAutoCheckUpdate(enabled, db.profile.lastUpdateCheckAtMs)) return;
+
+    autoUpdateCheckedRef.current = true;
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      void checkForGitHubUpdate(APP_VERSION).then((res) => {
+        if (cancelled) return;
+        const nowMs = Date.now();
+        setAppUpdateCheckResult(res, nowMs);
+        if (
+          res.status === 'up_to_date' ||
+          res.status === 'update_available' ||
+          res.status === 'rate_limited'
+        ) {
+          updateProfile({ lastUpdateCheckAtMs: nowMs });
+        }
+      });
+    }, 2500);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [
+    isLoaded,
+    isAppLocked,
+    db.onboarding?.completed,
+    db.profile.autoCheckUpdates,
+    db.profile.lastUpdateCheckAtMs,
+    updateProfile,
+  ]);
 
   const handleSelectTab = (tab: NavTab) => {
     setActiveTab(tab);
@@ -430,6 +487,56 @@ export const AppShell: React.FC = () => {
         height={22}
       />
 
+      {/* Non-intrusive dismissible in-app update banner */}
+      {availableUpdateVer &&
+        availableUpdateVer !== db.profile.dismissedUpdateVersion && (
+          <View
+            style={[
+              styles.updateStrip,
+              {
+                backgroundColor: theme.primaryContainer,
+                borderColor: theme.outline,
+              },
+            ]}
+          >
+            <Pressable
+              style={styles.updateStripMain}
+              onPress={() => setUpdateModalOpen(true)}
+            >
+              <AppIcon name="import" size={14} color={theme.onPrimaryContainer} />
+              <Text
+                numberOfLines={1}
+                style={{
+                  color: theme.onPrimaryContainer,
+                  fontSize: 11.5,
+                  fontWeight: '900',
+                  flex: 1,
+                }}
+              >
+                {fmt(strings.settings.updateBannerText, { version: availableUpdateVer })}
+              </Text>
+            </Pressable>
+            <Pressable
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={strings.settings.updateBannerDismissA11y}
+              onPress={() =>
+                updateProfile({ dismissedUpdateVersion: availableUpdateVer })
+              }
+            >
+              <Text
+                style={{
+                  color: theme.onPrimaryContainer,
+                  fontSize: 13,
+                  fontWeight: '900',
+                }}
+              >
+                ✕
+              </Text>
+            </Pressable>
+          </View>
+        )}
+
       {/* Active Timed Emergency Quest Strip (System Mode only) */}
       {emergencyRunning && activeEmergencyQuest && (
         <Pressable
@@ -611,6 +718,12 @@ export const AppShell: React.FC = () => {
         onClose={() => setStatusWindowOpen(false)}
       />
 
+      <AppUpdateModal
+        visible={updateModalOpen}
+        theme={theme}
+        onClose={() => setUpdateModalOpen(false)}
+      />
+
       {/* Full-screen PIN Lock (Section 1.1 & 4.8) */}
       {isAppLocked && (
         <AppLockScreen
@@ -706,6 +819,24 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+  },
+  updateStrip: {
+    marginHorizontal: 14,
+    marginTop: 2,
+    marginBottom: 4,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  updateStripMain: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
   },
   fabContainer: {
     position: 'absolute',

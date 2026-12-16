@@ -51,6 +51,11 @@ import {
   PenaltyRulesModal,
   VacationModeModal,
 } from './SettingsModals';
+import { AppUpdateModal } from './AppUpdateModal';
+import {
+  getAppUpdateSnapshot,
+  subscribeAppUpdateSnapshot,
+} from '../../services/appUpdater';
 import { CharacterPickerModal } from '../characters/CharacterPickerModal';
 import { getCharacterInfo, resolveCharacterId } from '../characters/characterDialogue';
 
@@ -120,6 +125,16 @@ export const SettingsScreen: React.FC<{
   const [aboutModalMode, setAboutModalMode] = useState<
     'about' | 'updates' | 'disclaimer' | null
   >(null);
+  const [updateModalOpen, setUpdateModalOpen] = useState(false);
+  const [availableUpdateVer, setAvailableUpdateVer] = useState<string | null>(
+    () => getAppUpdateSnapshot().availableRelease?.version ?? null
+  );
+
+  useEffect(() => {
+    return subscribeAppUpdateSnapshot((snap) => {
+      setAvailableUpdateVer(snap.availableRelease?.version ?? null);
+    });
+  }, []);
 
   // Destructive confirmation modals
   const [dangerAction, setDangerAction] = useState<
@@ -1374,14 +1389,37 @@ export const SettingsScreen: React.FC<{
           />
           <SettingsRow
             icon="import"
-            iconColor={theme.primary}
+            iconColor={availableUpdateVer ? theme.success : theme.primary}
             title={st.rowAppUpdates}
-            valueText={st.valueCheckUpdate}
-            onPress={() => setAboutModalMode('updates')}
+            valueText={
+              availableUpdateVer
+                ? fmt(st.valueUpdateAvailable, { version: availableUpdateVer })
+                : st.valueCheckUpdate
+            }
+            onPress={() => setUpdateModalOpen(true)}
             onInfoPress={() =>
               setInfoPopup({
                 title: st.infoUpdatesTitle,
                 body: st.infoUpdatesBody,
+              })
+            }
+            infoA11yTemplate={st.infoBtnA11y}
+            theme={theme}
+          />
+          <SettingsRow
+            icon="clock"
+            iconColor={theme.secondary}
+            title={st.rowAutoCheckUpdates}
+            switchValue={db.profile.autoCheckUpdates !== false}
+            onToggleSwitch={() =>
+              updateProfile({
+                autoCheckUpdates: !(db.profile.autoCheckUpdates !== false),
+              })
+            }
+            onInfoPress={() =>
+              setInfoPopup({
+                title: st.infoAutoUpdatesTitle,
+                body: st.infoAutoUpdatesBody,
               })
             }
             infoA11yTemplate={st.infoBtnA11y}
@@ -1538,6 +1576,12 @@ export const SettingsScreen: React.FC<{
         version={APP_VERSION}
         theme={theme}
         onClose={() => setAboutModalMode(null)}
+      />
+
+      <AppUpdateModal
+        visible={updateModalOpen}
+        theme={theme}
+        onClose={() => setUpdateModalOpen(false)}
       />
 
       {/* Unified Wheel Time Picker Modal */}

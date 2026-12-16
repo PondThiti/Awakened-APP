@@ -10,3 +10,11 @@ android/app/build/
 android/local.properties
 *.log
 *.apk
+
+# Release signing secrets (NEVER commit)
+*.jks
+*.keystore
+!android/app/debug.keystore
+android/keystore/
+android/keystore.properties
+SHA256SUMS.txt

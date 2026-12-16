@@ -80,6 +80,51 @@ def enableProguardInReleaseBuilds = (findProperty('android.enableProguardInRelea
  */
 def jscFlavor = 'org.webkit:android-jsc:+'
 
+def releaseKeystoreProps = new Properties()
+def releaseKeystorePropsFile = rootProject.file('keystore.properties')
+if (releaseKeystorePropsFile.exists()) {
+    releaseKeystorePropsFile.withInputStream { stream ->
+        releaseKeystoreProps.load(stream)
+    }
+}
+
+def releaseStoreFilePath = (System.getenv('AWAKENED_UPLOAD_STORE_FILE') ?: releaseKeystoreProps.getProperty('storeFile', '')).trim()
+def releaseStorePassword = (System.getenv('AWAKENED_UPLOAD_STORE_PASSWORD') ?: releaseKeystoreProps.getProperty('storePassword', '')).trim()
+def releaseKeyAlias = (System.getenv('AWAKENED_UPLOAD_KEY_ALIAS') ?: releaseKeystoreProps.getProperty('keyAlias', '')).trim()
+def releaseKeyPassword = (System.getenv('AWAKENED_UPLOAD_KEY_PASSWORD') ?: releaseKeystoreProps.getProperty('keyPassword', '')).trim()
+
+def resolveReleaseKeystoreFile = { String rawPath ->
+    if (!rawPath) return null
+    def fApp = file(rawPath)
+    if (fApp.exists()) return fApp
+    def fRoot = rootProject.file(rawPath)
+    if (fRoot.exists()) return fRoot
+    return fApp
+}
+
+def releaseStoreFileObj = resolveReleaseKeystoreFile(releaseStoreFilePath)
+def hasValidReleaseSigning = (
+    releaseStoreFileObj != null &&
+    releaseStoreFileObj.exists() &&
+    releaseStorePassword.length() > 0 &&
+    releaseKeyAlias.length() > 0 &&
+    releaseKeyPassword.length() > 0
+)
+
+gradle.taskGraph.whenReady { taskGraph ->
+    def buildingRelease = taskGraph.allTasks.any { t ->
+        def n = t.name.toLowerCase(java.util.Locale.ROOT)
+        n.contains('assemblerelease') || n.contains('bundlerelease') || n.contains('packagerelease') || n.contains('signrelease')
+    }
+    if (buildingRelease && !hasValidReleaseSigning) {
+        throw new GradleException(
+            "Release signing keystore is not configured. Release builds NEVER fall back to debug.keystore.\n" +
+            "Copy android/keystore.properties.example to android/keystore.properties (gitignored) " +
+            "or set AWAKENED_UPLOAD_STORE_FILE / AWAKENED_UPLOAD_STORE_PASSWORD / AWAKENED_UPLOAD_KEY_ALIAS / AWAKENED_UPLOAD_KEY_PASSWORD."
+        )
+    }
+}
+
 android {
     ndkVersion rootProject.ext.ndkVersion
 
@@ -101,15 +146,21 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        release {
+            if (hasValidReleaseSigning) {
+                storeFile releaseStoreFileObj
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.release
             shrinkResources (findProperty('android.enableShrinkResourcesInReleaseBuilds')?.toBoolean() ?: false)
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"

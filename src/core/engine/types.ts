@@ -188,6 +188,9 @@ export interface UserProfile {
   characterId?: CharacterId;
   customAccentColor?: string | null;
   systemModeEnabled?: boolean;
+  autoCheckUpdates?: boolean;
+  lastUpdateCheckAtMs?: number | null;
+  dismissedUpdateVersion?: string | null;
   soundEnabled: boolean;
   reduceEffects: boolean;
   muteAchievementAlerts?: boolean;

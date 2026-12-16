@@ -46,6 +46,7 @@ import com.facebook.react.uimanager.ViewManager
 import java.lang.ref.WeakReference
 import java.security.SecureRandom
 import java.util.Locale
+import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicReference
 
 class AwakenedNativeModule(private val reactContext: ReactApplicationContext) :
@@ -57,6 +58,7 @@ class AwakenedNativeModule(private val reactContext: ReactApplicationContext) :
   private val PICK_PROFILE_IMAGE_REQUEST = 49103
   private val POST_NOTIFICATIONS_REQUEST = 49104
   private val secureRandom = SecureRandom()
+  private val updateExecutor = Executors.newSingleThreadExecutor()
 
   init {
     activeReactContext = WeakReference(reactContext)
@@ -755,6 +757,108 @@ class AwakenedNativeModule(private val reactContext: ReactApplicationContext) :
       promise.resolve(raw)
     } catch (_: Throwable) {
       promise.resolve("[]")
+    }
+  }
+
+  @ReactMethod
+  fun canRequestPackageInstalls(promise: Promise) {
+    try {
+      promise.resolve(AwakenedAppUpdater.canRequestPackageInstalls(reactContext))
+    } catch (_: Throwable) {
+      promise.resolve(false)
+    }
+  }
+
+  @ReactMethod
+  fun openInstallUnknownAppsSettings(promise: Promise) {
+    try {
+      promise.resolve(AwakenedAppUpdater.openInstallUnknownAppsSettings(reactContext))
+    } catch (_: Throwable) {
+      promise.resolve(false)
+    }
+  }
+
+  @ReactMethod
+  fun downloadAndVerifyUpdateApk(
+    downloadUrl: String,
+    fileName: String,
+    expectedSha256: String,
+    appVersion: String,
+    promise: Promise
+  ) {
+    val safeVersion = appVersion.ifBlank { "0.11.0" }
+    val userAgent = "Awakened-Android/$safeVersion"
+    updateExecutor.execute {
+      try {
+        val result = AwakenedAppUpdater.downloadAndVerifyApk(
+          context = reactContext,
+          downloadUrl = downloadUrl,
+          fileName = fileName,
+          expectedSha256 = expectedSha256,
+          userAgent = userAgent
+        ) { downloaded, total, percent, phase ->
+          try {
+            if (reactContext.hasActiveReactInstance()) {
+              val payload = Arguments.createMap().apply {
+                putDouble("bytesDownloaded", downloaded.toDouble())
+                putDouble("totalBytes", total.toDouble())
+                putInt("percent", percent)
+                putString("phase", phase)
+              }
+              reactContext
+                .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
+                .emit("AwakenedUpdateProgress", payload)
+            }
+          } catch (_: Throwable) {
+          }
+        }
+        val map = Arguments.createMap().apply {
+          putBoolean("ok", result.ok)
+          putString("code", result.code)
+          if (result.filePath != null) putString("filePath", result.filePath) else putNull("filePath")
+          if (result.sha256 != null) putString("sha256", result.sha256) else putNull("sha256")
+          putDouble("bytesDownloaded", result.bytesDownloaded.toDouble())
+          putInt("httpStatus", result.httpStatus)
+        }
+        promise.resolve(map)
+      } catch (_: Throwable) {
+        val fallback = Arguments.createMap().apply {
+          putBoolean("ok", false)
+          putString("code", "IO_ERROR")
+          putNull("filePath")
+          putNull("sha256")
+          putDouble("bytesDownloaded", 0.0)
+          putInt("httpStatus", 0)
+        }
+        promise.resolve(fallback)
+      }
+    }
+  }
+
+  @ReactMethod
+  fun cancelUpdateDownload() {
+    try {
+      AwakenedAppUpdater.cancelActiveDownload()
+    } catch (_: Throwable) {
+    }
+  }
+
+  @ReactMethod
+  fun installVerifiedUpdateApk(filePath: String, expectedSha256: String, promise: Promise) {
+    try {
+      val status = AwakenedAppUpdater.installVerifiedApk(reactContext, filePath, expectedSha256)
+      promise.resolve(status)
+    } catch (_: Throwable) {
+      promise.resolve("INSTALLER_ERROR")
+    }
+  }
+
+  @ReactMethod
+  fun clearCachedUpdateApks(promise: Promise) {
+    try {
+      promise.resolve(AwakenedAppUpdater.clearCachedUpdates(reactContext))
+    } catch (_: Throwable) {
+      promise.resolve(false)
     }
   }
 

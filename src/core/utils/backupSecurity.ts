@@ -256,6 +256,20 @@ export function validateAndNormalizeBackupJson<T extends { profile: UserProfile 
         typeof rawProfile.systemModeEnabled === 'boolean'
           ? rawProfile.systemModeEnabled
           : Boolean(defaultProfile.systemModeEnabled ?? false),
+      autoCheckUpdates:
+        typeof rawProfile.autoCheckUpdates === 'boolean'
+          ? rawProfile.autoCheckUpdates
+          : defaultProfile.autoCheckUpdates !== false,
+      lastUpdateCheckAtMs:
+        typeof rawProfile.lastUpdateCheckAtMs === 'number' &&
+        Number.isFinite(rawProfile.lastUpdateCheckAtMs) &&
+        rawProfile.lastUpdateCheckAtMs > 0
+          ? rawProfile.lastUpdateCheckAtMs
+          : null,
+      dismissedUpdateVersion:
+        typeof rawProfile.dismissedUpdateVersion === 'string'
+          ? rawProfile.dismissedUpdateVersion
+          : null,
       // Never allow an untrusted backup to inject or overwrite local PIN/recovery secrets
       appLockPin: null,
       appLockPinHash: null,
