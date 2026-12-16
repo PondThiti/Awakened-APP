@@ -317,8 +317,12 @@ describe('WheelTimePicker Logic, Conversions, Looping & Scheduler Integration', 
     expect(schedules.get(SCHEDULE_IDS.morningReminder)).toMatchObject({ hour: 9, minute: 15 });
   });
 
-  it('7. Enforces single shared WheelTimePicker component across ProfileScreen & OnboardingQuestionnaireScreen', () => {
+  it('7. Enforces single shared WheelTimePicker component across SettingsScreen & OnboardingQuestionnaireScreen', () => {
     const rootDir = path.resolve(__dirname, '..');
+    const settingsSrc = fs.readFileSync(
+      path.join(rootDir, 'src/features/settings/SettingsScreen.tsx'),
+      'utf8'
+    );
     const profileSrc = fs.readFileSync(
       path.join(rootDir, 'src/features/profile/ProfileScreen.tsx'),
       'utf8'
@@ -328,7 +332,9 @@ describe('WheelTimePicker Logic, Conversions, Looping & Scheduler Integration', 
       'utf8'
     );
 
-    expect(profileSrc).toContain('WheelTimePickerModal');
+    expect(settingsSrc).toContain('WheelTimePickerModal');
+    expect(settingsSrc).not.toContain('adjustAlarmTime');
+    expect(settingsSrc).not.toContain('alarmTimeTab');
     expect(profileSrc).not.toContain('adjustAlarmTime');
     expect(profileSrc).not.toContain('alarmTimeTab');
     expect(onboardingSrc).toContain('WheelTimePickerModal');
