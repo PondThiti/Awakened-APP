@@ -1,6 +1,6 @@
 # Awakened
 
-[![Version](https://img.shields.io/badge/version-0.10.9-FFB88A?style=flat-square&labelColor=16142B)](https://github.com/PondThiti/Awakened-APP/releases)
+[![Version](https://img.shields.io/badge/version-0.11.0-FFB88A?style=flat-square&labelColor=16142B)](https://github.com/PondThiti/Awakened-APP/releases)
 [![Platform](https://img.shields.io/badge/platform-Android%207.0%2B%20(API%2024)-6EE7B7?style=flat-square&labelColor=16142B)](https://github.com/PondThiti/Awakened-APP/releases)
 [![Stack](https://img.shields.io/badge/Expo%2052-React%20Native%200.76-FFE3CC?style=flat-square&labelColor=16142B)](#เทคโนโลยีที่ใช้จริง-tech-stack)
 [![Credits & Licenses](https://img.shields.io/badge/licenses-Open%20Source%20(CREDITS.md)-9A4D1C?style=flat-square&labelColor=16142B)](./CREDITS.md)
@@ -14,11 +14,13 @@
 <a id="ไทย"></a>
 ## ไทย
 
-แอปมือถือ Life RPG แบบออฟไลน์ 100% ที่เปลี่ยนกิจวัตรประจำวันอย่างการออกกำลังกาย ดื่มน้ำ จดอาหาร จับเวลาโฟกัส และเขียนไดอารี่ ให้กลายเป็นการสะสม XP อัปเลเวล และไต่แรงค์ไปทีละวัน
+แอปมือถือ Life RPG แบบ **Offline-First (ข้อมูลอยู่ในเครื่อง 100%)** ที่เปลี่ยนกิจวัตรประจำวันอย่างการออกกำลังกาย ดื่มน้ำ จดอาหาร จับเวลาโฟกัส และเขียนไดอารี ให้กลายเป็นการสะสม XP อัปเลเวล ไต่แรงค์ และเติบโตไปพร้อมตัวละครคู่หูของคุณ
+
+> **หมายเหตุเรื่องการทำงานแบบออฟไลน์:** ฟีเจอร์หลักและข้อมูลผู้ใช้ทั้งหมดเก็บและประมวลผลในเครื่อง 100% ไม่ต้องสมัครสมาชิก ไม่มีคลาวด์ ไม่มีโฆษณา และไม่มีการติดตามพฤติกรรม — แอปใช้การเชื่อมต่ออินเทอร์เน็ต **เฉพาะ** ระบบตรวจสอบและดาวน์โหลดอัปเดตผ่าน GitHub Releases อย่างเป็นทางการเท่านั้น (ซึ่งสามารถปิดการเช็กอัตโนมัติในหน้าตั้งค่าได้)
 
 ### สถานะตอนนี้
 
-**เวอร์ชัน `0.10.9`** — แอป Android (React Native + Expo + Native Kotlin) พร้อมไฟล์ติดตั้ง APK (ธีมหมึก–ครีม–พีช รองรับ Light / Dark / 6 ชุดสี Accent ตามมาตรฐาน WCAG 2.1 AA ทั้งแอปและ Android Home Widgets 5 รูปแบบ, ตัวเลือกเวลาแบบเลื่อนวงล้อวนลูปสไตล์นาฬิกาปลุกมือถือ, ระบบจัดตารางแจ้งเตือนและนาฬิกาปลุกเต็มจอแบบไม่ซ้อนกัน, มาสคอต Awaken, แป้น PIN สไตล์ธนาคารพร้อมกู้รหัสแบบไม่เสียข้อมูล และระบบสำรอง/กู้คืน JSON ที่ตรวจสอบความปลอดภัย)
+**เวอร์ชัน `0.11.0`** (`versionCode 12`) — แอป Android (React Native + Expo + Native Kotlin) ที่เซ็นด้วย Release Keystore ส่วนตัว พร้อมตัวละครต้นฉบับ 6 ตัวและธีมประจำตัวละคร, ตัวเลือกสีหลักอิสระ (แถบสี + HEX) ที่ผ่าน WCAG 2.1 AA, ไอคอนแอป 6 แบบ (Adaptive + Monochrome Android 13+), ตัวละครขยับได้บนหน้าจอปลุกและการแจ้งเตือน, วิดเจ็ตหน้าโฮม Android 7 รูปแบบ (รวมวิดเจ็ตตัวละคร 2×2 และ 4×2), **System Mode** แนวหน้าต่างระบบ RPG, หน้าตั้งค่าใหม่ 5 หมวดกระชับ, แปลภาษาไทย/อังกฤษรวมศูนย์ และระบบอัปเดตในแอปผ่าน GitHub Releases ที่ตรวจ SHA-256 ก่อนติดตั้ง
 
 📖 **อ่านเอกสารออกแบบเพิ่มเติมได้ที่ [Wiki](../../wiki)**
 
@@ -26,107 +28,118 @@
 
 - **ระบบวินัยพร้อมระยะผ่อนผัน** หากขาดเควสต์ประจำวันติดต่อกัน 3 วัน ระบบจะใช้โล่กันโทษ (Penalty Shield) หรือหัก 30% ของ EXP พร้อมภารกิจกู้คืน (Comeback Quest) ที่คืน EXP ให้ 50% เมื่อกลับมาทำเควสต์ โดยวันพักที่วางแผนไว้และโหมดลาพัก/ป่วยไม่ถูกนับเป็นวันขาด
 - **เควสต์ประจำวันปรับตามคน** แบบสอบถามตอนเริ่มใช้จะถามอายุ เวลาที่มี อุปกรณ์ และสิ่งที่มักทำให้เลิก เพื่อจัดชุดเควสต์ให้เหมาะกับแต่ละคน
-- **ข้อมูลอยู่ในเครื่อง 100% (Offline-First)** ไม่ต้องสมัครสมาชิก ไม่มีโฆษณา ส่งออก/นำเข้าข้อมูล JSON ได้เอง (ตัดข้อมูลลับ PIN ออกจากไฟล์สำรองและตรวจสอบโครงสร้างก่อนนำเข้า) พร้อมล็อกแอปด้วย PIN 4/6 หลัก (PBKDF2-HMAC-SHA256 + CSPRNG Salt + รหัสกู้คืนฉุกเฉิน) และสแกนลายนิ้วมือ
+- **ข้อมูลอยู่ในเครื่อง 100% (Offline-First & Local Privacy)** ไม่ต้องสมัครสมาชิก ไม่มีโฆษณา ส่งออก/นำเข้าข้อมูล JSON ได้เอง (ตัดข้อมูลลับ PIN ออกจากไฟล์สำรองและตรวจสอบโครงสร้างก่อนนำเข้า) พร้อมล็อกแอปด้วย PIN 4/6 หลัก (PBKDF2-HMAC-SHA256 + CSPRNG Salt + รหัสกู้คืนฉุกเฉิน) และสแกนลายนิ้วมือ
 - **สมุดบัญชี XP ที่ตรงตามจริง** ค่าประมาณเช่นแคลอรีจากอาหารแก้ไขได้เสมอ และเมื่อลบรายการในประวัติ ระบบจะคำนวณย้อนคืน EXP เลเวล และสถานะเควสต์ให้อัตโนมัติ
 - **ปรับสมดุลได้โดยไม่แตะโค้ด** สูตร XP เลเวล แรงค์ และกฎบทลงโทษอยู่ใน `assets/config/xp_config.json`
 
 ### ฟีเจอร์หลัก
 
-- **Dashboard (หน้าหลัก):** ดู Rank, เลเวล, XP, เควสต์ประจำวัน, ความต่อเนื่อง (Streak), โล่กันโทษ, โหมดลาพัก/ป่วย และมาสคอต Awaken
-- **Activity Log & Timeline (บันทึกกิจกรรม):** บันทึกน้ำ, อาหาร (พร้อมคลังอาหารไทยและการประเมินแคลอรีจากรูปภาพ), ออกกำลังกาย, โฟกัส และกิจกรรมอื่น เรียงเป็น timeline พร้อม XP Ledger และลบย้อนคืน EXP ได้จริง
-- **Workout & Focus (ฝึกฝน & โฟกัส):** นับครั้ง/จับเวลาออกกำลังกาย, ตารางฝึกรายสัปดาห์ และตัวจับเวลา Pomodoro พร้อมโหมดหน้าจอไม่ดับ (`expo-keep-awake`)
-- **Quest & Trophy Room (ภารกิจ & ถ้วยรางวัล):** เควสต์รายวัน, รายสัปดาห์, ภารกิจส่วนตัว, การ์ดสะสมประจำสัปดาห์ (Weekly Ink Cards) และห้องถ้วยรางวัล (Achievements) หลายระดับ
-- **Rank Carousel (แรงค์ทั้งหมด):** 7 แรงค์หลักตั้งแต่ E ถึง SS (พร้อมแรงค์ลับสูงสุดที่จะแสดงเมื่อปลดล็อกตามเกณฑ์) แสดงแบบการ์ดเลื่อนซ้าย-ขวา
-- **Journal & Mood (ไดอารี่ & อารมณ์):** เขียนไดอารี่, บันทึกอารมณ์ประจำวัน, ปฏิทินย้อนหลัง และสรุปรายสัปดาห์
-- **Theming & Accessibility (ธีมและการเข้าถึง):** รองรับ Light Mode, Dark Mode และชุดสี Accent ที่เลือกเองได้ 6 ชุดสี เปลี่ยนธีมได้ทันทีโดยไม่ต้องรีสตาร์ท พร้อมคำนวณ contrast อัตโนมัติตามเกณฑ์ WCAG 2.1 AA ทั้งในแอปและ Android Widgets
-- **Android Home Widgets (วิดเจ็ตหน้าจอหลัก):** 5 รูปแบบ (ภาพรวม, เควสต์ประจำวันกดติ๊กได้, นาฬิกา & ปลุก, แคลอรี & น้ำดื่ม, ถ้วยรางวัล) ดีไซน์ InkCard ตรงธีมแอปทั้ง Light / Dark / 6 Accent ผ่านโทเคนกลางเดียว, ปรับขนาดเล็ก–กลาง–ใหญ่, แสดงสถานะว่าง/ข้อผิดพลาด และแตะเพื่อเปิดหน้าปลายทางในแอปโดยตรง
-- **Alarms, Reminders & Security:** นาฬิกาปลุกและแจ้งเตือนเควสต์เช้า/เที่ยง/ค่ำปรับเวลาได้ด้วย **WheelTimePicker** แบบเลื่อนวงล้อวนลูป (รองรับ 12h/24h ตามเครื่อง + haptic + นับถอยหลัง), จัดการผ่าน Native `AlarmManager`, แป้น PIN สไตล์ธนาคาร 3×4, รหัสกู้คืนฉุกเฉิน และสแกนลายนิ้วมือ (`BiometricPrompt`)
-- **Stats:** ค่าสถานะ `STR`, `VIT`, `INT`, `WIL` ที่ค่อย ๆ เติบโตตามเควสต์ที่ทำ
+- **ตัวละครคู่หู 6 ตัว & ธีมประจำตัวละคร:** เลือกได้ 6 ตัวละครต้นฉบับ (**Inky** ก้อนหมึก, **Mochi** กระต่ายโมจิ, **Sprout** หัวใบไม้, **Nyx** หมาป่าเงา, **Volt** หุ่นยนต์, **Ember** มังกรไฟ) ครบ 6 อารมณ์ พัฒนาร่างตาม Rank `E → M` พร้อมคำพูดไทย/อังกฤษตามบุคลิก และธีม Light/Dark พร้อมลวดลายพื้นหลังประจำตัว (สร้างจากต้นแบบ SVG กลางชุดเดียวทั้ง React Native และ Android VectorDrawables)
+- **สีหลักปรับเองได้ (Custom Accent Color):** ค่าเริ่มต้นตามตัวละครที่เลือก หรือเลือกสีเองด้วยแถบเฉดสี/โทน + ช่องรหัส HEX พร้อมพรีวิวคอนทราสต์ WCAG 2.1 AA สดและปุ่มคืนค่า สีที่เลือกมีผลทั้งแอป วิดเจ็ต หน้าจอปลุก และแจ้งเตือน
+- **ไอคอนแอป 6 แบบ (Adaptive + Monochrome Android 13+):** สลับไอคอนบนหน้าโฮมตามตัวละครที่เลือกด้วย `activity-alias` อย่างปลอดภัย (ไม่เปลี่ยนตามสีอิสระ ไม่กระทบวิดเจ็ตหรือ deep-link)
+- **ตัวละครในการปลุก แจ้งเตือน และวิดเจ็ต 7 รูปแบบ:**
+  - หน้าจอปลุกเต็มจอ (`AwakenedAlarmActivity`) แสดงตัวละครขยับได้พร้อมคำพูดและปุ่มปิด/เลื่อนขนาดใหญ่
+  - การแจ้งเตือนแสดงรูปและคำพูดของตัวละคร (คงระบบจัดตารางกลางเดียวที่ป้องกันแจ้งเตือนซ้อนกับนาฬิกาปลุก)
+  - วิดเจ็ตหน้าโฮม Android **7 รูปแบบ**: ภาพรวม, เควสต์ประจำวันกดติ๊กได้, นาฬิกา & ปลุก, แคลอรี & น้ำดื่ม, ถ้วยรางวัล และ **วิดเจ็ตตัวละครขนาด 2×2 และ 4×2** ที่อารมณ์เปลี่ยนตามความคืบหน้าเควสต์/วันพัก
+- **System Mode (แนวหน้าต่างระบบ RPG — เปิด/ปิดได้, ค่าเริ่มต้นปิด):** หน้าต่างโปร่งแสงขอบเรืองแสง พิมพ์ข้อความทีละตัว พร้อมเสียง สั่น ระบบคิว และปุ่มกดข้าม เด้งเมื่อได้เควสต์ใหม่ ทำสำเร็จ เลเวลอัป เลื่อนแรงค์ เควสต์ใกล้หมดเวลา หรือโดนบทลงโทษ พร้อมหน้าต่างสถานะ `STR / VIT / INT / WIL` ฉายา และ **เควสต์ฉุกเฉินแบบจับเวลา** (ใช้กฎเควสต์และบทลงโทษเดิม ไม่เพิ่มบทลงโทษให้หนักขึ้น วันพักยังใช้ได้ และตอนอยู่นอกแอปใช้แจ้งเตือนปกติเท่านั้น)
+- **หน้าตั้งค่าใหม่ 5 หมวด & แปลภาษา TH/EN รวมศูนย์:** แยกออกจากหน้าโปรไฟล์เป็น 5 กลุ่มกระชับ (หน้าตา / การแจ้งเตือน / ความปลอดภัย / ข้อมูล / เกี่ยวกับและอัปเดต) แถวละ 1 หน้าที่ ซ่อนคำอธิบายยาวในปุ่ม `(i)` และรวมศูนย์ข้อความแปลทั้ง TypeScript และ Android XML
+- **อัปเดตในแอปผ่าน GitHub Releases:** เช็กเวอร์ชันล่าสุดจาก GitHub Releases สาธารณะอัตโนมัติไม่เกินวันละครั้ง (ปิดได้) + ปุ่มเช็กเอง แสดง changelog สั้น ๆ ดาวน์โหลดพร้อมแถบความคืบหน้า และ **ตรวจ SHA-256 กับ `SHA256SUMS.txt` ทั้งตอนโหลดและก่อนเปิดตัวติดตั้ง** พร้อมจัดการสิทธิ์ติดตั้ง กรณีออฟไลน์ และ GitHub rate limit (ไม่มี token ฝังในแอป)
+- **ฟีเจอร์ Life RPG ครบชุด:** Dashboard, Activity Log & XP Ledger (น้ำ อาหาร คลังอาหารไทย ออกกำลังกาย โฟกัส), Workout & Pomodoro Timer, Quest & Trophy Room, Rank Carousel (`E` ถึง `SS` + แรงค์ลับ), Journal & Mood Calendar, WheelTimePicker 12h/24h และ App Lock (PIN 4/6 หลัก + ลายนิ้วมือ)
 
 ### ภาพหน้าจอ / วิดีโอสาธิต
 
-> _ยังไม่มีไฟล์ภาพหน้าจอหรือวิดีโอสาธิตใน repository — สามารถเพิ่มภาพไว้ที่ `docs/screenshots/` แล้วนำมาแทรกในส่วนนี้ได้ (เช่น หน้า Home, Track, Train, Journey, Profile และ Android Widgets)_
-
-<!-- ตัวอย่างเมื่อมีภาพแล้ว:
-| Home (Light / Dark) | Track & Train | Profile & Rank Carousel |
-|---|---|---|
-| ![Home](docs/screenshots/home.png) | ![Train](docs/screenshots/train.png) | ![Profile](docs/screenshots/profile.png) |
--->
+> _ยังไม่มีไฟล์ภาพหน้าจอจริงจากอุปกรณ์ใน repository — สามารถเพิ่มภาพหน้าจอจริงไว้ที่ `docs/screenshots/` แล้วนำมาแทรกในส่วนนี้ได้_
 
 ### ความต้องการของระบบ
 
 **สำหรับผู้ใช้ทั่วไป (ติดตั้ง APK):**
 - ระบบปฏิบัติการ: **Android 7.0 (API 24) ขึ้นไป** (target SDK 34)
-- พื้นที่ว่างในเครื่อง: ประมาณ 100 MB ขึ้นไป (ไม่จำเป็นต้องใช้อินเทอร์เน็ตหลังติดตั้ง)
+- พื้นที่ว่างในเครื่อง: ประมาณ 120 MB ขึ้นไป (ไม่จำเป็นต้องใช้อินเทอร์เน็ตในการใช้งานหลัก ยกเว้นเมื่อเช็กหรือดาวน์โหลดอัปเดตผ่าน GitHub Releases)
 
 **สำหรับนักพัฒนา (Build จากซอร์สโค้ด):**
 - **Node.js 18 ขึ้นไป** และ **npm** (ทดสอบล่าสุดบน Node `v24.21.0`, npm `11.19.0`)
 - **OpenJDK 17** (ทดสอบบน OpenJDK `17.0.x`)
 - **Android SDK** (`compileSdk 35`, `buildTools 35.0.0`, `NDK 26.1.10909125`)
+- **Release Keystore ส่วนตัว** (`android/keystore.properties` หรือตัวแปรสภาพแวดล้อม `AWAKENED_UPLOAD_*` สำหรับ release build)
 - **Windows PowerShell** สำหรับสคริปต์ `npm run build:apk` (หรือใช้ Gradle โดยตรงบน macOS/Linux)
 
-### วิธีติดตั้ง
+### วิธีติดตั้งและอัปเกรด
 
-#### แบบที่ 1: ดาวน์โหลดจาก GitHub Releases (แนะนำสำหรับผู้ใช้ Android)
-1. ไปที่หน้า [GitHub Releases](https://github.com/PondThiti/Awakened-APP/releases) แล้วดาวน์โหลดไฟล์ `.apk` เวอร์ชันล่าสุด (และ `SHA256SUMS.txt` หากต้องการตรวจความถูกต้องของไฟล์)
-2. ตรวจสอบ checksum (ตัวเลือกเสริม):
+> **⚠️ สำคัญมากสำหรับผู้ใช้เวอร์ชัน `v0.10.9` หรือเก่ากว่า (การเปลี่ยน Keystore):**
+> ตั้งแต่เวอร์ชัน **`v0.11.0`** เป็นต้นไป แอปเปลี่ยนไปเซ็น APK ด้วย **Release Keystore ส่วนตัวใหม่** (เลิกใช้ `debug.keystore` สาธารณะ) ทำให้ Android ไม่สามารถติดตั้ง `v0.11.0` ทับเวอร์ชันเก่าได้โดยตรง กรุณาทำตาม 4 ขั้นตอนนี้เพื่อเก็บข้อมูลเดิมครบ 100%:
+> 1. **สำรองข้อมูลในแอปเดิม (`v0.10.9`):** เปิดแอป → **โปรไฟล์** → **ตั้งค่า** → **ข้อมูลและการสำรอง** → กด **ส่งออกข้อมูล (Export JSON)** → กด **คัดลอก** แล้วบันทึกข้อความ JSON ไว้ในแอปโน้ตหรือไฟล์นอกแอป
+> 2. **ลบแอปเวอร์ชันเดิม:** ถอนการติดตั้ง **Awakened** ตัวเก่าออกจากเครื่อง
+> 3. **ติดตั้ง `v0.11.0`:** ดาวน์โหลดและติดตั้ง `Awakened-v0.11.0-android.apk` จาก [GitHub Releases](https://github.com/PondThiti/Awakened-APP/releases)
+> 4. **กู้คืนข้อมูล:** เปิดแอปใหม่ → **โปรไฟล์** → **ตั้งค่า** → **ข้อมูล** → **สำรองและกู้คืนข้อมูล** → วาง JSON ที่เก็บไว้แล้วกด **นำเข้าข้อมูล** *(หากเคยเปิดล็อกแอป ให้ตั้งรหัส PIN ใหม่อีกครั้ง เนื่องจากระบบตัดข้อมูลลับ PIN ออกจากไฟล์สำรองเพื่อความปลอดภัย)*
+>
+> หลังจากอัปเกรดเป็น `v0.11.0` แล้ว เวอร์ชันถัดไปจะสามารถอัปเดตทับได้โดยตรงผ่านระบบอัปเดตในแอปครับ
+
+#### ขั้นตอนติดตั้ง APK จาก GitHub Releases
+1. ไปที่หน้า [GitHub Releases](https://github.com/PondThiti/Awakened-APP/releases) แล้วดาวน์โหลด `Awakened-v0.11.0-android.apk` และ `SHA256SUMS.txt`
+2. ตรวจสอบ checksum (ตัวเลือกเสริมบนคอมพิวเตอร์):
    ```powershell
-   Get-FileHash .\Awakened-v0.10.9-android.apk -Algorithm SHA256
+   Get-FileHash .\Awakened-v0.11.0-android.apk -Algorithm SHA256
    ```
-3. เปิดไฟล์ `.apk` บนเครื่อง Android และอนุญาต **ติดตั้งแอปจากแหล่งที่ไม่รู้จัก (Install unknown apps)** เพื่อติดตั้ง
-4. หากอัปเดตจากเวอร์ชันก่อนหน้า แนะนำให้ **สำรองข้อมูล JSON** ในหน้า `โปรไฟล์ > การตั้งค่า > ข้อมูลและการสำรอง` ก่อนติดตั้งทับ
+   เทียบค่าแฮชที่ได้กับไฟล์ `SHA256SUMS.txt`
+3. เปิดไฟล์ `.apk` บนเครื่อง Android และอนุญาต **ติดตั้งแอปที่ไม่รู้จัก (Install unknown apps)** เพื่อติดตั้ง
 
-#### แบบที่ 2: รันหรือ Build เองจากซอร์สโค้ด
-ดูคำสั่งในหัวข้อ [วิธี Build จากซอร์ส](#วิธี-build-จากซอร์ส) ด้านล่าง
+### สิทธิ์ที่แอปขอ (Android Permissions)
 
-### วิธีใช้งานเบื้องต้น
-
-1. **ทำแบบสอบถามเริ่มต้น (Onboarding):** เปิดแอปครั้งแรก เลือกภาษา (ไทย/อังกฤษ) กรอกข้อมูลพื้นฐาน เป้าหมาย และเวลาที่สะดวก ระบบจะสร้างชุดเควสต์ประจำวันให้โดยอัตโนมัติ
-2. **เก็บ XP จากแท็บหลักทั้ง 5 แท็บ:**
-   - **Home:** ดูแรงค์ เลเวล เควสต์วันนี้ และกดทำเควสต์ย่อย/เควสต์แบบติ๊กเอง
-   - **Track:** บันทึกดื่มน้ำ, มื้ออาหาร, แคลอรี และกิจกรรมต่าง ๆ
-   - **Train:** จับเวลาออกกำลังกาย, นับครั้ง และจับเวลาโฟกัส Pomodoro
-   - **Journey:** บันทึกอารมณ์ประจำวัน, เขียนไดอารี่ และดูปฏิทินย้อนหลัง
-   - **Profile:** ดูภารกิจส่วนตัว, ห้องถ้วยรางวัล, All Ranks, ตั้งค่าธีม (Light / Dark / สี Accent), แจ้งเตือน/นาฬิกาปลุก, ล็อก PIN/ลายนิ้วมือ และสำรอง/กู้คืนข้อมูล
-3. **เพิ่มวิดเจ็ตหน้าจอหลัก (Android):** กดค้างที่หน้าโฮม > วิดเจ็ต > ค้นหา **Awakened** แล้วเลือกวิดเจ็ตที่ต้องการวาง
+| สิทธิ์ (Permission) | เหตุผลการใช้งานจริง |
+|---|---|
+| `POST_NOTIFICATIONS` | แสดงการแจ้งเตือนเควสต์ประจำวันและนาฬิกาปลุก (Android 13+) |
+| `SCHEDULE_EXACT_ALARM` | ตั้งเวลาปลุกภารกิจและแจ้งเตือนให้ตรงเวลา (Android 12+) |
+| `USE_FULL_SCREEN_INTENT` | แสดงหน้าจอนาฬิกาปลุกเต็มจอบนหน้าจอล็อกเท่านั้น (Android 14+) |
+| `WAKE_LOCK` | ป้องกันเครื่องพักการทำงานระหว่างที่นาฬิกาปลุกกำลังดัง |
+| `VIBRATE` | สั่นเตือนสำหรับนาฬิกาปลุก Haptic วงล้อเวลา และ System Mode |
+| `RECEIVE_BOOT_COMPLETED` | ตั้งตารางปลุกและแจ้งเตือนใหม่หลังรีสตาร์ทเครื่องหรือเปลี่ยนเขตเวลา |
+| `CAMERA` | ถ่ายรูปอาหารหรือเลือกภาพเพื่อประเมินแคลอรีและตั้งรูปโปรไฟล์ (ไม่บังคับ) |
+| `INTERNET` | ใช้เฉพาะเช็กและดาวน์โหลดอัปเดตจาก GitHub Releases อย่างเป็นทางการ (ปิดอัตโนมัติได้) |
+| `REQUEST_INSTALL_PACKAGES` | เปิดตัวติดตั้งของ Android หลังจากดาวน์โหลดและตรวจ SHA-256 ไฟล์อัปเดตผ่านแล้ว |
+| `INSTALL_SHORTCUT` | ปักหมุดทางลัดโปรไฟล์บนหน้าโฮมเมื่อผู้ใช้กดเลือกเอง |
 
 ### เทคโนโลยีที่ใช้จริง (Tech Stack)
 
-ใช้เครื่องมือโอเพนซอร์สทั้งหมด ทำงานออฟไลน์ในเครื่อง 100%:
-
-- **Expo ~52.0** + **React Native 0.76** + **TypeScript 5.3**
-- **Native Android (Kotlin 1.9.25):** วิดเจ็ตหน้าจอหลัก (`AppWidgetProvider`), นาฬิกาปลุก/แจ้งเตือน (`AlarmManager`), สแกนลายนิ้วมือ (`BiometricPrompt`) และตัวสร้างค่าสุ่มปลอดภัย (`SecureRandom`)
+- **Expo ~52.0** + **React Native 0.76** + **TypeScript 5.3** + **react-native-svg**
+- **Native Android (Kotlin 1.9.25):** วิดเจ็ตหน้าจอหลัก 7 แบบ (`AppWidgetProvider`), นาฬิกาปลุกเต็มจอและแจ้งเตือน (`AlarmManager`), สลับไอคอนแอป (`activity-alias`), อัปเดต APK + ตรวจ SHA-256 (`FileProvider`), สแกนลายนิ้วมือ (`BiometricPrompt`) และ CSPRNG (`SecureRandom`)
 - **Storage:** `AsyncStorage` / `expo-sqlite` / `expo-file-system` พร้อมระบบสำรองและกู้คืนข้อมูล JSON
-- **Testing:** `Vitest` สำหรับทดสอบเอนจิน XP, เลเวล, แรงค์, เควสต์, ความสำเร็จ, กฎหัก EXP, ความปลอดภัย PIN/Backup, WCAG 2.1 AA Contrast และระบบจัดตารางแจ้งเตือน/นาฬิกาปลุก (46 unit tests)
+- **Testing:** `Vitest` ครอบคลุม 13 ชุดทดสอบ (**92 unit tests**): engines, security/backup, WCAG 2.1 AA contrast, localization TH/EN parity, settings screen, 6 characters & SVGs, custom accent, companion native/widgets, app icons, System Mode, scheduler, WheelTimePicker และ GitHub updater/signing
 
 ### วิธี Build จากซอร์ส
 
-คำสั่งทั้งหมดด้านล่างทดสอบรันได้จริงในโปรเจกต์นี้:
+1. **ตั้งค่า Release Keystore (จำเป็นสำหรับ `assembleRelease` — ห้าม commit ขึ้น git):**
+   คัดลอก `android/keystore.properties.example` เป็น `android/keystore.properties` แล้วใส่ข้อมูล keystore ของคุณ (หรือตั้งค่า environment variables `AWAKENED_UPLOAD_STORE_FILE`, `AWAKENED_UPLOAD_STORE_PASSWORD`, `AWAKENED_UPLOAD_KEY_ALIAS`, `AWAKENED_UPLOAD_KEY_PASSWORD`)
+   ```bash
+   # สร้าง keystore ใหม่ (ถ้ายังไม่มี)
+   keytool -genkeypair -storetype PKCS12 \
+     -keystore android/keystore/awakened-release.jks \
+     -alias awakened-release -keyalg RSA -keysize 4096 -validity 9125
+   ```
+   > `android/app/build.gradle` จะปฏิเสธการบิลด์ release ทันทีหากไม่พบคีย์ที่ตั้งค่าไว้ และจะไม่ fallback กลับไปใช้ `debug.keystore`
 
-```bash
-# 1. ติดตั้ง dependencies
-npm install
+2. **คำสั่งทดสอบและสร้าง APK:**
+   ```bash
+   # 1. ติดตั้ง dependencies
+   npm install
 
-# 2. ตรวจสอบชนิดข้อมูล TypeScript และรัน unit tests ทั้งหมด
-npm run typecheck
-npm test
+   # 2. (ถ้าแก้ธีมหรือตัวละคร) ซิงก์โทเคนวิดเจ็ตและสินทรัพย์ตัวละครฝั่ง Android
+   npm run sync:widget-tokens
+   npm run sync:characters
 
-# 3. รันโหมดพัฒนา (Expo Metro)
-npx expo start
+   # 3. ตรวจสอบ TypeScript และรัน unit tests ทั้งหมด
+   npm run typecheck
+   npm test
 
-# 4. สร้างไฟล์ Release APK บน Windows (ใช้ JDK/Android SDK ใน .build-tools/)
-npm run build:apk
-```
+   # 4. สร้างไฟล์ Release APK + SHA256SUMS.txt บน Windows (ใช้ JDK/Android SDK ใน .build-tools/)
+   npm run build:apk
+   ```
 
-สำหรับ macOS / Linux (หรือเมื่อตั้งค่า `JAVA_HOME` และ `ANDROID_HOME` ไว้ในระบบแล้ว):
-
-```bash
-cd android
-./gradlew assembleRelease --no-daemon
-# ไฟล์ผลลัพธ์อยู่ที่ android/app/build/outputs/apk/release/app-release.apk
-```
-
-> **หมายเหตุเรื่องการเซ็น APK:** ค่าเริ่มต้นใน `android/app/build.gradle` ใช้ `debug.keystore` สำหรับเซ็นไฟล์ `assembleRelease` เพื่อใช้ติดตั้งและทดสอบภายในเครื่อง (หากต้องการเผยแพร่ขึ้น Google Play ควรตั้งค่า Release Keystore ส่วนตัวแยกต่างหากและห้าม commit ขึ้น git)
+   สำหรับ macOS / Linux (เมื่อตั้งค่า `JAVA_HOME` และ `ANDROID_HOME` ไว้แล้ว):
+   ```bash
+   cd android
+   ./gradlew assembleRelease --no-daemon
+   # ไฟล์ผลลัพธ์อยู่ที่ android/app/build/outputs/apk/release/app-release.apk
+   ```
 
 ### โครงสร้างโปรเจกต์ (แบบย่อ)
 
@@ -134,23 +147,23 @@ cd android
 Awakened/
 ├── App.tsx                       # จุดเริ่มต้นแอป + ErrorBoundary
 ├── app.json                      # ค่าตั้งค่า Expo / Android package & permissions
-├── build-apk.ps1                 # สคริปต์สร้าง Release APK (Windows PowerShell)
+├── build-apk.ps1                 # สคริปต์สร้าง Release APK + ตรวจลายเซ็น + สร้าง SHA256SUMS.txt
 ├── assets/
 │   ├── config/                   # สูตร XP, เควสต์, ถ้วยรางวัล, คลังอาหารไทย (JSON)
 │   └── icons/                    # ไอคอนแอปและไอคอนเวกเตอร์
 ├── src/
-│   ├── app/                      # AppShell (รวม widget deep-link), theme.ts (WCAG tokens + widget tokens), ThemeContext
-│   ├── components/               # WheelTimePicker กลาง + wheelTimePickerUtils (12h/24h, วนลูป, นับถอยหลัง)
+│   ├── app/                      # AppShell, theme.ts (WCAG AA + 6 character themes + custom accent + System HUD tokens)
+│   ├── components/               # WheelTimePicker กลาง
 │   ├── core/
-│   │   ├── engine/               # เอนจินคำนวณ XP, Level, Rank, Quest, Penalty, Achievement
+│   │   ├── engine/               # XP, Level, Rank, Quest, Penalty, Achievement, System Mode engines
 │   │   └── utils/                # วันที่, ปฏิทิน, ความปลอดภัย PIN และ Backup JSON
-│   ├── data/                     # Repository (สถานะแอป + SQLite/AsyncStorage + Backup)
-│   ├── features/                 # หน้าจอ Home, Track, Train, Journey, Profile, Onboarding & UI
-│   ├── l10n/                     # คำแปลภาษาไทย / อังกฤษ
-│   └── services/                 # Central scheduler (แจ้งเตือน/ปลุก), Native bridge, เสียงเอฟเฟกต์, สแกนอาหาร
-├── scripts/                      # sync-widget-tokens.mjs (สร้าง Android colors.xml/drawables/icons จาก theme.ts)
-├── android/                      # โค้ด Native Kotlin (Themed Widgets, Alarms/AlarmActivity, Biometrics, CSPRNG)
-├── test/                         # ชุดทดสอบ Vitest (engines, security, theme/widget contrast, scheduler, wheelTimePicker)
+│   ├── data/                     # Repository (สถานะแอป + AsyncStorage/SQLite + Backup)
+│   ├── features/                 # Home, Track, Train, Journey, Profile, Settings (5 groups + AppUpdateModal), Characters (6 SVG companions), SystemMode, Onboarding
+│   ├── l10n/                     # คำแปลไทย/อังกฤษรวมศูนย์ (translations.ts)
+│   └── services/                 # Central scheduler, GitHub appUpdater, Native bridge, Sound, Food scanner
+├── scripts/                      # sync-widget-tokens.mjs, generate-character-assets.mjs
+├── android/                      # Native Kotlin (7 Widgets, AlarmActivity, IconSwitcher, AppUpdater + FileProvider, Biometrics, CSPRNG) & keystore.properties.example
+├── test/                         # ชุดทดสอบ Vitest (13 suites / 92 tests)
 └── topic/                        # เอกสารสเปกการออกแบบระบบ
 ```
 
@@ -158,15 +171,15 @@ Awakened/
 
 | ไฟล์ / ลิงก์ | เนื้อหา |
 |---|---|
-| [CHANGELOG.md](./CHANGELOG.md) | บันทึกการเปลี่ยนแปลงแยกตามเวอร์ชัน (เพิ่มใหม่ / แก้ไข / แก้บั๊ก) |
-| [GitHub Releases](https://github.com/PondThiti/Awakened-APP/releases) | ดาวน์โหลดไฟล์ APK และอ่าน Release Notes ของแต่ละเวอร์ชัน |
-| [topic/Awakened.md](./topic/Awakened.md) | สเปกเต็ม สูตร XP และเลเวล ฐานข้อมูล แผนพัฒนา และวิธีสร้างไฟล์ติดตั้ง |
+| [CHANGELOG.md](./CHANGELOG.md) | บันทึกการเปลี่ยนแปลงแยกตามเวอร์ชัน (ไทย / English) |
+| [GitHub Releases](https://github.com/PondThiti/Awakened-APP/releases) | ดาวน์โหลดไฟล์ APK, `SHA256SUMS.txt` และ Release Notes |
+| [topic/Awakened.md](./topic/Awakened.md) | สเปกเต็ม สูตร XP และเลเวล ฐานข้อมูล และแผนพัฒนา |
 | [topic/Awakened-Onboarding-Questionnaire.md](./topic/Awakened-Onboarding-Questionnaire.md) | แบบสอบถามตอนเริ่มใช้ และกฎสร้างเควสต์จากคำตอบ |
 | [topic/Awakened-Achievements.md](./topic/Awakened-Achievements.md) | รายละเอียดเงื่อนไขถ้วยรางวัลและความสำเร็จ |
 
 ### License & เครดิต
 
-- ผู้พัฒนาหลักและรายละเอียดไลเซนส์โอเพนซอร์สทั้งหมดดูได้ที่ [CREDITS.md](./CREDITS.md) และ [assets/LICENSES.md](./assets/LICENSES.md) (ไลบรารีและไฟล์คอนฟิกหลักใช้ไลเซนส์ MIT / Apache-2.0 / Public Domain)
+- ผู้พัฒนาหลักและรายละเอียดไลเซนส์โอเพนซอร์สทั้งหมดดูได้ที่ [CREDITS.md](./CREDITS.md) และ [assets/LICENSES.md](./assets/LICENSES.md)
 - **ข้อควรรู้:** Awakened ไม่ใช่เครื่องมือทางการแพทย์ หากมีโรคประจำตัวหรืออาการผิดปกติ ควรปรึกษาแพทย์ก่อนเริ่มออกกำลังกาย
 
 ---
@@ -174,16 +187,44 @@ Awakened/
 <a id="english"></a>
 ## English
 
-**Awakened** is a 100% offline-first Life RPG mobile app for Android that turns daily habits—workouts, hydration, meal tracking, focus sessions, and journaling—into XP, levels, ranks, and achievements.
+**Awakened** is an **offline-first, local-privacy Life RPG** mobile app for Android that turns daily habits—workouts, hydration, meal tracking, focus sessions, and journaling—into XP, levels, ranks, and achievements alongside your own companion character.
 
-- **Key Features:** Adaptive onboarding & daily/weekly quests, reversible XP Ledger, 3-day grace-period accountability with Penalty Shields & Comeback Quests, workout & Pomodoro timers, mood/journal calendar, 7 visible ranks (`E`–`SS` + hidden top rank), 5 Android Home Widgets, Light / Dark / 6 Custom Accent themes audited for WCAG 2.1 AA contrast, banking-style 4/6-digit PIN + Biometric lock (with CSPRNG salt & recovery code), and validated JSON backup/restore.
-- **Requirements:** Android 7.0+ (API 24) for APK installation; Node.js 18+, OpenJDK 17, and Android SDK 35 to build from source.
-- **Install:** Download the latest `.apk` from [GitHub Releases](https://github.com/PondThiti/Awakened-APP/releases), or build locally:
+> **Offline & Privacy Note:** All user data and core features stay **100% local on your device** (no accounts, no cloud sync, no ads, no analytics/tracking). Internet access is used **only** when checking or downloading official updates from GitHub Releases, and automatic daily checks can be switched off in Settings.
+
+### What's in `v0.11.0` (`versionCode 12`)
+
+- **6 Original Companions & Character Themes:** Choose from **Inky**, **Mochi**, **Sprout**, **Nyx**, **Volt**, and **Ember**—each with 6 moods, rank evolutions (`E → M`), Thai/English dialogue, Light/Dark palettes + background motifs, generated from a single SVG source for both React Native and Android VectorDrawables.
+- **Custom Accent Color Picker:** Defaults to your chosen companion's palette or customize freely with Hue/Tone sliders + HEX input, live WCAG 2.1 AA contrast preview, and reset button—synced across the app, widgets, alarm screen, and notifications.
+- **6 Adaptive App Icons (with Android 13+ Monochrome):** Automatically switches launcher icons to match your companion via `activity-alias` without breaking widgets or deep links.
+- **Companion Alarm, Notifications & 7 Android Home Widgets:** Animated companion with character voice lines on the full-screen alarm (`AwakenedAlarmActivity`), character avatars/lines in notifications, and 7 themed widgets including new **2×2 and 4×2 Companion Widgets** whose mood reflects your daily quest progress.
+- **Optional System Mode (Off by Default):** Translucent glowing RPG HUD window with typewriter text, sound/haptics, event queue + skip, `STR / VIT / INT / WIL` status window, title display, and timed Emergency Quests—using the exact same fair quest/penalty rules with rest days respected (outside the app, standard notifications are used; full-screen remains strictly reserved for alarms).
+- **Redesigned 5-Group Settings & Centralized TH/EN Localization:** Modular Settings (`Appearance / Notifications / Security / Data / About & Updates`) with compact rows and `(i)` popups, plus 100%-parity TH/EN dictionaries across TypeScript and Android XML.
+- **In-App Updates via GitHub Releases:** Optional auto-check (max once per 24h) + manual check, concise changelog, progress bar download, mandatory **SHA-256 verification against `SHA256SUMS.txt`** before launching Android's installer, offline/rate-limit/permission handling, and zero embedded GitHub tokens.
+
+### Upgrading from `v0.10.9` or Older (Keystore Migration)
+
+> **⚠️ Important:** Starting with **`v0.11.0`**, release APKs are signed with a new private release keystore instead of the public `debug.keystore`. Android will reject an in-place upgrade over `v0.10.9` or earlier. To keep all your progress:
+> 1. **Export JSON backup in the old app:** `Profile → Settings → Data & Backup → Export JSON → Copy` and save the text somewhere safe outside the app.
+> 2. **Uninstall** the old Awakened app.
+> 3. **Install** `Awakened-v0.11.0-android.apk` from [GitHub Releases](https://github.com/PondThiti/Awakened-APP/releases) (optionally verify with `SHA256SUMS.txt`).
+> 4. **Restore data:** Open `Profile → Settings → Data → Backup & Restore`, paste your JSON backup, and tap **Import**. *(Re-enable App Lock PIN if you used it, as PIN secrets are intentionally stripped from backups.)*
+
+### Permissions Used
+
+- `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `USE_FULL_SCREEN_INTENT`, `WAKE_LOCK`, `VIBRATE`, `RECEIVE_BOOT_COMPLETED`: Reliable daily reminders and lock-screen mission alarms (with single-scheduler duplicate prevention).
+- `CAMERA`: Optional food photo estimation and profile avatar selection.
+- `INTERNET`, `REQUEST_INSTALL_PACKAGES`: Checking GitHub Releases and launching Android's installer only after SHA-256 verification passes.
+- `INSTALL_SHORTCUT`: Pinning a home-screen profile shortcut when requested.
+
+### Requirements & Build from Source
+
+- **Android APK:** Android 7.0+ (API 24), ~120 MB free storage.
+- **Source Build:** Node.js 18+, OpenJDK 17, Android SDK 35, and a private release keystore configured via `android/keystore.properties` (see `android/keystore.properties.example`) or `AWAKENED_UPLOAD_*` environment variables (release builds refuse to fall back to `debug.keystore`).
   ```bash
   npm install
   npm run typecheck
-  npm test
-  npx expo start
-  npm run build:apk
+  npm test            # 13 suites / 92 unit tests
+  npm run build:apk   # Signed APK + SHA256SUMS.txt on Windows PowerShell
   ```
-- **Credits & Disclaimer:** Open-source stack and attributions are listed in [CREDITS.md](./CREDITS.md) and [assets/LICENSES.md](./assets/LICENSES.md). Awakened is not a medical tool; consult a physician if you have health conditions before starting an exercise routine.
+
+- **Credits & Disclaimer:** See [CREDITS.md](./CREDITS.md) and [assets/LICENSES.md](./assets/LICENSES.md). Awakened is not a medical tool; consult a physician if you have health conditions before starting an exercise routine.

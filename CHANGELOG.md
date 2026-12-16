@@ -1,6 +1,53 @@
 # Changelog
 
-บันทึกการเปลี่ยนแปลงทั้งหมดของแอป **Awakened** (Life RPG) จัดรูปแบบตามมาตรฐาน Semantic Versioning
+บันทึกการเปลี่ยนแปลงทั้งหมดของแอป **Awakened** (Life RPG) จัดรูปแบบตามมาตรฐาน Semantic Versioning  
+All notable changes to **Awakened** (Life RPG), following Semantic Versioning.
+
+---
+
+## [v0.11.0] - 2026-12-16
+
+เทียบจากเวอร์ชันก่อนหน้า / Compare: [`v0.10.9...v0.11.0`](https://github.com/PondThiti/Awakened-APP/compare/v0.10.9...v0.11.0)
+
+### ⚠️ การเปลี่ยนแปลงสำคัญก่อนอัปเกรด / Breaking Upgrade Notice (Keystore Migration)
+- **ไทย:** ตั้งแต่ `v0.11.0` เป็นต้นไป Release APK เปลี่ยนไปเซ็นด้วย **Release Keystore ส่วนตัวใหม่** (เลิกใช้ `debug.keystore` สาธารณะ) ผู้ใช้เวอร์ชัน `v0.10.9` หรือเก่ากว่าไม่สามารถติดตั้งทับโดยตรงได้ กรุณา **สำรองข้อมูล JSON → ลบแอปเดิม → ติดตั้ง `Awakened-v0.11.0-android.apk` → นำเข้าข้อมูล JSON คืน** (และตั้ง PIN ใหม่หากเคยเปิดล็อกแอป)
+- **English:** Release builds are now signed with a new private release keystore instead of the public `debug.keystore`. Users on `v0.10.9` or older must **export a JSON backup → uninstall the old app → install `Awakened-v0.11.0-android.apk` → import the backup** (and re-set App Lock PIN if enabled).
+
+### เพิ่มใหม่ / Added
+- **รวมศูนย์ภาษาไทย/อังกฤษ (Centralized TH/EN Localization):**
+  - ย้ายข้อความ `isTh ?` ทั้งหมดจากคอมโพเนนต์ฝั่ง TypeScript เข้า `src/l10n/translations.ts` และย้ายข้อความฝั่ง Android Kotlin เข้า `values/awakened_strings.xml` + `values-th/awakened_strings.xml` พร้อมชุดทดสอบตรวจความครบตรงกันของคีย์ ตัวแปร และการสะกดคำ (`test/localization.test.ts`).
+  - *EN:* Centralized all TypeScript UI strings into `src/l10n/translations.ts` and Android Kotlin strings into `awakened_strings.xml` (`values/` and `values-th/`) with automated key, placeholder, and Thai spelling parity tests.
+- **หน้าตั้งค่าใหม่แบบ 5 หมวดกระชับ (Modular 5-Group Settings Screen):**
+  - แยก Settings ออกจาก `ProfileScreen.tsx` ไปที่ `src/features/settings/` จัดกลุ่มเป็น **หน้าตา / การแจ้งเตือน / ความปลอดภัย / ข้อมูล / เกี่ยวกับและอัปเดต** แถวละ 1 หน้าที่พร้อมปุ่ม `(i)` คงคำเตือนยืนยันก่อนลบ/เขียนทับข้อมูล และคง deep-link จากวิดเจ็ตครบถ้วน.
+  - *EN:* Extracted Settings out of `ProfileScreen.tsx` into 5 clean groups (`Appearance / Notifications / Security / Data / About & Updates`) with compact rows, `(i)` info popups, destructive confirmation modals, and full widget deep-link support.
+- **ตัวละครต้นฉบับ 6 ตัวและธีมประจำตัวละคร (6 Original Companions & Character Themes):**
+  - เพิ่ม 6 ตัวละคร (**Inky, Mochi, Sprout, Nyx, Volt, Ember**) ครบ 6 อารมณ์ พัฒนาร่างตาม Rank `E → M` พร้อมบทพูด TH/EN, ธีม Light/Dark + ลวดลายพื้นหลังประจำตัวละครผ่าน WCAG 2.1 AA และสคริปต์สร้าง Android VectorDrawables จากต้นแบบ SVG กลาง (`npm run sync:characters`).
+  - *EN:* Added 6 original SVG companions (`Inky`, `Mochi`, `Sprout`, `Nyx`, `Volt`, `Ember`) with 6 moods, rank evolutions, TH/EN voice lines, Light/Dark themes with character motifs audited for WCAG 2.1 AA, and a single-source SVG-to-Android VectorDrawable generator.
+- **สีหลักปรับเองได้ (Custom Accent Color Picker):**
+  - เพิ่มตัวเลือกสีแบบแถบเฉดสี/โทน + ช่องกรอก HEX พร้อมพรีวิว WCAG AA สดและปุ่มคืนค่าสีตัวละคร ซิงก์ไปทั้งแอป, วิดเจ็ตทุกตัว, หน้าจอปลุก และสีแจ้งเตือน.
+  - *EN:* Added Hue/Tone sliders + HEX accent color picker with live WCAG AA preview and reset-to-character button, synced across the app, Android widgets, alarm screen, and notifications.
+- **ตัวละครบนหน้าจอปลุก แจ้งเตือน และวิดเจ็ตตัวละคร 2×2 / 4×2 (Companion Alarm, Notifications & Widgets):**
+  - ปรับ `AwakenedAlarmActivity` ให้แสดงตัวละครขยับได้พร้อมคำพูดตามบุคลิกและปุ่มปิด/เลื่อนขนาดใหญ่, แสดงรูป/คำพูดตัวละครในการแจ้งเตือน และเพิ่มวิดเจ็ตตัวละครบนหน้าโฮมขนาด **2×2** และ **4×2** ที่อารมณ์เปลี่ยนตามความคืบหน้าเควสต์/วันพัก.
+  - *EN:* Animated the active companion with personality voice lines on `AwakenedAlarmActivity`, added companion avatars/copy to notifications, and added 2×2 and 4×2 Android Companion Widgets reflecting daily quest progress.
+- **ไอคอนแอป 6 แบบ (Adaptive + Monochrome App Icons):**
+  - เพิ่ม Adaptive Icon + Monochrome สำหรับ Android 13+ ทั้ง 6 ตัวละครจาก SVG ต้นแบบเดียว และระบบสลับไอคอนด้วย `activity-alias` (`AwakenedIconSwitcher.kt`) ตามตัวละครที่เลือกโดยไม่ทำให้แอปเด้งหรือวิดเจ็ต/deep-link พัง.
+  - *EN:* Added 6 character Adaptive + Android 13+ Monochrome launcher icons switched safely via `<activity-alias>` without breaking widgets or deep links.
+- **System Mode (แนวหน้าต่างระบบ RPG — ค่าเริ่มต้นปิด):**
+  - หน้าต่างโปร่งแสงขอบเรืองแสง ข้อความพิมพ์ทีละตัว เสียง/สั่น คิวเหตุการณ์และปุ่มกดข้าม เด้งครบ 6 เหตุการณ์ พร้อมหน้าต่างสถานะ `STR/VIT/INT/WIL` ฉายา และเควสต์ฉุกเฉินจับเวลา (ใช้ engine เดิม ไม่เพิ่มบทลงโทษ วันพักยังใช้ได้ นอกแอปใช้แจ้งเตือนปกติ).
+  - *EN:* Added optional RPG-style translucent glowing System Mode HUD (off by default) with typewriter animation, sound/haptics, event queue + skip, `STR/VIT/INT/WIL` status window, titles, and timed Emergency Quests without increasing penalties or overriding rest days.
+- **ระบบอัปเดตในแอปผ่าน GitHub Releases + เซ็น Release ด้วย Keystore ส่วนตัว (In-App GitHub Updater & Private Signing):**
+  - เปลี่ยน `android/app/build.gradle` ให้บังคับใช้ Release Keystore ส่วนตัวที่ไม่อยู่ใน git (`keystore.properties` / `AWAKENED_UPLOAD_*`) พร้อม `keystore.properties.example`.
+  - เพิ่มระบบเช็ก GitHub Releases ล่าสุดอัตโนมัติไม่เกินวันละครั้ง (ปิดได้) + ปุ่มเช็กเอง, แสดง changelog สั้น ๆ, ดาวน์โหลดพร้อมแถบความคืบหน้า (`AwakenedAppUpdater.kt`), ตรวจ **SHA-256** กับ `SHA256SUMS.txt` ทั้งตอนโหลดและก่อนเปิดตัวติดตั้งผ่าน `AwakenedUpdateFileProvider`, จัดการสิทธิ์ติดตั้ง/ออฟไลน์/rate limit และไม่มี GitHub token ฝังในแอป.
+  - *EN:* Switched release signing to a required gitignored private keystore and added a token-free GitHub Releases in-app updater with max-daily auto-check (toggleable), progress bar download, mandatory SHA-256 verification against `SHA256SUMS.txt`, FileProvider installer handoff, and offline/rate-limit/permission handling.
+
+### แก้ไข / Changed
+- อัปเดต `README.md` (ไทย/อังกฤษ) ให้สะท้อนฟีเจอร์ v0.11.0, รายการสิทธิ์ Android ครบทุกสิทธิ์, คำอธิบายเรื่องออฟไลน์ที่ตรงความจริง (อินเทอร์เน็ตใช้เฉพาะเช็ก/โหลดอัปเดตผ่าน GitHub Releases), วิธี build ด้วย private keystore และขั้นตอนสำรอง/กู้คืนข้อมูลก่อนอัปเกรด.
+- อัปเดต `build-apk.ps1` ให้ตรวจสอบลายเซ็น APK ด้วย `apksigner` (ปฏิเสธการส่งออกหากเซ็นด้วย `debug.keystore`), ส่งออกชื่อ `Awakened-v0.11.0-android.apk` พร้อมสร้าง `SHA256SUMS.txt` อัตโนมัติ.
+- *EN:* Updated bilingual `README.md` (honest offline-first scope, Android permissions table, private keystore build guide, keystore migration steps) and updated `build-apk.ps1` to verify non-debug signatures and generate `SHA256SUMS.txt`.
+
+### ทดสอบอัตโนมัติ / Automated Verification
+- ขยายชุดทดสอบ Vitest จาก 5 ไฟล์ (53 tests) เป็น **13 ไฟล์ (92 tests)** ครอบคลุมทุกเฟสตั้งแต่เฟส 1–8.
+- *EN:* Expanded Vitest coverage from 5 suites (53 tests) to **13 suites (92 tests)** covering all Phase 1–8 modules and security invariants.
 
 ---
 
