@@ -3,8 +3,10 @@ package com.awakened.liferpg
 import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
+import android.view.View
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.TextView
@@ -146,6 +148,49 @@ class AwakenedAlarmActivity : AppCompatActivity() {
     findViewById<Button>(R.id.alarm_snooze_btn).text = snoozeLabel
     findViewById<Button>(R.id.alarm_open_app_btn).text =
       AwakenedL10n.getString(this, R.string.alarm_dismiss_and_open, resolvedLang)
+
+    applyThemeColors()
+  }
+
+  private fun applyThemeColors() {
+    val data = AwakenedWidgetProvider.readData(this)
+    val theme = AwakenedWidgetTheme.resolve(this, data)
+    val density = resources.displayMetrics.density.coerceAtLeast(1f)
+
+    findViewById<View>(R.id.alarm_root).setBackgroundColor(theme.windowBg)
+    findViewById<View>(R.id.alarm_card).background = GradientDrawable().apply {
+      shape = GradientDrawable.RECTANGLE
+      setColor(theme.cardBg)
+      setStroke((2.5f * density).toInt().coerceAtLeast(2), theme.cardBorder)
+      cornerRadius = 22f * density
+    }
+
+    findViewById<TextView>(R.id.alarm_badge_text).setTextColor(theme.accent)
+    findViewById<TextView>(R.id.alarm_clock_text).setTextColor(theme.onSurface)
+    findViewById<TextView>(R.id.alarm_title_text).setTextColor(theme.onSurface)
+    findViewById<TextView>(R.id.alarm_body_text).setTextColor(theme.onSurfaceMuted)
+
+    findViewById<Button>(R.id.alarm_dismiss_btn).apply {
+      setTextColor(theme.onPrimary)
+      background = GradientDrawable().apply {
+        shape = GradientDrawable.RECTANGLE
+        setColor(theme.primary)
+        setStroke((2.5f * density).toInt().coerceAtLeast(2), theme.cardBorder)
+        cornerRadius = 999f * density
+      }
+    }
+
+    findViewById<Button>(R.id.alarm_snooze_btn).apply {
+      setTextColor(theme.onSurface)
+      background = GradientDrawable().apply {
+        shape = GradientDrawable.RECTANGLE
+        setColor(theme.cellBg)
+        setStroke((2f * density).toInt().coerceAtLeast(2), theme.cellBorder)
+        cornerRadius = 999f * density
+      }
+    }
+
+    findViewById<Button>(R.id.alarm_open_app_btn).setTextColor(theme.accent)
   }
 
   private fun setupButtons() {

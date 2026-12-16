@@ -403,14 +403,20 @@ export const SettingsScreen: React.FC<{
     CHARACTER_THEME_SEEDS[activeCharacterId][db.profile.theme].primary;
 
   // Current display values
-  const currentAccentPreset =
-    CUSTOM_ACCENT_PRESETS.find(
-      (p) => p.color === (db.profile.customAccentColor ?? null)
-    ) ?? CUSTOM_ACCENT_PRESETS[0];
-  const currentAccentLabel =
-    strings.theme.accents[
-      currentAccentPreset.id as keyof typeof strings.theme.accents
-    ] ?? currentAccentPreset.id;
+  const rawCustomAccent = db.profile.customAccentColor ?? null;
+  const matchedPreset = rawCustomAccent
+    ? CUSTOM_ACCENT_PRESETS.find(
+        (p) => p.color?.toUpperCase() === rawCustomAccent.toUpperCase()
+      )
+    : null;
+  const currentAccentLabel = !rawCustomAccent
+    ? fmt(st.accentCharDefault, { name: activeCharacterInfo.shortName })
+    : matchedPreset
+    ? strings.theme.accents[
+        matchedPreset.id as keyof typeof strings.theme.accents
+      ] ?? rawCustomAccent
+    : rawCustomAccent.toUpperCase();
+  const currentAccentSwatch = rawCustomAccent ?? activeCharacterSwatch;
 
   const currentNarrator = db.onboarding?.narrator ?? 'gentle';
   const narratorLabels: Record<string, string> = {
@@ -583,7 +589,7 @@ export const SettingsScreen: React.FC<{
             iconColor={theme.primary}
             title={st.rowAccentColor}
             valueText={currentAccentLabel}
-            valueSwatchColor={currentAccentPreset.swatch}
+            valueSwatchColor={currentAccentSwatch}
             onPress={() => setAccentModalOpen(true)}
             onInfoPress={() =>
               setInfoPopup({

@@ -41,7 +41,9 @@ class AwakenedTrophyWidgetProvider : AppWidgetProvider() {
         7140
       )
 
-      AwakenedWidgetTheme.applyCardBackground(views, R.id.widget_trophy_root, theme)
+      AwakenedWidgetTheme.applyDynamicCardBackground(
+        context, views, R.id.widget_bg_layer, R.id.widget_trophy_root, theme, size, 260, 130
+      )
       views.setOnClickPendingIntent(R.id.widget_trophy_root, trophyIntent)
 
       if (data == null) {

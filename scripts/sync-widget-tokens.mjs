@@ -16,6 +16,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import {
+  CHARACTER_IDS,
   CUSTOM_ACCENT_PRESETS,
   DARK_THEME,
   LIGHT_THEME,
@@ -63,6 +64,20 @@ for (const preset of CUSTOM_ACCENT_PRESETS) {
   });
 }
 
+const characterWidgetThemes = [];
+for (const charId of CHARACTER_IDS) {
+  if (charId === 'inky') continue;
+  const charLight = getTheme('light', null, charId);
+  const charDark = getTheme('dark', null, charId);
+  assertContrastPass(`CHAR_LIGHT_${charId}`, charLight);
+  assertContrastPass(`CHAR_DARK_${charId}`, charDark);
+  characterWidgetThemes.push({
+    id: charId,
+    light: getWidgetThemeTokens(charLight),
+    dark: getWidgetThemeTokens(charDark),
+  });
+}
+
 function buildDayNightColorsXml(theme, w, comment) {
   return `<?xml version="1.0" encoding="utf-8"?>
 ${AUTO_GEN_HEADER}
@@ -107,6 +122,16 @@ function buildExplicitWidgetTokensXml() {
     .map(
       (p) =>
         `  <color name="widget_dark_border_${p.id}">${p.tokens.cardBorder}</color>`
+    )
+    .join('\n');
+
+  const charCellColorLines = characterWidgetThemes
+    .map(
+      (c) =>
+        `  <color name="widget_char_${c.id}_light_cell">${c.light.cellBg}</color>\n` +
+        `  <color name="widget_char_${c.id}_light_cell_border">${c.light.cellBorder}</color>\n` +
+        `  <color name="widget_char_${c.id}_dark_cell">${c.dark.cellBg}</color>\n` +
+        `  <color name="widget_char_${c.id}_dark_cell_border">${c.dark.cellBorder}</color>`
     )
     .join('\n');
 
@@ -174,6 +199,9 @@ ${AUTO_GEN_HEADER}
 
   <!-- Dark Mode Custom Accent Card Border Tokens -->
 ${darkPresetBorderLines}
+
+  <!-- Character Theme Cell Surface Tokens -->
+${charCellColorLines}
 </resources>
 `;
 }
@@ -308,6 +336,16 @@ writeUtf8(
   path.join(drawableDir, 'widget_cell_bg_dark.xml'),
   buildCellDrawable('@color/widget_dark_surface_variant', '@color/widget_dark_cell_border')
 );
+for (const c of characterWidgetThemes) {
+  writeUtf8(
+    path.join(drawableDir, `widget_cell_bg_${c.id}_light.xml`),
+    buildCellDrawable(`@color/widget_char_${c.id}_light_cell`, `@color/widget_char_${c.id}_light_cell_border`)
+  );
+  writeUtf8(
+    path.join(drawableDir, `widget_cell_bg_${c.id}_dark.xml`),
+    buildCellDrawable(`@color/widget_char_${c.id}_dark_cell`, `@color/widget_char_${c.id}_dark_cell_border`)
+  );
+}
 writeUtf8(path.join(drawableDir, 'widget_progress.xml'), buildProgressDrawable());
 
 // 3. Copy exact app icons (96x96 transparent tintable PNGs) for Android widgets

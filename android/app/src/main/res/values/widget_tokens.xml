@@ -66,4 +66,26 @@
   <color name="widget_dark_border_violet">#9165F6</color>
   <color name="widget_dark_border_crimson">#F43F5E</color>
   <color name="widget_dark_border_gold">#F59E0B</color>
+
+  <!-- Character Theme Cell Surface Tokens -->
+  <color name="widget_char_mochi_light_cell">#FCE8F0</color>
+  <color name="widget_char_mochi_light_cell_border">#93818C</color>
+  <color name="widget_char_mochi_dark_cell">#382433</color>
+  <color name="widget_char_mochi_dark_cell_border">#9F6479</color>
+  <color name="widget_char_sprout_light_cell">#E3F3E6</color>
+  <color name="widget_char_sprout_light_cell_border">#7C8B83</color>
+  <color name="widget_char_sprout_dark_cell">#22382B</color>
+  <color name="widget_char_sprout_dark_cell_border">#518A63</color>
+  <color name="widget_char_nyx_light_cell">#E7E4F8</color>
+  <color name="widget_char_nyx_light_cell_border">#7E7F92</color>
+  <color name="widget_char_nyx_dark_cell">#22284F</color>
+  <color name="widget_char_nyx_dark_cell_border">#796DAD</color>
+  <color name="widget_char_volt_light_cell">#E1EEF9</color>
+  <color name="widget_char_volt_light_cell_border">#7B7F8A</color>
+  <color name="widget_char_volt_dark_cell">#1C263B</color>
+  <color name="widget_char_volt_dark_cell_border">#2E799D</color>
+  <color name="widget_char_ember_light_cell">#FCE6DF</color>
+  <color name="widget_char_ember_light_cell_border">#8C7A7D</color>
+  <color name="widget_char_ember_dark_cell">#381E23</color>
+  <color name="widget_char_ember_dark_cell_border">#A65E31</color>
 </resources>

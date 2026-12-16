@@ -702,6 +702,134 @@ export function rgbaToHex(c: RgbaColor): string {
 }
 
 /**
+ * Spectrum stops for the interactive Hue bar in the Custom Accent Color picker.
+ * Kept inside theme.ts to preserve zero hardcoded colors across UI components.
+ */
+export const HUE_SPECTRUM_STOPS: readonly string[] = [
+  '#FF3B30',
+  '#FFCC00',
+  '#34C759',
+  '#00C7BE',
+  '#007AFF',
+  '#AF52DE',
+  '#FF3B30',
+] as const;
+
+export function normalizeHexColor(input: string): string | null {
+  if (typeof input !== 'string') return null;
+  const cleaned = input.trim().replace(/^#/, '');
+  if (/^[0-9a-fA-F]{3}$/.test(cleaned)) {
+    const expanded = cleaned
+      .split('')
+      .map((ch) => ch + ch)
+      .join('')
+      .toUpperCase();
+    return `#${expanded}`;
+  }
+  if (/^[0-9a-fA-F]{6}$/.test(cleaned)) {
+    return `#${cleaned.toUpperCase()}`;
+  }
+  return null;
+}
+
+export function rgbToHsv(r: number, g: number, b: number): { h: number; s: number; v: number } {
+  const rn = Math.min(255, Math.max(0, r)) / 255;
+  const gn = Math.min(255, Math.max(0, g)) / 255;
+  const bn = Math.min(255, Math.max(0, b)) / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const delta = max - min;
+
+  let h = 0;
+  if (delta !== 0) {
+    if (max === rn) {
+      h = 60 * (((gn - bn) / delta) % 6);
+    } else if (max === gn) {
+      h = 60 * ((bn - rn) / delta + 2);
+    } else {
+      h = 60 * ((rn - gn) / delta + 4);
+    }
+  }
+  if (h < 0) h += 360;
+  const s = max === 0 ? 0 : (delta / max) * 100;
+  const v = max * 100;
+  return {
+    h: Math.round(h) % 360,
+    s: Math.round(s),
+    v: Math.round(v),
+  };
+}
+
+export function hsvToRgb(h: number, s: number, v: number): RgbaColor {
+  const hh = ((h % 360) + 360) % 360;
+  const sn = Math.min(100, Math.max(0, s)) / 100;
+  const vn = Math.min(100, Math.max(0, v)) / 100;
+  const c = vn * sn;
+  const x = c * (1 - Math.abs(((hh / 60) % 2) - 1));
+  const m = vn - c;
+
+  let rp = 0;
+  let gp = 0;
+  let bp = 0;
+  if (hh < 60) {
+    rp = c; gp = x; bp = 0;
+  } else if (hh < 120) {
+    rp = x; gp = c; bp = 0;
+  } else if (hh < 180) {
+    rp = 0; gp = c; bp = x;
+  } else if (hh < 240) {
+    rp = 0; gp = x; bp = c;
+  } else if (hh < 300) {
+    rp = x; gp = 0; bp = c;
+  } else {
+    rp = c; gp = 0; bp = x;
+  }
+
+  return {
+    r: Math.round((rp + m) * 255),
+    g: Math.round((gp + m) * 255),
+    b: Math.round((bp + m) * 255),
+    a: 1,
+  };
+}
+
+export function hsvToHex(h: number, s: number, v: number): string {
+  return rgbaToHex(hsvToRgb(h, s, v));
+}
+
+export function hexToHsv(hex: string): { h: number; s: number; v: number } {
+  const norm = normalizeHexColor(hex);
+  if (!norm) return { h: 24, s: 46, v: 100 };
+  const c = parseColor(norm);
+  return rgbToHsv(c.r, c.g, c.b);
+}
+
+/**
+ * Maps a single 0..1 tone slider position onto saturation & brightness so users
+ * can smoothly sweep from soft pastel -> vivid -> deep rich shades of any hue.
+ */
+export function toneSliderToSv(t: number): { s: number; v: number } {
+  const clamped = Math.min(1, Math.max(0, t));
+  if (clamped <= 0.5) {
+    const p = clamped / 0.5;
+    return { s: Math.round(25 + p * 65), v: 100 };
+  }
+  const p = (clamped - 0.5) / 0.5;
+  return { s: Math.round(90 + p * 10), v: Math.round(100 - p * 55) };
+}
+
+export function svToToneSlider(s: number, v: number): number {
+  if (v >= 95) {
+    return Math.min(0.5, Math.max(0, ((s - 25) / 65) * 0.5));
+  }
+  return Math.min(1, Math.max(0.5, 0.5 + ((100 - v) / 55) * 0.5));
+}
+
+export function getToneGradientStops(hue: number): readonly [string, string, string] {
+  return [hsvToHex(hue, 25, 100), hsvToHex(hue, 90, 100), hsvToHex(hue, 100, 45)];
+}
+
+/**
  * Safely applies an alpha channel [0, 1] to any hex/rgb/rgba color.
  */
 export function withAlpha(color: string, alpha: number): string {

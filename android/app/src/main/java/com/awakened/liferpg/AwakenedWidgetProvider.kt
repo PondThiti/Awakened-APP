@@ -141,7 +141,9 @@ class AwakenedWidgetProvider : AppWidgetProvider() {
       val data = (dataResult as? WidgetDataResult.Ok)?.data
       val theme = AwakenedWidgetTheme.resolve(context, data)
 
-      AwakenedWidgetTheme.applyCardBackground(views, R.id.widget_root, theme)
+      AwakenedWidgetTheme.applyDynamicCardBackground(
+        context, views, R.id.widget_bg_layer, R.id.widget_root, theme, size, 280, 140
+      )
       views.setOnClickPendingIntent(
         R.id.widget_root,
         clickIntent(context, AwakenedWidgetTheme.ROUTE_HOME, 7100)

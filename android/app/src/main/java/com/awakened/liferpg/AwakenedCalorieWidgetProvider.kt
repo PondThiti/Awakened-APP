@@ -41,7 +41,9 @@ class AwakenedCalorieWidgetProvider : AppWidgetProvider() {
         7130
       )
 
-      AwakenedWidgetTheme.applyCardBackground(views, R.id.widget_calorie_root, theme)
+      AwakenedWidgetTheme.applyDynamicCardBackground(
+        context, views, R.id.widget_bg_layer, R.id.widget_calorie_root, theme, size, 260, 130
+      )
       views.setOnClickPendingIntent(R.id.widget_calorie_root, trackIntent)
 
       if (data == null) {

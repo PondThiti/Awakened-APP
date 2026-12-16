@@ -48,15 +48,20 @@ data class WidgetSizeClass(
 
 data class ResolvedWidgetTheme(
   val isDark: Boolean,
+  val characterId: String,
   val accentPresetId: String,
   val cardBackgroundRes: Int,
   val cellBackgroundRes: Int,
+  val windowBg: Int,
   val cardBg: Int,
   val cardBorder: Int,
+  val cardShadow: Int,
   val cellBg: Int,
   val cellBorder: Int,
   val primary: Int,
   val onPrimary: Int,
+  val primaryContainer: Int,
+  val onPrimaryContainer: Int,
   val accent: Int,
   val success: Int,
   val warning: Int,
@@ -129,6 +134,10 @@ object AwakenedWidgetTheme {
     }
 
     val tokens = data?.optJSONObject("themeTokens")
+    val characterId = tokens?.optString("characterId", "")
+      ?.ifBlank { data.optString("characterId", "inky") }
+      ?.lowercase(Locale.US)
+      ?: "inky"
     val presetId = tokens?.optString("accentPresetId", "")
       ?.ifBlank { data.optString("customAccentId", "peach") }
       ?.lowercase(Locale.US)
@@ -146,7 +155,14 @@ object AwakenedWidgetTheme {
         else -> R.drawable.widget_card_bg_dark
       }
     }
-    val cellBgRes = if (isDark) R.drawable.widget_cell_bg_dark else R.drawable.widget_cell_bg_light
+    val cellBgRes = when (characterId) {
+      "mochi" -> if (isDark) R.drawable.widget_cell_bg_mochi_dark else R.drawable.widget_cell_bg_mochi_light
+      "sprout" -> if (isDark) R.drawable.widget_cell_bg_sprout_dark else R.drawable.widget_cell_bg_sprout_light
+      "nyx" -> if (isDark) R.drawable.widget_cell_bg_nyx_dark else R.drawable.widget_cell_bg_nyx_light
+      "volt" -> if (isDark) R.drawable.widget_cell_bg_volt_dark else R.drawable.widget_cell_bg_volt_light
+      "ember" -> if (isDark) R.drawable.widget_cell_bg_ember_dark else R.drawable.widget_cell_bg_ember_light
+      else -> if (isDark) R.drawable.widget_cell_bg_dark else R.drawable.widget_cell_bg_light
+    }
 
     fun fallback(lightRes: Int, darkRes: Int): Int =
       ContextCompat.getColor(context, if (isDark) darkRes else lightRes)
@@ -158,15 +174,20 @@ object AwakenedWidgetTheme {
 
     return ResolvedWidgetTheme(
       isDark = isDark,
+      characterId = characterId,
       accentPresetId = presetId,
       cardBackgroundRes = cardBgRes,
       cellBackgroundRes = cellBgRes,
+      windowBg = colorToken("windowBg", R.color.widget_light_bg, R.color.widget_dark_bg),
       cardBg = colorToken("cardBg", R.color.widget_light_surface, R.color.widget_dark_surface),
       cardBorder = colorToken("cardBorder", R.color.widget_light_border, R.color.widget_dark_border),
+      cardShadow = colorToken("cardShadow", R.color.widget_light_shadow, R.color.widget_dark_shadow),
       cellBg = colorToken("cellBg", R.color.widget_light_surface_variant, R.color.widget_dark_surface_variant),
       cellBorder = colorToken("cellBorder", R.color.widget_light_cell_border, R.color.widget_dark_cell_border),
       primary = colorToken("primary", R.color.widget_light_primary, R.color.widget_dark_primary),
       onPrimary = colorToken("onPrimary", R.color.widget_light_on_primary, R.color.widget_dark_on_primary),
+      primaryContainer = colorToken("primaryContainer", R.color.widget_light_primary_container, R.color.widget_dark_primary_container),
+      onPrimaryContainer = colorToken("onPrimaryContainer", R.color.widget_light_on_primary_container, R.color.widget_dark_on_primary_container),
       accent = colorToken("accent", R.color.widget_light_accent, R.color.widget_dark_accent),
       success = colorToken("success", R.color.widget_light_success, R.color.widget_dark_success),
       warning = colorToken("warning", R.color.widget_light_warning, R.color.widget_dark_warning),
@@ -185,6 +206,82 @@ object AwakenedWidgetTheme {
 
   fun applyCardBackground(views: RemoteViews, rootId: Int, theme: ResolvedWidgetTheme) {
     views.setInt(rootId, "setBackgroundResource", theme.cardBackgroundRes)
+  }
+
+  /**
+   * Renders an InkCard background bitmap supporting ANY custom HEX color (cardBg, cardBorder, cardShadow)
+   * on API 24+ RemoteViews without static preset limitations.
+   */
+  fun createInkCardBitmap(
+    context: Context,
+    theme: ResolvedWidgetTheme,
+    widthDp: Int,
+    heightDp: Int
+  ): Bitmap {
+    val safeW = widthDp.coerceIn(130, 420)
+    val safeH = heightDp.coerceIn(90, 320)
+    val scale = context.resources.displayMetrics.density.coerceIn(1.5f, 2.5f)
+    val w = (safeW * scale).toInt().coerceIn(220, 900)
+    val h = (safeH * scale).toInt().coerceIn(150, 720)
+
+    val radiusPx = 20f * scale
+    val strokePx = 2.5f * scale
+    val shadowPx = 3f * scale
+
+    val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bmp)
+
+    // Hard offset comic-ink shadow
+    val shadowRect = RectF(shadowPx, shadowPx, w.toFloat(), h.toFloat())
+    val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+      color = theme.cardShadow
+      style = Paint.Style.FILL
+    }
+    canvas.drawRoundRect(shadowRect, radiusPx, radiusPx, shadowPaint)
+
+    // Main InkCard surface
+    val halfStroke = strokePx / 2f
+    val cardRect = RectF(
+      halfStroke,
+      halfStroke,
+      w - shadowPx - halfStroke,
+      h - shadowPx - halfStroke
+    )
+    val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+      color = theme.cardBg
+      style = Paint.Style.FILL
+    }
+    canvas.drawRoundRect(cardRect, radiusPx, radiusPx, fillPaint)
+
+    // Crisp InkCard outline (exact custom HEX / character outline)
+    val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+      color = theme.cardBorder
+      style = Paint.Style.STROKE
+      strokeWidth = strokePx
+    }
+    canvas.drawRoundRect(cardRect, radiusPx, radiusPx, borderPaint)
+    return bmp
+  }
+
+  fun applyDynamicCardBackground(
+    context: Context,
+    views: RemoteViews,
+    bgLayerId: Int,
+    rootId: Int,
+    theme: ResolvedWidgetTheme,
+    size: WidgetSizeClass,
+    defaultWidthDp: Int = 260,
+    defaultHeightDp: Int = 140
+  ) {
+    try {
+      val wDp = if (size.minWidthDp > 0) size.minWidthDp else defaultWidthDp
+      val hDp = if (size.minHeightDp > 0) size.minHeightDp else defaultHeightDp
+      val bmp = createInkCardBitmap(context, theme, wDp, hDp)
+      views.setInt(rootId, "setBackgroundResource", 0)
+      views.setImageViewBitmap(bgLayerId, bmp)
+    } catch (_: Throwable) {
+      applyCardBackground(views, rootId, theme)
+    }
   }
 
   fun applyCellBackground(views: RemoteViews, cellId: Int, theme: ResolvedWidgetTheme) {

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/alarm_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/widget_bg"
@@ -8,6 +9,7 @@
     android:padding="24dp">
 
     <LinearLayout
+        android:id="@+id/alarm_card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/alarm_card_bg"

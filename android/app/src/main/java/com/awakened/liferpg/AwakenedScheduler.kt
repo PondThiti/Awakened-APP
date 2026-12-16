@@ -1057,9 +1057,11 @@ object AwakenedScheduler {
   fun postReminderNotification(context: Context, id: String, title: String, body: String) {
     if (!canPostNotifications(context)) return
     ensureChannels(context)
+    val theme = AwakenedWidgetTheme.resolve(context, AwakenedWidgetProvider.readData(context))
     val notifId = notificationIdForId(id)
     val notification = NotificationCompat.Builder(context, CHANNEL_REMINDERS)
       .setSmallIcon(R.drawable.ic_stat_awakened)
+      .setColor(theme.primary)
       .setContentTitle(title)
       .setContentText(body)
       .setStyle(NotificationCompat.BigTextStyle().bigText(body))
@@ -1127,8 +1129,10 @@ object AwakenedScheduler {
       IMMUTABLE_UPDATE
     )
 
+    val theme = AwakenedWidgetTheme.resolve(context, AwakenedWidgetProvider.readData(context))
     val notification = NotificationCompat.Builder(context, CHANNEL_ALARM)
       .setSmallIcon(R.drawable.ic_stat_awakened)
+      .setColor(theme.primary)
       .setContentTitle(title)
       .setContentText(body)
       .setStyle(NotificationCompat.BigTextStyle().bigText(body))

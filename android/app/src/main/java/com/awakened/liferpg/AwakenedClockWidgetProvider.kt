@@ -42,7 +42,9 @@ class AwakenedClockWidgetProvider : AppWidgetProvider() {
         7120
       )
 
-      AwakenedWidgetTheme.applyCardBackground(views, R.id.widget_clock_root, theme)
+      AwakenedWidgetTheme.applyDynamicCardBackground(
+        context, views, R.id.widget_bg_layer, R.id.widget_clock_root, theme, size, 220, 120
+      )
       views.setOnClickPendingIntent(R.id.widget_clock_root, notifIntent)
 
       if (dataResult is WidgetDataResult.Error) {

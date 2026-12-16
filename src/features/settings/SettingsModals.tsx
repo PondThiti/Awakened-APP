@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  LayoutChangeEvent,
   Modal,
   Pressable,
   ScrollView,
@@ -8,12 +9,23 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import {
   AppTheme,
   CUSTOM_ACCENT_PRESETS,
+  HUE_SPECTRUM_STOPS,
+  getCharacterDefaultAccent,
+  getContrastRatio,
+  getTheme,
+  getToneGradientStops,
+  hexToHsv,
+  hsvToHex,
+  normalizeHexColor,
   radius,
   resolveDynamicSurface,
   stroke,
+  svToToneSlider,
+  toneSliderToSv,
 } from '../../app/theme';
 import { useAwakened } from '../../data/repository';
 import { resolveInactivitySettings } from '../../core/engine/penaltyEngine';
@@ -26,6 +38,7 @@ import {
 import { AppIcon, AppIconName } from '../components/AppIcons';
 import { AnimatedPressable } from '../components/AnimatedComponents';
 import { ConfirmDangerModal, SettingsToggleSwitch } from './SettingsRow';
+import { getCharacterInfo, resolveCharacterId } from '../characters/characterDialogue';
 
 const ModalShell: React.FC<{
   visible: boolean;
@@ -220,71 +233,454 @@ export function ChoicePickerModal<T extends string | number>({
   );
 }
 
+const ColorSliderBar: React.FC<{
+  id: string;
+  stops: readonly string[];
+  ratio: number; // 0..1
+  thumbColor: string;
+  borderColor: string;
+  onChangeRatio: (nextRatio: number) => void;
+}> = ({ id, stops, ratio, thumbColor, borderColor, onChangeRatio }) => {
+  const widthRef = useRef(260);
+  const clamped = Math.min(1, Math.max(0, ratio));
+
+  const updateFromX = (locationX: number) => {
+    const w = Math.max(1, widthRef.current);
+    onChangeRatio(Math.min(1, Math.max(0, locationX / w)));
+  };
+
+  return (
+    <View
+      onLayout={(e: LayoutChangeEvent) => {
+        widthRef.current = e.nativeEvent.layout.width;
+      }}
+      onStartShouldSetResponder={() => true}
+      onMoveShouldSetResponder={() => true}
+      onResponderGrant={(e) => updateFromX(e.nativeEvent.locationX)}
+      onResponderMove={(e) => updateFromX(e.nativeEvent.locationX)}
+      style={[
+        styles.sliderTrackWrap,
+        { borderColor },
+      ]}
+    >
+      <Svg width="100%" height={28}>
+        <Defs>
+          <LinearGradient id={id} x1="0%" y1="0%" x2="100%" y2="0%">
+            {stops.map((c, idx) => (
+              <Stop
+                key={idx}
+                offset={`${Math.round((idx / Math.max(1, stops.length - 1)) * 100)}%`}
+                stopColor={c}
+              />
+            ))}
+          </LinearGradient>
+        </Defs>
+        <Rect x={0} y={0} width="100%" height={28} rx={12} fill={`url(#${id})`} />
+      </Svg>
+      <View
+        pointerEvents="none"
+        style={[
+          styles.sliderThumb,
+          {
+            left: `${clamped * 100}%`,
+            backgroundColor: thumbColor,
+            borderColor,
+          },
+        ]}
+      />
+    </View>
+  );
+};
+
 export const AccentColorModal: React.FC<{
   visible: boolean;
   theme: AppTheme;
   onClose: () => void;
 }> = ({ visible, theme, onClose }) => {
   const { db, updateProfile } = useAwakened();
-  const strings = t(db.profile.language);
+  const lang = db.profile.language;
+  const strings = t(lang);
   const st = strings.settings;
   const reduceMotion = db.profile.reduceEffects;
+  const activeCharId = resolveCharacterId(db.profile.characterId);
+  const charInfo = getCharacterInfo(lang, activeCharId);
+  const charDefaultHex = getCharacterDefaultAccent(activeCharId, theme.mode);
+
+  const initialHex = normalizeHexColor(db.profile.customAccentColor ?? '') ?? charDefaultHex;
+  const initialHsv = hexToHsv(initialHex);
+
+  const [useCharDefault, setUseCharDefault] = useState<boolean>(!db.profile.customAccentColor);
+  const [hue, setHue] = useState<number>(initialHsv.h);
+  const [tonePos, setTonePos] = useState<number>(svToToneSlider(initialHsv.s, initialHsv.v));
+  const [hexInput, setHexInput] = useState<string>(initialHex);
+
+  useEffect(() => {
+    if (!visible) return;
+    const isDef = !db.profile.customAccentColor;
+    const hex = normalizeHexColor(db.profile.customAccentColor ?? '') ?? charDefaultHex;
+    const hsv = hexToHsv(hex);
+    setUseCharDefault(isDef);
+    setHue(hsv.h);
+    setTonePos(svToToneSlider(hsv.s, hsv.v));
+    setHexInput(hex);
+  }, [visible, db.profile.customAccentColor, charDefaultHex]);
+
+  const parsedHex = normalizeHexColor(hexInput);
+  const previewCustomHex = useCharDefault ? null : parsedHex;
+  const previewTheme = getTheme(theme.mode, previewCustomHex, activeCharId);
+  const contrastRatio = getContrastRatio(previewTheme.onPrimary, previewTheme.primary);
+  const toneStops = getToneGradientStops(hue);
+
+  const applyFromHsv = (nextHue: number, nextTone: number) => {
+    const sv = toneSliderToSv(nextTone);
+    const nextHex = hsvToHex(nextHue, sv.s, sv.v);
+    setUseCharDefault(false);
+    setHue(nextHue);
+    setTonePos(nextTone);
+    setHexInput(nextHex);
+  };
+
+  const handleHexChange = (raw: string) => {
+    const cleaned = raw.replace(/[^#0-9a-fA-F]/g, '').slice(0, 7).toUpperCase();
+    setHexInput(cleaned);
+    const norm = normalizeHexColor(cleaned);
+    if (norm) {
+      const hsv = hexToHsv(norm);
+      setUseCharDefault(false);
+      setHue(hsv.h);
+      setTonePos(svToToneSlider(hsv.s, hsv.v));
+    }
+  };
+
+  const handleResetToCharacter = () => {
+    const hsv = hexToHsv(charDefaultHex);
+    setUseCharDefault(true);
+    setHue(hsv.h);
+    setTonePos(svToToneSlider(hsv.s, hsv.v));
+    setHexInput(charDefaultHex);
+  };
+
+  const canSave = useCharDefault || parsedHex !== null;
 
   return (
     <ModalShell
       visible={visible}
       title={st.modalAccentTitle}
       icon="star"
-      theme={theme}
+      theme={previewTheme}
       onClose={onClose}
     >
-      <View style={styles.chipGrid}>
-        {CUSTOM_ACCENT_PRESETS.map((preset) => {
-          const active = (db.profile.customAccentColor ?? null) === preset.color;
-          const swatchSurf = resolveDynamicSurface(preset.swatch, theme);
-          const accentLabel =
-            strings.theme.accents[
-              preset.id as keyof typeof strings.theme.accents
-            ] ?? preset.id;
-          return (
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ gap: 12, paddingBottom: 4 }}
+      >
+        {/* Live Contrast-Aware Preview Card */}
+        <View
+          style={[
+            styles.accentPreviewCard,
+            {
+              backgroundColor: previewTheme.surfaceVariant,
+              borderColor: previewTheme.outline,
+            },
+          ]}
+        >
+          <View
+            style={[
+              styles.accentPreviewHeader,
+              { backgroundColor: previewTheme.headerSurface },
+            ]}
+          >
+            <Text
+              style={{
+                color: previewTheme.onHeaderSurface,
+                fontSize: 11.5,
+                fontWeight: '900',
+              }}
+              numberOfLines={1}
+            >
+              {st.accentPreviewTitle}
+            </Text>
+            <View
+              style={[
+                styles.accentPreviewBadge,
+                { backgroundColor: previewTheme.primary },
+              ]}
+            >
+              <Text
+                style={{
+                  color: previewTheme.onPrimary,
+                  fontSize: 10,
+                  fontWeight: '900',
+                }}
+              >
+                AA {contrastRatio}:1
+              </Text>
+            </View>
+          </View>
+          <View style={styles.accentPreviewBody}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <View
+                style={[
+                  styles.previewPillBtn,
+                  {
+                    backgroundColor: previewTheme.primary,
+                    borderColor: previewTheme.outline,
+                  },
+                ]}
+              >
+                <Text
+                  style={{
+                    color: previewTheme.onPrimary,
+                    fontSize: 11.5,
+                    fontWeight: '900',
+                  }}
+                >
+                  {st.accentPreviewBtn}
+                </Text>
+              </View>
+              <View
+                style={[
+                  styles.previewPillBtn,
+                  {
+                    backgroundColor: previewTheme.primaryContainer,
+                    borderColor: previewTheme.outlineFocus,
+                  },
+                ]}
+              >
+                <Text
+                  style={{
+                    color: previewTheme.onPrimaryContainer,
+                    fontSize: 11.5,
+                    fontWeight: '900',
+                  }}
+                >
+                  {st.accentPreviewChip}
+                </Text>
+              </View>
+            </View>
+            <Text
+              style={{
+                color: previewTheme.textMuted,
+                fontSize: 10.5,
+                fontWeight: '700',
+              }}
+            >
+              {st.accentPreviewScope}
+            </Text>
+          </View>
+        </View>
+
+        {/* Hue Bar */}
+        <View style={{ gap: 5 }}>
+          <Text style={{ color: previewTheme.textSecondary, fontSize: 11.5, fontWeight: '800' }}>
+            {st.accentHueLabel}
+          </Text>
+          <ColorSliderBar
+            id="accentHueGrad"
+            stops={HUE_SPECTRUM_STOPS}
+            ratio={hue / 360}
+            thumbColor={hsvToHex(hue, 100, 100)}
+            borderColor={previewTheme.outline}
+            onChangeRatio={(r) => applyFromHsv(Math.round(r * 359), tonePos)}
+          />
+        </View>
+
+        {/* Saturation / Shade Bar */}
+        <View style={{ gap: 5 }}>
+          <Text style={{ color: previewTheme.textSecondary, fontSize: 11.5, fontWeight: '800' }}>
+            {st.accentToneLabel}
+          </Text>
+          <ColorSliderBar
+            id="accentToneGrad"
+            stops={toneStops}
+            ratio={tonePos}
+            thumbColor={previewTheme.primary}
+            borderColor={previewTheme.outline}
+            onChangeRatio={(r) => applyFromHsv(hue, r)}
+          />
+        </View>
+
+        {/* HEX Code Input */}
+        <View style={{ gap: 4 }}>
+          <Text style={{ color: previewTheme.textSecondary, fontSize: 11.5, fontWeight: '800' }}>
+            {st.accentHexLabel}
+          </Text>
+          <View style={styles.hexInputRow}>
+            <View
+              style={[
+                styles.hexSwatchPreview,
+                {
+                  backgroundColor: parsedHex ?? previewTheme.primary,
+                  borderColor: previewTheme.outline,
+                },
+              ]}
+            />
+            <TextInput
+              value={hexInput}
+              onChangeText={handleHexChange}
+              placeholder={charDefaultHex}
+              placeholderTextColor={previewTheme.placeholder}
+              autoCapitalize="characters"
+              autoCorrect={false}
+              maxLength={7}
+              style={[
+                styles.input,
+                {
+                  flex: 1,
+                  backgroundColor: previewTheme.bgSecondary,
+                  color: previewTheme.text,
+                  borderColor: parsedHex ? previewTheme.outline : previewTheme.error,
+                },
+              ]}
+            />
+          </View>
+          {!parsedHex && (
+            <Text style={{ color: previewTheme.error, fontSize: 11, fontWeight: '700' }}>
+              {fmt(st.accentHexInvalid, { example: charDefaultHex })}
+            </Text>
+          )}
+        </View>
+
+        {/* Quick Presets */}
+        <View style={{ gap: 6 }}>
+          <Text style={{ color: previewTheme.textSecondary, fontSize: 11.5, fontWeight: '800' }}>
+            {st.accentPresetsLabel}
+          </Text>
+          <View style={styles.chipGrid}>
             <AnimatedPressable
-              key={preset.id}
               reduceMotion={reduceMotion}
               style={[
                 styles.accentChip,
                 {
-                  backgroundColor: active
-                    ? theme.stateSelected
-                    : theme.bgSecondary,
-                  borderColor: active ? theme.outline : theme.border,
+                  backgroundColor: useCharDefault
+                    ? previewTheme.stateSelected
+                    : previewTheme.bgSecondary,
+                  borderColor: useCharDefault ? previewTheme.outline : previewTheme.outlineVariant,
                 },
               ]}
-              onPress={() => {
-                updateProfile({ customAccentColor: preset.color });
-                onClose();
-              }}
+              onPress={handleResetToCharacter}
             >
               <View
                 style={[
                   styles.swatchCircle,
                   {
-                    backgroundColor: swatchSurf.bg,
-                    borderColor: theme.outline,
+                    backgroundColor: charDefaultHex,
+                    borderColor: previewTheme.outline,
                   },
                 ]}
               />
               <Text
                 style={{
-                  color: active ? theme.onStateSelected : theme.text,
-                  fontSize: 12.5,
-                  fontWeight: active ? '900' : '700',
+                  color: useCharDefault ? previewTheme.onStateSelected : previewTheme.text,
+                  fontSize: 12,
+                  fontWeight: useCharDefault ? '900' : '700',
                 }}
               >
-                {accentLabel}
+                {fmt(st.accentCharDefault, { name: charInfo.shortName })}
               </Text>
             </AnimatedPressable>
-          );
-        })}
+
+            {CUSTOM_ACCENT_PRESETS.filter((p) => Boolean(p.color)).map((preset) => {
+              const normPreset = preset.color!.toUpperCase();
+              const active = !useCharDefault && parsedHex === normPreset;
+              const swatchSurf = resolveDynamicSurface(preset.swatch, previewTheme);
+              const accentLabel =
+                strings.theme.accents[
+                  preset.id as keyof typeof strings.theme.accents
+                ] ?? preset.id;
+              return (
+                <AnimatedPressable
+                  key={preset.id}
+                  reduceMotion={reduceMotion}
+                  style={[
+                    styles.accentChip,
+                    {
+                      backgroundColor: active
+                        ? previewTheme.stateSelected
+                        : previewTheme.bgSecondary,
+                      borderColor: active ? previewTheme.outline : previewTheme.outlineVariant,
+                    },
+                  ]}
+                  onPress={() => {
+                    const hsv = hexToHsv(normPreset);
+                    setUseCharDefault(false);
+                    setHue(hsv.h);
+                    setTonePos(svToToneSlider(hsv.s, hsv.v));
+                    setHexInput(normPreset);
+                  }}
+                >
+                  <View
+                    style={[
+                      styles.swatchCircle,
+                      {
+                        backgroundColor: swatchSurf.bg,
+                        borderColor: previewTheme.outline,
+                      },
+                    ]}
+                  />
+                  <Text
+                    style={{
+                      color: active ? previewTheme.onStateSelected : previewTheme.text,
+                      fontSize: 12,
+                      fontWeight: active ? '900' : '700',
+                    }}
+                  >
+                    {accentLabel}
+                  </Text>
+                </AnimatedPressable>
+              );
+            })}
+          </View>
+        </View>
+      </ScrollView>
+
+      {/* Action Buttons: Reset to Character + Apply */}
+      <View style={styles.btnRow}>
+        <AnimatedPressable
+          reduceMotion={reduceMotion}
+          style={[
+            styles.btn,
+            {
+              backgroundColor: previewTheme.bgSecondary,
+              borderColor: previewTheme.outlineVariant,
+            },
+          ]}
+          onPress={() => {
+            updateProfile({ customAccentColor: null });
+            onClose();
+          }}
+        >
+          <Text style={{ color: previewTheme.text, fontWeight: '800', fontSize: 12 }}>
+            {st.accentResetBtn}
+          </Text>
+        </AnimatedPressable>
+
+        <AnimatedPressable
+          reduceMotion={reduceMotion}
+          disabled={!canSave}
+          style={[
+            styles.btn,
+            {
+              backgroundColor: canSave ? previewTheme.primary : previewTheme.disabled,
+              borderColor: canSave ? previewTheme.outline : previewTheme.outlineVariant,
+            },
+          ]}
+          onPress={() => {
+            if (!canSave) return;
+            updateProfile({ customAccentColor: useCharDefault ? null : parsedHex });
+            onClose();
+          }}
+        >
+          <Text
+            style={{
+              color: canSave ? previewTheme.onPrimary : previewTheme.onDisabled,
+              fontWeight: '900',
+              fontSize: 12.5,
+            }}
+          >
+            {st.accentApplyBtn}
+          </Text>
+        </AnimatedPressable>
       </View>
     </ModalShell>
   );
@@ -1140,6 +1536,63 @@ const styles = StyleSheet.create({
     height: 14,
     borderRadius: 7,
     borderWidth: 1.5,
+  },
+  sliderTrackWrap: {
+    width: '100%',
+    height: 32,
+    borderRadius: 14,
+    borderWidth: 2,
+    justifyContent: 'center',
+    overflow: 'visible',
+    position: 'relative',
+  },
+  sliderThumb: {
+    position: 'absolute',
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 2.5,
+    marginLeft: -12,
+    top: 2,
+  },
+  accentPreviewCard: {
+    borderRadius: 16,
+    borderWidth: stroke,
+    overflow: 'hidden',
+  },
+  accentPreviewHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    gap: 8,
+  },
+  accentPreviewBadge: {
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  accentPreviewBody: {
+    padding: 12,
+    gap: 8,
+  },
+  previewPillBtn: {
+    borderRadius: radius.chip,
+    borderWidth: 2,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  hexInputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  hexSwatchPreview: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    borderWidth: stroke,
   },
   toggleBox: {
     flexDirection: 'row',
