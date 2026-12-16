@@ -205,8 +205,15 @@ describe('Phase 8: GitHub Releases In-App Updater & Release Signing', () => {
 
     const gitignore = fs.readFileSync(path.join(rootDir, '.gitignore'), 'utf8');
     expect(gitignore).toContain('*.jks');
+    expect(gitignore).toContain('*.lineage');
     expect(gitignore).toContain('android/keystore/');
     expect(gitignore).toContain('android/keystore.properties');
+
+    const buildScript = fs.readFileSync(path.join(rootDir, 'build-apk.ps1'), 'utf8');
+    expect(buildScript).toContain('--set-installed-data true');
+    expect(buildScript).toContain('--set-rollback false');
+    expect(buildScript).toContain('--rotation-min-sdk-version 28');
+    expect(buildScript).toContain('--min-sdk-version 28');
 
     const manifest = fs.readFileSync(
       path.join(rootDir, 'android/app/src/main/AndroidManifest.xml'),

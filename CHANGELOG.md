@@ -9,9 +9,9 @@ All notable changes to **Awakened** (Life RPG), following Semantic Versioning.
 
 เทียบจากเวอร์ชันก่อนหน้า / Compare: [`v0.10.9...v0.11.0`](https://github.com/PondThiti/Awakened-APP/compare/v0.10.9...v0.11.0)
 
-### ⚠️ การเปลี่ยนแปลงสำคัญก่อนอัปเกรด / Breaking Upgrade Notice (Keystore Migration)
-- **ไทย:** ตั้งแต่ `v0.11.0` เป็นต้นไป Release APK เปลี่ยนไปเซ็นด้วย **Release Keystore ส่วนตัวใหม่** (เลิกใช้ `debug.keystore` สาธารณะ) ผู้ใช้เวอร์ชัน `v0.10.9` หรือเก่ากว่าไม่สามารถติดตั้งทับโดยตรงได้ กรุณา **สำรองข้อมูล JSON → ลบแอปเดิม → ติดตั้ง `Awakened-v0.11.0-android.apk` → นำเข้าข้อมูล JSON คืน** (และตั้ง PIN ใหม่หากเคยเปิดล็อกแอป)
-- **English:** Release builds are now signed with a new private release keystore instead of the public `debug.keystore`. Users on `v0.10.9` or older must **export a JSON backup → uninstall the old app → install `Awakened-v0.11.0-android.apk` → import the backup** (and re-set App Lock PIN if enabled).
+### ℹ️ การอัปเกรดจาก `v0.10.9` (การโอนกุญแจเซ็นแบบไม่ต้องลบแอป) / Keystore Rotation Upgrade Notice
+- **ไทย:** ตั้งแต่ `v0.11.0` เป็นต้นไป Release APK เปลี่ยนไปเซ็นด้วย **Release Keystore ส่วนตัวใหม่** พร้อม **APK Signature Scheme v3 Key Rotation (`SigningCertificateLineage`, `ROLLBACK=false`)** ทำให้ผู้ใช้ `v0.10.9` (Android 9+) สามารถ**ติดตั้ง `Awakened-v0.11.0-android.apk` ทับแอปเดิมได้ทันทีโดยไม่ต้องลบแอปและไม่เสียข้อมูล** พร้อมตัดสิทธิ์การย้อนกลับไปใช้ `debug.keystore` สาธารณะ *(แนะนำให้สำรองข้อมูล Export JSON เก็บไว้ก่อนอัปเกรดเสมอเพื่อความอุ่นใจ)*
+- **English:** Release builds are now signed with a new private release keystore using **APK Signature Scheme v3 Key Rotation (`SigningCertificateLineage`, `ROLLBACK=false`)**. Users on `v0.10.9` (Android 9+) can **install `Awakened-v0.11.0-android.apk` directly over the existing app with all data preserved**, while permanently blocking rollback to the old public `debug.keystore`. *(Exporting a JSON backup beforehand is still recommended as a safety precaution.)*
 
 ### เพิ่มใหม่ / Added
 - **รวมศูนย์ภาษาไทย/อังกฤษ (Centralized TH/EN Localization):**
