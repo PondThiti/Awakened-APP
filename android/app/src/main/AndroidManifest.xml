@@ -101,6 +101,28 @@
         android:resource="@xml/awakened_widget_trophy_info"/>
     </receiver>
 
+    <receiver
+      android:name=".AwakenedCompanionSmallWidgetProvider"
+      android:exported="true">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/awakened_widget_companion_small_info"/>
+    </receiver>
+
+    <receiver
+      android:name=".AwakenedCompanionWideWidgetProvider"
+      android:exported="true">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/awakened_widget_companion_wide_info"/>
+    </receiver>
+
     <!-- Single-instance full-screen alarm screen (shows over lockscreen, never duplicates) -->
     <activity
       android:name=".AwakenedAlarmActivity"

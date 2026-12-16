@@ -114,6 +114,32 @@ class AwakenedWidgetProvider : AppWidgetProvider() {
             }
           }
         } catch (_: Throwable) {}
+
+        // 6. Companion 2x2 Widget
+        try {
+          val ids = manager.getAppWidgetIds(ComponentName(app, AwakenedCompanionSmallWidgetProvider::class.java))
+          if (ids != null && ids.isNotEmpty()) {
+            for (id in ids) {
+              manager.updateAppWidget(
+                id,
+                AwakenedCompanionSmallWidgetProvider.buildViews(app, manager.getAppWidgetOptions(id))
+              )
+            }
+          }
+        } catch (_: Throwable) {}
+
+        // 7. Companion 4x2 Banner Widget
+        try {
+          val ids = manager.getAppWidgetIds(ComponentName(app, AwakenedCompanionWideWidgetProvider::class.java))
+          if (ids != null && ids.isNotEmpty()) {
+            for (id in ids) {
+              manager.updateAppWidget(
+                id,
+                AwakenedCompanionWideWidgetProvider.buildViews(app, manager.getAppWidgetOptions(id))
+              )
+            }
+          }
+        } catch (_: Throwable) {}
       } catch (_: Throwable) {
       }
     }
@@ -243,7 +269,21 @@ class AwakenedWidgetProvider : AppWidgetProvider() {
       } catch (_: Throwable) {
       }
       if (!avatarSet) {
-        views.setImageViewResource(R.id.widget_avatar, R.mipmap.ic_launcher_round)
+        val mood = AwakenedCharacters.resolveQuestMood(restDay, questsDone, questsTotal)
+        val charBmp = AwakenedCharacters.renderBitmap(
+          context,
+          theme.characterId,
+          mood,
+          rankId.ifBlank { "E" },
+          144,
+          theme.primaryContainer,
+          theme.cardBorder
+        )
+        if (charBmp != null) {
+          views.setImageViewBitmap(R.id.widget_avatar, charBmp)
+        } else {
+          views.setImageViewResource(R.id.widget_avatar, R.mipmap.ic_launcher_round)
+        }
       }
 
       // Apply cell surfaces & deep-link click targets per tile

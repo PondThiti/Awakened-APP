@@ -1,6 +1,10 @@
 import type { UserProfile } from '../core/engine/types';
 import type { NativePermissionDiagnostics, NativeScheduleResult } from './nativeBridge';
-import { fmt, t } from '../l10n/translations';
+import { t } from '../l10n/translations';
+import {
+  getCharacterInfo,
+  getCharacterSpeech,
+} from '../features/characters/characterDialogue';
 
 /**
  * Single Central Scheduler for Awakened Alarms & Notifications.
@@ -222,6 +226,7 @@ export function buildDesiredSchedules(profile: UserProfile): {
   const suppressedConflicts: string[] = [];
   const s = t(profile.language);
   const name = profile.displayName?.trim() || s.common.defaultName;
+  const charInfo = getCharacterInfo(profile.language, profile.characterId);
 
   const alarm = profile.alarm;
   const alarmEnabled = Boolean(alarm?.enabled);
@@ -237,8 +242,8 @@ export function buildDesiredSchedules(profile: UserProfile): {
       minute: alarmTime.minute,
       days: normalizeDays(alarm?.days),
       dateKey: null,
-      title: s.scheduler.alarmTitle,
-      body: fmt(s.scheduler.alarmBody, { name }),
+      title: `${charInfo.shortName} · ${s.scheduler.alarmTitle}`,
+      body: getCharacterSpeech(profile.language, profile.characterId, 'alarmWake', { name }),
       snoozeLabel: s.scheduler.snoozeLabel,
       dismissLabel: s.scheduler.dismissLabel,
       skipToday: false,
@@ -258,22 +263,22 @@ export function buildDesiredSchedules(profile: UserProfile): {
         enabled: Boolean(notifs.morningReminderEnabled),
         id: SCHEDULE_IDS.morningReminder,
         time: parseTimeHHMM(notifs.morningReminderTime, 8, 0),
-        title: s.scheduler.morningTitle,
-        body: fmt(s.scheduler.morningBody, { name }),
+        title: `${charInfo.shortName} · ${s.scheduler.morningTitle}`,
+        body: getCharacterSpeech(profile.language, profile.characterId, 'reminderMorning', { name }),
       },
       {
         enabled: notifs.noonReminderEnabled !== false,
         id: SCHEDULE_IDS.noonReminder,
         time: parseTimeHHMM(notifs.noonReminderTime, 12, 0),
-        title: s.scheduler.noonTitle,
-        body: fmt(s.scheduler.noonBody, { name }),
+        title: `${charInfo.shortName} · ${s.scheduler.noonTitle}`,
+        body: getCharacterSpeech(profile.language, profile.characterId, 'reminderNoon', { name }),
       },
       {
         enabled: Boolean(notifs.eveningReminderEnabled),
         id: SCHEDULE_IDS.eveningReminder,
         time: parseTimeHHMM(notifs.eveningReminderTime, 20, 0),
-        title: s.scheduler.eveningTitle,
-        body: s.scheduler.eveningBody,
+        title: `${charInfo.shortName} · ${s.scheduler.eveningTitle}`,
+        body: getCharacterSpeech(profile.language, profile.characterId, 'reminderEvening', { name }),
       },
     ];
 

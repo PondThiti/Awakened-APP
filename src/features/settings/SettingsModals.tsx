@@ -991,7 +991,7 @@ export const HomeWidgetsModal: React.FC<{
   };
 
   const widgets: Array<{
-    id: 'quests' | 'clock' | 'calorie' | 'trophy';
+    id: 'companion_2x2' | 'companion_4x2' | 'quests' | 'clock' | 'calorie' | 'trophy';
     icon: AppIconName;
     iconColor: string;
     title: string;
@@ -999,6 +999,24 @@ export const HomeWidgetsModal: React.FC<{
     pinnedMsg: string;
     fallbackMsg: string;
   }> = [
+    {
+      id: 'companion_2x2',
+      icon: 'star',
+      iconColor: theme.primary,
+      title: st.widgetCompSmallTitle,
+      desc: st.widgetCompSmallDesc,
+      pinnedMsg: st.widgetCompSmallPinned,
+      fallbackMsg: st.widgetCompSmallFallback,
+    },
+    {
+      id: 'companion_4x2',
+      icon: 'user',
+      iconColor: theme.primary,
+      title: st.widgetCompWideTitle,
+      desc: st.widgetCompWideDesc,
+      pinnedMsg: st.widgetCompWidePinned,
+      fallbackMsg: st.widgetCompWideFallback,
+    },
     {
       id: 'quests',
       icon: 'quest',

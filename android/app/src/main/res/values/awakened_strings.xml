@@ -6,6 +6,8 @@
   <string name="awakened_widget_clock_desc">Awakened – Clock &amp; Alarm Reminders</string>
   <string name="awakened_widget_calorie_desc">Awakened – Calories Today</string>
   <string name="awakened_widget_trophy_desc">Awakened – Trophy Room &amp; Rank</string>
+  <string name="awakened_widget_companion_small_desc">Awakened – Companion (2×2)</string>
+  <string name="awakened_widget_companion_wide_desc">Awakened – Companion Banner (4×2)</string>
 
   <!-- Widget XML preview defaults -->
   <string name="widget_default_brand">Awakened</string>
@@ -89,4 +91,66 @@
   <string name="widget_trophy_error_hint">Failed to load trophies · Tap to resync</string>
   <string name="widget_trophy_empty_sync">Open app to sync trophies</string>
   <string name="widget_trophy_header">Trophy Room</string>
+
+  <!-- Companion Widgets & Character Alarm/Mood Voice Lines -->
+  <string name="widget_companion_quests_progress">%1$d/%2$d Quests</string>
+  <string name="widget_companion_all_done">All Clear!</string>
+  <string name="widget_companion_rest">Rest Day</string>
+  <string name="widget_companion_tap_hint">Tap to open Awakened</string>
+
+  <string name="char_name_inky">Inky</string>
+  <string name="char_name_mochi">Mochi</string>
+  <string name="char_name_sprout">Sprout</string>
+  <string name="char_name_nyx">Nyx</string>
+  <string name="char_name_volt">Volt</string>
+  <string name="char_name_ember">Ember</string>
+
+  <string name="char_alarm_inky">Rise and shine! Today\'s quests won\'t clear themselves!</string>
+  <string name="char_alarm_mochi">Good morning, superstar! Let\'s make today kind and bright!</string>
+  <string name="char_alarm_sprout">Morning light is here. Wake gently into a new day.</string>
+  <string name="char_alarm_nyx">Time. Wake up.</string>
+  <string name="char_alarm_volt">Scheduled wake-up triggered. Initializing daily routine.</string>
+  <string name="char_alarm_ember">Wake up, champion! Time to ignite the day!</string>
+
+  <string name="char_mood_inky_idle">Up already? Let\'s knock out today\'s quests!</string>
+  <string name="char_mood_inky_happy">Woohoo! Crushing it! Ready for the next one?</string>
+  <string name="char_mood_inky_sleep">Rest day mode — recharging my ink tank. zZ</string>
+  <string name="char_mood_inky_dizzy">Feeling wobbly? Take a breather and bounce back!</string>
+  <string name="char_mood_inky_calm">Easy pace today — steady progress wins!</string>
+  <string name="char_mood_inky_proud">Every single quest done! You\'re unstoppable!</string>
+
+  <string name="char_mood_mochi_idle">One gentle step at a time — you\'re doing great!</string>
+  <string name="char_mood_mochi_happy">Yay! Your hard work is glowing so bright today!</string>
+  <string name="char_mood_mochi_sleep">Rest sweetly today. Taking care of yourself counts too!</string>
+  <string name="char_mood_mochi_dizzy">It\'s okay to feel tired. I\'m right here with you.</string>
+  <string name="char_mood_mochi_calm">A soft, steady rhythm fits today wonderfully.</string>
+  <string name="char_mood_mochi_proud">All quests finished! I\'m so proud of you!</string>
+
+  <string name="char_mood_sprout_idle">Breathe steady. Small roots grow tall.</string>
+  <string name="char_mood_sprout_happy">Fresh as morning dew — steady growth feels good.</string>
+  <string name="char_mood_sprout_sleep">Even forests rest between seasons. Recharge peacefully.</string>
+  <string name="char_mood_sprout_dizzy">A little dry today? Drink water and recover gently.</string>
+  <string name="char_mood_sprout_calm">A calm pace always carries you further.</string>
+  <string name="char_mood_sprout_proud">Your roots grew deeper today. Well done.</string>
+
+  <string name="char_mood_nyx_idle">Ready. Let\'s move.</string>
+  <string name="char_mood_nyx_happy">Solid work. Keep going.</string>
+  <string name="char_mood_nyx_sleep">Rest now. The night is quiet.</string>
+  <string name="char_mood_nyx_dizzy">Regroup. Stand again.</string>
+  <string name="char_mood_nyx_calm">Hold the line. Steady pace.</string>
+  <string name="char_mood_nyx_proud">All targets cleared. Expected no less.</string>
+
+  <string name="char_mood_volt_idle">Systems nominal. Start quest one.</string>
+  <string name="char_mood_volt_happy">Optimal output detected. Efficiency rising.</string>
+  <string name="char_mood_volt_sleep">Recharge cycle active. Full recovery advised.</string>
+  <string name="char_mood_volt_dizzy">Low battery alert. Stabilize before next task.</string>
+  <string name="char_mood_volt_calm">Eco mode engaged. Steady execution in progress.</string>
+  <string name="char_mood_volt_proud">100% daily objectives verified complete.</string>
+
+  <string name="char_mood_ember_idle">Fire it up! Let\'s smash today\'s record!</string>
+  <string name="char_mood_ember_happy">Blazing hot! Nobody can stop this momentum!</string>
+  <string name="char_mood_ember_sleep">Banking the embers — tomorrow we roar again!</string>
+  <string name="char_mood_ember_dizzy">Shake it off! Stoke the spark and rise back up!</string>
+  <string name="char_mood_ember_calm">Light warm-up today — keep the flame alive!</string>
+  <string name="char_mood_ember_proud">Every quest conquered! A legend in the making!</string>
 </resources>

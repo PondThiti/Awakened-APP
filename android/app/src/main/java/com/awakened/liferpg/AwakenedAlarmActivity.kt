@@ -1,5 +1,8 @@
 package com.awakened.liferpg
 
+import android.animation.AnimatorSet
+import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
@@ -8,7 +11,9 @@ import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.view.WindowManager
+import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import java.lang.ref.WeakReference
@@ -28,6 +33,7 @@ class AwakenedAlarmActivity : AppCompatActivity() {
   private var dismissLabel: String = AwakenedScheduler.defaultDismissLabel()
   private var timeText: String = "07:00"
   private var handledByUser: Boolean = false
+  private var characterAnimator: AnimatorSet? = null
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
@@ -57,6 +63,12 @@ class AwakenedAlarmActivity : AppCompatActivity() {
   override fun onResume() {
     super.onResume()
     AwakenedAlarmState.isAlarmScreenVisible = true
+    startCharacterAnimation()
+  }
+
+  override fun onPause() {
+    stopCharacterAnimation()
+    super.onPause()
   }
 
   override fun onStop() {
@@ -78,6 +90,7 @@ class AwakenedAlarmActivity : AppCompatActivity() {
   }
 
   override fun onDestroy() {
+    stopCharacterAnimation()
     AwakenedAlarmState.isAlarmScreenVisible = false
     if (activeInstance?.get() === this) {
       activeInstance = null
@@ -139,17 +152,61 @@ class AwakenedAlarmActivity : AppCompatActivity() {
       alarmTitle.any { it in '\u0E00'..'\u0E7F' }
     ) "th" else lang
 
+    val data = AwakenedWidgetProvider.readData(this)
+    val theme = AwakenedWidgetTheme.resolve(this, data)
+    val rankId = data?.optString("rankId", "E")?.ifBlank { "E" } ?: "E"
+    val charId = theme.characterId
+
+    val resolvedBody = alarmBody.ifBlank {
+      AwakenedCharacters.localizedAlarmSpeech(this, charId, resolvedLang)
+    }
+
+    findViewById<ImageView>(R.id.alarm_character_art).apply {
+      setImageResource(AwakenedCharacters.drawableRes(charId, "happy", rankId))
+      contentDescription = AwakenedCharacters.localizedName(this@AwakenedAlarmActivity, charId, resolvedLang)
+    }
+    findViewById<TextView>(R.id.alarm_character_name).text =
+      AwakenedCharacters.localizedName(this, charId, resolvedLang)
+
     findViewById<TextView>(R.id.alarm_badge_text).text =
       AwakenedL10n.getString(this, R.string.alarm_badge_label, resolvedLang)
     findViewById<TextView>(R.id.alarm_clock_text).text = timeText
     findViewById<TextView>(R.id.alarm_title_text).text = alarmTitle
-    findViewById<TextView>(R.id.alarm_body_text).text = alarmBody
+    findViewById<TextView>(R.id.alarm_body_text).text = resolvedBody
     findViewById<Button>(R.id.alarm_dismiss_btn).text = dismissLabel
     findViewById<Button>(R.id.alarm_snooze_btn).text = snoozeLabel
     findViewById<Button>(R.id.alarm_open_app_btn).text =
       AwakenedL10n.getString(this, R.string.alarm_dismiss_and_open, resolvedLang)
 
     applyThemeColors()
+  }
+
+  private fun startCharacterAnimation() {
+    stopCharacterAnimation()
+    val art = findViewById<ImageView>(R.id.alarm_character_art) ?: return
+    val density = resources.displayMetrics.density.coerceAtLeast(1f)
+    val bounce = ObjectAnimator.ofFloat(art, View.TRANSLATION_Y, 0f, -10f * density, 0f).apply {
+      duration = 950L
+      repeatCount = ValueAnimator.INFINITE
+      interpolator = AccelerateDecelerateInterpolator()
+    }
+    val tilt = ObjectAnimator.ofFloat(art, View.ROTATION, -4f, 4f, -4f).apply {
+      duration = 1900L
+      repeatCount = ValueAnimator.INFINITE
+      interpolator = AccelerateDecelerateInterpolator()
+    }
+    characterAnimator = AnimatorSet().apply {
+      playTogether(bounce, tilt)
+      start()
+    }
+  }
+
+  private fun stopCharacterAnimation() {
+    try {
+      characterAnimator?.cancel()
+    } catch (_: Throwable) {
+    }
+    characterAnimator = null
   }
 
   private fun applyThemeColors() {
@@ -166,9 +223,18 @@ class AwakenedAlarmActivity : AppCompatActivity() {
     }
 
     findViewById<TextView>(R.id.alarm_badge_text).setTextColor(theme.accent)
+    findViewById<TextView>(R.id.alarm_character_name).setTextColor(theme.accent)
     findViewById<TextView>(R.id.alarm_clock_text).setTextColor(theme.onSurface)
     findViewById<TextView>(R.id.alarm_title_text).setTextColor(theme.onSurface)
-    findViewById<TextView>(R.id.alarm_body_text).setTextColor(theme.onSurfaceMuted)
+    findViewById<TextView>(R.id.alarm_body_text).apply {
+      setTextColor(theme.onPrimaryContainer)
+      background = GradientDrawable().apply {
+        shape = GradientDrawable.RECTANGLE
+        setColor(theme.primaryContainer)
+        setStroke((1.5f * density).toInt().coerceAtLeast(1), theme.cardBorder)
+        cornerRadius = 16f * density
+      }
+    }
 
     findViewById<Button>(R.id.alarm_dismiss_btn).apply {
       setTextColor(theme.onPrimary)

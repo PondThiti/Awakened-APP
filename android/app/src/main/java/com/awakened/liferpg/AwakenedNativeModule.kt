@@ -559,6 +559,8 @@ class AwakenedNativeModule(private val reactContext: ReactApplicationContext) :
           "clock" -> AwakenedClockWidgetProvider::class.java
           "calorie" -> AwakenedCalorieWidgetProvider::class.java
           "trophy" -> AwakenedTrophyWidgetProvider::class.java
+          "companion_2x2" -> AwakenedCompanionSmallWidgetProvider::class.java
+          "companion_4x2" -> AwakenedCompanionWideWidgetProvider::class.java
           else -> AwakenedWidgetProvider::class.java
         }
         val myProvider = ComponentName(reactContext, providerClass)

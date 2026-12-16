@@ -268,7 +268,7 @@ export function performWheelTickHaptic(): boolean {
 }
 
 export async function requestPinWidget(
-  type: 'all' | 'quests' | 'clock' | 'calorie' | 'trophy' = 'all'
+  type: 'all' | 'quests' | 'clock' | 'calorie' | 'trophy' | 'companion_2x2' | 'companion_4x2' = 'all'
 ): Promise<boolean> {
   const n = getNative();
   if (!n?.requestPinWidget) return false;

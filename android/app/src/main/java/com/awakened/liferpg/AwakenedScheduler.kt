@@ -1057,9 +1057,15 @@ object AwakenedScheduler {
   fun postReminderNotification(context: Context, id: String, title: String, body: String) {
     if (!canPostNotifications(context)) return
     ensureChannels(context)
-    val theme = AwakenedWidgetTheme.resolve(context, AwakenedWidgetProvider.readData(context))
+    val data = AwakenedWidgetProvider.readData(context)
+    val theme = AwakenedWidgetTheme.resolve(context, data)
+    val rankId = data?.optString("rankId", "E")?.ifBlank { "E" } ?: "E"
+    val mood = if (id.contains("evening")) "calm" else "happy"
+    val largeIcon = AwakenedCharacters.renderBitmap(
+      context, theme.characterId, mood, rankId, 160, theme.primaryContainer, theme.cardBorder
+    )
     val notifId = notificationIdForId(id)
-    val notification = NotificationCompat.Builder(context, CHANNEL_REMINDERS)
+    val builder = NotificationCompat.Builder(context, CHANNEL_REMINDERS)
       .setSmallIcon(R.drawable.ic_stat_awakened)
       .setColor(theme.primary)
       .setContentTitle(title)
@@ -1070,8 +1076,10 @@ object AwakenedScheduler {
       .setContentIntent(contentPendingIntent(context, CONTENT_REQUEST_CODE_BASE))
       .setAutoCancel(true)
       .setOnlyAlertOnce(true)
-      .build()
-    notificationManager(context).notify(notifId, notification)
+    if (largeIcon != null) {
+      builder.setLargeIcon(largeIcon)
+    }
+    notificationManager(context).notify(notifId, builder.build())
   }
 
   /**
@@ -1129,8 +1137,13 @@ object AwakenedScheduler {
       IMMUTABLE_UPDATE
     )
 
-    val theme = AwakenedWidgetTheme.resolve(context, AwakenedWidgetProvider.readData(context))
-    val notification = NotificationCompat.Builder(context, CHANNEL_ALARM)
+    val data = AwakenedWidgetProvider.readData(context)
+    val theme = AwakenedWidgetTheme.resolve(context, data)
+    val rankId = data?.optString("rankId", "E")?.ifBlank { "E" } ?: "E"
+    val largeIcon = AwakenedCharacters.renderBitmap(
+      context, theme.characterId, "happy", rankId, 160, theme.primaryContainer, theme.cardBorder
+    )
+    val builder = NotificationCompat.Builder(context, CHANNEL_ALARM)
       .setSmallIcon(R.drawable.ic_stat_awakened)
       .setColor(theme.primary)
       .setContentTitle(title)
@@ -1148,9 +1161,10 @@ object AwakenedScheduler {
       .setTimeoutAfter(ALARM_RING_DURATION_MS)
       .addAction(0, dismissLabel.ifBlank { defaultDismissLabel(context) }, dismissPi)
       .addAction(0, snoozeLabel.ifBlank { defaultSnoozeLabel(context) }, snoozePi)
-      .build()
-
-    notificationManager(context).notify(ALARM_NOTIFICATION_ID, notification)
+    if (largeIcon != null) {
+      builder.setLargeIcon(largeIcon)
+    }
+    notificationManager(context).notify(ALARM_NOTIFICATION_ID, builder.build())
   }
 
   /**

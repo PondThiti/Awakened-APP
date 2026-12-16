@@ -3028,6 +3028,7 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     db.profile.alarm,
     db.profile.language,
     db.profile.displayName,
+    db.profile.characterId,
   ]);
 
   const value: AwakenedContextValue = {

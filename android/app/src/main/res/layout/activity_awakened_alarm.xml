@@ -6,7 +6,7 @@
     android:background="@color/widget_bg"
     android:gravity="center"
     android:orientation="vertical"
-    android:padding="24dp">
+    android:padding="20dp">
 
     <LinearLayout
         android:id="@+id/alarm_card"
@@ -15,7 +15,7 @@
         android:background="@drawable/alarm_card_bg"
         android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="22dp">
 
         <TextView
             android:id="@+id/alarm_badge_text"
@@ -28,67 +28,101 @@
             android:textSize="12sp"
             android:textStyle="bold" />
 
+        <!-- Hero Animated Companion Character -->
+        <ImageView
+            android:id="@+id/alarm_character_art"
+            android:layout_width="138dp"
+            android:layout_height="138dp"
+            android:layout_marginTop="10dp"
+            android:contentDescription="@string/char_name_inky"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_char_inky_happy" />
+
+        <TextView
+            android:id="@+id/alarm_character_name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="true"
+            android:text="@string/char_name_inky"
+            android:textColor="@color/widget_accent"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
         <TextView
             android:id="@+id/alarm_clock_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="4dp"
+            android:includeFontPadding="true"
             android:text="07:00"
             android:textColor="@color/widget_on_surface"
-            android:textSize="56sp"
+            android:textSize="54sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/alarm_title_text"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="4dp"
             android:gravity="center"
+            android:includeFontPadding="true"
             android:text="@string/alarm_default_title"
             android:textColor="@color/widget_on_surface"
-            android:textSize="20sp"
+            android:textSize="18sp"
             android:textStyle="bold" />
 
+        <!-- Character Speech Bubble -->
         <TextView
             android:id="@+id/alarm_body_text"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/widget_cell_bg"
             android:gravity="center"
+            android:includeFontPadding="true"
             android:lineSpacingExtra="4dp"
-            android:text=""
-            android:textColor="@color/widget_on_surface_muted"
-            android:textSize="14sp" />
+            android:paddingStart="14dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="10dp"
+            android:text="@string/char_alarm_inky"
+            android:textColor="@color/widget_on_surface"
+            android:textSize="14.5sp"
+            android:textStyle="bold" />
 
+        <!-- Large Clear Dismiss Button -->
         <Button
             android:id="@+id/alarm_dismiss_btn"
             android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginTop="28dp"
+            android:layout_height="62dp"
+            android:layout_marginTop="20dp"
             android:background="@drawable/alarm_btn_primary"
+            android:includeFontPadding="true"
             android:text="@string/alarm_dismiss_label"
             android:textAllCaps="false"
             android:textColor="@color/alarm_on_primary"
-            android:textSize="16sp"
+            android:textSize="18sp"
             android:textStyle="bold" />
 
+        <!-- Large Clear Snooze Button -->
         <Button
             android:id="@+id/alarm_snooze_btn"
             android:layout_width="match_parent"
-            android:layout_height="50dp"
+            android:layout_height="56dp"
             android:layout_marginTop="12dp"
             android:background="@drawable/alarm_btn_secondary"
+            android:includeFontPadding="true"
             android:text="@string/alarm_snooze_label"
             android:textAllCaps="false"
             android:textColor="@color/widget_on_surface"
-            android:textSize="15sp"
+            android:textSize="16sp"
             android:textStyle="bold" />
 
         <Button
             android:id="@+id/alarm_open_app_btn"
             android:layout_width="match_parent"
             android:layout_height="46dp"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="10dp"
             android:background="@android:color/transparent"
             android:includeFontPadding="true"
             android:text="@string/alarm_dismiss_and_open"

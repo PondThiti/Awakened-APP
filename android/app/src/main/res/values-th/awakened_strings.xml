@@ -6,6 +6,8 @@
   <string name="awakened_widget_clock_desc">Awakened – นาฬิกาและเวลาปลุกแจ้งเตือน</string>
   <string name="awakened_widget_calorie_desc">Awakened – สรุปแคลอรีวันนี้</string>
   <string name="awakened_widget_trophy_desc">Awakened – ห้องถ้วยรางวัลและแรงค์</string>
+  <string name="awakened_widget_companion_small_desc">Awakened – ตัวละครคู่หู (2×2)</string>
+  <string name="awakened_widget_companion_wide_desc">Awakened – แบนเนอร์ตัวละครคู่หู (4×2)</string>
 
   <!-- Widget XML preview defaults -->
   <string name="widget_default_brand">Awakened</string>
@@ -89,4 +91,66 @@
   <string name="widget_trophy_error_hint">โหลดข้อมูลถ้วยรางวัลไม่ได้ · แตะเพื่อซิงก์ใหม่</string>
   <string name="widget_trophy_empty_sync">เปิดแอปเพื่อซิงก์ถ้วยรางวัล</string>
   <string name="widget_trophy_header">ห้องถ้วยรางวัล</string>
+
+  <!-- Companion Widgets & Character Alarm/Mood Voice Lines -->
+  <string name="widget_companion_quests_progress">เควสต์ %1$d/%2$d</string>
+  <string name="widget_companion_all_done">ครบทุกเควสต์!</string>
+  <string name="widget_companion_rest">วันพักผ่อน</string>
+  <string name="widget_companion_tap_hint">แตะเพื่อเปิด Awakened</string>
+
+  <string name="char_name_inky">Inky ก้อนหมึก</string>
+  <string name="char_name_mochi">Mochi กระต่ายโมจิ</string>
+  <string name="char_name_sprout">Sprout หัวใบไม้</string>
+  <string name="char_name_nyx">Nyx หมาป่าเงา</string>
+  <string name="char_name_volt">Volt หุ่นยนต์</string>
+  <string name="char_name_ember">Ember มังกรไฟ</string>
+
+  <string name="char_alarm_inky">ตื่นได้แล้ว! เควสต์วันนี้กำลังรอเราอยู่นะ!</string>
+  <string name="char_alarm_mochi">ตื่นเช้าแล้วนะคนเก่ง มาเริ่มวันดี ๆ ไปด้วยกันเถอะ!</string>
+  <string name="char_alarm_sprout">แสงเช้ามาถึงแล้ว ตื่นรับวันใหม่อย่างสงบกันเถอะ</string>
+  <string name="char_alarm_nyx">ได้เวลาแล้ว. ตื่นเถอะ.</string>
+  <string name="char_alarm_volt">ถึงเวลาปลุกตามกำหนดการ เปิดระบบปฏิบัติการประจำวัน</string>
+  <string name="char_alarm_ember">ตื่นขึ้นมาเลย! ได้เวลาจุดไฟพิชิตวันนี้แล้ว!</string>
+
+  <string name="char_mood_inky_idle">ตื่นแล้วเหรอ! วันนี้มาเก็บเควสต์สนุก ๆ กันเถอะ</string>
+  <string name="char_mood_inky_happy">เย้! ทำได้ดีมากเลย เก็บแต้มต่อกันไหม?</string>
+  <string name="char_mood_inky_sleep">วันนี้วันพัก งีบเติมหมึกให้เต็มก่อนนะ zZ</string>
+  <string name="char_mood_inky_dizzy">โอ๊ย มึนนิดหน่อย พักหายใจแล้วค่อยเริ่มใหม่กันนะ</string>
+  <string name="char_mood_inky_calm">เดินหน้าสบาย ๆ ทีละนิดก็ยอดเยี่ยมแล้ว!</string>
+  <string name="char_mood_inky_proud">เก็บครบหมดแล้ว! นายเจ๋งสุด ๆ ไปเลย!</string>
+
+  <string name="char_mood_mochi_idle">ค่อย ๆ ก้าวทีละนิดนะ วันนี้คุณเก่งมากแล้ว!</string>
+  <string name="char_mood_mochi_happy">น่ารักที่สุดเลย! ความพยายามของคุณเปล่งประกายมาก</string>
+  <string name="char_mood_mochi_sleep">พักผ่อนให้สบายนะ การพักก็คือการดูแลตัวเองเหมือนกัน</string>
+  <string name="char_mood_mochi_dizzy">ไม่เป็นไรเลยนะ เหนื่อยก็พักก่อน ฉันอยู่ตรงนี้เสมอ</string>
+  <string name="char_mood_mochi_calm">จังหวะเบา ๆ แบบนี้กำลังดีเลย ค่อย ๆ ทำไปนะ</string>
+  <string name="char_mood_mochi_proud">ทำครบทุกเควสต์เลย! ภูมิใจในตัวคุณมาก ๆ นะ!</string>
+
+  <string name="char_mood_sprout_idle">หายใจเข้าลึก ๆ แล้วค่อย ๆ เติบโตไปพร้อมกันนะ</string>
+  <string name="char_mood_sprout_happy">เหมือนได้น้ำค้างยามเช้า สดชื่นและมั่นคงดีจัง</string>
+  <string name="char_mood_sprout_sleep">ต้นไม้ยังต้องการฤดูพักผ่อน วันนี้พักให้เต็มที่นะ</string>
+  <string name="char_mood_sprout_dizzy">ดินแห้งไปหน่อยไหม เติมน้ำแล้วค่อย ๆ ฟื้นตัวกัน</string>
+  <string name="char_mood_sprout_calm">จังหวะที่นุ่มนวลพาเราไปได้ไกลกว่าเสมอ</string>
+  <string name="char_mood_sprout_proud">วันนี้รากฐานแข็งแรงขึ้นอีกขั้นแล้วนะ ยอดเยี่ยมมาก</string>
+
+  <string name="char_mood_nyx_idle">พร้อมแล้วก็ลุย.</string>
+  <string name="char_mood_nyx_happy">ทำได้ดี. ไปต่อ.</string>
+  <string name="char_mood_nyx_sleep">พักเสีย. คืนนี้สงบ.</string>
+  <string name="char_mood_nyx_dizzy">ตั้งหลักก่อน. แล้วยืนขึ้นใหม่.</string>
+  <string name="char_mood_nyx_calm">รักษาระดับไว้. แค่นี้ก็พอ.</string>
+  <string name="char_mood_nyx_proud">จบครบทุกภารกิจ. สมกับเป็นคุณ.</string>
+
+  <string name="char_mood_volt_idle">ระบบพร้อม 100% เริ่มเควสต์แรกได้เลย</string>
+  <string name="char_mood_volt_happy">ประสิทธิภาพยอดเยี่ยม! อัตราสำเร็จเพิ่มขึ้นชัดเจน</string>
+  <string name="char_mood_volt_sleep">เข้าสู่โหมดชาร์จพลังงาน แนะนำให้พักผ่อนเต็มที่</string>
+  <string name="char_mood_volt_dizzy">ตรวจพบพลังงานต่ำ พักฟื้นระบบก่อนดำเนินการต่อ</string>
+  <string name="char_mood_volt_calm">เปิดโหมดประหยัดพลังงาน ดำเนินการอย่างต่อเนื่อง</string>
+  <string name="char_mood_volt_proud">ภารกิจสำเร็จ 100% ผลลัพธ์ตรงตามเป้าหมายทั้งหมด</string>
+
+  <string name="char_mood_ember_idle">จุดไฟแล้วลุยเลย! วันนี้เราจะทุบสถิติ!</string>
+  <string name="char_mood_ember_happy">ไฟลุกโชน! พลังแบบนี้แหละที่หยุดไม่อยู่!</string>
+  <string name="char_mood_ember_sleep">เก็บเปลวไฟไว้ก่อน พรุ่งนี้ค่อยเผาสนามใหม่!</string>
+  <string name="char_mood_ember_dizzy">อย่าเพิ่งยอมแพ้! เติมเชื้อไฟแล้วกลับมาผงาดกัน!</string>
+  <string name="char_mood_ember_calm">อุ่นเครื่องเบา ๆ รักษาเปลวไฟไม่ให้ดับก็เยี่ยมแล้ว!</string>
+  <string name="char_mood_ember_proud">พิชิตครบทุกเควสต์! ตำนานกำลังถือกำเนิดแล้ว!</string>
 </resources>
