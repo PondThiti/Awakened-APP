@@ -65,15 +65,14 @@
 
 ### วิธีติดตั้งและอัปเกรด
 
-> **ℹ️ การอัปเกรดจากเวอร์ชัน `v0.10.9` หรือเก่ากว่า (การเปลี่ยน Keystore แบบคงข้อมูลเดิม):**
-> ตั้งแต่เวอร์ชัน **`v0.11.0`** เป็นต้นไป แอปเปลี่ยนไปเซ็น APK ด้วย **Release Keystore ส่วนตัวใหม่** พร้อม **APK Signature Scheme v3 Key Rotation (`SigningCertificateLineage`, `ROLLBACK=false`)** เพื่อรองรับการ**ติดตั้งทับเวอร์ชันเดิมบน Android 9+ ได้ทันทีโดยไม่ต้องลบแอปและไม่เสียข้อมูล** และล็อกไม่ให้ `debug.keystore` สาธารณะกลับมาติดตั้งทับได้อีก
+> **⚠️ สำคัญมาก — ผู้ใช้เวอร์ชันเก่า (`v0.10.9` หรือเก่ากว่า) ต้องถอนการติดตั้งแอปเดิมก่อน:**
+> ตั้งแต่เวอร์ชัน **`v0.11.0`** เป็นต้นไป แอปเปลี่ยนไปเซ็น APK ด้วย **Release Keystore ส่วนตัวใหม่** (แทน `debug.keystore` สาธารณะของเวอร์ชันเก่า) เพื่อความปลอดภัยและรองรับการอัปเดตในแอป **จึงไม่สามารถติดตั้งทับเวอร์ชันเก่าบนเครื่องได้** — กรุณาทำตาม 4 ขั้นตอนนี้เพื่อไม่ให้ข้อมูลหาย:
+> 1. **สำรองข้อมูลในแอปเดิม (`v0.10.9`):** เปิดแอปเดิม → **โปรไฟล์** → **ตั้งค่า** → **ข้อมูลและการสำรอง** → กด **ส่งออกข้อมูล (Export JSON)** → กด **คัดลอก** แล้วนำไปวางเก็บไว้ในแอปโน้ตหรือไฟล์นอกแอป
+> 2. **ถอนการติดตั้งแอปเดิม:** ลบแอป **Awakened** เวอร์ชันเก่าออกจากเครื่องให้เรียบร้อย
+> 3. **ติดตั้งเวอร์ชันใหม่:** ติดตั้งไฟล์ `Awakened-v0.11.0-android.apk`
+> 4. **กู้คืนข้อมูล:** เปิดแอปใหม่ → **โปรไฟล์** → **ตั้งค่า** → **ข้อมูล** → **สำรองและกู้คืนข้อมูล** → วางข้อความ JSON ที่สำรองไว้แล้วกด **นำเข้าข้อมูล** *(หากเคยเปิดล็อกแอป ให้ตั้งรหัส PIN ใหม่อีกครั้ง เพราะระบบตัดรหัส PIN ออกจากไฟล์สำรองเพื่อความปลอดภัย)*
 >
-> **แนะนำก่อนอัปเกรด (เพื่อความปลอดภัยสูงสุด):**
-> 1. สำรองข้อมูลไว้กันเหนียวก่อนเสมอ: เปิดแอปเดิม → **โปรไฟล์** → **ตั้งค่า** → **ข้อมูลและการสำรอง** → กด **ส่งออกข้อมูล (Export JSON)** → **คัดลอก** เก็บไว้ในโน้ต
-> 2. กดติดตั้ง `Awakened-v0.11.0-android.apk` **ทับแอปเดิมได้เลย** (ข้อมูลทั้งหมดจะยังอยู่ครบ)
-> 3. *(กรณีเฉพาะหากเครื่องบางรุ่นยังแจ้งแพ็กเกจขัดแย้ง)* ให้ลบแอปเดิมออก → ติดตั้ง `Awakened-v0.11.0-android.apk` → เข้า **ตั้งค่า → ข้อมูล → สำรองและกู้คืนข้อมูล** แล้ววาง JSON ที่สำรองไว้เพื่อกู้คืน *(หากเคยเปิดล็อกแอป ให้ตั้งรหัส PIN ใหม่อีกครั้ง)*
->
-> หลังจากอัปเกรดเป็น `v0.11.0` แล้ว เวอร์ชันถัดไปจะสามารถอัปเดตทับได้โดยตรงผ่านระบบอัปเดตในแอปครับ
+> หลังจากติดตั้ง `v0.11.0` แล้ว เวอร์ชันถัดไป (`v0.11.1+`) จะสามารถอัปเดตทับได้โดยตรงผ่านระบบอัปเดตในแอปโดยไม่ต้องลบแอปอีกครับ
 
 #### ขั้นตอนติดตั้ง APK จาก GitHub Releases
 1. ไปที่หน้า [GitHub Releases](https://github.com/PondThiti/Awakened-APP/releases) แล้วดาวน์โหลด `Awakened-v0.11.0-android.apk` และ `SHA256SUMS.txt`
@@ -104,7 +103,7 @@
 - **Expo ~52.0** + **React Native 0.76** + **TypeScript 5.3** + **react-native-svg**
 - **Native Android (Kotlin 1.9.25):** วิดเจ็ตหน้าจอหลัก 7 แบบ (`AppWidgetProvider`), นาฬิกาปลุกเต็มจอและแจ้งเตือน (`AlarmManager`), สลับไอคอนแอป (`activity-alias`), อัปเดต APK + ตรวจ SHA-256 (`FileProvider`), สแกนลายนิ้วมือ (`BiometricPrompt`) และ CSPRNG (`SecureRandom`)
 - **Storage:** `AsyncStorage` / `expo-sqlite` / `expo-file-system` พร้อมระบบสำรองและกู้คืนข้อมูล JSON
-- **Testing:** `Vitest` ครอบคลุม 13 ชุดทดสอบ (**92 unit tests**): engines, security/backup, WCAG 2.1 AA contrast, localization TH/EN parity, settings screen, 6 characters & SVGs, custom accent, companion native/widgets, app icons, System Mode, scheduler, WheelTimePicker และ GitHub updater/signing
+- **Testing:** `Vitest` ครอบคลุม 14 ชุดทดสอบ (**95 unit tests**): engines, security/backup, WCAG 2.1 AA contrast, localization TH/EN parity, settings screen, 6 characters & SVGs, custom accent, companion native/widgets, app icons, System Mode, scheduler, WheelTimePicker, GitHub updater/signing และ Android native autolinking guard
 
 ### วิธี Build จากซอร์ส
 
@@ -164,7 +163,7 @@ Awakened/
 │   └── services/                 # Central scheduler, GitHub appUpdater, Native bridge, Sound, Food scanner
 ├── scripts/                      # sync-widget-tokens.mjs, generate-character-assets.mjs
 ├── android/                      # Native Kotlin (7 Widgets, AlarmActivity, IconSwitcher, AppUpdater + FileProvider, Biometrics, CSPRNG) & keystore.properties.example
-├── test/                         # ชุดทดสอบ Vitest (13 suites / 92 tests)
+├── test/                         # ชุดทดสอบ Vitest (14 suites / 95 tests)
 └── topic/                        # เอกสารสเปกการออกแบบระบบ
 ```
 
@@ -202,14 +201,15 @@ Awakened/
 - **Redesigned 5-Group Settings & Centralized TH/EN Localization:** Modular Settings (`Appearance / Notifications / Security / Data / About & Updates`) with compact rows and `(i)` popups, plus 100%-parity TH/EN dictionaries across TypeScript and Android XML.
 - **In-App Updates via GitHub Releases:** Optional auto-check (max once per 24h) + manual check, concise changelog, progress bar download, mandatory **SHA-256 verification against `SHA256SUMS.txt`** before launching Android's installer, offline/rate-limit/permission handling, and zero embedded GitHub tokens.
 
-### Upgrading from `v0.10.9` or Older (Keystore Rotation)
+### Upgrading from `v0.10.9` or Older (Must Uninstall Old App First)
 
-> **ℹ️ In-Place Upgrade Supported (Android 9+):** Starting with **`v0.11.0`**, release APKs are signed with a new private release keystore using **APK Signature Scheme v3 Key Rotation (`SigningCertificateLineage`, `ROLLBACK=false`)**. Existing users on `v0.10.9` (Android 9+) can **install `Awakened-v0.11.0-android.apk` directly over the existing app without uninstalling and without losing data**, while permanently revoking rollback authority from the old public `debug.keystore`.
+> **⚠️ Important — Existing Users Must Uninstall the Previous Version First:** Starting with **`v0.11.0`**, release APKs are signed with a new private release keystore (replacing the old public `debug.keystore`) for security and in-app updates. Because of the signing key change, Android cannot install `v0.11.0` directly over `v0.10.9` or earlier—follow these 4 steps to keep all your data:
+> 1. **Back up in your old app (`v0.10.9`):** Open **Profile → Settings → Data & Backup → Export JSON → Copy**, and save the JSON text in a note or file outside the app.
+> 2. **Uninstall the old app:** Remove the previous **Awakened** installation from your device.
+> 3. **Install `v0.11.0`:** Install `Awakened-v0.11.0-android.apk`.
+> 4. **Restore your data:** Open the new app → **Profile → Settings → Data → Backup & Restore** → paste your saved JSON and tap **Import** *(if you previously enabled App Lock, set up your PIN again, as PIN hashes are intentionally excluded from backups for security)*.
 >
-> **Recommended precaution before installing:**
-> 1. Export a safety backup first: `Profile → Settings → Data & Backup → Export JSON → Copy` and save it outside the app.
-> 2. Install `Awakened-v0.11.0-android.apk` directly over your existing installation.
-> 3. *(Fallback only if a specific device/OEM still rejects the in-place install)* Uninstall the old app → install `Awakened-v0.11.0-android.apk` → restore via `Profile → Settings → Data → Backup & Restore` *(re-set App Lock PIN if previously enabled)*.
+> Once on `v0.11.0`, future updates (`v0.11.1+`) can be installed directly in-place via the in-app GitHub updater.
 
 ### Permissions Used
 
@@ -225,7 +225,7 @@ Awakened/
   ```bash
   npm install
   npm run typecheck
-  npm test            # 13 suites / 92 unit tests
+  npm test            # 14 suites / 95 unit tests
   npm run build:apk   # Signed APK + SHA256SUMS.txt on Windows PowerShell
   ```
 

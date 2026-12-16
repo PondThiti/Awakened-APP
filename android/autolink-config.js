@@ -7,7 +7,6 @@ console.log = (msg) => {
     if (parsed && parsed.dependencies) {
       delete parsed.dependencies.expo;
       delete parsed.dependencies['react-native-safe-area-context'];
-      delete parsed.dependencies['react-native-svg'];
     }
     origLog(JSON.stringify(parsed));
   } catch {

@@ -9,9 +9,9 @@ All notable changes to **Awakened** (Life RPG), following Semantic Versioning.
 
 เทียบจากเวอร์ชันก่อนหน้า / Compare: [`v0.10.9...v0.11.0`](https://github.com/PondThiti/Awakened-APP/compare/v0.10.9...v0.11.0)
 
-### ℹ️ การอัปเกรดจาก `v0.10.9` (การโอนกุญแจเซ็นแบบไม่ต้องลบแอป) / Keystore Rotation Upgrade Notice
-- **ไทย:** ตั้งแต่ `v0.11.0` เป็นต้นไป Release APK เปลี่ยนไปเซ็นด้วย **Release Keystore ส่วนตัวใหม่** พร้อม **APK Signature Scheme v3 Key Rotation (`SigningCertificateLineage`, `ROLLBACK=false`)** ทำให้ผู้ใช้ `v0.10.9` (Android 9+) สามารถ**ติดตั้ง `Awakened-v0.11.0-android.apk` ทับแอปเดิมได้ทันทีโดยไม่ต้องลบแอปและไม่เสียข้อมูล** พร้อมตัดสิทธิ์การย้อนกลับไปใช้ `debug.keystore` สาธารณะ *(แนะนำให้สำรองข้อมูล Export JSON เก็บไว้ก่อนอัปเกรดเสมอเพื่อความอุ่นใจ)*
-- **English:** Release builds are now signed with a new private release keystore using **APK Signature Scheme v3 Key Rotation (`SigningCertificateLineage`, `ROLLBACK=false`)**. Users on `v0.10.9` (Android 9+) can **install `Awakened-v0.11.0-android.apk` directly over the existing app with all data preserved**, while permanently blocking rollback to the old public `debug.keystore`. *(Exporting a JSON backup beforehand is still recommended as a safety precaution.)*
+### ⚠️ สำคัญ: ผู้ใช้ `v0.10.9` หรือเก่ากว่าต้องถอนการติดตั้งแอปเดิมก่อน / Important Upgrade Notice (Uninstall Old App First)
+- **ไทย:** ตั้งแต่ `v0.11.0` เป็นต้นไป Release APK เปลี่ยนไปเซ็นด้วย **Release Keystore ส่วนตัวใหม่** (แทน `debug.keystore` สาธารณะเดิม) เพื่อความปลอดภัยและรองรับระบบอัปเดตในแอป ผู้ใช้เวอร์ชันเก่าต้อง **สำรองข้อมูล (โปรไฟล์ → ตั้งค่า → ข้อมูลและการสำรอง → ส่งออกข้อมูล Export JSON)** → **ถอนการติดตั้งแอปเดิมออกก่อน** → ติดตั้ง `Awakened-v0.11.0-android.apk` → แล้ว **นำเข้าข้อมูล JSON กู้คืน** *(หากเคยเปิดล็อกแอป ให้ตั้งรหัส PIN ใหม่อีกครั้ง)* หลังจากนี้เวอร์ชัน `v0.11.1+` จะสามารถอัปเดตทับได้โดยตรงครับ
+- **English:** Release builds starting with `v0.11.0` are now signed with a new private release keystore (replacing the old public `debug.keystore`). Users upgrading from `v0.10.9` or older **must back up their data first (`Profile → Settings → Data & Backup → Export JSON`), uninstall the old app, install `Awakened-v0.11.0-android.apk`, and restore via Import JSON** *(re-enable App Lock PIN if previously configured)*. Future updates (`v0.11.1+`) will install in-place via the in-app updater.
 
 ### เพิ่มใหม่ / Added
 - **รวมศูนย์ภาษาไทย/อังกฤษ (Centralized TH/EN Localization):**
@@ -40,14 +40,16 @@ All notable changes to **Awakened** (Life RPG), following Semantic Versioning.
   - เพิ่มระบบเช็ก GitHub Releases ล่าสุดอัตโนมัติไม่เกินวันละครั้ง (ปิดได้) + ปุ่มเช็กเอง, แสดง changelog สั้น ๆ, ดาวน์โหลดพร้อมแถบความคืบหน้า (`AwakenedAppUpdater.kt`), ตรวจ **SHA-256** กับ `SHA256SUMS.txt` ทั้งตอนโหลดและก่อนเปิดตัวติดตั้งผ่าน `AwakenedUpdateFileProvider`, จัดการสิทธิ์ติดตั้ง/ออฟไลน์/rate limit และไม่มี GitHub token ฝังในแอป.
   - *EN:* Switched release signing to a required gitignored private keystore and added a token-free GitHub Releases in-app updater with max-daily auto-check (toggleable), progress bar download, mandatory SHA-256 verification against `SHA256SUMS.txt`, FileProvider installer handoff, and offline/rate-limit/permission handling.
 
-### แก้ไข / Changed
-- อัปเดต `README.md` (ไทย/อังกฤษ) ให้สะท้อนฟีเจอร์ v0.11.0, รายการสิทธิ์ Android ครบทุกสิทธิ์, คำอธิบายเรื่องออฟไลน์ที่ตรงความจริง (อินเทอร์เน็ตใช้เฉพาะเช็ก/โหลดอัปเดตผ่าน GitHub Releases), วิธี build ด้วย private keystore และขั้นตอนสำรอง/กู้คืนข้อมูลก่อนอัปเกรด.
+### แก้ไข / Changed & Fixed
+- เปิด autolinking สำหรับ `react-native-svg` (`SvgPackage`) ใน `android/autolink-config.js` เพื่อให้คอมโพเนนต์ SVG ของตัวละครและพื้นหลังทำงานได้สมบูรณ์บน Android โดยไม่เด้งตอนเปิดแอป พร้อมเพิ่มชุดทดสอบ `test/androidLinking.test.ts` ป้องกันการลืมลิงก์ Native Module.
+- ปรับ `isAllowedGitHubDownloadUrl()` ใน `src/services/appUpdater.ts` ให้ตรวจ HTTPS/host ด้วยตัวแยกวิเคราะห์ที่ทำงานได้บน React Native Hermes (ไม่พึ่ง `URL.protocol`/`URL.hostname` ที่ไม่ได้รองรับใน RN URL polyfill).
+- อัปเดต `README.md` (ไทย/อังกฤษ) ให้สะท้อนฟีเจอร์ v0.11.0, รายการสิทธิ์ Android ครบทุกสิทธิ์, คำอธิบายเรื่องออฟไลน์ที่ตรงความจริง (อินเทอร์เน็ตใช้เฉพาะเช็ก/โหลดอัปเดตผ่าน GitHub Releases), วิธี build ด้วย private keystore และขั้นตอนสำรอง–ถอนการติดตั้ง–กู้คืนข้อมูลก่อนอัปเกรด.
 - อัปเดต `build-apk.ps1` ให้ตรวจสอบลายเซ็น APK ด้วย `apksigner` (ปฏิเสธการส่งออกหากเซ็นด้วย `debug.keystore`), ส่งออกชื่อ `Awakened-v0.11.0-android.apk` พร้อมสร้าง `SHA256SUMS.txt` อัตโนมัติ.
-- *EN:* Updated bilingual `README.md` (honest offline-first scope, Android permissions table, private keystore build guide, keystore migration steps) and updated `build-apk.ps1` to verify non-debug signatures and generate `SHA256SUMS.txt`.
+- *EN:* Re-enabled Android native autolinking for `react-native-svg` (`SvgPackage`) in `android/autolink-config.js` to fix crash-on-launch when rendering SVG companions/backdrops, added `test/androidLinking.test.ts` guard, made `isAllowedGitHubDownloadUrl()` safe under React Native's URL polyfill, updated bilingual `README.md`, and enforced private release signature verification + `SHA256SUMS.txt` generation in `build-apk.ps1`.
 
 ### ทดสอบอัตโนมัติ / Automated Verification
-- ขยายชุดทดสอบ Vitest จาก 5 ไฟล์ (53 tests) เป็น **13 ไฟล์ (92 tests)** ครอบคลุมทุกเฟสตั้งแต่เฟส 1–8.
-- *EN:* Expanded Vitest coverage from 5 suites (53 tests) to **13 suites (92 tests)** covering all Phase 1–8 modules and security invariants.
+- ขยายชุดทดสอบ Vitest จาก 5 ไฟล์ (53 tests) เป็น **14 ไฟล์ (95 tests)** ครอบคลุมทุกเฟสตั้งแต่เฟส 1–8 และตัวตรวจการลิงก์ Native Module ฝั่ง Android.
+- *EN:* Expanded Vitest coverage from 5 suites (53 tests) to **14 suites (95 tests)** covering all Phase 1–8 modules, security invariants, and Android native autolinking parity.
 
 ---
 

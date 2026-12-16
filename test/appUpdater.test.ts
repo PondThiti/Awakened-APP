@@ -97,6 +97,31 @@ describe('Phase 8: GitHub Releases In-App Updater & Release Signing', () => {
     ).toBe(false);
     expect(isAllowedGitHubDownloadUrl('https://evil.example.com/Awakened.apk')).toBe(false);
     expect(isAllowedGitHubDownloadUrl('https://github.com.evil.example/Awakened.apk')).toBe(false);
+    expect(isAllowedGitHubDownloadUrl('https://github.com@evil.example/Awakened.apk')).toBe(false);
+    expect(isAllowedGitHubDownloadUrl('https://github.com:8443/Awakened.apk')).toBe(false);
+    expect(isAllowedGitHubDownloadUrl('https://github.com:443/PondThiti/Awakened-APP/releases')).toBe(
+      true
+    );
+
+    // Must work even under React Native's built-in URL polyfill where `.protocol`/`.hostname` throw
+    const origUrl = globalThis.URL;
+    try {
+      (globalThis as { URL?: unknown }).URL = class ThrowingRnUrl {
+        get protocol(): string {
+          throw new Error('URL.protocol is not implemented');
+        }
+        get hostname(): string {
+          throw new Error('URL.hostname is not implemented');
+        }
+      };
+      expect(
+        isAllowedGitHubDownloadUrl(
+          'https://release-assets.githubusercontent.com/github-production-release-asset/Awakened.apk'
+        )
+      ).toBe(true);
+    } finally {
+      (globalThis as { URL?: unknown }).URL = origUrl;
+    }
   });
 
   it('5. checks latest release, verifies SHA256SUMS.txt, and handles offline / rate limit / missing checksum', async () => {

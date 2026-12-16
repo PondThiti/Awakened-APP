@@ -15,6 +15,10 @@ $env:PATH = "$jdkDir\bin;$sdkDir\platform-tools;$env:PATH"
 
 $appVersion = "0.11.0"
 $apkFileName = "Awakened-v$appVersion-android.apk"
+Write-Host "Refreshing Android autolinking cache..."
+Remove-Item -Path (Join-Path $projectRoot "android\build\generated\autolinking") -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item -Path (Join-Path $projectRoot "android\app\build\generated\autolinking") -Recurse -Force -ErrorAction SilentlyContinue
+
 Write-Host "Building Awakened v$appVersion Release APK (signed with private release keystore)..."
 Push-Location (Join-Path $projectRoot "android")
 try {
@@ -25,6 +29,16 @@ try {
 } finally {
   Pop-Location
 }
+
+$packageListFile = Join-Path $projectRoot "android\app\build\generated\autolinking\src\main\java\com\facebook\react\PackageList.java"
+if (-not (Test-Path $packageListFile)) {
+  throw "Generated PackageList.java not found at $packageListFile"
+}
+$packageListText = Get-Content -Path $packageListFile -Raw
+if ($packageListText -notmatch "com\.horcrux\.svg\.SvgPackage") {
+  throw "REFUSING TO EXPORT: react-native-svg (SvgPackage) is missing from generated PackageList.java!"
+}
+Write-Host "[OK] Verified SvgPackage is linked in PackageList.java"
 
 $apkSource = Join-Path $projectRoot "android\app\build\outputs\apk\release\app-release.apk"
 $apkRotated = Join-Path $projectRoot "android\app\build\outputs\apk\release\app-release-v3-rotated.apk"

@@ -115,21 +115,27 @@ export function shouldAutoCheckUpdate(
 
 export function isAllowedGitHubDownloadUrl(rawUrl: string | null | undefined): boolean {
   if (!rawUrl || typeof rawUrl !== 'string') return false;
-  try {
-    const parsed = new URL(rawUrl.trim());
-    if (parsed.protocol !== 'https:') return false;
-    const host = parsed.hostname.toLowerCase();
-    return (
-      host === 'github.com' ||
-      host === 'api.github.com' ||
-      host === 'objects.githubusercontent.com' ||
-      host === 'release-assets.githubusercontent.com' ||
-      host === 'github-releases.githubusercontent.com' ||
-      host.endsWith('.githubusercontent.com')
-    );
-  } catch {
-    return false;
-  }
+  const trimmed = rawUrl.trim();
+  // Pure-JS HTTPS parser: React Native 0.76's built-in URL polyfill throws on
+  // `.protocol` and `.hostname`, so parse strictly without relying on URL getters.
+  if (!trimmed || /[\s\\\u0000-\u001F\u007F]/.test(trimmed)) return false;
+  const match = /^https:\/\/([^/?#]+)(?:[/?#]|$)/i.exec(trimmed);
+  if (!match) return false;
+  const authority = match[1];
+  // Reject userinfo (`user@host`) and unexpected ports (allow only default or :443)
+  if (authority.includes('@')) return false;
+  const hostPortMatch = /^([a-z0-9.-]+)(?::(443))?$/i.exec(authority);
+  if (!hostPortMatch) return false;
+  const host = hostPortMatch[1].toLowerCase().replace(/\.$/, '');
+  if (!host || host.includes('..')) return false;
+  return (
+    host === 'github.com' ||
+    host === 'api.github.com' ||
+    host === 'objects.githubusercontent.com' ||
+    host === 'release-assets.githubusercontent.com' ||
+    host === 'github-releases.githubusercontent.com' ||
+    host.endsWith('.githubusercontent.com')
+  );
 }
 
 /**
