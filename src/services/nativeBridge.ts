@@ -1,4 +1,4 @@
-import { NativeModules, Platform } from 'react-native';
+import { DeviceEventEmitter, NativeModules, Platform } from 'react-native';
 
 export interface NativePermissionDiagnostics {
   notificationsGranted: boolean;
@@ -9,6 +9,12 @@ export interface NativePermissionDiagnostics {
 }
 
 export type NativeScheduleResult = 'exact' | 'inexact' | 'skipped';
+
+export interface NativeAlarmStateEvent {
+  active: boolean;
+  screenVisible: boolean;
+  alarmId: string | null;
+}
 
 /**
  * Thin, crash-safe wrapper around the Android `AwakenedNative` module
@@ -264,6 +270,27 @@ export async function nativeIsAlarmScreenVisible(): Promise<boolean> {
   const n = getNative();
   if (!n?.isAlarmScreenVisible) return false;
   return safe(n.isAlarmScreenVisible.bind(n), false);
+}
+
+export function nativeSubscribeAlarmState(
+  listener: (event: NativeAlarmStateEvent) => void
+): () => void {
+  if (Platform.OS !== 'android') return () => {};
+  const sub = DeviceEventEmitter.addListener(
+    'AwakenedAlarmStateChanged',
+    (payload?: Partial<NativeAlarmStateEvent>) => {
+      if (payload && typeof payload === 'object') {
+        listener({
+          active: Boolean(payload.active),
+          screenVisible: Boolean(payload.screenVisible),
+          alarmId: typeof payload.alarmId === 'string' ? payload.alarmId : null,
+        });
+      }
+    }
+  );
+  return () => {
+    sub.remove();
+  };
 }
 
 export function nativeTestAlarmSound(play: boolean): void {

@@ -5,6 +5,28 @@ All notable changes to **Awakened** (Life RPG), following Semantic Versioning.
 
 ---
 
+## [v0.11.1] - 2026-12-20
+
+เทียบจากเวอร์ชันก่อนหน้า / Compare: [`v0.11.0...v0.11.1`](https://github.com/PondThiti/Awakened-APP/compare/v0.11.0...v0.11.1)
+
+> **การอัปเกรด / Upgrade Note:** ผู้ใช้ `v0.11.0` สามารถอัปเดตทับเป็น `v0.11.1` ได้โดยตรงผ่านระบบอัปเดตในแอปหรือติดตั้ง `Awakened-v0.11.1-android.apk` โดยข้อมูลไม่หาย (ผู้ใช้ `v0.10.9` หรือเก่ากว่ากรุณาสำรอง JSON และถอนการติดตั้งแอปเดิมก่อนตามหมายเหตุของ `v0.11.0`)  
+> *EN:* Users on `v0.11.0` can upgrade in-place via the in-app updater or by installing `Awakened-v0.11.1-android.apk` with all data preserved. (Users on `v0.10.9` or older should back up JSON and uninstall first per the `v0.11.0` notice.)
+
+### เพิ่มใหม่ / Added
+- **หน้าต่างเปิดใช้งานโหมดระบบ (System Activation Popup — Section 4.1):**
+  - ขยาย `SystemEventModal` และ `systemModeEngine` รองรับเหตุการณ์ชนิด `system_init` แสดงหน้าต่างกึ่งกลางระบุ `SYSTEM INITIALIZED` พร้อมแรงค์และเลเวลปัจจุบันของผู้เล่น ปุ่ม **ยืนยัน (Confirm)** และ **ข้าม (Skip)** แอนิเมชันพิมพ์ทีละตัว การตั้งค่าเสียง/สั่นแยกอิสระ การรองรับโหมดลดแอนิเมชัน (`reduceEffects`) การป้องกันเหตุการณ์เปิดใช้งานซ้ำ และการเลื่อนการแสดงผลเมื่อหน้าจอนาฬิกาปลุกกำลังทำงานอยู่
+  - *EN:* Extended `SystemEventModal` and `systemModeEngine` with a dedicated `system_init` centered HUD popup displaying `SYSTEM INITIALIZED`, current Player Rank & Level, Confirm and Skip actions, typewriter animation, independent sound & haptic toggles, reduced-motion support, duplicate activation prevention, and alarm-screen conflict deferral.
+- **ระบบจัดการเหตุการณ์แบบครบวงจร (System Event Management — Section 4.2):**
+  - เพิ่มการจัดลำดับความสำคัญ (`critical / high / normal / low`), การตัดเหตุการณ์ซ้ำด้วย `id` + `dedupeKey` + ช่วงคูลดาวน์ข้ามการเปิดแอปใหม่, การหมดอายุ (`expiresAtMs`) พร้อมเก็บเข้าประวัติอัตโนมัติ, ประวัติเหตุการณ์แบบจำกัดขนาด (`systemEventHistory`, สูงสุด 100 รายการ), การบันทึกคิว/ประวัติ/การตั้งค่าลงเครื่อง (`schemaVersion: 2` พร้อมตัวไมเกรต `src/data/migrations.ts` ที่รักษาข้อมูลเดิมและรองรับไฟล์สำรอง JSON เก่า-ใหม่), ช่วงเวลางดรบกวน (`quietHours`), การผูกเสียงตามชนิดเหตุการณ์ (`soundMapping`) และการซิงก์สถานะนาฬิกาปลุกจาก Android Native (`AwakenedAlarmStateChanged`) ผ่าน `scheduler.ts` ตัวเดียว
+  - *EN:* Extended the existing System Event Queue with priority ordering (`critical / high / normal / low`), ID + `dedupeKey` + cooldown deduplication across restarts, TTL expiration pruning, bounded persisted event history (`systemEventHistory`, max 100), migration-safe Schema v2 persistence (`src/data/migrations.ts`, preserving legacy v1 data & JSON backups), display preferences + Quiet Hours, per-kind sound mapping, and native Android alarm-state conflict prevention via the existing central `scheduler.ts`.
+
+### แก้ไขและทดสอบอัตโนมัติ / Changed & Verified
+- อัปเดตเวอร์ชันเป็น `0.11.1` (`versionCode 13`) พร้อมเปลี่ยน fallback `User-Agent` ของ `AwakenedNativeModule.kt` ให้ดึงจาก `BuildConfig.VERSION_NAME` เพื่อป้องกันเลขเวอร์ชันคลาดเคลื่อน
+- ขยายชุดทดสอบ Vitest เป็น **14 ไฟล์ (101 tests)** ครอบคลุม System Activation Popup, priority/dedupe/expiration/history, Quiet Hours, sound mapping, alarm-conflict deferral, Schema v1→v2 migration, Backup/Restore และความสอดคล้องของเลขเวอร์ชันทุกจุด
+- *EN:* Bumped version to `0.11.1` (`versionCode 13`), switched native updater fallback version to `BuildConfig.VERSION_NAME`, and expanded Vitest coverage to **14 suites (101 tests)** covering System Activation Popup, event priority/dedupe/expiration/history, Quiet Hours, sound mapping, alarm-conflict deferral, Schema v1→v2 migration, JSON Backup/Restore, and cross-file version parity.
+
+---
+
 ## [v0.11.0] - 2026-12-16
 
 เทียบจากเวอร์ชันก่อนหน้า / Compare: [`v0.10.9...v0.11.0`](https://github.com/PondThiti/Awakened-APP/compare/v0.10.9...v0.11.0)

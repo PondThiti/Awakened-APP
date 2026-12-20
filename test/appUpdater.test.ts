@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { describe, expect, it } from 'vitest';
+import { APP_VERSION } from '../src/app/appVersion';
 import {
   AUTO_UPDATE_CHECK_INTERVAL_MS,
   checkForGitHubUpdate,
@@ -258,5 +259,35 @@ describe('Phase 8: GitHub Releases In-App Updater & Release Signing', () => {
       expect(src).not.toMatch(/\b(ghp_|gho_|github_pat_)/);
       expect(src).not.toMatch(/Authorization['"]?\s*[:=]/i);
     }
+  });
+
+  it('7. keeps release version consistent across package.json, package-lock.json, app.json, build.gradle, build-apk.ps1, README, and APP_VERSION', () => {
+    const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8')) as {
+      version: string;
+    };
+    const pkgLock = JSON.parse(fs.readFileSync(path.join(rootDir, 'package-lock.json'), 'utf8')) as {
+      version: string;
+      packages?: { ''?: { version?: string } };
+    };
+    const appJson = JSON.parse(fs.readFileSync(path.join(rootDir, 'app.json'), 'utf8')) as {
+      expo: { version: string };
+    };
+    const buildGradle = fs.readFileSync(path.join(rootDir, 'android/app/build.gradle'), 'utf8');
+    const buildScript = fs.readFileSync(path.join(rootDir, 'build-apk.ps1'), 'utf8');
+    const readme = fs.readFileSync(path.join(rootDir, 'README.md'), 'utf8');
+
+    const versionNameMatch = /versionName\s+"([^"]+)"/.exec(buildGradle);
+    const versionCodeMatch = /versionCode\s+(\d+)/.exec(buildGradle);
+    const scriptVersionMatch = /\$appVersion\s*=\s*"([^"]+)"/.exec(buildScript);
+
+    expect(parseSemver(pkg.version)).not.toBeNull();
+    expect(APP_VERSION).toBe(pkg.version);
+    expect(pkgLock.version).toBe(pkg.version);
+    expect(pkgLock.packages?.['']?.version).toBe(pkg.version);
+    expect(appJson.expo.version).toBe(pkg.version);
+    expect(versionNameMatch?.[1]).toBe(pkg.version);
+    expect(Number(versionCodeMatch?.[1])).toBeGreaterThanOrEqual(13);
+    expect(scriptVersionMatch?.[1]).toBe(pkg.version);
+    expect(readme).toContain(`version-${pkg.version}-`);
   });
 });

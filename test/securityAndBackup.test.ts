@@ -194,8 +194,19 @@ describe('Backup Sanitization & Import Validation', () => {
     const partialValid = validateAndNormalizeBackupJson(
       JSON.stringify({
         data: {
-          profile: { totalXp: 100, displayName: 'Jin', weekStartDay: 1, notifications: { enabled: true } },
+          profile: {
+            totalXp: 100,
+            displayName: 'Jin',
+            weekStartDay: 1,
+            notifications: { enabled: true },
+            systemModeConfig: {
+              showActivationPopup: false,
+              hapticsEnabled: false,
+              quietHours: { enabled: true, startTime: '23:00', endTime: '06:30', allowCritical: false },
+            },
+          },
           playerStats: { STR: 25 },
+          systemEventHistory: [],
         },
       }),
       defaultState,
@@ -205,6 +216,25 @@ describe('Backup Sanitization & Import Validation', () => {
     if (partialValid.ok) {
       expect(partialValid.state.profile.notifications?.morningReminderTime).toBe('08:00');
       expect(partialValid.state.playerStats.VIT).toBe(10);
+      expect(partialValid.state.profile.systemModeConfig?.showActivationPopup).toBe(false);
+      expect(partialValid.state.profile.systemModeConfig?.hapticsEnabled).toBe(false);
+      expect(partialValid.state.profile.systemModeConfig?.typewriterEnabled).toBe(true);
+      expect(partialValid.state.profile.systemModeConfig?.quietHours?.startTime).toBe('23:00');
     }
+
+    // Reject malformed systemModeConfig & systemEventHistory types
+    const badSystemCfg = validateAndNormalizeBackupJson(
+      JSON.stringify({ data: { profile: { totalXp: 10, systemModeConfig: 'bad' } } }),
+      defaultState,
+      defaultProfile
+    );
+    expect(badSystemCfg.ok).toBe(false);
+
+    const badHistory = validateAndNormalizeBackupJson(
+      JSON.stringify({ data: { profile: { totalXp: 10 }, systemEventHistory: 'not-array' } }),
+      defaultState,
+      defaultProfile
+    );
+    expect(badHistory.ok).toBe(false);
   });
 });

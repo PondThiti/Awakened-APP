@@ -1,5 +1,9 @@
 import type { UserProfile } from '../core/engine/types';
-import type { NativePermissionDiagnostics, NativeScheduleResult } from './nativeBridge';
+import type {
+  NativeAlarmStateEvent,
+  NativePermissionDiagnostics,
+  NativeScheduleResult,
+} from './nativeBridge';
 import { t } from '../l10n/translations';
 import {
   getCharacterInfo,
@@ -85,6 +89,7 @@ export interface SchedulerAdapter {
   dismissActiveAlarm(): Promise<boolean>;
   snoozeActiveAlarm(minutes: number): Promise<boolean>;
   isAlarmScreenVisible(): Promise<boolean>;
+  subscribeAlarmState?: (listener: (event: NativeAlarmStateEvent) => void) => () => void;
   getPermissionDiagnostics(): Promise<PermissionDiagnostics>;
   requestNotificationPermission(): Promise<boolean>;
   openNotificationSettings(): void;
@@ -93,6 +98,8 @@ export interface SchedulerAdapter {
   openBatteryOptimizationSettings(): void;
   testAlarmSound(play: boolean): void;
 }
+
+export type AlarmStateEvent = NativeAlarmStateEvent;
 
 export type ProfileStorageReader = () => Promise<UserProfile | null>;
 
@@ -392,6 +399,11 @@ function createDefaultNativeAdapter(): SchedulerAdapter {
       if (!bridge) return false;
       return bridge.nativeIsAlarmScreenVisible();
     },
+    subscribeAlarmState(listener: (event: NativeAlarmStateEvent) => void): () => void {
+      const bridge = loadBridge();
+      if (!bridge) return () => {};
+      return bridge.nativeSubscribeAlarmState(listener);
+    },
     async getPermissionDiagnostics(): Promise<PermissionDiagnostics> {
       const bridge = loadBridge();
       if (!bridge) {
@@ -462,6 +474,18 @@ export class AwakenedCentralScheduler {
   private alarmScreenVisible = false;
   private alarmRinging = false;
   private lastAlarmTriggeredAtMs = 0;
+  private alarmListeners: Set<(event: AlarmStateEvent) => void> = new Set();
+
+  private emitAlarmState(active: boolean, screenVisible: boolean, alarmId: string | null = null): void {
+    const evt: AlarmStateEvent = { active, screenVisible, alarmId };
+    for (const listener of this.alarmListeners) {
+      try {
+        listener(evt);
+      } catch {
+        // ignore listener failure
+      }
+    }
+  }
 
   constructor(
     adapter: SchedulerAdapter = createDefaultNativeAdapter(),
@@ -528,6 +552,7 @@ export class AwakenedCentralScheduler {
   async dismissAlarm(): Promise<boolean> {
     this.alarmRinging = false;
     this.alarmScreenVisible = false;
+    this.emitAlarmState(false, false, null);
     return this.adapter.dismissActiveAlarm();
   }
 
@@ -535,6 +560,7 @@ export class AwakenedCentralScheduler {
   async snoozeAlarm(minutes: number = 10): Promise<boolean> {
     this.alarmRinging = false;
     this.alarmScreenVisible = false;
+    this.emitAlarmState(false, false, null);
     const safeMin = Math.max(1, Math.min(60, Math.floor(minutes)));
     return this.adapter.snoozeActiveAlarm(safeMin);
   }
@@ -546,12 +572,14 @@ export class AwakenedCentralScheduler {
       this.alarmRinging = true;
       this.lastAlarmTriggeredAtMs = Date.now();
     }
+    this.emitAlarmState(this.alarmRinging || visible, visible, visible ? SCHEDULE_IDS.dailyAlarm : null);
   }
 
   /** Records when an alarm starts ringing (for foreground suppression tests & runtime). */
   markAlarmTriggered(nowMs: number = Date.now()): void {
     this.alarmRinging = true;
     this.lastAlarmTriggeredAtMs = nowMs;
+    this.emitAlarmState(true, this.alarmScreenVisible, SCHEDULE_IDS.dailyAlarm);
   }
 
   /**
@@ -742,8 +770,30 @@ export class AwakenedCentralScheduler {
   }
 
   async isAlarmScreenVisible(): Promise<boolean> {
-    if (this.alarmScreenVisible) return true;
+    if (this.alarmScreenVisible || this.alarmRinging) return true;
     return this.adapter.isAlarmScreenVisible();
+  }
+
+  /**
+   * Subscribes to native & in-process alarm active/visible transitions so UI overlays
+   * (e.g. System Activation Popup / System Event HUD) defer cleanly without conflicting with alarms.
+   */
+  subscribeAlarmState(listener: (event: AlarmStateEvent) => void): () => void {
+    this.alarmListeners.add(listener);
+    const unsubNative = this.adapter.subscribeAlarmState
+      ? this.adapter.subscribeAlarmState((evt) => {
+          this.alarmScreenVisible = evt.screenVisible;
+          this.alarmRinging = evt.active;
+          if (evt.active || evt.screenVisible) {
+            this.lastAlarmTriggeredAtMs = Date.now();
+          }
+          listener(evt);
+        })
+      : () => {};
+    return () => {
+      this.alarmListeners.delete(listener);
+      unsubNative();
+    };
   }
 
   resetCache(): void {

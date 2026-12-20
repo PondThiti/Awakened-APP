@@ -1,4 +1,5 @@
 import { CharacterId, UserProfile } from '../engine/types';
+import { resolveSystemModePreferences } from '../engine/systemModeEngine';
 
 const VALID_CHARACTER_IDS: ReadonlySet<string> = new Set<CharacterId>([
   'inky',
@@ -20,6 +21,8 @@ const ARRAY_KEYS = [
   'achievementsUnlocked',
   'visitedTabs',
   'customFoods',
+  'systemEventQueue',
+  'systemEventHistory',
 ] as const;
 
 const RECORD_KEYS = [
@@ -52,9 +55,10 @@ const PROFILE_OBJECT_KEYS = [
   'alarm',
   'inactivitySettings',
   'activeComebackQuest',
+  'systemModeConfig',
 ] as const;
 
-const ROOT_OBJECT_KEYS = ['onboarding', 'playerStats'] as const;
+const ROOT_OBJECT_KEYS = ['onboarding', 'playerStats', 'systemEventMeta'] as const;
 
 const STAT_KEYS = ['STR', 'VIT', 'INT', 'WIL'] as const;
 
@@ -256,6 +260,11 @@ export function validateAndNormalizeBackupJson<T extends { profile: UserProfile 
         typeof rawProfile.systemModeEnabled === 'boolean'
           ? rawProfile.systemModeEnabled
           : Boolean(defaultProfile.systemModeEnabled ?? false),
+      systemModeConfig: resolveSystemModePreferences(
+        isPlainObject(rawProfile.systemModeConfig)
+          ? (rawProfile.systemModeConfig as UserProfile['systemModeConfig'])
+          : defaultProfile.systemModeConfig
+      ),
       autoCheckUpdates:
         typeof rawProfile.autoCheckUpdates === 'boolean'
           ? rawProfile.autoCheckUpdates
@@ -288,6 +297,9 @@ export function validateAndNormalizeBackupJson<T extends { profile: UserProfile 
         : {}),
       ...(isPlainObject(defaultRecord.playerStats) && isPlainObject(rawData.playerStats)
         ? { playerStats: { ...defaultRecord.playerStats, ...rawData.playerStats } }
+        : {}),
+      ...(isPlainObject(defaultRecord.systemEventMeta) && isPlainObject(rawData.systemEventMeta)
+        ? { systemEventMeta: { ...defaultRecord.systemEventMeta, ...rawData.systemEventMeta } }
         : {}),
       profile: mergedProfile,
     };

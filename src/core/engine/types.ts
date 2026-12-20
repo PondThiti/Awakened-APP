@@ -188,6 +188,7 @@ export interface UserProfile {
   characterId?: CharacterId;
   customAccentColor?: string | null;
   systemModeEnabled?: boolean;
+  systemModeConfig?: Partial<SystemModePreferences>;
   autoCheckUpdates?: boolean;
   lastUpdateCheckAtMs?: number | null;
   dismissedUpdateVersion?: string | null;
@@ -476,6 +477,7 @@ export interface CelebrationEvent {
 }
 
 export type SystemEventKind =
+  | 'system_init'
   | 'quest_new'
   | 'quest_complete'
   | 'level_up'
@@ -483,15 +485,97 @@ export type SystemEventKind =
   | 'quest_deadline'
   | 'penalty';
 
+export type SystemEventPriority = 'low' | 'normal' | 'high' | 'critical';
+
+export type SystemSoundType =
+  | 'none'
+  | 'xp'
+  | 'quest'
+  | 'levelUp'
+  | 'rankUp'
+  | 'timerDone'
+  | 'systemInit'
+  | 'warning'
+  | 'penalty';
+
+export type SystemSoundMapping = Partial<Record<SystemEventKind, SystemSoundType>>;
+
+export type SystemEventTypeToggles = Record<SystemEventKind, boolean>;
+
+export interface SystemQuietHoursConfig {
+  enabled: boolean;
+  startTime: string; // 'HH:MM'
+  endTime: string; // 'HH:MM'
+  allowCritical: boolean;
+}
+
+export interface SystemModePreferences {
+  showActivationPopup: boolean;
+  typewriterEnabled: boolean;
+  animationEnabled: boolean;
+  soundEnabled: boolean;
+  hapticsEnabled: boolean;
+  allowSkip: boolean;
+  enabledKinds: SystemEventTypeToggles;
+  soundMapping: SystemSoundMapping;
+  quietHours: SystemQuietHoursConfig;
+}
+
+export interface SystemOverlayEventMeta {
+  playerLevel?: number;
+  rankId?: string;
+  rankName?: string;
+  rankTitle?: string;
+}
+
 export interface SystemOverlayEvent {
   id: string;
   kind: SystemEventKind;
+  priority?: SystemEventPriority;
+  dedupeKey?: string;
+  dedupeWindowMs?: number;
+  createdAtMs?: number;
+  expiresAtMs?: number | null;
   codeTag: string;
   title: string;
   message: string;
   detailLines?: string[];
   accentTone: 'primary' | 'success' | 'warning' | 'danger';
-  soundType: 'xp' | 'quest' | 'levelUp' | 'rankUp' | 'timerDone';
+  soundType: SystemSoundType;
+  meta?: SystemOverlayEventMeta;
+}
+
+export type SystemEventResolution =
+  | 'queued'
+  | 'confirmed'
+  | 'dismissed'
+  | 'skipped'
+  | 'expired'
+  | 'suppressed_preference'
+  | 'suppressed_quiet_hours';
+
+export interface SystemEventHistoryEntry {
+  id: string;
+  dedupeKey?: string;
+  kind: SystemEventKind;
+  priority: SystemEventPriority;
+  codeTag: string;
+  title: string;
+  message: string;
+  detailLines?: string[];
+  accentTone: SystemOverlayEvent['accentTone'];
+  soundType: SystemSoundType;
+  createdAtMs: number;
+  resolvedAtMs?: number | null;
+  status: SystemEventResolution;
+  read: boolean;
+  meta?: SystemOverlayEventMeta;
+}
+
+export interface SystemEventMeta {
+  lastDeadlineWarnedDay?: string | null;
+  lastDailyAssignedDay?: string | null;
+  lastActivationAtMs?: number | null;
 }
 
 export interface EmergencyQuestState {

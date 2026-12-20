@@ -13,7 +13,7 @@ $env:GRADLE_USER_HOME = $gradleHome
 $env:GRADLE_OPTS = "-Djava.net.preferIPv4Stack=true"
 $env:PATH = "$jdkDir\bin;$sdkDir\platform-tools;$env:PATH"
 
-$appVersion = "0.11.0"
+$appVersion = "0.11.1"
 $apkFileName = "Awakened-v$appVersion-android.apk"
 Write-Host "Refreshing Android autolinking cache..."
 Remove-Item -Path (Join-Path $projectRoot "android\build\generated\autolinking") -Recurse -Force -ErrorAction SilentlyContinue

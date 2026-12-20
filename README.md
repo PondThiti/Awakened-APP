@@ -1,6 +1,6 @@
 # Awakened
 
-[![Version](https://img.shields.io/badge/version-0.11.0-FFB88A?style=flat-square&labelColor=16142B)](https://github.com/PondThiti/Awakened-APP/releases)
+[![Version](https://img.shields.io/badge/version-0.11.1-FFB88A?style=flat-square&labelColor=16142B)](https://github.com/PondThiti/Awakened-APP/releases)
 [![Platform](https://img.shields.io/badge/platform-Android%207.0%2B%20(API%2024)-6EE7B7?style=flat-square&labelColor=16142B)](https://github.com/PondThiti/Awakened-APP/releases)
 [![Stack](https://img.shields.io/badge/Expo%2052-React%20Native%200.76-FFE3CC?style=flat-square&labelColor=16142B)](#เทคโนโลยีที่ใช้จริง-tech-stack)
 [![Credits & Licenses](https://img.shields.io/badge/licenses-Open%20Source%20(CREDITS.md)-9A4D1C?style=flat-square&labelColor=16142B)](./CREDITS.md)
@@ -20,7 +20,7 @@
 
 ### สถานะตอนนี้
 
-**เวอร์ชัน `0.11.0`** (`versionCode 12`) — แอป Android (React Native + Expo + Native Kotlin) ที่เซ็นด้วย Release Keystore ส่วนตัว พร้อมตัวละครต้นฉบับ 6 ตัวและธีมประจำตัวละคร, ตัวเลือกสีหลักอิสระ (แถบสี + HEX) ที่ผ่าน WCAG 2.1 AA, ไอคอนแอป 6 แบบ (Adaptive + Monochrome Android 13+), ตัวละครขยับได้บนหน้าจอปลุกและการแจ้งเตือน, วิดเจ็ตหน้าโฮม Android 7 รูปแบบ (รวมวิดเจ็ตตัวละคร 2×2 และ 4×2), **System Mode** แนวหน้าต่างระบบ RPG, หน้าตั้งค่าใหม่ 5 หมวดกระชับ, แปลภาษาไทย/อังกฤษรวมศูนย์ และระบบอัปเดตในแอปผ่าน GitHub Releases ที่ตรวจ SHA-256 ก่อนติดตั้ง
+**เวอร์ชัน `0.11.1`** (`versionCode 13`) — แอป Android (React Native + Expo + Native Kotlin) ที่เซ็นด้วย Release Keystore ส่วนตัว พร้อมตัวละครต้นฉบับ 6 ตัวและธีมประจำตัวละคร, ตัวเลือกสีหลักอิสระ (แถบสี + HEX) ที่ผ่าน WCAG 2.1 AA, ไอคอนแอป 6 แบบ (Adaptive + Monochrome Android 13+), ตัวละครขยับได้บนหน้าจอปลุกและการแจ้งเตือน, วิดเจ็ตหน้าโฮม Android 7 รูปแบบ (รวมวิดเจ็ตตัวละคร 2×2 และ 4×2), **System Mode** พร้อม **System Activation Popup (`SYSTEM INITIALIZED`)** และระบบจัดการคิวเหตุการณ์ (ลำดับความสำคัญ, กันซ้ำ, หมดอายุ, ประวัติเหตุการณ์, Quiet Hours, ผูกเสียง, กันชนหน้าจอปลุก + Schema v2 Migration), หน้าตั้งค่าใหม่ 5 หมวดกระชับ, แปลภาษาไทย/อังกฤษรวมศูนย์ และระบบอัปเดตในแอปผ่าน GitHub Releases ที่ตรวจ SHA-256 ก่อนติดตั้ง
 
 📖 **อ่านเอกสารออกแบบเพิ่มเติมได้ที่ [Wiki](../../wiki)**
 
@@ -41,7 +41,11 @@
   - หน้าจอปลุกเต็มจอ (`AwakenedAlarmActivity`) แสดงตัวละครขยับได้พร้อมคำพูดและปุ่มปิด/เลื่อนขนาดใหญ่
   - การแจ้งเตือนแสดงรูปและคำพูดของตัวละคร (คงระบบจัดตารางกลางเดียวที่ป้องกันแจ้งเตือนซ้อนกับนาฬิกาปลุก)
   - วิดเจ็ตหน้าโฮม Android **7 รูปแบบ**: ภาพรวม, เควสต์ประจำวันกดติ๊กได้, นาฬิกา & ปลุก, แคลอรี & น้ำดื่ม, ถ้วยรางวัล และ **วิดเจ็ตตัวละครขนาด 2×2 และ 4×2** ที่อารมณ์เปลี่ยนตามความคืบหน้าเควสต์/วันพัก
-- **System Mode (แนวหน้าต่างระบบ RPG — เปิด/ปิดได้, ค่าเริ่มต้นปิด):** หน้าต่างโปร่งแสงขอบเรืองแสง พิมพ์ข้อความทีละตัว พร้อมเสียง สั่น ระบบคิว และปุ่มกดข้าม เด้งเมื่อได้เควสต์ใหม่ ทำสำเร็จ เลเวลอัป เลื่อนแรงค์ เควสต์ใกล้หมดเวลา หรือโดนบทลงโทษ พร้อมหน้าต่างสถานะ `STR / VIT / INT / WIL` ฉายา และ **เควสต์ฉุกเฉินแบบจับเวลา** (ใช้กฎเควสต์และบทลงโทษเดิม ไม่เพิ่มบทลงโทษให้หนักขึ้น วันพักยังใช้ได้ และตอนอยู่นอกแอปใช้แจ้งเตือนปกติเท่านั้น)
+- **System Mode & System Event Management (แนวหน้าต่างระบบ RPG — เปิด/ปิดได้, ค่าเริ่มต้นปิด):**
+  - **System Activation Popup:** เมื่อเปิดใช้งาน System Mode จะแสดงหน้าต่างกึ่งกลางระบุ `SYSTEM INITIALIZED` พร้อมแรงค์และเลเวลปัจจุบัน ปุ่มยืนยัน/ข้าม แอนิเมชันพิมพ์ทีละตัว การตั้งค่าเสียง/สั่นแยกอิสระ โหมดลดแอนิเมชัน และระบบป้องกันเหตุการณ์เปิดใช้งานซ้ำ
+  - **System Event Management:** รองรับการจัดลำดับความสำคัญ (`critical / high / normal / low`), ตัดเหตุการณ์ซ้ำด้วย `id` + `dedupeKey` + คูลดาวน์ข้ามการเปิดแอปใหม่, การหมดอายุ (`expiresAtMs`) พร้อมบันทึกประวัติ (`systemEventHistory` สูงสุด 100 รายการ), ช่วงเวลางดรบกวน (`quietHours`), การผูกเสียงตามชนิดเหตุการณ์ (`soundMapping`) และการเลื่อนแสดงผลอัตโนมัติเมื่อหน้าจอนาฬิกาปลุกกำลังทำงาน (ผ่าน `scheduler.ts` ตัวเดียว)
+  - **Schema v2 Migration (`src/data/migrations.ts`):** อัปเกรดโครงสร้างบันทึกข้อมูลแบบปลอดภัย รักษาข้อมูลเดิมครบ 100% และรองรับไฟล์สำรอง JSON ทั้งรุ่น v1 และ v2
+  - คงหน้าต่างสถานะ `STR / VIT / INT / WIL` ฉายา และ **เควสต์ฉุกเฉินแบบจับเวลา** โดยใช้กฎเควสต์และบทลงโทษเดิม ไม่เพิ่มบทลงโทษให้หนักขึ้น วันพักยังใช้ได้ และตอนอยู่นอกแอปใช้แจ้งเตือนปกติเท่านั้น
 - **หน้าตั้งค่าใหม่ 5 หมวด & แปลภาษา TH/EN รวมศูนย์:** แยกออกจากหน้าโปรไฟล์เป็น 5 กลุ่มกระชับ (หน้าตา / การแจ้งเตือน / ความปลอดภัย / ข้อมูล / เกี่ยวกับและอัปเดต) แถวละ 1 หน้าที่ ซ่อนคำอธิบายยาวในปุ่ม `(i)` และรวมศูนย์ข้อความแปลทั้ง TypeScript และ Android XML
 - **อัปเดตในแอปผ่าน GitHub Releases:** เช็กเวอร์ชันล่าสุดจาก GitHub Releases สาธารณะอัตโนมัติไม่เกินวันละครั้ง (ปิดได้) + ปุ่มเช็กเอง แสดง changelog สั้น ๆ ดาวน์โหลดพร้อมแถบความคืบหน้า และ **ตรวจ SHA-256 กับ `SHA256SUMS.txt` ทั้งตอนโหลดและก่อนเปิดตัวติดตั้ง** พร้อมจัดการสิทธิ์ติดตั้ง กรณีออฟไลน์ และ GitHub rate limit (ไม่มี token ฝังในแอป)
 - **ฟีเจอร์ Life RPG ครบชุด:** Dashboard, Activity Log & XP Ledger (น้ำ อาหาร คลังอาหารไทย ออกกำลังกาย โฟกัส), Workout & Pomodoro Timer, Quest & Trophy Room, Rank Carousel (`E` ถึง `SS` + แรงค์ลับ), Journal & Mood Calendar, WheelTimePicker 12h/24h และ App Lock (PIN 4/6 หลัก + ลายนิ้วมือ)
@@ -65,20 +69,20 @@
 
 ### วิธีติดตั้งและอัปเกรด
 
+> **การอัปเดตจาก `v0.11.0`:** สามารถอัปเดตทับเป็น `v0.11.1` ได้โดยตรงผ่านระบบอัปเดตในแอป (ตั้งค่า → เกี่ยวกับและอัปเดต) หรือติดตั้ง `Awakened-v0.11.1-android.apk` โดยข้อมูลไม่หาย (ระบบจะไมเกรตเป็น Schema v2 ให้อัตโนมัติ)
+>
 > **⚠️ สำคัญมาก — ผู้ใช้เวอร์ชันเก่า (`v0.10.9` หรือเก่ากว่า) ต้องถอนการติดตั้งแอปเดิมก่อน:**
-> ตั้งแต่เวอร์ชัน **`v0.11.0`** เป็นต้นไป แอปเปลี่ยนไปเซ็น APK ด้วย **Release Keystore ส่วนตัวใหม่** (แทน `debug.keystore` สาธารณะของเวอร์ชันเก่า) เพื่อความปลอดภัยและรองรับการอัปเดตในแอป **จึงไม่สามารถติดตั้งทับเวอร์ชันเก่าบนเครื่องได้** — กรุณาทำตาม 4 ขั้นตอนนี้เพื่อไม่ให้ข้อมูลหาย:
+> ตั้งแต่เวอร์ชัน **`v0.11.0`** เป็นต้นไป แอปเปลี่ยนไปเซ็น APK ด้วย **Release Keystore ส่วนตัวใหม่** (แทน `debug.keystore` สาธารณะของเวอร์ชันเก่า) เพื่อความปลอดภัยและรองรับการอัปเดตในแอป **จึงไม่สามารถติดตั้งทับเวอร์ชัน `v0.10.9` หรือเก่ากว่าบนเครื่องได้** — กรุณาทำตาม 4 ขั้นตอนนี้เพื่อไม่ให้ข้อมูลหาย:
 > 1. **สำรองข้อมูลในแอปเดิม (`v0.10.9`):** เปิดแอปเดิม → **โปรไฟล์** → **ตั้งค่า** → **ข้อมูลและการสำรอง** → กด **ส่งออกข้อมูล (Export JSON)** → กด **คัดลอก** แล้วนำไปวางเก็บไว้ในแอปโน้ตหรือไฟล์นอกแอป
 > 2. **ถอนการติดตั้งแอปเดิม:** ลบแอป **Awakened** เวอร์ชันเก่าออกจากเครื่องให้เรียบร้อย
-> 3. **ติดตั้งเวอร์ชันใหม่:** ติดตั้งไฟล์ `Awakened-v0.11.0-android.apk`
+> 3. **ติดตั้งเวอร์ชันใหม่:** ติดตั้งไฟล์ `Awakened-v0.11.1-android.apk`
 > 4. **กู้คืนข้อมูล:** เปิดแอปใหม่ → **โปรไฟล์** → **ตั้งค่า** → **ข้อมูล** → **สำรองและกู้คืนข้อมูล** → วางข้อความ JSON ที่สำรองไว้แล้วกด **นำเข้าข้อมูล** *(หากเคยเปิดล็อกแอป ให้ตั้งรหัส PIN ใหม่อีกครั้ง เพราะระบบตัดรหัส PIN ออกจากไฟล์สำรองเพื่อความปลอดภัย)*
->
-> หลังจากติดตั้ง `v0.11.0` แล้ว เวอร์ชันถัดไป (`v0.11.1+`) จะสามารถอัปเดตทับได้โดยตรงผ่านระบบอัปเดตในแอปโดยไม่ต้องลบแอปอีกครับ
 
 #### ขั้นตอนติดตั้ง APK จาก GitHub Releases
-1. ไปที่หน้า [GitHub Releases](https://github.com/PondThiti/Awakened-APP/releases) แล้วดาวน์โหลด `Awakened-v0.11.0-android.apk` และ `SHA256SUMS.txt`
+1. ไปที่หน้า [GitHub Releases](https://github.com/PondThiti/Awakened-APP/releases) แล้วดาวน์โหลด `Awakened-v0.11.1-android.apk` และ `SHA256SUMS.txt`
 2. ตรวจสอบ checksum (ตัวเลือกเสริมบนคอมพิวเตอร์):
    ```powershell
-   Get-FileHash .\Awakened-v0.11.0-android.apk -Algorithm SHA256
+   Get-FileHash .\Awakened-v0.11.1-android.apk -Algorithm SHA256
    ```
    เทียบค่าแฮชที่ได้กับไฟล์ `SHA256SUMS.txt`
 3. เปิดไฟล์ `.apk` บนเครื่อง Android และอนุญาต **ติดตั้งแอปที่ไม่รู้จัก (Install unknown apps)** เพื่อติดตั้ง
@@ -102,8 +106,8 @@
 
 - **Expo ~52.0** + **React Native 0.76** + **TypeScript 5.3** + **react-native-svg**
 - **Native Android (Kotlin 1.9.25):** วิดเจ็ตหน้าจอหลัก 7 แบบ (`AppWidgetProvider`), นาฬิกาปลุกเต็มจอและแจ้งเตือน (`AlarmManager`), สลับไอคอนแอป (`activity-alias`), อัปเดต APK + ตรวจ SHA-256 (`FileProvider`), สแกนลายนิ้วมือ (`BiometricPrompt`) และ CSPRNG (`SecureRandom`)
-- **Storage:** `AsyncStorage` / `expo-sqlite` / `expo-file-system` พร้อมระบบสำรองและกู้คืนข้อมูล JSON
-- **Testing:** `Vitest` ครอบคลุม 14 ชุดทดสอบ (**95 unit tests**): engines, security/backup, WCAG 2.1 AA contrast, localization TH/EN parity, settings screen, 6 characters & SVGs, custom accent, companion native/widgets, app icons, System Mode, scheduler, WheelTimePicker, GitHub updater/signing และ Android native autolinking guard
+- **Storage:** `AsyncStorage` / `expo-sqlite` / `expo-file-system` พร้อม Schema v2 migration (`src/data/migrations.ts`) และระบบสำรอง/กู้คืนข้อมูล JSON
+- **Testing:** `Vitest` ครอบคลุม 14 ชุดทดสอบ (**101 unit tests**): engines, security/backup, WCAG 2.1 AA contrast, localization TH/EN parity, settings screen, 6 characters & SVGs, custom accent, companion native/widgets, app icons, System Mode & Schema v2 migration, scheduler, WheelTimePicker, GitHub updater/signing/version parity และ Android native autolinking guard
 
 ### วิธี Build จากซอร์ส
 
@@ -157,15 +161,20 @@ Awakened/
 │   ├── core/
 │   │   ├── engine/               # XP, Level, Rank, Quest, Penalty, Achievement, System Mode engines
 │   │   └── utils/                # วันที่, ปฏิทิน, ความปลอดภัย PIN และ Backup JSON
-│   ├── data/                     # Repository (สถานะแอป + AsyncStorage/SQLite + Backup)
+│   ├── data/                     # Repository (สถานะแอป + AsyncStorage/SQLite + Schema v2 migrations + Backup)
 │   ├── features/                 # Home, Track, Train, Journey, Profile, Settings (5 groups + AppUpdateModal), Characters (6 SVG companions), SystemMode, Onboarding
 │   ├── l10n/                     # คำแปลไทย/อังกฤษรวมศูนย์ (translations.ts)
 │   └── services/                 # Central scheduler, GitHub appUpdater, Native bridge, Sound, Food scanner
 ├── scripts/                      # sync-widget-tokens.mjs, generate-character-assets.mjs
 ├── android/                      # Native Kotlin (7 Widgets, AlarmActivity, IconSwitcher, AppUpdater + FileProvider, Biometrics, CSPRNG) & keystore.properties.example
-├── test/                         # ชุดทดสอบ Vitest (14 suites / 95 tests)
+├── test/                         # ชุดทดสอบ Vitest (14 suites / 101 tests)
 └── topic/                        # เอกสารสเปกการออกแบบระบบ
 ```
+
+### ข้อจำกัดที่ทราบ (Known Limitations)
+
+- การตั้งค่าเชิงลึกของ System Mode (`SystemModePreferences` เช่น เปิด/ปิดแต่ละชนิดเหตุการณ์, Quiet Hours, sound mapping, สวิตช์เสียง/สั่น/typewriter แยกอิสระ) และประวัติเหตุการณ์ (`systemEventHistory`) เชื่อมต่อครบแล้วในระดับ engine, repository, Schema v2 migration และ JSON backup ส่วนหน้าจอควบคุมเฉพาะ (**System Control Center**) มีแผนเปิดตัวใน **Milestone 2**
+- การทดสอบพฤติกรรมรันไทม์บนเครื่อง Android จริง (เช่น การรับ broadcast หลังรีบูตเครื่อง, เสียง/การสั่นบนฮาร์ดแวร์ และหน้าจอนาฬิกาปลุกบนหน้าจอล็อก) ยังไม่สามารถรันอัตโนมัติในสภาพแวดล้อมบิลด์แบบไม่มีอุปกรณ์เชื่อมต่อได้ (ตรวจผ่าน unit tests และ Gradle build แล้ว)
 
 ### เอกสารออกแบบ & ประวัติการเปลี่ยนแปลง
 
@@ -191,8 +200,10 @@ Awakened/
 
 > **Offline & Privacy Note:** All user data and core features stay **100% local on your device** (no accounts, no cloud sync, no ads, no analytics/tracking). Internet access is used **only** when checking or downloading official updates from GitHub Releases, and automatic daily checks can be switched off in Settings.
 
-### What's in `v0.11.0` (`versionCode 12`)
+### What's in `v0.11.1` (`versionCode 13`)
 
+- **System Activation Popup (`SYSTEM INITIALIZED`):** Centered HUD popup triggered when enabling System Mode showing `SYSTEM INITIALIZED`, current Player Rank & Level, Confirm and Skip actions, typewriter reveal, independent sound & haptic toggles, reduced-motion support, duplicate activation prevention, and alarm-screen conflict deferral.
+- **System Event Management & Schema v2 Migration:** Priority event queue (`critical / high / normal / low`), ID + `dedupeKey` + cooldown deduplication across restarts, TTL expiration pruning, bounded persisted event history (`systemEventHistory`, max 100), Quiet Hours, per-kind sound mapping, native Android alarm-state conflict prevention via the single central `scheduler.ts`, and idempotent Schema v1 → v2 migration (`src/data/migrations.ts`) preserving legacy user data and JSON backups.
 - **6 Original Companions & Character Themes:** Choose from **Inky**, **Mochi**, **Sprout**, **Nyx**, **Volt**, and **Ember**—each with 6 moods, rank evolutions (`E → M`), Thai/English dialogue, Light/Dark palettes + background motifs, generated from a single SVG source for both React Native and Android VectorDrawables.
 - **Custom Accent Color Picker:** Defaults to your chosen companion's palette or customize freely with Hue/Tone sliders + HEX input, live WCAG 2.1 AA contrast preview, and reset button—synced across the app, widgets, alarm screen, and notifications.
 - **6 Adaptive App Icons (with Android 13+ Monochrome):** Automatically switches launcher icons to match your companion via `activity-alias` without breaking widgets or deep links.
@@ -201,15 +212,19 @@ Awakened/
 - **Redesigned 5-Group Settings & Centralized TH/EN Localization:** Modular Settings (`Appearance / Notifications / Security / Data / About & Updates`) with compact rows and `(i)` popups, plus 100%-parity TH/EN dictionaries across TypeScript and Android XML.
 - **In-App Updates via GitHub Releases:** Optional auto-check (max once per 24h) + manual check, concise changelog, progress bar download, mandatory **SHA-256 verification against `SHA256SUMS.txt`** before launching Android's installer, offline/rate-limit/permission handling, and zero embedded GitHub tokens.
 
-### Upgrading from `v0.10.9` or Older (Must Uninstall Old App First)
+### Upgrading to `v0.11.1`
 
-> **⚠️ Important — Existing Users Must Uninstall the Previous Version First:** Starting with **`v0.11.0`**, release APKs are signed with a new private release keystore (replacing the old public `debug.keystore`) for security and in-app updates. Because of the signing key change, Android cannot install `v0.11.0` directly over `v0.10.9` or earlier—follow these 4 steps to keep all your data:
-> 1. **Back up in your old app (`v0.10.9`):** Open **Profile → Settings → Data & Backup → Export JSON → Copy**, and save the JSON text in a note or file outside the app.
-> 2. **Uninstall the old app:** Remove the previous **Awakened** installation from your device.
-> 3. **Install `v0.11.0`:** Install `Awakened-v0.11.0-android.apk`.
-> 4. **Restore your data:** Open the new app → **Profile → Settings → Data → Backup & Restore** → paste your saved JSON and tap **Import** *(if you previously enabled App Lock, set up your PIN again, as PIN hashes are intentionally excluded from backups for security)*.
->
-> Once on `v0.11.0`, future updates (`v0.11.1+`) can be installed directly in-place via the in-app GitHub updater.
+- **From `v0.11.0`:** Upgrade directly in-place via the in-app GitHub updater (**Settings → About & Updates**) or by installing `Awakened-v0.11.1-android.apk`. Your data stays intact and migrates automatically to Schema v2.
+- **From `v0.10.9` or older (Must Uninstall Old App First):** Starting with **`v0.11.0`**, release APKs are signed with a new private release keystore (replacing the old public `debug.keystore`). Follow these 4 steps to keep all your data:
+  1. **Back up in your old app (`v0.10.9`):** Open **Profile → Settings → Data & Backup → Export JSON → Copy**, and save the JSON text outside the app.
+  2. **Uninstall the old app:** Remove the previous **Awakened** installation from your device.
+  3. **Install `v0.11.1`:** Install `Awakened-v0.11.1-android.apk`.
+  4. **Restore your data:** Open the new app → **Profile → Settings → Data → Backup & Restore** → paste your saved JSON and tap **Import** *(if you previously enabled App Lock, set up your PIN again, as PIN hashes are intentionally excluded from backups for security)*.
+
+### Known Limitations
+
+- Persisted `SystemModePreferences` (per-kind event toggles, Quiet Hours, sound mapping, independent sound/haptic/typewriter toggles) and `systemEventHistory` are fully implemented in the engine, repository, Schema v2 migration, and JSON backup layers; their dedicated configuration & history UI (**System Control Center**) is planned for **Milestone 2**.
+- Live Android hardware/emulator runtime verification (actual reboot broadcasts, physical audio/vibration audition, and lock-screen alarm UI handoff) is not run in headless automated builds (verified via unit tests and Gradle compilation).
 
 ### Permissions Used
 
@@ -225,7 +240,7 @@ Awakened/
   ```bash
   npm install
   npm run typecheck
-  npm test            # 14 suites / 95 unit tests
+  npm test            # 14 suites / 101 unit tests
   npm run build:apk   # Signed APK + SHA256SUMS.txt on Windows PowerShell
   ```
 

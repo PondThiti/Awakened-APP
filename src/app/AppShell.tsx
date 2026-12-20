@@ -21,9 +21,12 @@ import {
   formatCountdownMMSS,
   getEmergencyRemainingSec,
   isEmergencyExpired,
+  resolveEffectiveSystemDisplay,
+  shouldDeferSystemOverlayForAlarm,
 } from '../core/engine/systemModeEngine';
 import { getAchievementCatalog } from '../core/engine/achievementEngine';
 import { consumePendingWidgetRoute } from '../services/nativeBridge';
+import { scheduler } from '../services/scheduler';
 import {
   checkForGitHubUpdate,
   getAppUpdateSnapshot,
@@ -77,9 +80,13 @@ export const AppShell: React.FC = () => {
     currentRank,
     celebrationQueue,
     dismissCelebration,
+    systemModeConfig,
     systemEventQueue,
+    confirmSystemEvent,
     dismissSystemEvent,
+    skipSystemEvent,
     skipAllSystemEvents,
+    pruneSystemEvents,
     activeEmergencyQuest,
     startEmergencyQuest,
     completeEmergencyQuest,
@@ -103,7 +110,41 @@ export const AppShell: React.FC = () => {
   const autoUpdateCheckedRef = useRef(false);
   const [emgTickNow, setEmgTickNow] = useState(Date.now());
   const [isUnlocked, setIsUnlocked] = useState(false);
+  const [alarmBlockingOverlay, setAlarmBlockingOverlay] = useState(false);
   const backgroundedAtRef = useRef<number | null>(null);
+
+  // Alarm-conflict prevention: defer System HUD overlays whenever an Alarm screen is visible or ringing
+  useEffect(() => {
+    let mounted = true;
+    const syncAlarmFlag = async () => {
+      const visible = await scheduler.isAlarmScreenVisible();
+      if (mounted) {
+        setAlarmBlockingOverlay(visible);
+        if (!visible) {
+          pruneSystemEvents();
+        }
+      }
+    };
+    void syncAlarmFlag();
+    const unsubAlarm = scheduler.subscribeAlarmState((evt) => {
+      if (!mounted) return;
+      const blocked = Boolean(evt.active || evt.screenVisible);
+      setAlarmBlockingOverlay(blocked);
+      if (!blocked) {
+        pruneSystemEvents();
+      }
+    });
+    const appSub = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') {
+        void syncAlarmFlag();
+      }
+    });
+    return () => {
+      mounted = false;
+      unsubAlarm();
+      appSub.remove();
+    };
+  }, []);
 
   useEffect(() => {
     return subscribeAppUpdateSnapshot((snap) => {
@@ -285,8 +326,22 @@ export const AppShell: React.FC = () => {
     ? currentRank.title_th
     : currentRank.title_en;
 
-  const activeSystemEvent = systemModeEnabled ? (systemEventQueue[0] ?? null) : null;
-  const currentCelebration = activeSystemEvent ? null : (celebrationQueue[0] ?? null);
+  const systemOverlayDeferred = shouldDeferSystemOverlayForAlarm({
+    alarmScreenVisible: alarmBlockingOverlay,
+    appLocked: isAppLocked,
+  });
+  const effectiveSystemDisplay = resolveEffectiveSystemDisplay({
+    globalSoundEnabled: db.profile.soundEnabled,
+    globalReduceEffects: reduceMotion,
+    prefs: systemModeConfig,
+  });
+  const currentRankTitleText =
+    lang === 'th' ? currentRank.title_th : currentRank.title_en;
+
+  const activeSystemEvent =
+    systemModeEnabled && !systemOverlayDeferred ? (systemEventQueue[0] ?? null) : null;
+  const currentCelebration =
+    activeSystemEvent || systemOverlayDeferred ? null : (celebrationQueue[0] ?? null);
 
   // FAB rotation animation when Quick Add modal opens
   const fabRotate = useRef(new Animated.Value(0)).current;
@@ -686,14 +741,24 @@ export const AppShell: React.FC = () => {
         reduceMotion={reduceMotion}
       />
 
-      {/* Phase 7: System Mode Translucent Glowing Event Queue & Status Window */}
+      {/* Phase 7 + Milestone 1: System Mode Translucent Glowing Event Queue & Activation Popup */}
       <SystemEventModal
         event={activeSystemEvent}
         queueLength={systemEventQueue.length}
         theme={theme}
         lang={lang}
-        soundEnabled={db.profile.soundEnabled}
+        soundEnabled={effectiveSystemDisplay.soundEnabled}
+        hapticsEnabled={effectiveSystemDisplay.hapticsEnabled}
         reduceMotion={reduceMotion}
+        animationEnabled={effectiveSystemDisplay.animationEnabled}
+        typewriterEnabled={effectiveSystemDisplay.typewriterEnabled}
+        allowSkip={effectiveSystemDisplay.allowSkip}
+        playerLevel={levelState.level}
+        rankId={currentRank.id}
+        rankName={currentRank.name}
+        rankTitle={currentRankTitleText}
+        onConfirm={confirmSystemEvent}
+        onSkip={skipSystemEvent}
         onDismiss={dismissSystemEvent}
         onSkipAll={skipAllSystemEvents}
       />

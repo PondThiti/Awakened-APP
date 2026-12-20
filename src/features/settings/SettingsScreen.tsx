@@ -84,7 +84,7 @@ export const SettingsScreen: React.FC<{
     todayKey,
     levelState,
     currentRank,
-    enqueueSystemEvent,
+    setSystemModeEnabled,
     updateProfile,
     updateOnboardingDraft,
     reopenOnboarding,
@@ -622,20 +622,7 @@ export const SettingsScreen: React.FC<{
             title={st.rowSystemMode}
             switchValue={Boolean(db.profile.systemModeEnabled)}
             onToggleSwitch={() => {
-              const nextVal = !db.profile.systemModeEnabled;
-              updateProfile({ systemModeEnabled: nextVal });
-              if (nextVal) {
-                const sm = strings.systemMode;
-                enqueueSystemEvent({
-                  id: `sys_online_${Date.now()}`,
-                  kind: 'quest_new',
-                  codeTag: sm.activatedTag,
-                  title: sm.activatedTitle,
-                  message: sm.activatedMsg,
-                  accentTone: 'primary',
-                  soundType: 'levelUp',
-                });
-              }
+              setSystemModeEnabled(!db.profile.systemModeEnabled);
             }}
             onInfoPress={() =>
               setInfoPopup({

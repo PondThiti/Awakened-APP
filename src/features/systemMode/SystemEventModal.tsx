@@ -19,12 +19,23 @@ export interface SystemEventModalProps {
   theme: AppTheme;
   lang: LanguageCode;
   soundEnabled: boolean;
+  hapticsEnabled?: boolean;
   reduceMotion: boolean;
+  animationEnabled?: boolean;
+  typewriterEnabled?: boolean;
+  allowSkip?: boolean;
+  playerLevel?: number;
+  rankId?: string;
+  rankName?: string;
+  rankTitle?: string;
+  onConfirm?: () => void;
+  onSkip?: () => void;
   onDismiss: () => void;
   onSkipAll: () => void;
 }
 
 const EVENT_ICON_MAP: Record<SystemOverlayEvent['kind'], AppIconName> = {
+  system_init: 'bolt',
   quest_new: 'quest',
   quest_complete: 'check',
   level_up: 'bolt',
@@ -39,12 +50,26 @@ export const SystemEventModal: React.FC<SystemEventModalProps> = ({
   theme,
   lang,
   soundEnabled,
+  hapticsEnabled,
   reduceMotion,
+  animationEnabled = true,
+  typewriterEnabled = true,
+  allowSkip = true,
+  playerLevel,
+  rankId,
+  rankName,
+  rankTitle,
+  onConfirm,
+  onSkip,
   onDismiss,
   onSkipAll,
 }) => {
   const hud = getSystemHudTokens(theme);
   const sm = t(lang).systemMode;
+
+  const effectiveHaptics = hapticsEnabled !== undefined ? hapticsEnabled : soundEnabled;
+  const effectiveAnimation = !reduceMotion && animationEnabled;
+  const effectiveTypewriter = effectiveAnimation && typewriterEnabled;
 
   const [revealedCount, setRevealedCount] = useState(0);
   const scaleAnim = useRef(new Animated.Value(0.92)).current;
@@ -60,13 +85,16 @@ export const SystemEventModal: React.FC<SystemEventModalProps> = ({
       return;
     }
 
-    // Play sound + haptic once per unique event ID
+    // Play mapped sound + haptics independently once per unique event ID
     if (lastSoundIdRef.current !== event.id) {
       lastSoundIdRef.current = event.id;
-      playSystemFeedback(event.soundType, soundEnabled);
+      playSystemFeedback(event.soundType, {
+        soundEnabled,
+        hapticsEnabled: effectiveHaptics,
+      });
     }
 
-    if (reduceMotion) {
+    if (!effectiveAnimation) {
       scaleAnim.setValue(1);
       opacityAnim.setValue(1);
       setRevealedCount(event.message.length);
@@ -89,6 +117,11 @@ export const SystemEventModal: React.FC<SystemEventModalProps> = ({
       }),
     ]).start();
 
+    if (!effectiveTypewriter) {
+      setRevealedCount(event.message.length);
+      return;
+    }
+
     setRevealedCount(0);
     let idx = 0;
     const total = event.message.length;
@@ -102,10 +135,11 @@ export const SystemEventModal: React.FC<SystemEventModalProps> = ({
     }, 22);
 
     return () => clearInterval(timer);
-  }, [event, reduceMotion, soundEnabled]);
+  }, [event, effectiveAnimation, effectiveTypewriter, soundEnabled, effectiveHaptics]);
 
   if (!event) return null;
 
+  const isInitPopup = event.kind === 'system_init';
   const toneColor =
     event.accentTone === 'success'
       ? hud.success
@@ -116,6 +150,35 @@ export const SystemEventModal: React.FC<SystemEventModalProps> = ({
       : hud.glowBorder;
 
   const displayedText = fullText.slice(0, revealedCount);
+  const resolvedLevel = event.meta?.playerLevel ?? playerLevel;
+  const resolvedRankId = event.meta?.rankId ?? rankId;
+  const resolvedRankName = event.meta?.rankName ?? rankName;
+  const resolvedRankTitle = event.meta?.rankTitle ?? rankTitle;
+
+  const priorityLabel =
+    event.priority === 'critical'
+      ? sm.priorityCritical
+      : event.priority === 'high'
+      ? sm.priorityHigh
+      : null;
+
+  const handleConfirm = () => {
+    triggerSelectionHaptic(effectiveHaptics);
+    if (onConfirm) {
+      onConfirm();
+    } else {
+      onDismiss();
+    }
+  };
+
+  const handleSkip = () => {
+    triggerSelectionHaptic(effectiveHaptics);
+    if (onSkip) {
+      onSkip();
+    } else {
+      onDismiss();
+    }
+  };
 
   return (
     <Modal
@@ -129,7 +192,7 @@ export const SystemEventModal: React.FC<SystemEventModalProps> = ({
         onPress={() => {
           if (!isTypingDone) {
             setRevealedCount(fullText.length);
-          } else {
+          } else if (allowSkip) {
             onDismiss();
           }
         }}
@@ -174,19 +237,82 @@ export const SystemEventModal: React.FC<SystemEventModalProps> = ({
                 </View>
               </View>
 
-              {queueLength > 1 && (
-                <View
-                  style={[
-                    styles.queuePill,
-                    { backgroundColor: withAlpha(toneColor, 0.18), borderColor: toneColor },
-                  ]}
-                >
-                  <Text style={{ color: toneColor, fontSize: 10.5, fontWeight: '900' }}>
-                    {fmt(sm.queueCounter, { current: 1, total: queueLength })}
+              <View style={styles.badgeGroup}>
+                {!isInitPopup && priorityLabel && (
+                  <View
+                    style={[
+                      styles.queuePill,
+                      { backgroundColor: withAlpha(toneColor, 0.18), borderColor: toneColor },
+                    ]}
+                  >
+                    <Text style={{ color: toneColor, fontSize: 10, fontWeight: '900' }}>
+                      {priorityLabel}
+                    </Text>
+                  </View>
+                )}
+
+                {queueLength > 1 && (
+                  <View
+                    style={[
+                      styles.queuePill,
+                      { backgroundColor: withAlpha(toneColor, 0.18), borderColor: toneColor },
+                    ]}
+                  >
+                    <Text style={{ color: toneColor, fontSize: 10.5, fontWeight: '900' }}>
+                      {fmt(sm.queueCounter, { current: 1, total: queueLength })}
+                    </Text>
+                  </View>
+                )}
+              </View>
+            </View>
+
+            {/* System Activation Rank & Level Readout (4.1) */}
+            {isInitPopup && resolvedLevel !== undefined && resolvedRankId && (
+              <View
+                style={[
+                  styles.initStatsStrip,
+                  {
+                    backgroundColor: hud.panelInner,
+                    borderColor: withAlpha(toneColor, 0.45),
+                  },
+                ]}
+              >
+                <View style={styles.initStatCell}>
+                  <Text style={[styles.initStatLabel, { color: hud.textMuted }]}>
+                    {sm.initLevelLabel}
+                  </Text>
+                  <Text style={[styles.initStatValue, { color: toneColor }]}>
+                    LV.{resolvedLevel}
                   </Text>
                 </View>
-              )}
-            </View>
+                <View
+                  style={[
+                    styles.initStatDivider,
+                    { backgroundColor: withAlpha(toneColor, 0.35) },
+                  ]}
+                />
+                <View style={[styles.initStatCell, { flex: 1.5 }]}>
+                  <Text style={[styles.initStatLabel, { color: hud.textMuted }]}>
+                    {sm.initRankLabel}
+                  </Text>
+                  <Text
+                    style={[styles.initStatValue, { color: hud.text }]}
+                    numberOfLines={1}
+                  >
+                    RANK {resolvedRankId}
+                    {resolvedRankName ? ` · ${resolvedRankName}` : ''}
+                  </Text>
+                  {resolvedRankTitle ? (
+                    <Text
+                      style={[styles.initRankSub, { color: toneColor }]}
+                      numberOfLines={1}
+                    >
+                      {resolvedRankTitle}
+                    </Text>
+                  ) : null}
+                </View>
+              </View>
+            )}
 
             {/* Title + Typewriter Message Body */}
             <Pressable
@@ -226,46 +352,87 @@ export const SystemEventModal: React.FC<SystemEventModalProps> = ({
               )}
             </Pressable>
 
-            {/* Queue & Skip Controls */}
-            <View style={styles.actionRow}>
-              {queueLength > 1 && (
+            {/* Action Controls: Explicit Confirm + Skip for System Activation, Queue Controls for Standard Events */}
+            {isInitPopup ? (
+              <View style={styles.actionRow}>
+                {allowSkip && (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={sm.skipBtn}
+                    onPress={handleSkip}
+                    style={[
+                      styles.actionBtn,
+                      {
+                        backgroundColor: hud.secondaryBtnBg,
+                        borderColor: withAlpha(toneColor, 0.5),
+                      },
+                    ]}
+                  >
+                    <Text style={{ color: hud.onSecondaryBtn, fontSize: 12.5, fontWeight: '800' }}>
+                      {sm.skipBtn}
+                    </Text>
+                  </Pressable>
+                )}
+
                 <Pressable
-                  onPress={() => {
-                    triggerSelectionHaptic(soundEnabled);
-                    onSkipAll();
-                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={sm.confirmBtn}
+                  onPress={handleConfirm}
                   style={[
                     styles.actionBtn,
                     {
-                      backgroundColor: hud.secondaryBtnBg,
-                      borderColor: withAlpha(toneColor, 0.5),
+                      backgroundColor: toneColor,
+                      borderColor: toneColor,
                     },
                   ]}
                 >
-                  <Text style={{ color: hud.onSecondaryBtn, fontSize: 12, fontWeight: '800' }}>
-                    {fmt(sm.skipAllBtn, { count: queueLength })}
+                  <Text style={{ color: hud.onBtn, fontSize: 13, fontWeight: '900' }}>
+                    {sm.confirmBtn}
                   </Text>
                 </Pressable>
-              )}
+              </View>
+            ) : (
+              <View style={styles.actionRow}>
+                {allowSkip && queueLength > 1 && (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={fmt(sm.skipAllBtn, { count: queueLength })}
+                    onPress={() => {
+                      triggerSelectionHaptic(effectiveHaptics);
+                      onSkipAll();
+                    }}
+                    style={[
+                      styles.actionBtn,
+                      {
+                        backgroundColor: hud.secondaryBtnBg,
+                        borderColor: withAlpha(toneColor, 0.5),
+                      },
+                    ]}
+                  >
+                    <Text style={{ color: hud.onSecondaryBtn, fontSize: 12, fontWeight: '800' }}>
+                      {fmt(sm.skipAllBtn, { count: queueLength })}
+                    </Text>
+                  </Pressable>
+                )}
 
-              <Pressable
-                onPress={() => {
-                  triggerSelectionHaptic(soundEnabled);
-                  onDismiss();
-                }}
-                style={[
-                  styles.actionBtn,
-                  {
-                    backgroundColor: toneColor,
-                    borderColor: toneColor,
-                  },
-                ]}
-              >
-                <Text style={{ color: hud.onBtn, fontSize: 13, fontWeight: '900' }}>
-                  {queueLength > 1 ? sm.skipBtn : sm.ackBtn}
-                </Text>
-              </Pressable>
-            </View>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={queueLength > 1 ? sm.skipBtn : sm.ackBtn}
+                  onPress={handleConfirm}
+                  style={[
+                    styles.actionBtn,
+                    {
+                      backgroundColor: toneColor,
+                      borderColor: toneColor,
+                    },
+                  ]}
+                >
+                  <Text style={{ color: hud.onBtn, fontSize: 13, fontWeight: '900' }}>
+                    {queueLength > 1 ? sm.skipBtn : sm.ackBtn}
+                  </Text>
+                </Pressable>
+              </View>
+            )}
           </Pressable>
         </Animated.View>
       </Pressable>
@@ -346,6 +513,11 @@ const styles = StyleSheet.create({
     gap: 10,
     flex: 1,
   },
+  badgeGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
   iconHex: {
     width: 32,
     height: 32,
@@ -370,6 +542,37 @@ const styles = StyleSheet.create({
     borderWidth: 1.2,
     paddingHorizontal: 8,
     paddingVertical: 3,
+  },
+  initStatsStrip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 12,
+    borderWidth: 1.2,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    gap: 12,
+  },
+  initStatCell: {
+    flex: 1,
+    gap: 2,
+  },
+  initStatDivider: {
+    width: 1,
+    height: 36,
+  },
+  initStatLabel: {
+    fontSize: 9.5,
+    fontWeight: '800',
+    letterSpacing: 0.9,
+  },
+  initStatValue: {
+    fontSize: 15,
+    fontWeight: '900',
+    letterSpacing: 0.4,
+  },
+  initRankSub: {
+    fontSize: 11,
+    fontWeight: '800',
   },
   messageBox: {
     borderRadius: 12,

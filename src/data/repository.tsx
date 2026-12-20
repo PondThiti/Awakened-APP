@@ -24,6 +24,9 @@ import {
   QuestTemplate,
   RankDef,
   StreakDayStatus,
+  SystemEventHistoryEntry,
+  SystemEventMeta,
+  SystemModePreferences,
   SystemOverlayEvent,
   ThemeMode,
   TrainingDayType,
@@ -33,13 +36,25 @@ import {
   XpEventRecord,
 } from '../core/engine/types';
 import {
-  clearAllSystemEvents,
+  ACTIVATION_DEDUPE_KEY,
+  CURRENT_DB_SCHEMA_VERSION,
+  DEFAULT_SYSTEM_MODE_PREFERENCES,
   createEmergencyQuest,
-  dismissFirstSystemEvent,
-  enqueueSystemEvents,
+  createSystemActivationEvent,
+  getDefaultPriorityForKind,
+  ingestSystemEvents,
   isEmergencyExpired,
+  markSystemHistoryRead as markHistoryReadEntries,
+  pruneExpiredSystemEvents,
+  resolveHeadSystemEvent,
+  resolveSystemModePreferences,
+  shouldEmitActivationEvent,
   shouldTriggerDeadlineWarning,
+  skipAllSystemEventsWithHistory,
+  toSystemEventHistoryEntry,
+  appendSystemEventHistory,
 } from '../core/engine/systemModeEngine';
+import { migrateAwakenedDatabaseState } from './migrations';
 import {
   calculateInitialStats,
   createDefaultOnboardingProfile,
@@ -117,6 +132,7 @@ export interface ActiveTimerState {
 }
 
 export interface AwakenedDatabaseState {
+  schemaVersion?: number;
   profile: UserProfile;
   onboarding: OnboardingProfile;
   playerStats: PlayerStats;
@@ -139,6 +155,9 @@ export interface AwakenedDatabaseState {
   activePomodoroTimer: ActiveTimerState | null;
   activeWorkoutTimer: ActiveTimerState | null;
   activeEmergencyQuest?: EmergencyQuestState | null;
+  systemEventQueue?: SystemOverlayEvent[];
+  systemEventHistory?: SystemEventHistoryEntry[];
+  systemEventMeta?: SystemEventMeta;
 }
 
 const DEFAULT_TRAINING_PLAN: TrainingPlanDay[] = [
@@ -187,6 +206,7 @@ const DEFAULT_PROFILE: UserProfile = {
   theme: 'light',
   characterId: 'inky',
   systemModeEnabled: false,
+  systemModeConfig: DEFAULT_SYSTEM_MODE_PREFERENCES,
   autoCheckUpdates: true,
   lastUpdateCheckAtMs: null,
   dismissedUpdateVersion: null,
@@ -258,6 +278,7 @@ function createInitialState(): AwakenedDatabaseState {
   }));
 
   return {
+    schemaVersion: CURRENT_DB_SCHEMA_VERSION,
     profile: DEFAULT_PROFILE,
     onboarding: defaultOnboarding,
     playerStats: initialStats,
@@ -292,6 +313,13 @@ function createInitialState(): AwakenedDatabaseState {
     activePomodoroTimer: null,
     activeWorkoutTimer: null,
     activeEmergencyQuest: null,
+    systemEventQueue: [],
+    systemEventHistory: [],
+    systemEventMeta: {
+      lastDeadlineWarnedDay: null,
+      lastDailyAssignedDay: null,
+      lastActivationAtMs: null,
+    },
   };
 }
 
@@ -329,10 +357,20 @@ export interface AwakenedContextValue {
   dailyRepeatableXpToday: number;
   celebrationQueue: CelebrationEvent[];
   dismissCelebration: () => void;
+  systemModeConfig: SystemModePreferences;
   systemEventQueue: SystemOverlayEvent[];
+  systemEventHistory: SystemEventHistoryEntry[];
+  unreadSystemEventCount: number;
+  setSystemModeEnabled: (enabled: boolean) => void;
+  updateSystemModeConfig: (patch: Partial<SystemModePreferences>) => void;
   enqueueSystemEvent: (event: SystemOverlayEvent) => void;
+  confirmSystemEvent: () => void;
   dismissSystemEvent: () => void;
+  skipSystemEvent: () => void;
   skipAllSystemEvents: () => void;
+  pruneSystemEvents: () => void;
+  markSystemHistoryRead: (eventId?: string) => void;
+  clearSystemEventHistory: () => void;
   activeEmergencyQuest: EmergencyQuestState | null;
   startEmergencyQuest: () => void;
   completeEmergencyQuest: () => void;
@@ -403,58 +441,86 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [db, setDb] = useState<AwakenedDatabaseState>(() => createInitialState());
   const [isLoaded, setIsLoaded] = useState(false);
   const [celebrationQueue, setCelebrationQueue] = useState<CelebrationEvent[]>([]);
-  const [systemEventQueue, setSystemEventQueue] = useState<SystemOverlayEvent[]>([]);
   const deadlineWarnedDayRef = useRef<string | null>(null);
   const dailyAssignedDayRef = useRef<string | null>(null);
 
   const todayKey = getLocalDayKey();
   const weekKey = getWeekStartDayKey(todayKey, db.profile.weekStartDay);
 
-  // Load persisted state on mount
+  const applySystemEventsToState = (
+    state: AwakenedDatabaseState,
+    incoming: readonly SystemOverlayEvent[],
+    nowMs: number = Date.now(),
+    preserveHead: boolean = true
+  ): AwakenedDatabaseState => {
+    const ingested = ingestSystemEvents({
+      queue: state.systemEventQueue ?? [],
+      history: state.systemEventHistory ?? [],
+      incoming,
+      prefs: state.profile.systemModeConfig,
+      nowMs,
+      preserveHead,
+    });
+    return {
+      ...state,
+      systemEventQueue: ingested.queue,
+      systemEventHistory: ingested.history,
+    };
+  };
+
+  // Load persisted state on mount and run schema migrations safely (v1 -> v2)
   useEffect(() => {
     let mounted = true;
     (async () => {
       try {
         const raw = await AsyncStorage.getItem(STORAGE_KEY);
         if (raw && mounted) {
-          const parsed = JSON.parse(raw) as AwakenedDatabaseState;
+          const parsed = JSON.parse(raw) as Partial<AwakenedDatabaseState>;
           const defaultOnb = createDefaultOnboardingProfile();
           const mergedOnboarding: OnboardingProfile = {
             ...defaultOnb,
             ...(parsed.onboarding ?? {}),
           };
-          setDb((prev) => ({
-            ...prev,
-            ...parsed,
-            profile: { ...DEFAULT_PROFILE, ...(parsed.profile ?? {}) },
-            onboarding: mergedOnboarding,
-            playerStats:
-              parsed.playerStats ?? calculateInitialStats(mergedOnboarding),
-            activities: Array.isArray(parsed.activities) ? parsed.activities : prev.activities,
-            xpEvents: Array.isArray(parsed.xpEvents) ? parsed.xpEvents : prev.xpEvents,
-            dailyQuestsByDay: parsed.dailyQuestsByDay ?? prev.dailyQuestsByDay,
-            manualDailyQuestDoneByDay: parsed.manualDailyQuestDoneByDay ?? {},
-            weeklyQuestsByWeek: parsed.weeklyQuestsByWeek ?? prev.weeklyQuestsByWeek,
-            milestoneQuests: Array.isArray(parsed.milestoneQuests)
-              ? parsed.milestoneQuests
-              : prev.milestoneQuests,
-            personalQuestTemplates: Array.isArray(parsed.personalQuestTemplates)
-              ? parsed.personalQuestTemplates
-              : prev.personalQuestTemplates,
-            personalQuestDoneByDay: parsed.personalQuestDoneByDay ?? {},
-            trainingPlan: Array.isArray(parsed.trainingPlan)
-              ? parsed.trainingPlan
-              : prev.trainingPlan,
-            journals: Array.isArray(parsed.journals) ? parsed.journals : prev.journals,
-            moods: Array.isArray(parsed.moods) ? parsed.moods : prev.moods,
-            achievementsUnlocked: Array.isArray(parsed.achievementsUnlocked)
-              ? parsed.achievementsUnlocked
-              : prev.achievementsUnlocked,
-            metricCounters: parsed.metricCounters ?? { tabs_visited: 1 },
-            visitedTabs: Array.isArray(parsed.visitedTabs) ? parsed.visitedTabs : ['home'],
-            streakLogs: parsed.streakLogs ?? {},
-            customFoods: Array.isArray(parsed.customFoods) ? parsed.customFoods : [],
-          }));
+          setDb((prev) => {
+            const migrated = migrateAwakenedDatabaseState(
+              parsed,
+              prev,
+              DEFAULT_PROFILE,
+              Date.now()
+            ).state;
+            deadlineWarnedDayRef.current = migrated.systemEventMeta?.lastDeadlineWarnedDay ?? null;
+            dailyAssignedDayRef.current = migrated.systemEventMeta?.lastDailyAssignedDay ?? null;
+            return {
+              ...migrated,
+              onboarding: mergedOnboarding,
+              playerStats:
+                parsed.playerStats ?? calculateInitialStats(mergedOnboarding),
+              activities: Array.isArray(parsed.activities) ? parsed.activities : prev.activities,
+              xpEvents: Array.isArray(parsed.xpEvents) ? parsed.xpEvents : prev.xpEvents,
+              dailyQuestsByDay: parsed.dailyQuestsByDay ?? prev.dailyQuestsByDay,
+              manualDailyQuestDoneByDay: parsed.manualDailyQuestDoneByDay ?? {},
+              weeklyQuestsByWeek: parsed.weeklyQuestsByWeek ?? prev.weeklyQuestsByWeek,
+              milestoneQuests: Array.isArray(parsed.milestoneQuests)
+                ? parsed.milestoneQuests
+                : prev.milestoneQuests,
+              personalQuestTemplates: Array.isArray(parsed.personalQuestTemplates)
+                ? parsed.personalQuestTemplates
+                : prev.personalQuestTemplates,
+              personalQuestDoneByDay: parsed.personalQuestDoneByDay ?? {},
+              trainingPlan: Array.isArray(parsed.trainingPlan)
+                ? parsed.trainingPlan
+                : prev.trainingPlan,
+              journals: Array.isArray(parsed.journals) ? parsed.journals : prev.journals,
+              moods: Array.isArray(parsed.moods) ? parsed.moods : prev.moods,
+              achievementsUnlocked: Array.isArray(parsed.achievementsUnlocked)
+                ? parsed.achievementsUnlocked
+                : prev.achievementsUnlocked,
+              metricCounters: parsed.metricCounters ?? { tabs_visited: 1 },
+              visitedTabs: Array.isArray(parsed.visitedTabs) ? parsed.visitedTabs : ['home'],
+              streakLogs: parsed.streakLogs ?? {},
+              customFoods: Array.isArray(parsed.customFoods) ? parsed.customFoods : [],
+            };
+          });
         }
       } catch {
         // Fallback to initial state
@@ -543,11 +609,14 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             0
           );
           if (totalDeducted > 0) {
-            setSystemEventQueue((q) =>
-              enqueueSystemEvents(q, [
+            const withPenaltyEvent = applySystemEventsToState(
+              next,
+              [
                 {
                   id: `sys_penalty_${todayKey}_${totalDeducted}`,
+                  dedupeKey: `penalty:${todayKey}:${totalDeducted}`,
                   kind: 'penalty',
+                  priority: getDefaultPriorityForKind('penalty'),
                   codeTag: sm.penaltyTag,
                   title: sm.penaltyTitle,
                   message: fmt(sm.penaltyMsg, {
@@ -555,10 +624,14 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                     xp: totalDeducted,
                   }),
                   accentTone: 'danger',
-                  soundType: 'timerDone',
+                  soundType: 'penalty',
                 },
-              ])
+              ],
+              Date.now(),
+              true
             );
+            next.systemEventQueue = withPenaltyEvent.systemEventQueue;
+            next.systemEventHistory = withPenaltyEvent.systemEventHistory;
           }
         }
       }
@@ -592,22 +665,36 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         next.dailyQuestsByDay = { ...next.dailyQuestsByDay, [todayKey]: quests };
         changed = true;
 
-        if (next.profile.systemModeEnabled && dailyAssignedDayRef.current !== todayKey) {
+        const alreadyAssignedToday =
+          dailyAssignedDayRef.current === todayKey ||
+          next.systemEventMeta?.lastDailyAssignedDay === todayKey;
+        if (next.profile.systemModeEnabled && !alreadyAssignedToday) {
           dailyAssignedDayRef.current = todayKey;
           const sm = t(next.profile.language).systemMode;
-          setSystemEventQueue((q) =>
-            enqueueSystemEvents(q, [
+          const withDailyEvent = applySystemEventsToState(
+            next,
+            [
               {
                 id: `sys_daily_new_${todayKey}`,
+                dedupeKey: `quest:daily_new:${todayKey}`,
                 kind: 'quest_new',
+                priority: getDefaultPriorityForKind('quest_new'),
                 codeTag: sm.questNewTag,
                 title: sm.questNewTitle,
                 message: fmt(sm.questNewMsg, { count: quests.length }),
                 accentTone: 'primary',
                 soundType: 'quest',
               },
-            ])
+            ],
+            Date.now(),
+            true
           );
+          next.systemEventQueue = withDailyEvent.systemEventQueue;
+          next.systemEventHistory = withDailyEvent.systemEventHistory;
+          next.systemEventMeta = {
+            ...(next.systemEventMeta ?? {}),
+            lastDailyAssignedDay: todayKey,
+          };
         }
       }
 
@@ -1164,6 +1251,8 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
               sysEvents.push({
                 id: `sys_${cel.id}`,
                 kind: 'quest_complete',
+                priority: getDefaultPriorityForKind('quest_complete'),
+                createdAtMs: now,
                 codeTag: sm.questCompleteTag,
                 title: sm.questCompleteTitle,
                 message: fmt(sm.questCompleteMsg, {
@@ -1176,7 +1265,10 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             } else if (cel.tier === 2) {
               sysEvents.push({
                 id: `sys_${cel.id}`,
+                dedupeKey: `level_up:${cel.newLevel ?? newLevelState.level}`,
                 kind: 'level_up',
+                priority: getDefaultPriorityForKind('level_up'),
+                createdAtMs: now,
                 codeTag: sm.levelUpTag,
                 title: fmt(sm.levelUpTitle, { level: cel.newLevel ?? newLevelState.level }),
                 message: fmt(sm.levelUpMsg, { xp: working.profile.totalXp }),
@@ -1190,7 +1282,10 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                   : cel.newRank.title_en;
               sysEvents.push({
                 id: `sys_${cel.id}`,
+                dedupeKey: `rank_up:${cel.newRank.id}`,
                 kind: 'rank_up',
+                priority: getDefaultPriorityForKind('rank_up'),
+                createdAtMs: now,
                 codeTag: sm.rankUpTag,
                 title: fmt(sm.rankUpTitle, {
                   id: cel.newRank.id,
@@ -1206,7 +1301,7 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           }
 
           if (sysEvents.length > 0) {
-            setSystemEventQueue((q) => enqueueSystemEvents(q, sysEvents));
+            working = applySystemEventsToState(working, sysEvents, now, true);
           }
           if (remainingStandard.length > 0 && !working.profile.reduceEffects) {
             setCelebrationQueue((q) => [...q, ...remainingStandard]);
@@ -2318,19 +2413,17 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }));
     if (db.profile.systemModeEnabled) {
       const sm = t(db.profile.language).systemMode;
-      setSystemEventQueue((q) =>
-        enqueueSystemEvents(q, [
-          {
-            id: `sys_pquest_${tpl.id}`,
-            kind: 'quest_new',
-            codeTag: sm.questNewTag,
-            title: sm.questNewTitle,
-            message: fmt(sm.questNewSingleMsg, { title: clean }),
-            accentTone: 'primary',
-            soundType: 'quest',
-          },
-        ])
-      );
+      enqueueSystemEvent({
+        id: `sys_pquest_${tpl.id}`,
+        dedupeKey: `quest:personal_new:${tpl.id}`,
+        kind: 'quest_new',
+        priority: getDefaultPriorityForKind('quest_new'),
+        codeTag: sm.questNewTag,
+        title: sm.questNewTitle,
+        message: fmt(sm.questNewSingleMsg, { title: clean }),
+        accentTone: 'primary',
+        soundType: 'quest',
+      });
     }
   };
 
@@ -2803,7 +2896,7 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const json = JSON.stringify(
       {
         app: 'Awakened — Life RPG',
-        schemaVersion: 1,
+        schemaVersion: CURRENT_DB_SCHEMA_VERSION,
         exportedAt: new Date().toISOString(),
         data: sanitizedData,
       },
@@ -2815,18 +2908,27 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const importBackupJson = (jsonStr: string): { ok: boolean; message: string } => {
+    const initial = createInitialState();
     const result = validateAndNormalizeBackupJson(
       jsonStr,
-      createInitialState(),
+      initial,
       DEFAULT_PROFILE
     );
     if (!result.ok) {
       return result;
     }
-    setDb(result.state);
+    const migrated = migrateAwakenedDatabaseState(
+      result.state,
+      initial,
+      DEFAULT_PROFILE,
+      Date.now()
+    ).state;
+    deadlineWarnedDayRef.current = migrated.systemEventMeta?.lastDeadlineWarnedDay ?? null;
+    dailyAssignedDayRef.current = migrated.systemEventMeta?.lastDailyAssignedDay ?? null;
+    setDb(migrated);
     return {
       ok: true,
-      message: t(result.state.profile.language).engine.repository.backupRestoredOk,
+      message: t(migrated.profile.language).engine.repository.backupRestoredOk,
     };
   };
 
@@ -2847,9 +2949,10 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const resetAllData = () => {
     const fresh = createInitialState();
+    deadlineWarnedDayRef.current = null;
+    dailyAssignedDayRef.current = null;
     setDb(fresh);
     setCelebrationQueue([]);
-    setSystemEventQueue([]);
     AsyncStorage.removeItem(STORAGE_KEY).catch(() => {});
   };
 
@@ -2858,15 +2961,209 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const enqueueSystemEvent = (event: SystemOverlayEvent) => {
-    setSystemEventQueue((q) => enqueueSystemEvents(q, [event]));
+    setDb((prev) => applySystemEventsToState(prev, [event], Date.now(), true));
+  };
+
+  const resolveSystemEvent = (resolution: 'confirmed' | 'dismissed' | 'skipped') => {
+    setDb((prev) => {
+      const queue = prev.systemEventQueue ?? [];
+      if (queue.length === 0) return prev;
+      const res = resolveHeadSystemEvent(
+        queue,
+        prev.systemEventHistory ?? [],
+        resolution,
+        Date.now()
+      );
+      return {
+        ...prev,
+        systemEventQueue: res.queue,
+        systemEventHistory: res.history,
+      };
+    });
+  };
+
+  const confirmSystemEvent = () => {
+    resolveSystemEvent('confirmed');
   };
 
   const dismissSystemEvent = () => {
-    setSystemEventQueue((q) => dismissFirstSystemEvent(q));
+    resolveSystemEvent('dismissed');
+  };
+
+  const skipSystemEvent = () => {
+    resolveSystemEvent('skipped');
   };
 
   const skipAllSystemEvents = () => {
-    setSystemEventQueue(clearAllSystemEvents());
+    setDb((prev) => {
+      const queue = prev.systemEventQueue ?? [];
+      if (queue.length === 0) return prev;
+      const res = skipAllSystemEventsWithHistory(
+        queue,
+        prev.systemEventHistory ?? [],
+        Date.now()
+      );
+      return {
+        ...prev,
+        systemEventQueue: res.queue,
+        systemEventHistory: res.history,
+      };
+    });
+  };
+
+  const pruneSystemEvents = () => {
+    setDb((prev) => {
+      const queue = prev.systemEventQueue ?? [];
+      if (queue.length === 0) return prev;
+      const nowMs = Date.now();
+      const pruned = pruneExpiredSystemEvents(queue, nowMs);
+      if (pruned.expired.length === 0) return prev;
+      const expiredEntries = pruned.expired.map((e) =>
+        toSystemEventHistoryEntry(e, 'expired', nowMs)
+      );
+      return {
+        ...prev,
+        systemEventQueue: pruned.active,
+        systemEventHistory: appendSystemEventHistory(
+          prev.systemEventHistory ?? [],
+          expiredEntries
+        ),
+      };
+    });
+  };
+
+  const markSystemHistoryRead = (eventId?: string) => {
+    setDb((prev) => ({
+      ...prev,
+      systemEventHistory: markHistoryReadEntries(prev.systemEventHistory ?? [], eventId),
+    }));
+  };
+
+  const clearSystemEventHistory = () => {
+    setDb((prev) => ({
+      ...prev,
+      systemEventHistory: [],
+    }));
+  };
+
+  const updateSystemModeConfig = (patch: Partial<SystemModePreferences>) => {
+    setDb((prev) => {
+      const current = resolveSystemModePreferences(prev.profile.systemModeConfig);
+      const merged = resolveSystemModePreferences({
+        ...current,
+        ...patch,
+        enabledKinds: {
+          ...current.enabledKinds,
+          ...(patch.enabledKinds ?? {}),
+        },
+        soundMapping: {
+          ...current.soundMapping,
+          ...(patch.soundMapping ?? {}),
+        },
+        quietHours: {
+          ...current.quietHours,
+          ...(patch.quietHours ?? {}),
+        },
+      });
+      return {
+        ...prev,
+        profile: {
+          ...prev.profile,
+          systemModeConfig: merged,
+        },
+      };
+    });
+  };
+
+  const setSystemModeEnabled = (enabled: boolean) => {
+    setDb((prev) => {
+      const prevEnabled = Boolean(prev.profile.systemModeEnabled);
+      const nowMs = Date.now();
+      const prefs = resolveSystemModePreferences(prev.profile.systemModeConfig);
+
+      if (!enabled) {
+        const cleanedQueue = (prev.systemEventQueue ?? []).filter(
+          (ev) => ev.kind !== 'system_init' && ev.dedupeKey !== ACTIVATION_DEDUPE_KEY
+        );
+        return {
+          ...prev,
+          profile: {
+            ...prev.profile,
+            systemModeEnabled: false,
+            systemModeConfig: prefs,
+          },
+          systemEventQueue: cleanedQueue,
+          systemEventMeta: {
+            ...(prev.systemEventMeta ?? {}),
+            lastActivationAtMs: null,
+          },
+        };
+      }
+
+      let nextState: AwakenedDatabaseState = {
+        ...prev,
+        profile: {
+          ...prev.profile,
+          systemModeEnabled: true,
+          systemModeConfig: prefs,
+        },
+      };
+
+      const canEmit = shouldEmitActivationEvent({
+        prevEnabled,
+        nextEnabled: true,
+        prefs,
+        queue: prev.systemEventQueue ?? [],
+        lastActivationAtMs: prev.systemEventMeta?.lastActivationAtMs ?? null,
+        nowMs,
+      });
+
+      if (canEmit) {
+        const curLevel = computeLevelState(prev.profile.totalXp);
+        const snap = computeMetricsForState(prev);
+        const allAch = achievementsJson.achievements as AchievementDef[];
+        const unlockedSet = new Set(prev.achievementsUnlocked.map((u) => u.achievementId));
+        const unlockedCats = new Set(
+          prev.achievementsUnlocked
+            .map((u) => allAch.find((a) => a.id === u.achievementId)?.category)
+            .filter(Boolean)
+        ).size;
+        let bronze = 0;
+        let silver = 0;
+        let gold = 0;
+        let legend = 0;
+        for (const a of allAch) {
+          if (unlockedSet.has(a.id)) {
+            if (a.tier === 'bronze') bronze++;
+            else if (a.tier === 'silver') silver++;
+            else if (a.tier === 'gold') gold++;
+            else if (a.tier === 'legend') legend++;
+          }
+        }
+        const rankInfo = getRankForLevel(curLevel.level, {
+          totalActiveDays: snap.metrics.total_active_days,
+          unlockedBadgeCategoriesCount: unlockedCats,
+          trophiesByTier: { bronze, silver, gold, legend },
+        });
+        const sm = t(prev.profile.language).systemMode;
+        const initEvent = createSystemActivationEvent({
+          level: curLevel.level,
+          rank: rankInfo.currentRank,
+          lang: prev.profile.language,
+          codeTag: sm.activatedTag,
+          title: sm.activatedTitle,
+          message: sm.activatedMsg,
+          nowMs,
+        });
+        nextState = applySystemEventsToState(nextState, [initEvent], nowMs, false);
+        nextState.systemEventMeta = {
+          ...(nextState.systemEventMeta ?? {}),
+          lastActivationAtMs: nowMs,
+        };
+      }
+
+      return nextState;
+    });
   };
 
   const startEmergencyQuest = () => {
@@ -2875,24 +3172,32 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       Boolean(db.profile.vacationUntilDayKey && todayKey <= db.profile.vacationUntilDayKey) ||
       db.trainingPlan.find((d) => d.weekday === getWeekdayOneBased(todayKey))?.dayType === 'rest';
     const nextQuest = createEmergencyQuest(isRest, Date.now());
-    setDb((prev) => ({ ...prev, activeEmergencyQuest: nextQuest }));
-    if (db.profile.systemModeEnabled) {
-      const sm = t(db.profile.language).systemMode;
-      const isTh = db.profile.language === 'th';
-      setSystemEventQueue((q) =>
-        enqueueSystemEvents(q, [
-          {
-            id: `sys_emg_start_${nextQuest.id}`,
-            kind: 'quest_new',
-            codeTag: sm.questNewTag,
-            title: isTh ? nextQuest.titleTh : nextQuest.titleEn,
-            message: isTh ? nextQuest.captionTh : nextQuest.captionEn,
-            accentTone: 'warning',
-            soundType: 'quest',
-          },
-        ])
-      );
-    }
+    setDb((prev) => {
+      let nextState: AwakenedDatabaseState = { ...prev, activeEmergencyQuest: nextQuest };
+      if (prev.profile.systemModeEnabled) {
+        const sm = t(prev.profile.language).systemMode;
+        const isTh = prev.profile.language === 'th';
+        nextState = applySystemEventsToState(
+          nextState,
+          [
+            {
+              id: `sys_emg_start_${nextQuest.id}`,
+              dedupeKey: `emergency:start:${nextQuest.id}`,
+              kind: 'quest_new',
+              priority: 'high',
+              codeTag: sm.questNewTag,
+              title: isTh ? nextQuest.titleTh : nextQuest.titleEn,
+              message: isTh ? nextQuest.captionTh : nextQuest.captionEn,
+              accentTone: 'warning',
+              soundType: 'quest',
+            },
+          ],
+          Date.now(),
+          true
+        );
+      }
+      return nextState;
+    });
   };
 
   const completeEmergencyQuest = () => {
@@ -2920,37 +3225,42 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         occurredAt: now,
         dayKey: todayKey,
       };
-      return {
-        nextState: {
-          ...draft,
-          activeEmergencyQuest: null,
-          playerStats: nextStats,
-          profile: {
-            ...draft.profile,
-            totalXp: draft.profile.totalXp + active.rewardXp,
-          },
-          xpEvents: [...draft.xpEvents, ev],
+      let nextDraft: AwakenedDatabaseState = {
+        ...draft,
+        activeEmergencyQuest: null,
+        playerStats: nextStats,
+        profile: {
+          ...draft.profile,
+          totalXp: draft.profile.totalXp + active.rewardXp,
         },
+        xpEvents: [...draft.xpEvents, ev],
+      };
+      if (draft.profile.systemModeEnabled) {
+        const sm = t(draft.profile.language).systemMode;
+        nextDraft = applySystemEventsToState(
+          nextDraft,
+          [
+            {
+              id: `sys_emg_done_${active.id}`,
+              dedupeKey: `emergency:done:${active.id}`,
+              kind: 'quest_complete',
+              priority: getDefaultPriorityForKind('quest_complete'),
+              codeTag: sm.questCompleteTag,
+              title: sm.questCompleteTitle,
+              message: fmt(sm.questCompleteMsg, { title, xp: active.rewardXp }),
+              accentTone: 'success',
+              soundType: 'quest',
+            },
+          ],
+          now,
+          true
+        );
+      }
+      return {
+        nextState: nextDraft,
         directXpGained: active.rewardXp,
       };
     });
-
-    if (db.profile.systemModeEnabled) {
-      const sm = t(db.profile.language).systemMode;
-      setSystemEventQueue((q) =>
-        enqueueSystemEvents(q, [
-          {
-            id: `sys_emg_done_${active.id}`,
-            kind: 'quest_complete',
-            codeTag: sm.questCompleteTag,
-            title: sm.questCompleteTitle,
-            message: fmt(sm.questCompleteMsg, { title, xp: active.rewardXp }),
-            accentTone: 'success',
-            soundType: 'quest',
-          },
-        ])
-      );
-    }
   };
 
   const cancelEmergencyQuest = () => {
@@ -3155,30 +3465,48 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       db.trainingPlan.find((d) => d.weekday === getWeekdayOneBased(todayKey))?.dayType === 'rest';
     const unfinishedCount = todayQuests.filter((q) => q.status !== 'completed').length;
     const hour = new Date().getHours();
+    const alreadyWarned =
+      deadlineWarnedDayRef.current === todayKey ||
+      db.systemEventMeta?.lastDeadlineWarnedDay === todayKey;
     if (
       shouldTriggerDeadlineWarning({
         systemModeEnabled: Boolean(db.profile.systemModeEnabled),
         isRestDay: Boolean(isRest),
         unfinishedDailyCount: unfinishedCount,
         hourOfDay: hour,
-        alreadyWarnedToday: deadlineWarnedDayRef.current === todayKey,
+        alreadyWarnedToday: alreadyWarned,
       })
     ) {
       deadlineWarnedDayRef.current = todayKey;
       const sm = t(db.profile.language).systemMode;
-      setSystemEventQueue((q) =>
-        enqueueSystemEvents(q, [
-          {
-            id: `sys_deadline_${todayKey}`,
-            kind: 'quest_deadline',
-            codeTag: sm.deadlineTag,
-            title: sm.deadlineTitle,
-            message: fmt(sm.deadlineMsg, { count: unfinishedCount }),
-            accentTone: 'warning',
-            soundType: 'timerDone',
+      setDb((prev) => {
+        if (prev.systemEventMeta?.lastDeadlineWarnedDay === todayKey) return prev;
+        const withDeadline = applySystemEventsToState(
+          prev,
+          [
+            {
+              id: `sys_deadline_${todayKey}`,
+              dedupeKey: `quest:deadline:${todayKey}`,
+              kind: 'quest_deadline',
+              priority: getDefaultPriorityForKind('quest_deadline'),
+              codeTag: sm.deadlineTag,
+              title: sm.deadlineTitle,
+              message: fmt(sm.deadlineMsg, { count: unfinishedCount }),
+              accentTone: 'warning',
+              soundType: 'warning',
+            },
+          ],
+          Date.now(),
+          true
+        );
+        return {
+          ...withDeadline,
+          systemEventMeta: {
+            ...(withDeadline.systemEventMeta ?? {}),
+            lastDeadlineWarnedDay: todayKey,
           },
-        ])
-      );
+        };
+      });
     }
   }, [
     isLoaded,
@@ -3187,8 +3515,22 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     db.profile.restModeToday,
     db.profile.vacationUntilDayKey,
     db.profile.language,
+    db.systemEventMeta?.lastDeadlineWarnedDay,
     todayQuests,
   ]);
+
+  // System Mode: prune expired pending events whenever app resumes to foreground
+  useEffect(() => {
+    if (!isLoaded) return;
+    const sub = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') {
+        pruneSystemEvents();
+      }
+    });
+    return () => {
+      sub.remove();
+    };
+  }, [isLoaded]);
 
   // Sync Android home screen widget whenever state changes
   useEffect(() => {
@@ -3331,6 +3673,17 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     db.profile.characterId,
   ]);
 
+  const systemModeConfig = useMemo(
+    () => resolveSystemModePreferences(db.profile.systemModeConfig),
+    [db.profile.systemModeConfig]
+  );
+  const systemEventQueue = db.systemEventQueue ?? [];
+  const systemEventHistory = db.systemEventHistory ?? [];
+  const unreadSystemEventCount = useMemo(
+    () => systemEventHistory.filter((entry) => !entry.read).length,
+    [systemEventHistory]
+  );
+
   const value: AwakenedContextValue = {
     db,
     isLoaded,
@@ -3351,10 +3704,20 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     dailyRepeatableXpToday,
     celebrationQueue,
     dismissCelebration,
+    systemModeConfig,
     systemEventQueue,
+    systemEventHistory,
+    unreadSystemEventCount,
+    setSystemModeEnabled,
+    updateSystemModeConfig,
     enqueueSystemEvent,
+    confirmSystemEvent,
     dismissSystemEvent,
+    skipSystemEvent,
     skipAllSystemEvents,
+    pruneSystemEvents,
+    markSystemHistoryRead,
+    clearSystemEventHistory,
     activeEmergencyQuest: db.activeEmergencyQuest ?? null,
     startEmergencyQuest,
     completeEmergencyQuest,

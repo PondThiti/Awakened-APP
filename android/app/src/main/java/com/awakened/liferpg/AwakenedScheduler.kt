@@ -818,6 +818,7 @@ object AwakenedScheduler {
       am.cancel(snooze)
       snooze.cancel()
       notificationManager(context).cancel(ALARM_NOTIFICATION_ID)
+      AwakenedNativeModule.notifyAlarmStateChanged(false, false, null)
     } catch (_: Throwable) {
     }
     if (clearPrefs) {
@@ -871,6 +872,7 @@ object AwakenedScheduler {
       AwakenedAlarmState.activeAlarmId = null
       notificationManager(context).cancel(ALARM_NOTIFICATION_ID)
       AwakenedAlarmActivity.finishActive()
+      AwakenedNativeModule.notifyAlarmStateChanged(false, false, null)
     } catch (_: Throwable) {
     }
   }
@@ -1191,6 +1193,7 @@ object AwakenedScheduler {
 
     AwakenedAlarmState.activeAlarmId = alarmId
     AwakenedAlarmState.lastAlarmTriggeredAtMs = now
+    AwakenedNativeModule.notifyAlarmStateChanged(true, AwakenedAlarmState.isAlarmScreenVisible, alarmId)
 
     val cal = Calendar.getInstance()
     val timeText = formatTimeText(cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE))

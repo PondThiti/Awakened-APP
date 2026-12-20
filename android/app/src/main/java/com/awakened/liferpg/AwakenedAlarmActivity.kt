@@ -63,6 +63,7 @@ class AwakenedAlarmActivity : AppCompatActivity() {
   override fun onResume() {
     super.onResume()
     AwakenedAlarmState.isAlarmScreenVisible = true
+    AwakenedNativeModule.notifyAlarmStateChanged(true, true, alarmId)
     startCharacterAnimation()
   }
 
@@ -74,6 +75,11 @@ class AwakenedAlarmActivity : AppCompatActivity() {
   override fun onStop() {
     super.onStop()
     AwakenedAlarmState.isAlarmScreenVisible = false
+    AwakenedNativeModule.notifyAlarmStateChanged(
+      AwakenedAlarmPlayer.isRingingAlarm(),
+      false,
+      AwakenedAlarmState.activeAlarmId
+    )
     // If user leaves via Home while alarm is still ringing without tapping Dismiss/Snooze,
     // ensure the single silent notification with controls is visible so sound is never orphaned.
     if (!handledByUser && !isFinishing && AwakenedAlarmPlayer.isRingingAlarm()) {

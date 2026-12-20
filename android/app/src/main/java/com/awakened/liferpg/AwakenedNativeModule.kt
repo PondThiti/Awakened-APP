@@ -143,20 +143,24 @@ class AwakenedNativeModule(private val reactContext: ReactApplicationContext) :
 
   @ReactMethod
   fun playTone(type: String) {
+    if (type == "none") return
     try {
       val toneGen = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 65)
-      val toneType = when (type) {
-        "rankUp", "levelUp" -> ToneGenerator.TONE_PROP_ACK
-        "quest" -> ToneGenerator.TONE_PROP_BEEP2
-        else -> ToneGenerator.TONE_PROP_BEEP
+      val (toneType, durationMs) = when (type) {
+        "systemInit" -> ToneGenerator.TONE_PROP_ACK to 190
+        "rankUp", "levelUp" -> ToneGenerator.TONE_PROP_ACK to 160
+        "quest" -> ToneGenerator.TONE_PROP_BEEP2 to 160
+        "warning" -> ToneGenerator.TONE_PROP_PROMPT to 170
+        "penalty" -> ToneGenerator.TONE_PROP_NACK to 210
+        else -> ToneGenerator.TONE_PROP_BEEP to 160
       }
-      toneGen.startTone(toneType, 160)
+      toneGen.startTone(toneType, durationMs)
       Handler(Looper.getMainLooper()).postDelayed({
         try {
           toneGen.release()
         } catch (_: Throwable) {
         }
-      }, 250)
+      }, durationMs + 100L)
     } catch (_: Throwable) {
     }
   }
@@ -786,7 +790,7 @@ class AwakenedNativeModule(private val reactContext: ReactApplicationContext) :
     appVersion: String,
     promise: Promise
   ) {
-    val safeVersion = appVersion.ifBlank { "0.11.0" }
+    val safeVersion = appVersion.ifBlank { BuildConfig.VERSION_NAME }
     val userAgent = "Awakened-Android/$safeVersion"
     updateExecutor.execute {
       try {
@@ -887,6 +891,23 @@ class AwakenedNativeModule(private val reactContext: ReactApplicationContext) :
         if (ctx.hasActiveReactInstance()) {
           ctx.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
             .emit("AwakenedWidgetAction", null)
+        }
+      } catch (_: Throwable) {
+      }
+    }
+
+    @JvmStatic
+    fun notifyAlarmStateChanged(active: Boolean, screenVisible: Boolean, alarmId: String?) {
+      try {
+        val ctx = activeReactContext?.get() ?: return
+        if (ctx.hasActiveReactInstance()) {
+          val map = Arguments.createMap().apply {
+            putBoolean("active", active)
+            putBoolean("screenVisible", screenVisible)
+            if (alarmId != null) putString("alarmId", alarmId) else putNull("alarmId")
+          }
+          ctx.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
+            .emit("AwakenedAlarmStateChanged", map)
         }
       } catch (_: Throwable) {
       }

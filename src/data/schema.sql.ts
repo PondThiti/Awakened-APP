@@ -210,4 +210,55 @@ CREATE TABLE IF NOT EXISTS player_stat (
   value INTEGER NOT NULL DEFAULT 0,
   updated_at INTEGER NOT NULL
 );
+
+-- Schema v2 Migration: System Mode Preferences, Event Queue & Event History (Offline-First)
+CREATE TABLE IF NOT EXISTS system_mode_preferences (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  show_activation_popup INTEGER NOT NULL DEFAULT 1,
+  typewriter_enabled INTEGER NOT NULL DEFAULT 1,
+  animation_enabled INTEGER NOT NULL DEFAULT 1,
+  sound_enabled INTEGER NOT NULL DEFAULT 1,
+  haptics_enabled INTEGER NOT NULL DEFAULT 1,
+  allow_skip INTEGER NOT NULL DEFAULT 1,
+  enabled_kinds_json TEXT NOT NULL DEFAULT '{}',
+  sound_mapping_json TEXT NOT NULL DEFAULT '{}',
+  quiet_hours_json TEXT NOT NULL DEFAULT '{}',
+  updated_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS system_event_queue (
+  id TEXT PRIMARY KEY,
+  dedupe_key TEXT,
+  kind TEXT NOT NULL,
+  priority TEXT NOT NULL DEFAULT 'normal',
+  code_tag TEXT NOT NULL,
+  title TEXT NOT NULL,
+  message TEXT NOT NULL,
+  detail_lines_json TEXT,
+  accent_tone TEXT NOT NULL DEFAULT 'primary',
+  sound_type TEXT NOT NULL DEFAULT 'quest',
+  meta_json TEXT,
+  created_at INTEGER NOT NULL,
+  expires_at INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_system_event_queue_priority ON system_event_queue(priority, created_at);
+
+CREATE TABLE IF NOT EXISTS system_event_history (
+  id TEXT PRIMARY KEY,
+  dedupe_key TEXT,
+  kind TEXT NOT NULL,
+  priority TEXT NOT NULL DEFAULT 'normal',
+  code_tag TEXT NOT NULL,
+  title TEXT NOT NULL,
+  message TEXT NOT NULL,
+  detail_lines_json TEXT,
+  accent_tone TEXT NOT NULL DEFAULT 'primary',
+  sound_type TEXT NOT NULL DEFAULT 'quest',
+  meta_json TEXT,
+  status TEXT NOT NULL,
+  read INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL,
+  resolved_at INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_system_event_history_time ON system_event_history(created_at DESC);
 `;
