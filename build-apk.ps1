@@ -14,12 +14,13 @@ $env:GRADLE_OPTS = "-Djava.net.preferIPv4Stack=true"
 $env:PATH = "$jdkDir\bin;$sdkDir\platform-tools;$env:PATH"
 
 $appVersion = "0.11.1"
-$apkFileName = "Awakened-v$appVersion-android.apk"
+$debugApkFileName = "Awakened-v$appVersion-android-debug.apk"
+$releaseApkFileName = "Awakened-v$appVersion-release-key.apk"
 Write-Host "Refreshing Android autolinking cache..."
 Remove-Item -Path (Join-Path $projectRoot "android\build\generated\autolinking") -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item -Path (Join-Path $projectRoot "android\app\build\generated\autolinking") -Recurse -Force -ErrorAction SilentlyContinue
 
-Write-Host "Building Awakened v$appVersion Release APK (signed with private release keystore)..."
+Write-Host "Building Awakened v$appVersion Release APK (producing primary debug-compat + private release-key APKs)..."
 Push-Location (Join-Path $projectRoot "android")
 try {
   .\gradlew.bat assembleRelease --no-daemon --console=plain
@@ -42,7 +43,9 @@ Write-Host "[OK] Verified SvgPackage is linked in PackageList.java"
 
 $apkSource = Join-Path $projectRoot "android\app\build\outputs\apk\release\app-release.apk"
 $apkRotated = Join-Path $projectRoot "android\app\build\outputs\apk\release\app-release-v3-rotated.apk"
-$apkDest = Join-Path $projectRoot $apkFileName
+$apkDebugSigned = Join-Path $projectRoot "android\app\build\outputs\apk\release\app-release-debug-signed.apk"
+$debugApkDest = Join-Path $projectRoot $debugApkFileName
+$releaseApkDest = Join-Path $projectRoot $releaseApkFileName
 $sumsDest = Join-Path $projectRoot "SHA256SUMS.txt"
 
 if (Test-Path $apkSource) {
@@ -83,93 +86,114 @@ if (Test-Path $apkSource) {
   }
 
   $legacyDebugKs = Join-Path $projectRoot "android\app\debug.keystore"
+  if (-not (Test-Path $legacyDebugKs)) {
+    throw "Debug keystore not found at $legacyDebugKs"
+  }
   $lineagePath = Join-Path (Split-Path -Parent $releaseKsPath) "awakened-rotation.lineage"
-  $finalApkSource = $apkSource
+  $finalReleaseSource = $apkSource
 
-  # Apply APK Signature Scheme v3 Key Rotation (debug.keystore -> private release keystore)
-  # so existing v0.10.9 users on Android 9+ can upgrade in-place WITHOUT uninstalling or losing data,
-  # while --set-rollback false permanently locks out debug.keystore after upgrading.
-  if (Test-Path $legacyDebugKs) {
-    $env:AWAKENED_SIGN_KS_PASS = $releaseStorePass
-    $env:AWAKENED_SIGN_KEY_PASS = $releaseKeyPass
-    try {
-      if (-not (Test-Path $lineagePath)) {
-        Write-Host "Generating APK v3 SigningCertificateLineage at $lineagePath..."
-        & $apksigner rotate --out $lineagePath `
-          --old-signer --ks $legacyDebugKs --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android `
-          --set-installed-data true --set-shared-uid false --set-permission false --set-rollback false --set-auth false `
-          --new-signer --ks $releaseKsPath --ks-key-alias $releaseKeyAlias --ks-pass env:AWAKENED_SIGN_KS_PASS --key-pass env:AWAKENED_SIGN_KEY_PASS
-        if ($LASTEXITCODE -ne 0) {
-          throw "apksigner rotate failed with exit code $LASTEXITCODE"
-        }
-      }
-
-      Write-Host "Signing APK with v3 Key Rotation lineage (rotation-min-sdk-version=28, ROLLBACK=false)..."
-      & $apksigner sign `
-        --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true `
-        --rotation-min-sdk-version 28 `
-        --ks $legacyDebugKs --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android `
-        --next-signer --ks $releaseKsPath --ks-key-alias $releaseKeyAlias --ks-pass env:AWAKENED_SIGN_KS_PASS --key-pass env:AWAKENED_SIGN_KEY_PASS `
-        --lineage $lineagePath `
-        --in $apkSource --out $apkRotated
+  # 1) Sign Private Release Key APK with APK Signature Scheme v3 Key Rotation
+  $env:AWAKENED_SIGN_KS_PASS = $releaseStorePass
+  $env:AWAKENED_SIGN_KEY_PASS = $releaseKeyPass
+  try {
+    if (-not (Test-Path $lineagePath)) {
+      Write-Host "Generating APK v3 SigningCertificateLineage at $lineagePath..."
+      & $apksigner rotate --out $lineagePath `
+        --old-signer --ks $legacyDebugKs --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android `
+        --set-installed-data true --set-shared-uid false --set-permission false --set-rollback false --set-auth false `
+        --new-signer --ks $releaseKsPath --ks-key-alias $releaseKeyAlias --ks-pass env:AWAKENED_SIGN_KS_PASS --key-pass env:AWAKENED_SIGN_KEY_PASS
       if ($LASTEXITCODE -ne 0) {
-        throw "apksigner sign (v3 rotation) failed with exit code $LASTEXITCODE"
+        throw "apksigner rotate failed with exit code $LASTEXITCODE"
       }
-      $finalApkSource = $apkRotated
-    } finally {
-      $env:AWAKENED_SIGN_KS_PASS = $null
-      $env:AWAKENED_SIGN_KEY_PASS = $null
     }
+
+    Write-Host "Signing release-key APK with v3 Key Rotation lineage (rotation-min-sdk-version=28, ROLLBACK=false)..."
+    & $apksigner sign `
+      --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true `
+      --rotation-min-sdk-version 28 `
+      --ks $legacyDebugKs --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android `
+      --next-signer --ks $releaseKsPath --ks-key-alias $releaseKeyAlias --ks-pass env:AWAKENED_SIGN_KS_PASS --key-pass env:AWAKENED_SIGN_KEY_PASS `
+      --lineage $lineagePath `
+      --in $apkSource --out $apkRotated
+    if ($LASTEXITCODE -ne 0) {
+      throw "apksigner sign (v3 rotation) failed with exit code $LASTEXITCODE"
+    }
+    $finalReleaseSource = $apkRotated
+  } finally {
+    $env:AWAKENED_SIGN_KS_PASS = $null
+    $env:AWAKENED_SIGN_KEY_PASS = $null
   }
 
-  # Verify APK signature on Android 9+ (min-sdk 28) is strictly signed by private release key (v3)
-  $certInfo28 = & $apksigner verify -v --min-sdk-version 28 --print-certs $finalApkSource 2>&1 | Out-String
+  # Verify Release Key APK signature on Android 9+ (min-sdk 28)
+  $certInfo28 = & $apksigner verify -v --min-sdk-version 28 --print-certs $finalReleaseSource 2>&1 | Out-String
   if ($LASTEXITCODE -ne 0) {
     throw "apksigner verification (min-sdk 28) failed:`n$certInfo28"
   }
   if ($certInfo28 -match "Android Debug") {
-    throw "REFUSING TO EXPORT: APK v3 signer on Android 9+ is debug.keystore! Configure android/keystore.properties."
+    throw "REFUSING TO EXPORT: Release-key APK v3 signer on Android 9+ is debug.keystore! Configure android/keystore.properties."
   }
   if ($certInfo28 -notmatch "Verified using v3 scheme \(APK Signature Scheme v3\): true") {
-    throw "REFUSING TO EXPORT: APK missing valid v3 signature block:`n$certInfo28"
+    throw "REFUSING TO EXPORT: Release-key APK missing valid v3 signature block:`n$certInfo28"
+  }
+  $certInfoAll = & $apksigner verify -v --print-certs $finalReleaseSource 2>&1 | Out-String
+  if ($LASTEXITCODE -ne 0) {
+    throw "apksigner full verification (release-key) failed:`n$certInfoAll"
   }
 
-  # Also verify full backward-compatible signature block & 16KB zip alignment
-  $certInfoAll = & $apksigner verify -v --print-certs $finalApkSource 2>&1 | Out-String
+  # 2) Sign Primary Debug-Compat APK (debug.keystore v2 for in-place upgrade without uninstall)
+  Write-Host "Signing primary debug-compat APK with debug.keystore (v2 scheme)..."
+  & $apksigner sign `
+    --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled false `
+    --ks $legacyDebugKs --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android `
+    --in $apkSource --out $apkDebugSigned
   if ($LASTEXITCODE -ne 0) {
-    throw "apksigner full verification failed:`n$certInfoAll"
+    throw "apksigner sign (debug-compat) failed with exit code $LASTEXITCODE"
   }
+  $debugCertInfo = & $apksigner verify -v --print-certs $apkDebugSigned 2>&1 | Out-String
+  if ($LASTEXITCODE -ne 0) {
+    throw "apksigner verification (debug-compat) failed:`n$debugCertInfo"
+  }
+
   if (Test-Path $zipalign) {
-    & $zipalign -c -P 16 4 $finalApkSource
+    & $zipalign -c -P 16 4 $apkDebugSigned
     if ($LASTEXITCODE -ne 0) {
-      throw "zipalign 16KB alignment check failed with exit code $LASTEXITCODE"
+      throw "zipalign 16KB alignment check (debug-compat) failed with exit code $LASTEXITCODE"
+    }
+    & $zipalign -c -P 16 4 $finalReleaseSource
+    if ($LASTEXITCODE -ne 0) {
+      throw "zipalign 16KB alignment check (release-key) failed with exit code $LASTEXITCODE"
     }
   }
 
-  Write-Host "[OK] Signature verified (Android 9+ v3 private release key + in-place rotation lineage):"
-  Write-Host $certInfo28.Trim()
+  Write-Host "[OK] Primary Debug-Compat signature verified (v2 debug.keystore)"
+  Write-Host "[OK] Release-Key signature verified (Android 9+ v3 private release key + lineage)"
 
-  # Clean up old Awakened APKs in project root
-  Get-ChildItem -Path $projectRoot -Filter "Awakened*.apk" | Where-Object { $_.Name -ne $apkFileName } | Remove-Item -Force
-  Copy-Item -Path $finalApkSource -Destination $apkDest -Force
+  # Clean up old Awakened APKs in project root and copy both variants
+  Get-ChildItem -Path $projectRoot -Filter "Awakened*.apk" | Remove-Item -Force
+  Copy-Item -Path $apkDebugSigned -Destination $debugApkDest -Force
+  Copy-Item -Path $finalReleaseSource -Destination $releaseApkDest -Force
 
-  $sha256 = (Get-FileHash -Path $apkDest -Algorithm SHA256).Hash.ToLowerInvariant()
-  $sumsLine = "$sha256  $apkFileName`n"
-  [System.IO.File]::WriteAllText($sumsDest, $sumsLine, (New-Object System.Text.UTF8Encoding($false)))
+  $debugSha256 = (Get-FileHash -Path $debugApkDest -Algorithm SHA256).Hash.ToLowerInvariant()
+  $releaseSha256 = (Get-FileHash -Path $releaseApkDest -Algorithm SHA256).Hash.ToLowerInvariant()
+  $sumsContent = "$debugSha256  $debugApkFileName`n$releaseSha256  $releaseApkFileName`n"
+  [System.IO.File]::WriteAllText($sumsDest, $sumsContent, (New-Object System.Text.UTF8Encoding($false)))
 
-  $sizeMb = [Math]::Round((Get-Item $apkDest).Length / 1MB, 2)
-  Write-Host "[OK] APK Built Successfully: $apkDest ($sizeMb MB)"
-  Write-Host "[OK] SHA256: $sha256"
+  $debugSizeMb = [Math]::Round((Get-Item $debugApkDest).Length / 1MB, 2)
+  $releaseSizeMb = [Math]::Round((Get-Item $releaseApkDest).Length / 1MB, 2)
+  Write-Host "[OK] Primary Debug APK: $debugApkDest ($debugSizeMb MB) | SHA256: $debugSha256"
+  Write-Host "[OK] Release-Key APK:   $releaseApkDest ($releaseSizeMb MB) | SHA256: $releaseSha256"
 
   $phoneAppDir = "C:\Users\zeroy\Desktop\MyProject\Apps\PhoneApp"
   if (Test-Path $phoneAppDir) {
     # Delete ONLY older Awakened APK versions from PhoneApp folder (preserve other apps)
     Get-ChildItem -Path $phoneAppDir -Filter "Awakened*.apk" | Remove-Item -Force
-    $phoneAppDest = Join-Path $phoneAppDir $apkFileName
+    $phoneDebugDest = Join-Path $phoneAppDir $debugApkFileName
+    $phoneReleaseDest = Join-Path $phoneAppDir $releaseApkFileName
     $phoneAppSums = Join-Path $phoneAppDir "SHA256SUMS.txt"
-    Copy-Item -Path $finalApkSource -Destination $phoneAppDest -Force
-    [System.IO.File]::WriteAllText($phoneAppSums, $sumsLine, (New-Object System.Text.UTF8Encoding($false)))
-    Write-Host "[OK] Exported to PhoneApp: $phoneAppDest and $phoneAppSums (removed older Awakened APKs)"
+    Copy-Item -Path $apkDebugSigned -Destination $phoneDebugDest -Force
+    Copy-Item -Path $finalReleaseSource -Destination $phoneReleaseDest -Force
+    [System.IO.File]::WriteAllText($phoneAppSums, $sumsContent, (New-Object System.Text.UTF8Encoding($false)))
+    Write-Host "[OK] Exported both APKs and SHA256SUMS.txt to PhoneApp (removed older Awakened APKs)"
   }
 } else {
   throw "APK output not found at $apkSource"

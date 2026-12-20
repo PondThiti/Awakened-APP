@@ -1394,6 +1394,27 @@ export const SettingsScreen: React.FC<{
             theme={theme}
           />
           <SettingsRow
+            icon="shield"
+            iconColor={theme.primary}
+            title={st.rowUpdateVariant}
+            valueText={
+              db.profile.updateBuildVariant === 'debug'
+                ? st.updateVariantDebug
+                : db.profile.updateBuildVariant === 'release'
+                ? st.updateVariantRelease
+                : st.updateVariantAuto
+            }
+            onPress={() => setUpdateModalOpen(true)}
+            onInfoPress={() =>
+              setInfoPopup({
+                title: st.infoUpdateVariantTitle,
+                body: st.infoUpdateVariantBody,
+              })
+            }
+            infoA11yTemplate={st.infoBtnA11y}
+            theme={theme}
+          />
+          <SettingsRow
             icon="clock"
             iconColor={theme.secondary}
             title={st.rowAutoCheckUpdates}

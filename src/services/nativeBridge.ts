@@ -78,6 +78,7 @@ interface AwakenedNativeApi {
   cancelUpdateDownload(): void;
   installVerifiedUpdateApk(filePath: string, expectedSha256: string): Promise<NativeInstallStatus>;
   clearCachedUpdateApks(): Promise<boolean>;
+  getInstalledSigningInfo?(): Promise<NativeInstalledSigningInfo>;
 }
 
 export type NativeUpdateDownloadCode =
@@ -118,6 +119,15 @@ export type NativeInstallStatus =
   | 'CHECKSUM_MISMATCH'
   | 'INSTALLER_ERROR'
   | 'UNAVAILABLE';
+
+export type NativeInstalledSigningType = 'debug' | 'release' | 'unknown';
+
+export interface NativeInstalledSigningInfo {
+  signingType: NativeInstalledSigningType;
+  certSha256: string | null;
+  subject: string | null;
+  isDebuggable: boolean;
+}
 
 export interface PendingWidgetAction {
   type: 'complete_quest' | 'water_250';
@@ -474,4 +484,24 @@ export async function clearCachedUpdateApks(): Promise<boolean> {
   const n = getNative();
   if (!n?.clearCachedUpdateApks) return false;
   return safe(n.clearCachedUpdateApks.bind(n), false);
+}
+
+export async function getInstalledSigningInfo(): Promise<NativeInstalledSigningInfo> {
+  const fallback: NativeInstalledSigningInfo = {
+    signingType: 'unknown',
+    certSha256: null,
+    subject: null,
+    isDebuggable: false,
+  };
+  const n = getNative();
+  if (!n?.getInstalledSigningInfo) return fallback;
+  const res = await safe(n.getInstalledSigningInfo.bind(n), fallback);
+  const signingType: NativeInstalledSigningType =
+    res?.signingType === 'debug' || res?.signingType === 'release' ? res.signingType : 'unknown';
+  return {
+    signingType,
+    certSha256: typeof res?.certSha256 === 'string' ? res.certSha256 : null,
+    subject: typeof res?.subject === 'string' ? res.subject : null,
+    isDebuggable: Boolean(res?.isDebuggable),
+  };
 }

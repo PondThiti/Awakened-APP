@@ -2,11 +2,14 @@ package com.awakened.liferpg
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import java.io.BufferedInputStream
+import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -15,6 +18,8 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.UnknownHostException
 import java.security.MessageDigest
+import java.security.cert.CertificateFactory
+import java.security.cert.X509Certificate
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
@@ -40,6 +45,77 @@ object AwakenedAppUpdater {
     val bytesDownloaded: Long = 0L,
     val httpStatus: Int = 0
   )
+
+  data class InstalledSigningInfo(
+    val signingType: String,
+    val certSha256: String? = null,
+    val subject: String? = null,
+    val isDebuggable: Boolean = false
+  )
+
+  private const val KNOWN_ANDROID_DEBUG_CERT_SHA256 =
+    "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c"
+
+  @Suppress("DEPRECATION")
+  fun getInstalledSigningInfo(context: Context): InstalledSigningInfo {
+    val isDebuggable = try {
+      (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+    } catch (_: Throwable) {
+      false
+    }
+    return try {
+      val pm = context.packageManager
+      val pkgName = context.packageName
+      val sigBytes: ByteArray? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        val pkgInfo = pm.getPackageInfo(pkgName, PackageManager.GET_SIGNING_CERTIFICATES)
+        val signingInfo = pkgInfo.signingInfo
+        val signers = if (signingInfo != null && signingInfo.hasMultipleSigners()) {
+          signingInfo.apkContentsSigners
+        } else {
+          signingInfo?.signingCertificateHistory ?: signingInfo?.apkContentsSigners
+        }
+        // The latest signer in signingCertificateHistory is the active signing certificate
+        signers?.lastOrNull()?.toByteArray()
+      } else {
+        val pkgInfo = pm.getPackageInfo(pkgName, PackageManager.GET_SIGNATURES)
+        pkgInfo.signatures?.firstOrNull()?.toByteArray()
+      }
+
+      if (sigBytes == null || sigBytes.isEmpty()) {
+        return InstalledSigningInfo(
+          signingType = if (isDebuggable) "debug" else "unknown",
+          isDebuggable = isDebuggable
+        )
+      }
+
+      val digest = MessageDigest.getInstance("SHA-256").digest(sigBytes)
+      val certSha256 = bytesToHex(digest)
+      val subject = try {
+        val factory = CertificateFactory.getInstance("X.509")
+        val cert = factory.generateCertificate(ByteArrayInputStream(sigBytes)) as? X509Certificate
+        cert?.subjectX500Principal?.name
+      } catch (_: Throwable) {
+        null
+      }
+
+      val isDebugCert =
+        certSha256.equals(KNOWN_ANDROID_DEBUG_CERT_SHA256, ignoreCase = true) ||
+          (subject?.contains("CN=Android Debug", ignoreCase = true) == true)
+
+      val signingType = if (isDebugCert) "debug" else "release"
+      InstalledSigningInfo(
+        signingType = signingType,
+        certSha256 = certSha256,
+        subject = subject,
+        isDebuggable = isDebuggable
+      )
+    } catch (_: Throwable) {
+      InstalledSigningInfo(
+        signingType = if (isDebuggable) "debug" else "unknown",
+        isDebuggable = isDebuggable
+      )
+    }
+  }
 
   fun canRequestPackageInstalls(context: Context): Boolean {
     return try {

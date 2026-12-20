@@ -25,7 +25,7 @@ import {
   shouldDeferSystemOverlayForAlarm,
 } from '../core/engine/systemModeEngine';
 import { getAchievementCatalog } from '../core/engine/achievementEngine';
-import { consumePendingWidgetRoute } from '../services/nativeBridge';
+import { consumePendingWidgetRoute, getInstalledSigningInfo } from '../services/nativeBridge';
 import { scheduler } from '../services/scheduler';
 import {
   checkForGitHubUpdate,
@@ -197,18 +197,25 @@ export const AppShell: React.FC = () => {
     autoUpdateCheckedRef.current = true;
     let cancelled = false;
     const timer = setTimeout(() => {
-      void checkForGitHubUpdate(APP_VERSION).then((res) => {
-        if (cancelled) return;
-        const nowMs = Date.now();
-        setAppUpdateCheckResult(res, nowMs);
-        if (
-          res.status === 'up_to_date' ||
-          res.status === 'update_available' ||
-          res.status === 'rate_limited'
-        ) {
-          updateProfile({ lastUpdateCheckAtMs: nowMs });
-        }
-      });
+      void getInstalledSigningInfo()
+        .then((signing) =>
+          checkForGitHubUpdate(APP_VERSION, {
+            preferredVariant: db.profile.updateBuildVariant ?? 'auto',
+            installedSigning: signing.signingType,
+          })
+        )
+        .then((res) => {
+          if (cancelled) return;
+          const nowMs = Date.now();
+          setAppUpdateCheckResult(res, nowMs);
+          if (
+            res.status === 'up_to_date' ||
+            res.status === 'update_available' ||
+            res.status === 'rate_limited'
+          ) {
+            updateProfile({ lastUpdateCheckAtMs: nowMs });
+          }
+        });
     }, 2500);
 
     return () => {
@@ -220,6 +227,7 @@ export const AppShell: React.FC = () => {
     isAppLocked,
     db.onboarding?.completed,
     db.profile.autoCheckUpdates,
+    db.profile.updateBuildVariant,
     db.profile.lastUpdateCheckAtMs,
     updateProfile,
   ]);

@@ -47,7 +47,7 @@
   - **Schema v2 Migration (`src/data/migrations.ts`):** อัปเกรดโครงสร้างบันทึกข้อมูลแบบปลอดภัย รักษาข้อมูลเดิมครบ 100% และรองรับไฟล์สำรอง JSON ทั้งรุ่น v1 และ v2
   - คงหน้าต่างสถานะ `STR / VIT / INT / WIL` ฉายา และ **เควสต์ฉุกเฉินแบบจับเวลา** โดยใช้กฎเควสต์และบทลงโทษเดิม ไม่เพิ่มบทลงโทษให้หนักขึ้น วันพักยังใช้ได้ และตอนอยู่นอกแอปใช้แจ้งเตือนปกติเท่านั้น
 - **หน้าตั้งค่าใหม่ 5 หมวด & แปลภาษา TH/EN รวมศูนย์:** แยกออกจากหน้าโปรไฟล์เป็น 5 กลุ่มกระชับ (หน้าตา / การแจ้งเตือน / ความปลอดภัย / ข้อมูล / เกี่ยวกับและอัปเดต) แถวละ 1 หน้าที่ ซ่อนคำอธิบายยาวในปุ่ม `(i)` และรวมศูนย์ข้อความแปลทั้ง TypeScript และ Android XML
-- **อัปเดตในแอปผ่าน GitHub Releases:** เช็กเวอร์ชันล่าสุดจาก GitHub Releases สาธารณะอัตโนมัติไม่เกินวันละครั้ง (ปิดได้) + ปุ่มเช็กเอง แสดง changelog สั้น ๆ ดาวน์โหลดพร้อมแถบความคืบหน้า และ **ตรวจ SHA-256 กับ `SHA256SUMS.txt` ทั้งตอนโหลดและก่อนเปิดตัวติดตั้ง** พร้อมจัดการสิทธิ์ติดตั้ง กรณีออฟไลน์ และ GitHub rate limit (ไม่มี token ฝังในแอป)
+- **อัปเดตในแอปผ่าน GitHub Releases (เลือกสายไฟล์ได้):** เช็กเวอร์ชันล่าสุดจาก GitHub Releases สาธารณะอัตโนมัติไม่เกินวันละครั้ง (ปิดได้) + ปุ่มเช็กเอง, ตรวจจับลายเซ็นของแอปในเครื่อง (`Debug` / `Release Key`), **เลือกสายไฟล์ติดตั้ง (`อัตโนมัติ` / `Debug (หลัก)` / `Release Key`) และเลือกไฟล์ APK ได้โดยตรงในแอป**, ดาวน์โหลดพร้อมแถบความคืบหน้า และ **ตรวจ SHA-256 กับ `SHA256SUMS.txt` ทั้งตอนโหลดและก่อนเปิดตัวติดตั้ง** พร้อมจัดการสิทธิ์ติดตั้ง กรณีออฟไลน์ และ GitHub rate limit (ไม่มี token ฝังในแอป)
 - **ฟีเจอร์ Life RPG ครบชุด:** Dashboard, Activity Log & XP Ledger (น้ำ อาหาร คลังอาหารไทย ออกกำลังกาย โฟกัส), Workout & Pomodoro Timer, Quest & Trophy Room, Rank Carousel (`E` ถึง `SS` + แรงค์ลับ), Journal & Mood Calendar, WheelTimePicker 12h/24h และ App Lock (PIN 4/6 หลัก + ลายนิ้วมือ)
 
 ### ภาพหน้าจอ / วิดีโอสาธิต
@@ -69,20 +69,16 @@
 
 ### วิธีติดตั้งและอัปเกรด
 
-> **การอัปเดตจาก `v0.11.0`:** สามารถอัปเดตทับเป็น `v0.11.1` ได้โดยตรงผ่านระบบอัปเดตในแอป (ตั้งค่า → เกี่ยวกับและอัปเดต) หรือติดตั้ง `Awakened-v0.11.1-android.apk` โดยข้อมูลไม่หาย (ระบบจะไมเกรตเป็น Schema v2 ให้อัตโนมัติ)
->
-> **⚠️ สำคัญมาก — ผู้ใช้เวอร์ชันเก่า (`v0.10.9` หรือเก่ากว่า) ต้องถอนการติดตั้งแอปเดิมก่อน:**
-> ตั้งแต่เวอร์ชัน **`v0.11.0`** เป็นต้นไป แอปเปลี่ยนไปเซ็น APK ด้วย **Release Keystore ส่วนตัวใหม่** (แทน `debug.keystore` สาธารณะของเวอร์ชันเก่า) เพื่อความปลอดภัยและรองรับการอัปเดตในแอป **จึงไม่สามารถติดตั้งทับเวอร์ชัน `v0.10.9` หรือเก่ากว่าบนเครื่องได้** — กรุณาทำตาม 4 ขั้นตอนนี้เพื่อไม่ให้ข้อมูลหาย:
-> 1. **สำรองข้อมูลในแอปเดิม (`v0.10.9`):** เปิดแอปเดิม → **โปรไฟล์** → **ตั้งค่า** → **ข้อมูลและการสำรอง** → กด **ส่งออกข้อมูล (Export JSON)** → กด **คัดลอก** แล้วนำไปวางเก็บไว้ในแอปโน้ตหรือไฟล์นอกแอป
-> 2. **ถอนการติดตั้งแอปเดิม:** ลบแอป **Awakened** เวอร์ชันเก่าออกจากเครื่องให้เรียบร้อย
-> 3. **ติดตั้งเวอร์ชันใหม่:** ติดตั้งไฟล์ `Awakened-v0.11.1-android.apk`
-> 4. **กู้คืนข้อมูล:** เปิดแอปใหม่ → **โปรไฟล์** → **ตั้งค่า** → **ข้อมูล** → **สำรองและกู้คืนข้อมูล** → วางข้อความ JSON ที่สำรองไว้แล้วกด **นำเข้าข้อมูล** *(หากเคยเปิดล็อกแอป ให้ตั้งรหัส PIN ใหม่อีกครั้ง เพราะระบบตัดรหัส PIN ออกจากไฟล์สำรองเพื่อความปลอดภัย)*
+> **เลือกไฟล์ให้ตรงกับแอปเดิมในเครื่อง (`v0.11.1` รองรับทั้ง 2 สายและเลือกได้ในแอป):**
+> - **ไฟล์หลัก — `Awakened-v0.11.1-android-debug.apk` (Debug · `debug.keystore` v2):** ติดตั้งทับเวอร์ชัน `v0.10.9` หรือบิลด์สาย debug เดิมได้ทันที **โดยไม่ต้องถอนการติดตั้งแอป** ข้อมูลอยู่ครบและไมเกรตเป็น Schema v2 ให้อัตโนมัติ
+> - **ไฟล์สายคีย์ส่วนตัว — `Awakened-v0.11.1-release-key.apk` (Release Key · v3):** สำหรับผู้ใช้ **`v0.11.0` สาย Release Key** เพื่ออัปเดตทับได้โดยตรงโดยไม่ต้องลบแอป (หรือผู้ใช้ที่ต้องการย้ายมาใช้คีย์ส่วนตัว โดยสำรอง JSON → ถอนการติดตั้งแอปเดิม → ติดตั้งไฟล์นี้ → นำเข้า JSON)
+> - **เลือกสายอัปเดตในแอป:** เข้า **โปรไฟล์ → ตั้งค่า → สายไฟล์อัปเดต / อัปเดตแอป** เพื่อเลือก `อัตโนมัติ`, `Debug (หลัก)` หรือ `Release Key` และเลือกแพ็กเกจ APK ที่ต้องการพร้อมตรวจ SHA-256 ก่อนติดตั้งทุกครั้ง
 
 #### ขั้นตอนติดตั้ง APK จาก GitHub Releases
-1. ไปที่หน้า [GitHub Releases](https://github.com/PondThiti/Awakened-APP/releases) แล้วดาวน์โหลด `Awakened-v0.11.1-android.apk` และ `SHA256SUMS.txt`
+1. ไปที่หน้า [GitHub Releases](https://github.com/PondThiti/Awakened-APP/releases) แล้วดาวน์โหลด **`Awakened-v0.11.1-android-debug.apk`** (ไฟล์หลัก) หรือ **`Awakened-v0.11.1-release-key.apk`** (สาย Release Key) พร้อม `SHA256SUMS.txt`
 2. ตรวจสอบ checksum (ตัวเลือกเสริมบนคอมพิวเตอร์):
    ```powershell
-   Get-FileHash .\Awakened-v0.11.1-android.apk -Algorithm SHA256
+   Get-FileHash .\Awakened-v0.11.1-android-debug.apk -Algorithm SHA256
    ```
    เทียบค่าแฮชที่ได้กับไฟล์ `SHA256SUMS.txt`
 3. เปิดไฟล์ `.apk` บนเครื่อง Android และอนุญาต **ติดตั้งแอปที่ไม่รู้จัก (Install unknown apps)** เพื่อติดตั้ง
@@ -107,7 +103,7 @@
 - **Expo ~52.0** + **React Native 0.76** + **TypeScript 5.3** + **react-native-svg**
 - **Native Android (Kotlin 1.9.25):** วิดเจ็ตหน้าจอหลัก 7 แบบ (`AppWidgetProvider`), นาฬิกาปลุกเต็มจอและแจ้งเตือน (`AlarmManager`), สลับไอคอนแอป (`activity-alias`), อัปเดต APK + ตรวจ SHA-256 (`FileProvider`), สแกนลายนิ้วมือ (`BiometricPrompt`) และ CSPRNG (`SecureRandom`)
 - **Storage:** `AsyncStorage` / `expo-sqlite` / `expo-file-system` พร้อม Schema v2 migration (`src/data/migrations.ts`) และระบบสำรอง/กู้คืนข้อมูล JSON
-- **Testing:** `Vitest` ครอบคลุม 14 ชุดทดสอบ (**101 unit tests**): engines, security/backup, WCAG 2.1 AA contrast, localization TH/EN parity, settings screen, 6 characters & SVGs, custom accent, companion native/widgets, app icons, System Mode & Schema v2 migration, scheduler, WheelTimePicker, GitHub updater/signing/version parity และ Android native autolinking guard
+- **Testing:** `Vitest` ครอบคลุม 14 ชุดทดสอบ (**102 unit tests**): engines, security/backup, WCAG 2.1 AA contrast, localization TH/EN parity, settings screen, 6 characters & SVGs, custom accent, companion native/widgets, app icons, System Mode & Schema v2 migration, scheduler, WheelTimePicker, GitHub updater/multi-variant/signing/version parity และ Android native autolinking guard
 
 ### วิธี Build จากซอร์ส
 
@@ -167,7 +163,7 @@ Awakened/
 │   └── services/                 # Central scheduler, GitHub appUpdater, Native bridge, Sound, Food scanner
 ├── scripts/                      # sync-widget-tokens.mjs, generate-character-assets.mjs
 ├── android/                      # Native Kotlin (7 Widgets, AlarmActivity, IconSwitcher, AppUpdater + FileProvider, Biometrics, CSPRNG) & keystore.properties.example
-├── test/                         # ชุดทดสอบ Vitest (14 suites / 101 tests)
+├── test/                         # ชุดทดสอบ Vitest (14 suites / 102 tests)
 └── topic/                        # เอกสารสเปกการออกแบบระบบ
 ```
 
@@ -210,16 +206,13 @@ Awakened/
 - **Companion Alarm, Notifications & 7 Android Home Widgets:** Animated companion with character voice lines on the full-screen alarm (`AwakenedAlarmActivity`), character avatars/lines in notifications, and 7 themed widgets including new **2×2 and 4×2 Companion Widgets** whose mood reflects your daily quest progress.
 - **Optional System Mode (Off by Default):** Translucent glowing RPG HUD window with typewriter text, sound/haptics, event queue + skip, `STR / VIT / INT / WIL` status window, title display, and timed Emergency Quests—using the exact same fair quest/penalty rules with rest days respected (outside the app, standard notifications are used; full-screen remains strictly reserved for alarms).
 - **Redesigned 5-Group Settings & Centralized TH/EN Localization:** Modular Settings (`Appearance / Notifications / Security / Data / About & Updates`) with compact rows and `(i)` popups, plus 100%-parity TH/EN dictionaries across TypeScript and Android XML.
-- **In-App Updates via GitHub Releases:** Optional auto-check (max once per 24h) + manual check, concise changelog, progress bar download, mandatory **SHA-256 verification against `SHA256SUMS.txt`** before launching Android's installer, offline/rate-limit/permission handling, and zero embedded GitHub tokens.
+- **In-App Updates via GitHub Releases (Selectable Build Variants):** Optional auto-check (max once per 24h) + manual check, runtime detection of the installed app signing key (`Debug` / `Release Key`), **in-app build channel (`Auto` / `Debug (Primary)` / `Release Key`) and APK package selector**, progress bar download, mandatory **SHA-256 verification against `SHA256SUMS.txt`** before launching Android's installer, offline/rate-limit/permission handling, and zero embedded GitHub tokens.
 
 ### Upgrading to `v0.11.1`
 
-- **From `v0.11.0`:** Upgrade directly in-place via the in-app GitHub updater (**Settings → About & Updates**) or by installing `Awakened-v0.11.1-android.apk`. Your data stays intact and migrates automatically to Schema v2.
-- **From `v0.10.9` or older (Must Uninstall Old App First):** Starting with **`v0.11.0`**, release APKs are signed with a new private release keystore (replacing the old public `debug.keystore`). Follow these 4 steps to keep all your data:
-  1. **Back up in your old app (`v0.10.9`):** Open **Profile → Settings → Data & Backup → Export JSON → Copy**, and save the JSON text outside the app.
-  2. **Uninstall the old app:** Remove the previous **Awakened** installation from your device.
-  3. **Install `v0.11.1`:** Install `Awakened-v0.11.1-android.apk`.
-  4. **Restore your data:** Open the new app → **Profile → Settings → Data → Backup & Restore** → paste your saved JSON and tap **Import** *(if you previously enabled App Lock, set up your PIN again, as PIN hashes are intentionally excluded from backups for security)*.
+- **Primary APK — `Awakened-v0.11.1-android-debug.apk` (`debug.keystore` v2):** Installs directly in-place over **`v0.10.9`** or previous debug-signed builds **without uninstalling**; all data stays intact and migrates automatically to Schema v2.
+- **Release-Key APK — `Awakened-v0.11.1-release-key.apk` (Private Release Key v3):** Installs directly in-place over **`v0.11.0`** Release Key builds without uninstalling (or export JSON → uninstall → install → import JSON to switch channels).
+- **Choose Inside the App:** Open **Profile → Settings → Update Build Channel / App Updates** to select `Auto`, `Debug (Primary)`, or `Release Key`, pick any available APK in the release, and verify SHA-256 automatically before installing.
 
 ### Known Limitations
 
@@ -240,7 +233,7 @@ Awakened/
   ```bash
   npm install
   npm run typecheck
-  npm test            # 14 suites / 101 unit tests
+  npm test            # 14 suites / 102 unit tests
   npm run build:apk   # Signed APK + SHA256SUMS.txt on Windows PowerShell
   ```
 

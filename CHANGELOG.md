@@ -9,8 +9,11 @@ All notable changes to **Awakened** (Life RPG), following Semantic Versioning.
 
 เทียบจากเวอร์ชันก่อนหน้า / Compare: [`v0.11.0...v0.11.1`](https://github.com/PondThiti/Awakened-APP/compare/v0.11.0...v0.11.1)
 
-> **การอัปเกรด / Upgrade Note:** ผู้ใช้ `v0.11.0` สามารถอัปเดตทับเป็น `v0.11.1` ได้โดยตรงผ่านระบบอัปเดตในแอปหรือติดตั้ง `Awakened-v0.11.1-android.apk` โดยข้อมูลไม่หาย (ผู้ใช้ `v0.10.9` หรือเก่ากว่ากรุณาสำรอง JSON และถอนการติดตั้งแอปเดิมก่อนตามหมายเหตุของ `v0.11.0`)  
-> *EN:* Users on `v0.11.0` can upgrade in-place via the in-app updater or by installing `Awakened-v0.11.1-android.apk` with all data preserved. (Users on `v0.10.9` or older should back up JSON and uninstall first per the `v0.11.0` notice.)
+> **การอัปเกรด / Upgrade Note:**
+> - **ไฟล์หลัก (`Awakened-v0.11.1-android-debug.apk` — Debug `debug.keystore` v2):** ติดตั้งทับ `v0.10.9` หรือบิลด์สาย debug เดิมได้ทันทีโดย**ไม่ต้องถอนการติดตั้ง**
+> - **ไฟล์สายคีย์ส่วนตัว (`Awakened-v0.11.1-release-key.apk` — Release Key v3):** ติดตั้งทับ `v0.11.0` สาย Release Key ได้โดยตรงโดยไม่ต้องลบแอป
+> - **ในแอป:** สามารถเลือกสายไฟล์ (`อัตโนมัติ` / `Debug (หลัก)` / `Release Key`) และเลือกไฟล์ APK ได้โดยตรงที่ **ตั้งค่า → อัปเดตแอป** พร้อมตรวจจับลายเซ็นเครื่องและตรวจ SHA-256 ทุกไฟล์
+> - *EN:* **`Awakened-v0.11.1-android-debug.apk`** (Primary, `debug.keystore` v2) upgrades `v0.10.9`/debug builds in-place without uninstalling; **`Awakened-v0.11.1-release-key.apk`** (Private Release Key v3) upgrades `v0.11.0` release builds in-place. You can also choose your preferred build channel (`Auto` / `Debug (Primary)` / `Release Key`) and APK package directly inside **Settings → App Updates**.
 
 ### เพิ่มใหม่ / Added
 - **หน้าต่างเปิดใช้งานโหมดระบบ (System Activation Popup — Section 4.1):**
@@ -20,10 +23,14 @@ All notable changes to **Awakened** (Life RPG), following Semantic Versioning.
   - เพิ่มการจัดลำดับความสำคัญ (`critical / high / normal / low`), การตัดเหตุการณ์ซ้ำด้วย `id` + `dedupeKey` + ช่วงคูลดาวน์ข้ามการเปิดแอปใหม่, การหมดอายุ (`expiresAtMs`) พร้อมเก็บเข้าประวัติอัตโนมัติ, ประวัติเหตุการณ์แบบจำกัดขนาด (`systemEventHistory`, สูงสุด 100 รายการ), การบันทึกคิว/ประวัติ/การตั้งค่าลงเครื่อง (`schemaVersion: 2` พร้อมตัวไมเกรต `src/data/migrations.ts` ที่รักษาข้อมูลเดิมและรองรับไฟล์สำรอง JSON เก่า-ใหม่), ช่วงเวลางดรบกวน (`quietHours`), การผูกเสียงตามชนิดเหตุการณ์ (`soundMapping`) และการซิงก์สถานะนาฬิกาปลุกจาก Android Native (`AwakenedAlarmStateChanged`) ผ่าน `scheduler.ts` ตัวเดียว
   - *EN:* Extended the existing System Event Queue with priority ordering (`critical / high / normal / low`), ID + `dedupeKey` + cooldown deduplication across restarts, TTL expiration pruning, bounded persisted event history (`systemEventHistory`, max 100), migration-safe Schema v2 persistence (`src/data/migrations.ts`, preserving legacy v1 data & JSON backups), display preferences + Quiet Hours, per-kind sound mapping, and native Android alarm-state conflict prevention via the existing central `scheduler.ts`.
 
+- **ตัวเลือกสายไฟล์ติดตั้งในแอป (In-App Build Variant Selector & Primary Debug APK):**
+  - เพิ่มการตรวจจับลายเซ็นแอปที่ติดตั้งอยู่ในเครื่องฝั่ง Android Native (`AwakenedAppUpdater.getInstalledSigningInfo`), เพิ่มตัวเลือกสายอัปเดต (`อัตโนมัติ` / `Debug (หลัก)` / `Release Key`) ใน `SettingsScreen` และ `AppUpdateModal`, แสดงรายการแพ็กเกจ APK ทั้งหมดของรุ่นพร้อมสถานะความเข้ากันได้กับลายเซ็นเครื่องและการตรวจ SHA-256 แยกรายไฟล์ และปรับ `build-apk.ps1` ให้สร้างทั้ง **`Awakened-v0.11.1-android-debug.apk`** (ไฟล์หลัก) และ **`Awakened-v0.11.1-release-key.apk`** พร้อม `SHA256SUMS.txt`
+  - *EN:* Added native Android signing-key detection (`AwakenedAppUpdater.getInstalledSigningInfo`), an in-app build channel selector (`Auto` / `Debug (Primary)` / `Release Key`) and per-APK package picker in `SettingsScreen` and `AppUpdateModal` with device-key compatibility hints and per-file SHA-256 verification, and updated `build-apk.ps1` to emit both **`Awakened-v0.11.1-android-debug.apk`** (primary) and **`Awakened-v0.11.1-release-key.apk`** in `SHA256SUMS.txt`.
+
 ### แก้ไขและทดสอบอัตโนมัติ / Changed & Verified
 - อัปเดตเวอร์ชันเป็น `0.11.1` (`versionCode 13`) พร้อมเปลี่ยน fallback `User-Agent` ของ `AwakenedNativeModule.kt` ให้ดึงจาก `BuildConfig.VERSION_NAME` เพื่อป้องกันเลขเวอร์ชันคลาดเคลื่อน
-- ขยายชุดทดสอบ Vitest เป็น **14 ไฟล์ (101 tests)** ครอบคลุม System Activation Popup, priority/dedupe/expiration/history, Quiet Hours, sound mapping, alarm-conflict deferral, Schema v1→v2 migration, Backup/Restore และความสอดคล้องของเลขเวอร์ชันทุกจุด
-- *EN:* Bumped version to `0.11.1` (`versionCode 13`), switched native updater fallback version to `BuildConfig.VERSION_NAME`, and expanded Vitest coverage to **14 suites (101 tests)** covering System Activation Popup, event priority/dedupe/expiration/history, Quiet Hours, sound mapping, alarm-conflict deferral, Schema v1→v2 migration, JSON Backup/Restore, and cross-file version parity.
+- ขยายชุดทดสอบ Vitest เป็น **14 ไฟล์ (102 tests)** ครอบคลุม System Activation Popup, priority/dedupe/expiration/history, Quiet Hours, sound mapping, alarm-conflict deferral, Schema v1→v2 migration, Backup/Restore, ตัวเลือกสายไฟล์ Debug/Release Key ในตัวอัปเดต และความสอดคล้องของเลขเวอร์ชันทุกจุด
+- *EN:* Bumped version to `0.11.1` (`versionCode 13`), switched native updater fallback version to `BuildConfig.VERSION_NAME`, and expanded Vitest coverage to **14 suites (102 tests)** covering System Activation Popup, event priority/dedupe/expiration/history, Quiet Hours, sound mapping, alarm-conflict deferral, Schema v1→v2 migration, JSON Backup/Restore, multi-variant Debug/Release Key in-app updater selection, and cross-file version parity.
 
 ---
 

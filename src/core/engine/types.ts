@@ -162,6 +162,8 @@ export interface ComebackQuestState {
   dismissedAt?: number | null;
 }
 
+export type UpdateBuildVariant = 'auto' | 'debug' | 'release';
+
 export interface UserProfile {
   id: 1;
   displayName: string;
@@ -190,6 +192,7 @@ export interface UserProfile {
   systemModeEnabled?: boolean;
   systemModeConfig?: Partial<SystemModePreferences>;
   autoCheckUpdates?: boolean;
+  updateBuildVariant?: UpdateBuildVariant;
   lastUpdateCheckAtMs?: number | null;
   dismissedUpdateVersion?: string | null;
   soundEnabled: boolean;

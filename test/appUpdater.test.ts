@@ -5,6 +5,7 @@ import { APP_VERSION } from '../src/app/appVersion';
 import {
   AUTO_UPDATE_CHECK_INTERVAL_MS,
   checkForGitHubUpdate,
+  classifyApkVariant,
   compareSemver,
   formatBytesMB,
   formatConciseChangelog,
@@ -12,6 +13,9 @@ import {
   isUpdateAvailable,
   parseSemver,
   parseSha256Sums,
+  resolveApkSigningCompatibility,
+  selectPreferredApkOption,
+  selectReleaseAssets,
   shouldAutoCheckUpdate,
 } from '../src/services/appUpdater';
 
@@ -289,5 +293,142 @@ describe('Phase 8: GitHub Releases In-App Updater & Release Signing', () => {
     expect(Number(versionCodeMatch?.[1])).toBeGreaterThanOrEqual(13);
     expect(scriptVersionMatch?.[1]).toBe(pkg.version);
     expect(readme).toContain(`version-${pkg.version}-`);
+  });
+
+  it('8. classifies and selects primary Debug vs Release-Key APK variants with per-variant SHA-256 verification', async () => {
+    const DEBUG_SHA = '1'.repeat(64);
+    const RELEASE_SHA = '2'.repeat(64);
+    const dualNames = ['Awakened-v0.11.1-android-debug.apk', 'Awakened-v0.11.1-release-key.apk'];
+
+    expect(classifyApkVariant('Awakened-v0.11.1-android-debug.apk', dualNames)).toBe('debug');
+    expect(classifyApkVariant('Awakened-v0.11.1-release-key.apk', dualNames)).toBe('release');
+    expect(
+      classifyApkVariant('Awakened-v0.11.1-android.apk', [
+        'Awakened-v0.11.1-android.apk',
+        'Awakened-v0.11.1-debug-compat.apk',
+      ])
+    ).toBe('release');
+    expect(classifyApkVariant('Awakened-v0.11.1-android.apk', ['Awakened-v0.11.1-android.apk'])).toBe(
+      'standard'
+    );
+
+    expect(resolveApkSigningCompatibility('debug', 'debug')).toBe('compatible');
+    expect(resolveApkSigningCompatibility('release', 'debug')).toBe('mismatch');
+    expect(resolveApkSigningCompatibility('release', 'release')).toBe('compatible');
+    expect(resolveApkSigningCompatibility('debug', 'release')).toBe('mismatch');
+    expect(resolveApkSigningCompatibility('debug', 'unknown')).toBe('unknown');
+
+    const dualAssets = [
+      {
+        name: 'Awakened-v0.11.1-release-key.apk',
+        size: 52_249_162,
+        browser_download_url:
+          'https://github.com/PondThiti/Awakened-APP/releases/download/v0.11.1/Awakened-v0.11.1-release-key.apk',
+      },
+      {
+        name: 'Awakened-v0.11.1-android-debug.apk',
+        size: 52_277_834,
+        browser_download_url:
+          'https://github.com/PondThiti/Awakened-APP/releases/download/v0.11.1/Awakened-v0.11.1-android-debug.apk',
+      },
+      {
+        name: 'SHA256SUMS.txt',
+        size: 196,
+        browser_download_url:
+          'https://github.com/PondThiti/Awakened-APP/releases/download/v0.11.1/SHA256SUMS.txt',
+      },
+    ];
+
+    // Primary asset is Awakened-v0.11.1-android-debug.apk (matches awakened + android)
+    const defaultPick = selectReleaseAssets(dualAssets);
+    expect(defaultPick.apkAsset?.name).toBe('Awakened-v0.11.1-android-debug.apk');
+    expect(defaultPick.primaryApkName).toBe('Awakened-v0.11.1-android-debug.apk');
+    expect(defaultPick.apkAssets.map((a) => a.name)).toEqual([
+      'Awakened-v0.11.1-android-debug.apk',
+      'Awakened-v0.11.1-release-key.apk',
+    ]);
+
+    const dualFetch: typeof fetch = async (input) => {
+      const url = String(input);
+      if (url.includes('/releases/latest')) {
+        return makeResponse(200, {
+          tag_name: 'v0.11.1',
+          name: 'Awakened v0.11.1',
+          body: 'Dual APK release',
+          draft: false,
+          prerelease: false,
+          html_url: 'https://github.com/PondThiti/Awakened-APP/releases/tag/v0.11.1',
+          assets: dualAssets,
+        });
+      }
+      return makeResponse(
+        200,
+        `${DEBUG_SHA}  Awakened-v0.11.1-android-debug.apk\n${RELEASE_SHA}  Awakened-v0.11.1-release-key.apk\n`
+      );
+    };
+
+    // Update available: auto + unknown picks primary Debug
+    const resDefault = await checkForGitHubUpdate('0.11.0', { fetchImpl: dualFetch });
+    expect(resDefault.status).toBe('update_available');
+    if (resDefault.status === 'update_available') {
+      expect(resDefault.release.apkName).toBe('Awakened-v0.11.1-android-debug.apk');
+      expect(resDefault.release.expectedSha256).toBe(DEBUG_SHA);
+      expect(resDefault.release.selectedVariant).toBe('debug');
+      expect(resDefault.release.apkVariants).toHaveLength(2);
+      expect(resDefault.release.apkVariants[0].expectedSha256).toBe(DEBUG_SHA);
+      expect(resDefault.release.apkVariants[1].expectedSha256).toBe(RELEASE_SHA);
+
+      // Direct helper picks release when explicitly requested or when installedSigning is release
+      expect(
+        selectPreferredApkOption(resDefault.release.apkVariants, 'release', 'debug')?.name
+      ).toBe('Awakened-v0.11.1-release-key.apk');
+      expect(
+        selectPreferredApkOption(resDefault.release.apkVariants, 'auto', 'release')?.name
+      ).toBe('Awakened-v0.11.1-release-key.apk');
+      expect(
+        selectPreferredApkOption(resDefault.release.apkVariants, 'auto', 'debug')?.name
+      ).toBe('Awakened-v0.11.1-android-debug.apk');
+    }
+
+    // Auto with installedSigning = release picks release-key APK & its SHA-256
+    const resReleaseAuto = await checkForGitHubUpdate('0.11.0', {
+      fetchImpl: dualFetch,
+      preferredVariant: 'auto',
+      installedSigning: 'release',
+    });
+    expect(resReleaseAuto.status).toBe('update_available');
+    if (resReleaseAuto.status === 'update_available') {
+      expect(resReleaseAuto.release.apkName).toBe('Awakened-v0.11.1-release-key.apk');
+      expect(resReleaseAuto.release.expectedSha256).toBe(RELEASE_SHA);
+      expect(resReleaseAuto.release.selectedVariant).toBe('release');
+    }
+
+    // Already on v0.11.1 still exposes both APK variants for in-app selection
+    const resCurrent = await checkForGitHubUpdate('0.11.1', {
+      fetchImpl: dualFetch,
+      preferredVariant: 'debug',
+      installedSigning: 'debug',
+    });
+    expect(resCurrent.status).toBe('up_to_date');
+    if (resCurrent.status === 'up_to_date') {
+      expect(resCurrent.release?.apkVariants).toHaveLength(2);
+      expect(resCurrent.release?.apkName).toBe('Awakened-v0.11.1-android-debug.apk');
+      expect(resCurrent.release?.expectedSha256).toBe(DEBUG_SHA);
+    }
+
+    // UI and Native updater expose variant picker and installed signing detection
+    const modalSrc = fs.readFileSync(
+      path.join(rootDir, 'src/features/settings/AppUpdateModal.tsx'),
+      'utf8'
+    );
+    expect(modalSrc).toContain('getInstalledSigningInfo');
+    expect(modalSrc).toContain('updateBuildVariant');
+    expect(modalSrc).toContain('apkOptions.map');
+
+    const ktSrc = fs.readFileSync(
+      path.join(rootDir, 'android/app/src/main/java/com/awakened/liferpg/AwakenedAppUpdater.kt'),
+      'utf8'
+    );
+    expect(ktSrc).toContain('fun getInstalledSigningInfo');
   });
 });

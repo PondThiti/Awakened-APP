@@ -208,6 +208,7 @@ const DEFAULT_PROFILE: UserProfile = {
   systemModeEnabled: false,
   systemModeConfig: DEFAULT_SYSTEM_MODE_PREFERENCES,
   autoCheckUpdates: true,
+  updateBuildVariant: 'auto',
   lastUpdateCheckAtMs: null,
   dismissedUpdateVersion: null,
   soundEnabled: true,

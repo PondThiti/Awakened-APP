@@ -866,6 +866,28 @@ class AwakenedNativeModule(private val reactContext: ReactApplicationContext) :
     }
   }
 
+  @ReactMethod
+  fun getInstalledSigningInfo(promise: Promise) {
+    try {
+      val info = AwakenedAppUpdater.getInstalledSigningInfo(reactContext)
+      val map = Arguments.createMap().apply {
+        putString("signingType", info.signingType)
+        if (info.certSha256 != null) putString("certSha256", info.certSha256) else putNull("certSha256")
+        if (info.subject != null) putString("subject", info.subject) else putNull("subject")
+        putBoolean("isDebuggable", info.isDebuggable)
+      }
+      promise.resolve(map)
+    } catch (_: Throwable) {
+      val fallback = Arguments.createMap().apply {
+        putString("signingType", "unknown")
+        putNull("certSha256")
+        putNull("subject")
+        putBoolean("isDebuggable", false)
+      }
+      promise.resolve(fallback)
+    }
+  }
+
   companion object {
     private var activeReactContext: WeakReference<ReactApplicationContext>? = null
     private val pendingWidgetRoute = AtomicReference<String?>(null)

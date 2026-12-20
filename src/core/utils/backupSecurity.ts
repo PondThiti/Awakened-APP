@@ -269,6 +269,12 @@ export function validateAndNormalizeBackupJson<T extends { profile: UserProfile 
         typeof rawProfile.autoCheckUpdates === 'boolean'
           ? rawProfile.autoCheckUpdates
           : defaultProfile.autoCheckUpdates !== false,
+      updateBuildVariant:
+        rawProfile.updateBuildVariant === 'auto' ||
+        rawProfile.updateBuildVariant === 'debug' ||
+        rawProfile.updateBuildVariant === 'release'
+          ? rawProfile.updateBuildVariant
+          : defaultProfile.updateBuildVariant ?? 'auto',
       lastUpdateCheckAtMs:
         typeof rawProfile.lastUpdateCheckAtMs === 'number' &&
         Number.isFinite(rawProfile.lastUpdateCheckAtMs) &&

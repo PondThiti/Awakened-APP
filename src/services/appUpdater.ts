@@ -40,6 +40,24 @@ export interface GitHubReleasePayload {
   assets?: GitHubReleaseAsset[];
 }
 
+import type { UpdateBuildVariant } from '../core/engine/types';
+
+export type { UpdateBuildVariant };
+
+export type InstalledSigningType = 'debug' | 'release' | 'unknown';
+export type ReleaseApkVariant = 'debug' | 'release' | 'standard';
+export type SigningCompatibility = 'compatible' | 'mismatch' | 'unknown';
+
+export interface ReleaseApkOption {
+  name: string;
+  url: string;
+  sizeBytes: number;
+  variant: ReleaseApkVariant;
+  expectedSha256: string | null;
+  canDirectInstall: boolean;
+  isPrimary: boolean;
+}
+
 export interface ReleaseUpdateInfo {
   version: string;
   tagName: string;
@@ -53,10 +71,12 @@ export interface ReleaseUpdateInfo {
   expectedSha256: string | null;
   checksumMissingReason: 'no_apk' | 'no_checksum_file' | 'checksum_entry_missing' | 'checksum_fetch_failed' | null;
   canDirectInstall: boolean;
+  apkVariants: ReleaseApkOption[];
+  selectedVariant: ReleaseApkVariant | null;
 }
 
 export type UpdateCheckResult =
-  | { status: 'up_to_date'; currentVersion: string; latestVersion: string }
+  | { status: 'up_to_date'; currentVersion: string; latestVersion: string; release?: ReleaseUpdateInfo }
   | { status: 'update_available'; currentVersion: string; release: ReleaseUpdateInfo }
   | { status: 'offline' }
   | { status: 'rate_limited'; resetAtMs: number | null }
@@ -179,9 +199,77 @@ export function parseSha256Sums(content: string, targetFileName: string): string
   return null;
 }
 
-export function selectReleaseAssets(assets: GitHubReleaseAsset[] | undefined): {
+const DEBUG_APK_RE = /(?:^|[-_.])(debug|compat)(?:[-_.]|\.apk$)/i;
+const RELEASE_KEY_APK_RE = /(?:^|[-_.])(release[-_.]?key|release[-_.]?signed|release)(?:[-_.]|\.apk$)/i;
+
+export function classifyApkVariant(
+  fileName: string,
+  allApkNames: readonly string[] = []
+): ReleaseApkVariant {
+  const lower = fileName.trim().toLowerCase();
+  if (DEBUG_APK_RE.test(lower)) return 'debug';
+  if (RELEASE_KEY_APK_RE.test(lower)) return 'release';
+
+  const others = allApkNames
+    .map((n) => n.trim().toLowerCase())
+    .filter((n) => n && n !== lower);
+
+  if (others.some((n) => RELEASE_KEY_APK_RE.test(n))) return 'debug';
+  if (others.some((n) => DEBUG_APK_RE.test(n))) return 'release';
+  return 'standard';
+}
+
+export function resolveApkSigningCompatibility(
+  variant: ReleaseApkVariant,
+  installedSigning: InstalledSigningType
+): SigningCompatibility {
+  if (installedSigning === 'unknown') return 'unknown';
+  if (installedSigning === 'debug') {
+    return variant === 'debug' ? 'compatible' : 'mismatch';
+  }
+  return variant === 'release' || variant === 'standard' ? 'compatible' : 'mismatch';
+}
+
+export function selectPreferredApkOption(
+  options: readonly ReleaseApkOption[],
+  preferredVariant: UpdateBuildVariant = 'auto',
+  installedSigning: InstalledSigningType = 'unknown'
+): ReleaseApkOption | null {
+  if (options.length === 0) return null;
+
+  const findByVariant = (target: 'debug' | 'release'): ReleaseApkOption | undefined => {
+    if (target === 'debug') {
+      return options.find((o) => o.variant === 'debug');
+    }
+    return options.find((o) => o.variant === 'release') ?? options.find((o) => o.variant === 'standard');
+  };
+
+  if (preferredVariant === 'debug') {
+    return findByVariant('debug') ?? options.find((o) => o.isPrimary) ?? options[0];
+  }
+  if (preferredVariant === 'release') {
+    return findByVariant('release') ?? options.find((o) => o.isPrimary) ?? options[0];
+  }
+  if (installedSigning === 'debug') {
+    return findByVariant('debug') ?? options.find((o) => o.isPrimary) ?? options[0];
+  }
+  if (installedSigning === 'release') {
+    return findByVariant('release') ?? options.find((o) => o.isPrimary) ?? options[0];
+  }
+  return options.find((o) => o.isPrimary) ?? options[0];
+}
+
+export function selectReleaseAssets(
+  assets: GitHubReleaseAsset[] | undefined,
+  options?: {
+    preferredVariant?: UpdateBuildVariant;
+    installedSigning?: InstalledSigningType;
+  }
+): {
   apkAsset: GitHubReleaseAsset | null;
   checksumAsset: GitHubReleaseAsset | null;
+  apkAssets: GitHubReleaseAsset[];
+  primaryApkName: string | null;
 } {
   const list = Array.isArray(assets) ? assets : [];
   const apks = list.filter(
@@ -190,11 +278,37 @@ export function selectReleaseAssets(assets: GitHubReleaseAsset[] | undefined): {
       a.name.toLowerCase().endsWith('.apk') &&
       isAllowedGitHubDownloadUrl(a.browser_download_url)
   );
-  const preferredApk =
+  const primaryApk =
     apks.find((a) => a.name.toLowerCase().includes('awakened') && a.name.toLowerCase().includes('android')) ??
     apks.find((a) => a.name.toLowerCase().includes('awakened')) ??
     apks[0] ??
     null;
+
+  const orderedApks = primaryApk
+    ? [primaryApk, ...apks.filter((a) => a.name !== primaryApk.name)]
+    : [];
+
+  let preferredApk: GitHubReleaseAsset | null = primaryApk;
+  if (orderedApks.length > 1 && (options?.preferredVariant || options?.installedSigning)) {
+    const names = orderedApks.map((a) => a.name);
+    const pseudoOptions: ReleaseApkOption[] = orderedApks.map((a) => ({
+      name: a.name,
+      url: a.browser_download_url,
+      sizeBytes: typeof a.size === 'number' && Number.isFinite(a.size) ? a.size : 0,
+      variant: classifyApkVariant(a.name, names),
+      expectedSha256: null,
+      canDirectInstall: false,
+      isPrimary: primaryApk?.name === a.name,
+    }));
+    const picked = selectPreferredApkOption(
+      pseudoOptions,
+      options.preferredVariant ?? 'auto',
+      options.installedSigning ?? 'unknown'
+    );
+    if (picked) {
+      preferredApk = orderedApks.find((a) => a.name === picked.name) ?? primaryApk;
+    }
+  }
 
   const checksumAsset =
     list.find(
@@ -212,7 +326,12 @@ export function selectReleaseAssets(assets: GitHubReleaseAsset[] | undefined): {
     ) ??
     null;
 
-  return { apkAsset: preferredApk, checksumAsset };
+  return {
+    apkAsset: preferredApk,
+    checksumAsset,
+    apkAssets: orderedApks,
+    primaryApkName: primaryApk?.name ?? null,
+  };
 }
 
 export function formatConciseChangelog(body: string | null | undefined, maxLines = 12): string {
@@ -278,10 +397,14 @@ export async function checkForGitHubUpdate(
   options?: {
     fetchImpl?: typeof fetch;
     timeoutMs?: number;
+    preferredVariant?: UpdateBuildVariant;
+    installedSigning?: InstalledSigningType;
   }
 ): Promise<UpdateCheckResult> {
   const fetchImpl = options?.fetchImpl ?? fetch;
   const timeoutMs = options?.timeoutMs ?? 12_000;
+  const preferredVariant = options?.preferredVariant ?? 'auto';
+  const installedSigning = options?.installedSigning ?? 'unknown';
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
     'User-Agent': `Awakened-Android/${currentVersion}`,
@@ -331,23 +454,28 @@ export async function checkForGitHubUpdate(
   }
   const latestVersion = `${parsedLatest.major}.${parsedLatest.minor}.${parsedLatest.patch}`;
 
-  if (!isUpdateAvailable(currentVersion, tagName)) {
+  const updateAvailable = isUpdateAvailable(currentVersion, tagName);
+  const { checksumAsset, apkAssets, primaryApkName } = selectReleaseAssets(data.assets, {
+    preferredVariant,
+    installedSigning,
+  });
+
+  if (!updateAvailable && apkAssets.length === 0) {
     return { status: 'up_to_date', currentVersion, latestVersion };
   }
 
-  const { apkAsset, checksumAsset } = selectReleaseAssets(data.assets);
   const htmlUrl =
     isAllowedGitHubDownloadUrl(data.html_url) && data.html_url
       ? data.html_url
       : GITHUB_RELEASES_WEB_URL;
 
-  let expectedSha256: string | null = null;
-  let checksumMissingReason: ReleaseUpdateInfo['checksumMissingReason'] = null;
+  let sumText: string | null = null;
+  let checksumFetchReason: ReleaseUpdateInfo['checksumMissingReason'] = null;
 
-  if (!apkAsset) {
-    checksumMissingReason = 'no_apk';
+  if (apkAssets.length === 0) {
+    checksumFetchReason = 'no_apk';
   } else if (!checksumAsset) {
-    checksumMissingReason = 'no_checksum_file';
+    checksumFetchReason = 'no_checksum_file';
   } else {
     try {
       const sumResp = await fetchWithTimeout(
@@ -360,41 +488,73 @@ export async function checkForGitHubUpdate(
         timeoutMs
       );
       if (sumResp.status === 429 || sumResp.status === 403) {
-        return { status: 'rate_limited', resetAtMs: parseRateLimitResetMs(sumResp.headers) };
-      }
-      if (!sumResp.ok) {
-        checksumMissingReason = 'checksum_fetch_failed';
-      } else {
-        const sumText = await sumResp.text();
-        expectedSha256 = parseSha256Sums(sumText, apkAsset.name);
-        if (!expectedSha256) {
-          checksumMissingReason = 'checksum_entry_missing';
+        if (updateAvailable) {
+          return { status: 'rate_limited', resetAtMs: parseRateLimitResetMs(sumResp.headers) };
         }
+        checksumFetchReason = 'checksum_fetch_failed';
+      } else if (!sumResp.ok) {
+        checksumFetchReason = 'checksum_fetch_failed';
+      } else {
+        sumText = await sumResp.text();
       }
     } catch {
-      checksumMissingReason = 'checksum_fetch_failed';
+      checksumFetchReason = 'checksum_fetch_failed';
     }
   }
 
-  const canDirectInstall = Boolean(apkAsset && expectedSha256);
+  const allApkNames = apkAssets.map((a) => a.name);
+  const apkVariants: ReleaseApkOption[] = apkAssets.map((asset) => {
+    const sha = sumText ? parseSha256Sums(sumText, asset.name) : null;
+    return {
+      name: asset.name,
+      url: asset.browser_download_url,
+      sizeBytes: typeof asset.size === 'number' && Number.isFinite(asset.size) ? asset.size : 0,
+      variant: classifyApkVariant(asset.name, allApkNames),
+      expectedSha256: sha,
+      canDirectInstall: Boolean(sha),
+      isPrimary: primaryApkName === asset.name,
+    };
+  });
+
+  const activeOption = selectPreferredApkOption(apkVariants, preferredVariant, installedSigning);
+  const expectedSha256 = activeOption?.expectedSha256 ?? null;
+  const checksumMissingReason: ReleaseUpdateInfo['checksumMissingReason'] = !activeOption
+    ? 'no_apk'
+    : expectedSha256
+    ? null
+    : checksumFetchReason ?? 'checksum_entry_missing';
+  const canDirectInstall = Boolean(activeOption && expectedSha256);
+
+  const release: ReleaseUpdateInfo = {
+    version: latestVersion,
+    tagName,
+    title: (data.name ?? '').trim() || `v${latestVersion}`,
+    publishedAt: data.published_at ?? null,
+    htmlUrl,
+    changelog: formatConciseChangelog(data.body),
+    apkName: activeOption?.name ?? null,
+    apkUrl: activeOption?.url ?? null,
+    apkSizeBytes: activeOption?.sizeBytes ?? 0,
+    expectedSha256,
+    checksumMissingReason,
+    canDirectInstall,
+    apkVariants,
+    selectedVariant: activeOption?.variant ?? null,
+  };
+
+  if (!updateAvailable) {
+    return {
+      status: 'up_to_date',
+      currentVersion,
+      latestVersion,
+      release,
+    };
+  }
 
   return {
     status: 'update_available',
     currentVersion,
-    release: {
-      version: latestVersion,
-      tagName,
-      title: (data.name ?? '').trim() || `v${latestVersion}`,
-      publishedAt: data.published_at ?? null,
-      htmlUrl,
-      changelog: formatConciseChangelog(data.body),
-      apkName: apkAsset?.name ?? null,
-      apkUrl: apkAsset?.browser_download_url ?? null,
-      apkSizeBytes: apkAsset?.size ?? 0,
-      expectedSha256,
-      checksumMissingReason,
-      canDirectInstall,
-    },
+    release,
   };
 }
 
