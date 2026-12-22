@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  ActivityIndicator,
+  FlatList,
+  Linking,
   Modal,
-  NativeModules,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -10,27 +12,39 @@ import {
   View,
 } from 'react-native';
 import { AppTheme, radius, stroke } from '../../app/theme';
+import type { SubTabRequest } from '../../app/AppShell';
 import { SegmentedTabs } from '../components/InkComponents';
 import { DeleteActivityPreview, useAwakened } from '../../data/repository';
 import { fmt, t } from '../../l10n/translations';
 import {
+  ActivityRecord,
   ActivityType,
   CustomIntensity,
+  LanguageCode,
   MealSlot,
+  XpEventRecord,
 } from '../../core/engine/types';
-import { canRevertXpOnDelete } from '../../core/engine/xpEngine';
 import {
   addDaysToDayKey,
   formatTimeHHMM,
   getLocalDayKey,
 } from '../../core/utils/dateUtils';
 import {
-  analyzeFoodImageOnDevice,
-  FoodScanResult,
+  INMU_THAI_FCD_URL,
+  THAI_FOOD_CATEGORIES,
+  ThaiFoodCategory,
+  ThaiFoodItem,
+  getDefaultThaiFoods,
   scaleFoodPortion,
   searchThaiFoodDatabase,
-  ThaiFoodItem,
-} from '../../services/foodScannerService';
+} from '../../services/thaiFoodService';
+import {
+  OPEN_FOOD_FACTS_ATTRIBUTION,
+  OnlineFoodCandidate,
+  OnlineFoodSearchResponse,
+  buildCachedThaiFoodFromOnline,
+  searchOpenFoodFactsOnline,
+} from '../../services/onlineFoodService';
 import { AppIcon, AppIconName } from '../components/AppIcons';
 import {
   AnimatedBarColumn,
@@ -41,7 +55,187 @@ import {
   AnimatedScreenWrapper,
 } from '../components/AnimatedComponents';
 
-export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
+const SERVING_PRESETS = [0.5, 1, 1.5, 2] as const;
+
+const OfflineFoodRow: React.FC<{
+  dish: ThaiFoodItem;
+  servings: number;
+  theme: AppTheme;
+  lang: LanguageCode;
+  reduceMotion: boolean;
+  onLog: (dish: ThaiFoodItem) => void;
+}> = React.memo(({ dish, servings, theme, lang, reduceMotion, onLog }) => {
+  const strings = t(lang);
+  const tr = strings.track;
+  const scaled = scaleFoodPortion(dish, servings);
+  const displayName = lang === 'th' ? dish.name_th : dish.name_en;
+  const secondaryName = lang === 'th' ? dish.name_en : dish.name_th;
+
+  return (
+    <View
+      style={[
+        styles.foodItemRow,
+        { backgroundColor: theme.card, borderColor: theme.outline },
+      ]}
+    >
+      <View style={styles.foodItemBody}>
+        <Text style={{ color: theme.text, fontWeight: '900', fontSize: 14.5 }}>
+          {displayName}
+        </Text>
+        {secondaryName && secondaryName !== displayName && (
+          <Text style={{ color: theme.textMuted, fontSize: 11.5, fontWeight: '600', marginTop: 1 }}>
+            {secondaryName}
+          </Text>
+        )}
+
+        {dish.serving ? (
+          <Text style={{ color: theme.textSecondary, fontSize: 11.5, fontWeight: '700', marginTop: 3 }}>
+            {fmt(tr.servingSizePrefix, { serving: dish.serving })}
+            {scaled.servings !== 1 ? ` · ×${scaled.servings}` : ''}
+          </Text>
+        ) : null}
+
+        <View style={styles.estimateRow}>
+          <Text style={{ color: theme.meal, fontWeight: '900', fontSize: 13 }}>
+            ~{scaled.caloriesEst} kcal ({scaled.caloriesMin}–{scaled.caloriesMax})
+          </Text>
+          <View
+            style={[
+              styles.estimateBadge,
+              { backgroundColor: theme.warningContainer, borderColor: theme.warning },
+            ]}
+          >
+            <Text style={{ color: theme.onWarningContainer, fontSize: 10, fontWeight: '800' }}>
+              {tr.estimateBadge}
+            </Text>
+          </View>
+        </View>
+
+        <Text style={{ color: theme.textSecondary, fontSize: 11.5, fontWeight: '700', marginTop: 3 }}>
+          {tr.proteinLabel}: {scaled.proteinG}g · {tr.carbsLabel}: {scaled.carbsG}g · {tr.fatLabel}:{' '}
+          {scaled.fatG}g
+        </Text>
+
+        {dish.source ? (
+          <Text
+            style={{ color: theme.textMuted, fontSize: 10.5, fontWeight: '600', marginTop: 3 }}
+            numberOfLines={2}
+          >
+            {fmt(tr.sourcePrefix, { source: dish.source })}
+          </Text>
+        ) : null}
+      </View>
+
+      <AnimatedPressable
+        reduceMotion={reduceMotion}
+        accessibilityRole="button"
+        style={[
+          styles.primaryBtn,
+          { backgroundColor: theme.primary, borderColor: theme.outline, marginTop: 10 },
+        ]}
+        onPress={() => onLog(dish)}
+      >
+        <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>
+          {tr.confirmMealBtn}
+        </Text>
+      </AnimatedPressable>
+    </View>
+  );
+});
+
+const TimelineActivityRow: React.FC<{
+  act: ActivityRecord;
+  theme: AppTheme;
+  lang: LanguageCode;
+  reduceMotion: boolean;
+  onRequestDelete: (id: number) => void;
+}> = React.memo(({ act, theme, lang, reduceMotion, onRequestDelete }) => {
+  const strings = t(lang);
+  return (
+    <View
+      style={[
+        styles.timelineItem,
+        { backgroundColor: theme.card, borderColor: theme.border },
+      ]}
+    >
+      <View style={{ flex: 1 }}>
+        <Text style={{ color: theme.text, fontWeight: '800', fontSize: 14 }}>
+          {act.title}
+        </Text>
+        <Text style={{ color: theme.textMuted, fontSize: 11.5, marginTop: 2 }}>
+          {getLocalDayKey(act.occurredAt, act.tzOffsetMin)}{' '}
+          {formatTimeHHMM(act.occurredAt)} · {act.value} {act.unit}
+          {act.mealDetail?.isEstimate ? ` (${strings.track.estimateBadge})` : ''}
+          {act.isBackfilled ? strings.track.backfilledTag : ''}
+        </Text>
+      </View>
+
+      <View style={{ alignItems: 'flex-end', gap: 6 }}>
+        <Text style={{ color: theme.success, fontWeight: '900', fontSize: 13 }}>
+          +{act.xpAwarded} XP
+        </Text>
+        <AnimatedPressable
+          reduceMotion={reduceMotion}
+          accessibilityRole="button"
+          style={[styles.deleteMiniBtn, { borderColor: theme.danger }]}
+          onPress={() => onRequestDelete(act.id)}
+        >
+          <View style={styles.inlineIconRow}>
+            <AppIcon name="trash" size={12} color={theme.danger} />
+            <Text style={{ color: theme.danger, fontSize: 11.5, fontWeight: '800' }}>
+              {strings.common.deleteShort}
+            </Text>
+          </View>
+        </AnimatedPressable>
+      </View>
+    </View>
+  );
+});
+
+const XpLedgerRow: React.FC<{
+  ev: XpEventRecord;
+  theme: AppTheme;
+  lang: LanguageCode;
+}> = React.memo(({ ev, theme, lang }) => {
+  const strings = t(lang);
+  const isPositive = ev.amount >= 0;
+  const isPenalty = ev.sourceType === 'penalty';
+  return (
+    <View
+      style={[
+        styles.timelineItem,
+        {
+          backgroundColor: theme.card,
+          borderColor: isPenalty ? theme.error : theme.border,
+        },
+      ]}
+    >
+      <View style={{ flex: 1 }}>
+        <Text style={{ color: theme.text, fontWeight: '800', fontSize: 13 }}>
+          {ev.reasonKey} ({ev.sourceType.toUpperCase()})
+        </Text>
+        <Text style={{ color: theme.textMuted, fontSize: 11.5, marginTop: 2 }}>
+          {ev.dayKey ?? getLocalDayKey(ev.occurredAt)} · {formatTimeHHMM(ev.occurredAt)}
+          {isPenalty ? strings.track.lockedSystemEntry : ''}
+        </Text>
+      </View>
+      <Text
+        style={{
+          color: isPositive ? theme.success : theme.danger,
+          fontWeight: '900',
+          fontSize: 13.5,
+        }}
+      >
+        {isPositive ? `+${ev.amount}` : `${ev.amount}`} XP
+      </Text>
+    </View>
+  );
+});
+
+export const TrackScreen: React.FC<{
+  theme: AppTheme;
+  subTabRequest?: SubTabRequest<'water' | 'food' | 'custom' | 'timeline'> | null;
+}> = ({ theme, subTabRequest }) => {
   const {
     db,
     todayKey,
@@ -54,27 +248,47 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
     previewDeleteActivity,
     deleteActivity,
     updateProfile,
-    recordAppEvent,
   } = useAwakened();
 
   const [subTab, setSubTab] = useState<'water' | 'food' | 'custom' | 'timeline'>('water');
   const [pendingDeletePreview, setPendingDeletePreview] =
     useState<DeleteActivityPreview | null>(null);
   const [showLedgerView, setShowLedgerView] = useState(false);
+
+  useEffect(() => {
+    if (subTabRequest?.subTab) {
+      setSubTab(subTabRequest.subTab);
+    }
+  }, [subTabRequest?.token, subTabRequest?.subTab]);
+
   const lang = db.profile.language;
   const strings = t(lang);
-  const isTh = lang === 'th';
+  const tr = strings.track;
   const reduceMotion = db.profile.reduceEffects;
 
   // Water state
   const [customWaterMl, setCustomWaterMl] = useState('350');
   const [goalInput, setGoalInput] = useState(String(db.profile.waterGoalMl));
 
-  // Food state
-  const [foodMode, setFoodMode] = useState<'db' | 'scan' | 'manual' | 'create_template'>('db');
+  // Food state (offline-first Thai DB, manual entry, create template — NO photo scanning)
+  const [foodMode, setFoodMode] = useState<'db' | 'manual' | 'create_template'>('db');
   const [mealSlot, setMealSlot] = useState<MealSlot>('lunch');
   const [searchQuery, setSearchQuery] = useState('');
-  const [portionMultiplier, setPortionMultiplier] = useState<number>(1.0);
+  const [selectedCategory, setSelectedCategory] = useState<ThaiFoodCategory>('all');
+  const [servings, setServings] = useState<number>(1);
+  const [customServingsInput, setCustomServingsInput] = useState('1');
+
+  // Optional online search state (ONLY triggered when user taps "Search more online")
+  const [onlineSearching, setOnlineSearching] = useState(false);
+  const [onlineResponse, setOnlineResponse] = useState<OnlineFoodSearchResponse | null>(null);
+  const [reviewCandidate, setReviewCandidate] = useState<OnlineFoodCandidate | null>(null);
+  const [reviewName, setReviewName] = useState('');
+  const [reviewServing, setReviewServing] = useState('');
+  const [reviewKcal, setReviewKcal] = useState('');
+  const [reviewProtein, setReviewProtein] = useState('');
+  const [reviewCarbs, setReviewCarbs] = useState('');
+  const [reviewFat, setReviewFat] = useState('');
+  const [onlineCachedToast, setOnlineCachedToast] = useState<string | null>(null);
 
   // Manual food state
   const [manualFoodName, setManualFoodName] = useState('');
@@ -82,14 +296,6 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
   const [manualProtein, setManualProtein] = useState('25');
   const [manualCarbs, setManualCarbs] = useState('50');
   const [manualFat, setManualFat] = useState('15');
-
-  // AI Scanner state
-  const [scanHint, setScanHint] = useState('ข้าวกะเพราไก่ไข่ดาว');
-  const [scanResult, setScanResult] = useState<FoodScanResult | null>(() =>
-    analyzeFoodImageOnDevice('ข้าวกะเพราไก่ไข่ดาว')
-  );
-  const [selectedCandidateIdx, setSelectedCandidateIdx] = useState(0);
-  const [editableScanKcal, setEditableScanKcal] = useState('630');
 
   // Custom Activity state
   const [customTitle, setCustomTitle] = useState('');
@@ -101,64 +307,901 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
   const [timelineFilter, setTimelineFilter] = useState<'all' | ActivityType>('all');
   const [deleteBanner, setDeleteBanner] = useState<string | null>(null);
 
-  const foodResults = searchThaiFoodDatabase(searchQuery, db.customFoods);
-
-  // 7-day water history
-  const last7Days = Array.from({ length: 7 }, (_, i) =>
-    addDaysToDayKey(todayKey, -(6 - i))
+  const totalOfflineFoodCount = useMemo(
+    () => getDefaultThaiFoods().length + db.customFoods.length,
+    [db.customFoods.length]
   );
 
-  const handlePickCameraOrGallery = async () => {
-    try {
-      if (NativeModules?.AwakenedNative?.pickImage) {
-        const pickedName: string | null = await NativeModules.AwakenedNative.pickImage();
-        if (pickedName) {
-          const analyzed = analyzeFoodImageOnDevice(pickedName, db.customFoods);
-          setScanResult(analyzed);
-          setSelectedCandidateIdx(0);
-          setEditableScanKcal(String(analyzed.candidates[0]?.food.calories_est ?? 500));
-          return;
-        }
-      }
-      const analyzed = analyzeFoodImageOnDevice(scanHint, db.customFoods);
-      setScanResult(analyzed);
-      setSelectedCandidateIdx(0);
-      setEditableScanKcal(String(analyzed.candidates[0]?.food.calories_est ?? 500));
-    } catch {
-      const analyzed = analyzeFoodImageOnDevice(scanHint, db.customFoods);
-      setScanResult(analyzed);
-      setSelectedCandidateIdx(0);
-      setEditableScanKcal(String(analyzed.candidates[0]?.food.calories_est ?? 500));
-    }
-  };
+  const foodResults = useMemo(
+    () => searchThaiFoodDatabase(searchQuery, db.customFoods, selectedCategory),
+    [searchQuery, db.customFoods, selectedCategory]
+  );
 
-  const handleRunSimulatedScan = (dishHint: string) => {
-    setScanHint(dishHint);
-    const analyzed = analyzeFoodImageOnDevice(dishHint, db.customFoods);
-    setScanResult(analyzed);
-    setSelectedCandidateIdx(0);
-    setEditableScanKcal(String(analyzed.candidates[0]?.food.calories_est ?? 500));
-  };
+  // Single O(N) memoized 7-day water history
+  const water7DayBars = useMemo(() => {
+    const keys = Array.from({ length: 7 }, (_, i) => addDaysToDayKey(todayKey, -(6 - i)));
+    const totals = new Map<string, number>();
+    for (const k of keys) totals.set(k, 0);
+    for (const a of db.activities) {
+      if (a.deletedAt || a.type !== 'water') continue;
+      const dk = getLocalDayKey(a.occurredAt, a.tzOffsetMin);
+      const prev = totals.get(dk);
+      if (prev !== undefined) totals.set(dk, prev + (a.value || 0));
+    }
+    return keys.map((dk) => ({ dayKey: dk, ml: totals.get(dk) ?? 0 }));
+  }, [db.activities, todayKey]);
+
+  const filteredTimelineActivities = useMemo(
+    () =>
+      db.activities.filter(
+        (a) => !a.deletedAt && (timelineFilter === 'all' || a.type === timelineFilter)
+      ),
+    [db.activities, timelineFilter]
+  );
+
+  const recentXpLedger = useMemo(
+    () => db.xpEvents.slice(-60).reverse(),
+    [db.xpEvents]
+  );
 
   const waterPct = Math.min(
     100,
     Math.round((todayMetrics.water_ml / Math.max(1, db.profile.waterGoalMl)) * 100)
   );
 
+  const handleSelectServingPreset = (preset: number) => {
+    setServings(preset);
+    setCustomServingsInput(String(preset));
+  };
+
+  const handleCustomServingsChange = (text: string) => {
+    setCustomServingsInput(text);
+    const normalized = text.replace(',', '.').trim();
+    const parsed = Number(normalized);
+    if (Number.isFinite(parsed) && parsed > 0) {
+      setServings(Math.min(20, Math.max(0.1, parsed)));
+    }
+  };
+
+  const handleLogOfflineDish = useCallback(
+    (dish: ThaiFoodItem) => {
+      const scaled = scaleFoodPortion(dish, servings);
+      const baseName = lang === 'th' ? dish.name_th : dish.name_en;
+      const label = scaled.servings !== 1 ? `${baseName} (×${scaled.servings})` : baseName;
+      logMeal(label, {
+        mealSlot,
+        caloriesEst: scaled.caloriesEst,
+        caloriesMin: scaled.caloriesMin,
+        caloriesMax: scaled.caloriesMax,
+        proteinG: scaled.proteinG,
+        carbsG: scaled.carbsG,
+        fatG: scaled.fatG,
+        isEstimate: true,
+        source: 'database',
+      });
+    },
+    [lang, logMeal, mealSlot, servings]
+  );
+
+  const handleSearchOnline = async () => {
+    const q = searchQuery.trim();
+    if (!q || onlineSearching) return;
+    setOnlineSearching(true);
+    setOnlineCachedToast(null);
+    setReviewCandidate(null);
+    const res = await searchOpenFoodFactsOnline(q);
+    setOnlineResponse(res);
+    setOnlineSearching(false);
+  };
+
+  const handleOpenReviewOnline = (cand: OnlineFoodCandidate) => {
+    setReviewCandidate(cand);
+    setReviewName(cand.brand ? `${cand.name} (${cand.brand})` : cand.name);
+    setReviewServing(cand.serving);
+    setReviewKcal(cand.caloriesEst !== null ? String(cand.caloriesEst) : '');
+    setReviewProtein(cand.proteinG !== null ? String(cand.proteinG) : '');
+    setReviewCarbs(cand.carbsG !== null ? String(cand.carbsG) : '');
+    setReviewFat(cand.fatG !== null ? String(cand.fatG) : '');
+    setOnlineCachedToast(null);
+  };
+
+  const handleSaveReviewedOnline = (alsoLogMeal: boolean) => {
+    if (!reviewCandidate) return;
+    const kcal = Math.max(0, Number(reviewKcal.replace(',', '.')) || 0);
+    const protein = Math.max(0, Number(reviewProtein.replace(',', '.')) || 0);
+    const carbs = Math.max(0, Number(reviewCarbs.replace(',', '.')) || 0);
+    const fat = Math.max(0, Number(reviewFat.replace(',', '.')) || 0);
+
+    const cached = buildCachedThaiFoodFromOnline({
+      candidate: reviewCandidate,
+      reviewedName: reviewName,
+      reviewedServing: reviewServing,
+      caloriesEst: kcal,
+      proteinG: protein,
+      carbsG: carbs,
+      fatG: fat,
+      category: 'snack',
+    });
+
+    addCustomFoodTemplate(cached);
+
+    if (alsoLogMeal) {
+      const scaled = scaleFoodPortion(cached, servings);
+      const label = scaled.servings !== 1 ? `${cached.name_th} (×${scaled.servings})` : cached.name_th;
+      logMeal(label, {
+        mealSlot,
+        caloriesEst: scaled.caloriesEst,
+        caloriesMin: scaled.caloriesMin,
+        caloriesMax: scaled.caloriesMax,
+        proteinG: scaled.proteinG,
+        carbsG: scaled.carbsG,
+        fatG: scaled.fatG,
+        isEstimate: true,
+        source: 'database',
+      });
+    }
+
+    setReviewCandidate(null);
+    setOnlineCachedToast(tr.onlineCachedNotice);
+  };
+
+  const handleRequestDeleteActivity = useCallback(
+    (activityId: number) => {
+      const preview = previewDeleteActivity(activityId);
+      if (preview) {
+        setPendingDeletePreview(preview);
+      }
+    },
+    [previewDeleteActivity]
+  );
+
   const subTabs: ReadonlyArray<{
     id: 'water' | 'food' | 'custom' | 'timeline';
     icon: AppIconName;
     label: string;
-  }> = [
-    { id: 'water', icon: 'water', label: strings.track.waterTab },
-    { id: 'food', icon: 'meal', label: strings.track.foodTab },
-    { id: 'custom', icon: 'bolt', label: strings.track.customTab },
-    { id: 'timeline', icon: 'clock', label: strings.track.timelineTab },
-  ];
+  }> = useMemo(
+    () => [
+      { id: 'water', icon: 'water', label: tr.waterTab },
+      { id: 'food', icon: 'meal', label: tr.foodTab },
+      { id: 'custom', icon: 'bolt', label: tr.customTab },
+      { id: 'timeline', icon: 'clock', label: tr.timelineTab },
+    ],
+    [tr.waterTab, tr.foodTab, tr.customTab, tr.timelineTab]
+  );
+
+  const renderFoodHeaderCard = () => (
+    <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
+      <View style={styles.inlineIconRow}>
+        <AppIcon name="meal" size={18} color={theme.meal} />
+        <Text style={[styles.cardTitle, { color: theme.text }]}>{tr.logMealTitle}</Text>
+      </View>
+      <Text style={{ color: theme.success, fontSize: 12, marginTop: 4 }}>
+        {tr.noCaloriePenaltyNote}
+      </Text>
+
+      {/* Daily Calorie & Macro Summary Card */}
+      <View
+        style={{
+          backgroundColor: theme.bgSecondary,
+          borderColor: theme.outlineVariant,
+          borderWidth: 1,
+          borderRadius: 12,
+          padding: 12,
+          marginTop: 10,
+        }}
+      >
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <View style={styles.inlineIconRow}>
+            <AppIcon name="meal" size={15} color={theme.meal} />
+            <Text style={{ color: theme.text, fontSize: 13, fontWeight: '800' }}>
+              {tr.calorieSummaryTitle}
+            </Text>
+          </View>
+          <Text style={{ color: theme.meal, fontSize: 15, fontWeight: '900' }}>
+            {dailyNutrition.kcal.toLocaleString()} kcal
+          </Text>
+        </View>
+
+        <View style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}>
+          <View
+            style={{
+              flex: 1,
+              backgroundColor: theme.primaryContainer,
+              padding: 8,
+              borderRadius: 8,
+              alignItems: 'center',
+            }}
+          >
+            <Text style={{ color: theme.onPrimaryContainer, fontSize: 10.5, fontWeight: '700' }}>
+              {tr.proteinLabel}
+            </Text>
+            <Text
+              style={{
+                color: theme.onPrimaryContainer,
+                fontSize: 12.5,
+                fontWeight: '900',
+                marginTop: 2,
+              }}
+            >
+              {dailyNutrition.proteinG}g
+            </Text>
+          </View>
+          <View
+            style={{
+              flex: 1,
+              backgroundColor: theme.warningContainer,
+              padding: 8,
+              borderRadius: 8,
+              alignItems: 'center',
+            }}
+          >
+            <Text style={{ color: theme.onWarningContainer, fontSize: 10.5, fontWeight: '700' }}>
+              {tr.carbsLabel}
+            </Text>
+            <Text
+              style={{
+                color: theme.onWarningContainer,
+                fontSize: 12.5,
+                fontWeight: '900',
+                marginTop: 2,
+              }}
+            >
+              {dailyNutrition.carbsG}g
+            </Text>
+          </View>
+          <View
+            style={{
+              flex: 1,
+              backgroundColor: theme.errorContainer,
+              padding: 8,
+              borderRadius: 8,
+              alignItems: 'center',
+            }}
+          >
+            <Text style={{ color: theme.onErrorContainer, fontSize: 10.5, fontWeight: '700' }}>
+              {tr.fatLabel}
+            </Text>
+            <Text
+              style={{
+                color: theme.onErrorContainer,
+                fontSize: 12.5,
+                fontWeight: '900',
+                marginTop: 2,
+              }}
+            >
+              {dailyNutrition.fatG}g
+            </Text>
+          </View>
+        </View>
+
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 4,
+            marginTop: 8,
+            paddingTop: 6,
+            borderTopWidth: 1,
+            borderTopColor: theme.outlineVariant,
+          }}
+        >
+          <Text style={{ color: theme.textMuted, fontSize: 11 }}>
+            {fmt(tr.calorieSlotLine, {
+              breakfast: dailyNutrition.bySlot.breakfast,
+              lunch: dailyNutrition.bySlot.lunch,
+              dinner: dailyNutrition.bySlot.dinner,
+              snack: dailyNutrition.bySlot.snack,
+            })}
+          </Text>
+          <Text style={{ color: theme.textSecondary, fontSize: 11, fontWeight: '700' }}>
+            {fmt(tr.mealsCountUnit, { count: dailyNutrition.mealCount })}
+          </Text>
+        </View>
+      </View>
+
+      {/* Meal Slot Selector */}
+      <View style={[styles.chipRow, { marginTop: 12 }]}>
+        {(['breakfast', 'lunch', 'dinner', 'snack'] as MealSlot[]).map((slot) => {
+          const active = mealSlot === slot;
+          return (
+            <AnimatedPressable
+              key={slot}
+              reduceMotion={reduceMotion}
+              style={[
+                styles.chip,
+                {
+                  backgroundColor: active ? theme.stateSelected : theme.bgSecondary,
+                  borderColor: active ? theme.outline : theme.border,
+                },
+              ]}
+              onPress={() => setMealSlot(slot)}
+            >
+              <Text
+                style={{
+                  color: active ? theme.onStateSelected : theme.textSecondary,
+                  fontWeight: '800',
+                  fontSize: 12.5,
+                }}
+              >
+                {tr.mealSlots[slot]}
+              </Text>
+            </AnimatedPressable>
+          );
+        })}
+      </View>
+
+      {/* Food Mode Switcher (Thai DB / Manual / Create My Food) */}
+      <View style={[styles.chipRow, { marginTop: 10 }]}>
+        {(
+          [
+            { id: 'db', icon: 'search' as AppIconName, label: tr.searchThaiFood },
+            { id: 'manual', icon: 'edit' as AppIconName, label: tr.manualFood },
+            { id: 'create_template', icon: 'plus' as AppIconName, label: tr.createMyFoodTab },
+          ] as const
+        ).map((m) => {
+          const active = foodMode === m.id;
+          return (
+            <AnimatedPressable
+              key={m.id}
+              reduceMotion={reduceMotion}
+              style={[
+                styles.chip,
+                {
+                  backgroundColor: active ? theme.stateSelected : theme.bgSecondary,
+                  borderColor: active ? theme.outline : theme.border,
+                },
+              ]}
+              onPress={() => setFoodMode(m.id)}
+            >
+              <View style={styles.inlineIconRow}>
+                <AppIcon
+                  name={m.icon}
+                  size={14}
+                  color={active ? theme.onStateSelected : theme.textSecondary}
+                />
+                <Text
+                  style={{
+                    color: active ? theme.onStateSelected : theme.textSecondary,
+                    fontWeight: '800',
+                    fontSize: 12.5,
+                  }}
+                >
+                  {m.label}
+                </Text>
+              </View>
+            </AnimatedPressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+
+  const renderFoodDbListHeader = () => (
+    <View style={{ gap: 12, marginBottom: 10 }}>
+      {renderFoodHeaderCard()}
+
+      {/* Search, Category Filter, Servings Selector & Optional Online Lookup */}
+      <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border, gap: 10 }]}>
+        <Text style={{ color: theme.textSecondary, fontSize: 12, fontWeight: '800' }}>
+          {fmt(tr.offlineDbCount, { count: totalOfflineFoodCount })}
+        </Text>
+        <Text style={{ color: theme.textMuted, fontSize: 11.5, lineHeight: 16 }}>
+          {tr.estimateNote}
+        </Text>
+
+        <TextInput
+          value={searchQuery}
+          onChangeText={(txt) => {
+            setSearchQuery(txt);
+            if (!txt.trim()) {
+              setOnlineResponse(null);
+              setReviewCandidate(null);
+            }
+          }}
+          placeholder={tr.searchFoodPlaceholder}
+          placeholderTextColor={theme.placeholder}
+          selectionColor={theme.outlineFocus}
+          cursorColor={theme.outlineFocus}
+          style={[
+            styles.input,
+            {
+              backgroundColor: theme.bgSecondary,
+              color: theme.text,
+              borderColor: theme.border,
+            },
+          ]}
+        />
+
+        {/* Category Filter Bar */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 8, paddingVertical: 2 }}
+        >
+          {THAI_FOOD_CATEGORIES.map((cat) => {
+            const active = selectedCategory === cat;
+            return (
+              <Pressable
+                key={cat}
+                onPress={() => setSelectedCategory(cat)}
+                style={[
+                  styles.chip,
+                  {
+                    backgroundColor: active ? theme.primary : theme.bgSecondary,
+                    borderColor: active ? theme.outline : theme.border,
+                  },
+                ]}
+              >
+                <Text
+                  style={{
+                    color: active ? theme.onPrimary : theme.textSecondary,
+                    fontSize: 12,
+                    fontWeight: '800',
+                  }}
+                >
+                  {tr.foodCategoryLabels[cat]}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+
+        {/* Servings Selector (Presets + Custom Multiplier) */}
+        <View style={{ gap: 6 }}>
+          <Text style={{ color: theme.textSecondary, fontSize: 12, fontWeight: '800' }}>
+            {tr.servingsLabel}
+          </Text>
+          <View style={styles.chipRow}>
+            {SERVING_PRESETS.map((preset) => {
+              const active = Math.abs(servings - preset) < 0.001;
+              return (
+                <AnimatedPressable
+                  key={preset}
+                  reduceMotion={reduceMotion}
+                  style={[
+                    styles.chip,
+                    {
+                      backgroundColor: active ? theme.successContainer : theme.bgSecondary,
+                      borderColor: active ? theme.success : theme.border,
+                      minWidth: 58,
+                    },
+                  ]}
+                  onPress={() => handleSelectServingPreset(preset)}
+                >
+                  <Text
+                    style={{
+                      color: active ? theme.onSuccessContainer : theme.textSecondary,
+                      fontSize: 12.5,
+                      fontWeight: '900',
+                    }}
+                  >
+                    {preset}×
+                  </Text>
+                </AnimatedPressable>
+              );
+            })}
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexGrow: 1 }}>
+              <TextInput
+                value={customServingsInput}
+                onChangeText={handleCustomServingsChange}
+                keyboardType="decimal-pad"
+                placeholder={tr.servingsCustomPlaceholder}
+                placeholderTextColor={theme.placeholder}
+                selectionColor={theme.outlineFocus}
+                cursorColor={theme.outlineFocus}
+                style={[
+                  styles.input,
+                  {
+                    minWidth: 74,
+                    flex: 1,
+                    backgroundColor: theme.bgSecondary,
+                    color: theme.text,
+                    borderColor: theme.border,
+                    textAlign: 'center',
+                  },
+                ]}
+              />
+              <Text style={{ color: theme.textMuted, fontSize: 12, fontWeight: '700' }}>
+                {tr.servingsUnit}
+              </Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Optional Online Search Trigger (NEVER called automatically) */}
+        <AnimatedPressable
+          reduceMotion={reduceMotion}
+          disabled={!searchQuery.trim() || onlineSearching}
+          accessibilityRole="button"
+          style={[
+            styles.secondaryBtn,
+            {
+              backgroundColor: theme.bgSecondary,
+              borderColor: searchQuery.trim() ? theme.outline : theme.border,
+              opacity: !searchQuery.trim() || onlineSearching ? 0.55 : 1,
+            },
+          ]}
+          onPress={() => {
+            void handleSearchOnline();
+          }}
+        >
+          <View style={styles.inlineIconRow}>
+            {onlineSearching ? (
+              <ActivityIndicator size="small" color={theme.primary} />
+            ) : (
+              <AppIcon name="search" size={15} color={theme.text} />
+            )}
+            <Text style={{ color: theme.text, fontWeight: '800', fontSize: 13 }}>
+              {onlineSearching ? tr.searchingOnlineLabel : tr.searchOnlineBtn}
+            </Text>
+          </View>
+        </AnimatedPressable>
+
+        {onlineCachedToast && (
+          <View
+            style={[
+              styles.banner,
+              { backgroundColor: theme.successContainer, borderColor: theme.success },
+            ]}
+          >
+            <Text style={{ color: theme.onSuccessContainer, fontSize: 12, fontWeight: '800' }}>
+              {onlineCachedToast}
+            </Text>
+          </View>
+        )}
+
+        {/* Online Search Results & Review Panel */}
+        {onlineResponse && (
+          <View
+            style={[
+              styles.onlineBox,
+              { backgroundColor: theme.bgSecondary, borderColor: theme.outline },
+            ]}
+          >
+            <View style={styles.inlineIconRow}>
+              <AppIcon name="search" size={15} color={theme.primary} />
+              <Text style={{ color: theme.text, fontSize: 13.5, fontWeight: '900', flex: 1 }}>
+                {tr.onlineSearchCardTitle}
+              </Text>
+            </View>
+            <Pressable
+              onPress={() => {
+                void Linking.openURL(OPEN_FOOD_FACTS_ATTRIBUTION.licenseUrl).catch(() => {});
+              }}
+            >
+              <Text style={{ color: theme.textMuted, fontSize: 11, fontWeight: '700' }}>
+                {tr.onlineAttributionText}
+              </Text>
+            </Pressable>
+
+            {onlineResponse.status === 'offline' && (
+              <Text style={{ color: theme.warning, fontSize: 12, fontWeight: '700' }}>
+                {tr.onlineOfflineNotice}
+              </Text>
+            )}
+            {onlineResponse.status === 'rate_limited' && (
+              <Text style={{ color: theme.warning, fontSize: 12, fontWeight: '700' }}>
+                {fmt(tr.onlineRateLimitNotice, { sec: onlineResponse.retryAfterSec ?? 60 })}
+              </Text>
+            )}
+            {onlineResponse.status === 'empty' && (
+              <Text style={{ color: theme.textSecondary, fontSize: 12, fontWeight: '700' }}>
+                {tr.onlineEmptyNotice}
+              </Text>
+            )}
+            {onlineResponse.status === 'error' && (
+              <Text style={{ color: theme.danger, fontSize: 12, fontWeight: '700' }}>
+                {tr.onlineErrorNotice}
+              </Text>
+            )}
+
+            {/* Review Before Saving Editor */}
+            {reviewCandidate && (
+              <View
+                style={[
+                  styles.reviewBox,
+                  { backgroundColor: theme.card, borderColor: theme.primary },
+                ]}
+              >
+                <Text style={{ color: theme.text, fontSize: 13.5, fontWeight: '900' }}>
+                  {tr.onlineReviewTitle}
+                </Text>
+                <Text style={{ color: theme.textMuted, fontSize: 11, lineHeight: 16 }}>
+                  {tr.onlineReviewHint}
+                </Text>
+                <Text style={{ color: theme.textSecondary, fontSize: 11, fontWeight: '700' }}>
+                  {fmt(tr.sourcePrefix, { source: reviewCandidate.source })}
+                </Text>
+
+                <TextInput
+                  value={reviewName}
+                  onChangeText={setReviewName}
+                  placeholder={tr.foodNamePlaceholder}
+                  placeholderTextColor={theme.placeholder}
+                  style={[
+                    styles.input,
+                    { backgroundColor: theme.bgSecondary, color: theme.text, borderColor: theme.border },
+                  ]}
+                />
+                <TextInput
+                  value={reviewServing}
+                  onChangeText={setReviewServing}
+                  placeholder="100 g"
+                  placeholderTextColor={theme.placeholder}
+                  style={[
+                    styles.input,
+                    { backgroundColor: theme.bgSecondary, color: theme.text, borderColor: theme.border },
+                  ]}
+                />
+
+                <View style={styles.inlineInputRow}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ color: theme.textMuted, fontSize: 10.5 }}>kcal</Text>
+                    <TextInput
+                      value={reviewKcal}
+                      onChangeText={setReviewKcal}
+                      keyboardType="decimal-pad"
+                      placeholder={tr.onlineNoDataLabel}
+                      placeholderTextColor={theme.placeholder}
+                      style={[
+                        styles.input,
+                        { backgroundColor: theme.bgSecondary, color: theme.text, borderColor: theme.border },
+                      ]}
+                    />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ color: theme.textMuted, fontSize: 10.5 }}>{tr.proteinLabel} (g)</Text>
+                    <TextInput
+                      value={reviewProtein}
+                      onChangeText={setReviewProtein}
+                      keyboardType="decimal-pad"
+                      placeholder={tr.onlineNoDataLabel}
+                      placeholderTextColor={theme.placeholder}
+                      style={[
+                        styles.input,
+                        { backgroundColor: theme.bgSecondary, color: theme.text, borderColor: theme.border },
+                      ]}
+                    />
+                  </View>
+                </View>
+
+                <View style={styles.inlineInputRow}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ color: theme.textMuted, fontSize: 10.5 }}>{tr.carbsLabel} (g)</Text>
+                    <TextInput
+                      value={reviewCarbs}
+                      onChangeText={setReviewCarbs}
+                      keyboardType="decimal-pad"
+                      placeholder={tr.onlineNoDataLabel}
+                      placeholderTextColor={theme.placeholder}
+                      style={[
+                        styles.input,
+                        { backgroundColor: theme.bgSecondary, color: theme.text, borderColor: theme.border },
+                      ]}
+                    />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ color: theme.textMuted, fontSize: 10.5 }}>{tr.fatLabel} (g)</Text>
+                    <TextInput
+                      value={reviewFat}
+                      onChangeText={setReviewFat}
+                      keyboardType="decimal-pad"
+                      placeholder={tr.onlineNoDataLabel}
+                      placeholderTextColor={theme.placeholder}
+                      style={[
+                        styles.input,
+                        { backgroundColor: theme.bgSecondary, color: theme.text, borderColor: theme.border },
+                      ]}
+                    />
+                  </View>
+                </View>
+
+                <View style={{ gap: 8, marginTop: 4 }}>
+                  <AnimatedPressable
+                    reduceMotion={reduceMotion}
+                    style={[styles.primaryBtn, { backgroundColor: theme.primary, borderColor: theme.outline }]}
+                    onPress={() => handleSaveReviewedOnline(true)}
+                  >
+                    <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>
+                      {tr.onlineSaveAndCacheBtn}
+                    </Text>
+                  </AnimatedPressable>
+                  <View style={styles.inlineInputRow}>
+                    <AnimatedPressable
+                      reduceMotion={reduceMotion}
+                      style={[
+                        styles.secondaryBtn,
+                        { flex: 1, backgroundColor: theme.bgSecondary, borderColor: theme.outline },
+                      ]}
+                      onPress={() => handleSaveReviewedOnline(false)}
+                    >
+                      <Text style={{ color: theme.text, fontWeight: '800', fontSize: 12.5, textAlign: 'center' }}>
+                        {tr.onlineCacheOnlyBtn}
+                      </Text>
+                    </AnimatedPressable>
+                    <AnimatedPressable
+                      reduceMotion={reduceMotion}
+                      style={[
+                        styles.secondaryBtn,
+                        { backgroundColor: theme.surface, borderColor: theme.border },
+                      ]}
+                      onPress={() => setReviewCandidate(null)}
+                    >
+                      <Text style={{ color: theme.textSecondary, fontWeight: '800', fontSize: 12.5 }}>
+                        {strings.common.cancel}
+                      </Text>
+                    </AnimatedPressable>
+                  </View>
+                </View>
+              </View>
+            )}
+
+            {onlineResponse.status === 'ok' &&
+              onlineResponse.items.map((cand) => {
+                const fmtVal = (val: number | null, unit: string) =>
+                  val === null ? tr.onlineNoDataLabel : `${val}${unit}`;
+                return (
+                  <View
+                    key={cand.id}
+                    style={[
+                      styles.onlineHitRow,
+                      { backgroundColor: theme.card, borderColor: theme.border },
+                    ]}
+                  >
+                    <Text style={{ color: theme.text, fontWeight: '800', fontSize: 13.5 }}>
+                      {cand.name}
+                      {cand.brand ? ` · ${cand.brand}` : ''}
+                    </Text>
+                    <Text style={{ color: theme.textSecondary, fontSize: 11.5, marginTop: 2 }}>
+                      {fmt(tr.servingSizePrefix, { serving: cand.serving })}
+                    </Text>
+                    <Text style={{ color: theme.meal, fontWeight: '800', fontSize: 12, marginTop: 3 }}>
+                      kcal: {fmtVal(cand.caloriesEst, ' kcal')} · {tr.proteinLabel}:{' '}
+                      {fmtVal(cand.proteinG, 'g')} · {tr.carbsLabel}: {fmtVal(cand.carbsG, 'g')} ·{' '}
+                      {tr.fatLabel}: {fmtVal(cand.fatG, 'g')}
+                    </Text>
+                    <Text style={{ color: theme.textMuted, fontSize: 10.5, marginTop: 2 }}>
+                      {fmt(tr.sourcePrefix, { source: cand.source })}
+                    </Text>
+                    <AnimatedPressable
+                      reduceMotion={reduceMotion}
+                      style={[
+                        styles.secondaryBtn,
+                        {
+                          backgroundColor: theme.primaryContainer,
+                          borderColor: theme.outline,
+                          marginTop: 8,
+                        },
+                      ]}
+                      onPress={() => handleOpenReviewOnline(cand)}
+                    >
+                      <Text
+                        style={{
+                          color: theme.onPrimaryContainer,
+                          fontWeight: '900',
+                          fontSize: 12.5,
+                          textAlign: 'center',
+                        }}
+                      >
+                        {tr.onlineReviewBtn}
+                      </Text>
+                    </AnimatedPressable>
+                  </View>
+                );
+              })}
+          </View>
+        )}
+      </View>
+    </View>
+  );
+
+  const renderFoodDbFooter = () => (
+    <Pressable
+      onPress={() => {
+        void Linking.openURL(INMU_THAI_FCD_URL).catch(() => {});
+      }}
+      style={[
+        styles.inmuFooterCard,
+        { backgroundColor: theme.card, borderColor: theme.border },
+      ]}
+    >
+      <Text style={{ color: theme.textSecondary, fontSize: 11.5, fontWeight: '700' }}>
+        {tr.inmuReferenceNote} ↗
+      </Text>
+    </Pressable>
+  );
+
+  const renderTimelineHeader = () => (
+    <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border, marginBottom: 10 }]}>
+      <View
+        style={{
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: 8,
+          marginBottom: 10,
+        }}
+      >
+        <View style={[styles.inlineIconRow, { flex: 1 }]}>
+          <AppIcon name="clock" size={18} color={theme.secondary} />
+          <Text style={[styles.cardTitle, { color: theme.text, flexShrink: 1 }]}>
+            {showLedgerView ? tr.xpLedgerTitle : tr.timelineTitle}
+          </Text>
+        </View>
+
+        <AnimatedPressable
+          reduceMotion={reduceMotion}
+          onPress={() => setShowLedgerView((v) => !v)}
+          style={[
+            styles.secondaryBtn,
+            {
+              backgroundColor: showLedgerView ? theme.primaryContainer : theme.bgSecondary,
+              borderColor: showLedgerView ? theme.outline : theme.border,
+            },
+          ]}
+        >
+          <Text
+            style={{
+              color: showLedgerView ? theme.onPrimaryContainer : theme.textSecondary,
+              fontSize: 12,
+              fontWeight: '800',
+            }}
+          >
+            {showLedgerView ? tr.viewActivitiesBtn : tr.viewLedgerBtn}
+          </Text>
+        </AnimatedPressable>
+      </View>
+
+      {deleteBanner && (
+        <View
+          style={[
+            styles.banner,
+            { backgroundColor: theme.primaryContainer, borderColor: theme.outline },
+          ]}
+        >
+          <Text style={{ color: theme.onPrimaryContainer, fontSize: 12, fontWeight: '700' }}>
+            {deleteBanner}
+          </Text>
+        </View>
+      )}
+
+      {!showLedgerView && (
+        <View style={styles.chipRow}>
+          {(['all', 'water', 'meal', 'workout', 'focus', 'custom', 'rest'] as const).map((f) => {
+            const active = timelineFilter === f;
+            return (
+              <AnimatedPressable
+                key={f}
+                reduceMotion={reduceMotion}
+                style={[
+                  styles.chip,
+                  {
+                    backgroundColor: active ? theme.stateSelected : theme.bgSecondary,
+                    borderColor: active ? theme.outline : theme.border,
+                  },
+                ]}
+                onPress={() => setTimelineFilter(f)}
+              >
+                <Text
+                  style={{
+                    color: active ? theme.onStateSelected : theme.textSecondary,
+                    fontSize: 12,
+                    fontWeight: '800',
+                  }}
+                >
+                  {tr.filterLabels[f]}
+                </Text>
+              </AnimatedPressable>
+            );
+          })}
+        </View>
+      )}
+    </View>
+  );
 
   return (
     <View style={[styles.container, { backgroundColor: theme.bg }]}>
-      {/* Segmented Tabs Bar (Ink / Cream / Peach v0.10.6) */}
       <SegmentedTabs
         tabs={subTabs}
         activeId={subTab}
@@ -168,690 +1211,260 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
       />
 
       <AnimatedScreenWrapper triggerKey={subTab} reduceMotion={reduceMotion}>
-        <ScrollView contentContainerStyle={styles.content}>
-          {/* 1. WATER TRACKER */}
-          {subTab === 'water' && (
-            <>
-              <AnimatedCard
-                index={0}
-                reduceMotion={reduceMotion}
-                style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}
+        {/* Virtualized FlatList for 236+ Offline Thai Food DB */}
+        {subTab === 'food' && foodMode === 'db' ? (
+          <FlatList
+            data={foodResults}
+            keyExtractor={(item) => item.id}
+            contentContainerStyle={styles.content}
+            keyboardShouldPersistTaps="handled"
+            initialNumToRender={10}
+            maxToRenderPerBatch={12}
+            windowSize={7}
+            removeClippedSubviews
+            ListHeaderComponent={renderFoodDbListHeader()}
+            ListFooterComponent={renderFoodDbFooter()}
+            ListEmptyComponent={
+              <View
+                style={[
+                  styles.card,
+                  { backgroundColor: theme.card, borderColor: theme.border, alignItems: 'center' },
+                ]}
               >
-                <View style={styles.inlineIconRow}>
-                  <AppIcon name="water" size={18} color={theme.water} />
-                  <AnimatedNumberText
-                    value={todayMetrics.water_ml}
-                    reduceMotion={reduceMotion}
-                    style={[styles.cardTitle, { color: theme.text }]}
-                  >
-                    {strings.home.waterToday}: {todayMetrics.water_ml.toLocaleString()} /{' '}
-                    {db.profile.waterGoalMl.toLocaleString()} ml
-                  </AnimatedNumberText>
-                </View>
-                <Text style={{ color: theme.textSecondary, fontSize: 12, marginTop: 4 }}>
-                  {strings.track.waterQuickAdd} · {strings.track.waterGoalBonus}
-                </Text>
-
-                <AnimatedProgressBar
-                  percent={waterPct}
-                  fillColor={theme.water}
-                  trackColor={theme.bgSecondary}
-                  borderColor={theme.border}
-                  height={14}
-                  reduceMotion={reduceMotion}
-                  style={{ marginVertical: 12 }}
-                />
-
-                <View style={styles.waterGrid}>
-                  {[100, 150, 250, 500].map((ml) => (
-                    <AnimatedPressable
-                      key={ml}
-                      reduceMotion={reduceMotion}
-                      style={[
-                        styles.waterBigBtn,
-                        { backgroundColor: theme.primaryContainer, borderColor: theme.outline },
-                      ]}
-                      onPress={() => logWater(ml)}
-                    >
-                      <AppIcon name="water" size={20} color={theme.onPrimaryContainer} />
-                      <Text style={{ color: theme.onPrimaryContainer, fontWeight: '900', fontSize: 16 }}>
-                        +{ml} ml
-                      </Text>
-                      <Text style={{ color: theme.onPrimaryContainer, fontSize: 11, fontWeight: '700' }}>+2 XP</Text>
-                    </AnimatedPressable>
-                  ))}
-                </View>
-
-                {/* Custom water amount */}
-                <View style={styles.inlineInputRow}>
-                  <TextInput
-                    value={customWaterMl}
-                    onChangeText={setCustomWaterMl}
-                    keyboardType="numeric"
-                    placeholder="ml"
-                    placeholderTextColor={theme.placeholder}
-                    selectionColor={theme.outlineFocus}
-                    cursorColor={theme.outlineFocus}
-                    style={[
-                      styles.input,
-                      {
-                        flex: 1,
-                        backgroundColor: theme.bgSecondary,
-                        color: theme.text,
-                        borderColor: theme.border,
-                      },
-                    ]}
-                  />
-                  <AnimatedPressable
-                    reduceMotion={reduceMotion}
-                    style={[styles.primaryBtn, { backgroundColor: theme.primary, borderColor: theme.outline }]}
-                    onPress={() => logWater(Number(customWaterMl) || 200)}
-                  >
-                    <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>
-                      {strings.track.logCustomWaterBtn}
-                    </Text>
-                  </AnimatedPressable>
-                </View>
-              </AnimatedCard>
-
-              {/* Daily Goal Setting + 7-Day Chart */}
-              <AnimatedCard
-                index={1}
-                reduceMotion={reduceMotion}
-                style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}
-              >
-                <View style={styles.inlineIconRow}>
-                  <AppIcon name="chart" size={18} color={theme.water} />
-                  <Text style={[styles.cardTitle, { color: theme.text }]}>
-                    {strings.track.waterHistory7d}
-                  </Text>
-                </View>
-                <View style={styles.chartRow}>
-                  {last7Days.map((dk, idx) => {
-                    const ml = db.activities
-                      .filter(
-                        (a) =>
-                          !a.deletedAt &&
-                          a.type === 'water' &&
-                          getLocalDayKey(a.occurredAt, a.tzOffsetMin) === dk
-                      )
-                      .reduce((s, a) => s + a.value, 0);
-                    const hPct = Math.min(
-                      100,
-                      Math.max(6, Math.round((ml / Math.max(1, db.profile.waterGoalMl)) * 100))
-                    );
-                    return (
-                      <View key={dk} style={styles.chartBarCol}>
-                        <Text style={{ color: theme.textMuted, fontSize: 10 }}>
-                          {ml > 0 ? `${Math.round(ml / 100) / 10}L` : '0'}
-                        </Text>
-                        <AnimatedBarColumn
-                          percent={hPct}
-                          color={ml >= db.profile.waterGoalMl ? theme.success : theme.water}
-                          trackColor={theme.bgSecondary}
-                          delay={idx * 45}
-                          reduceMotion={reduceMotion}
-                        />
-                        <Text style={{ color: theme.textSecondary, fontSize: 10 }}>
-                          {dk.slice(8)}
-                        </Text>
-                      </View>
-                    );
-                  })}
-                </View>
-
-                <View style={[styles.inlineInputRow, { marginTop: 14 }]}>
-                  <Text style={{ color: theme.textSecondary, fontSize: 12 }}>
-                    {strings.track.waterGoalLabel}
-                  </Text>
-                  <TextInput
-                    value={goalInput}
-                    onChangeText={setGoalInput}
-                    keyboardType="numeric"
-                    placeholder="2000"
-                    placeholderTextColor={theme.placeholder}
-                    selectionColor={theme.outlineFocus}
-                    cursorColor={theme.outlineFocus}
-                    style={[
-                      styles.input,
-                      {
-                        width: 90,
-                        backgroundColor: theme.bgSecondary,
-                        color: theme.text,
-                        borderColor: theme.border,
-                      },
-                    ]}
-                  />
-                  <AnimatedPressable
-                    reduceMotion={reduceMotion}
-                    style={[styles.secondaryBtn, { borderColor: theme.outline }]}
-                    onPress={() =>
-                      updateProfile({
-                        waterGoalMl: Math.max(500, Number(goalInput) || 2000),
-                      })
-                    }
-                  >
-                    <Text style={{ color: theme.secondary, fontWeight: '800', fontSize: 12 }}>
-                      {strings.track.saveGoalBtn}
-                    </Text>
-                  </AnimatedPressable>
-                </View>
-              </AnimatedCard>
-            </>
-          )}
-
-          {/* 2. FOOD TRACKER & AI SCANNER */}
-          {subTab === 'food' && (
-            <>
-              <AnimatedCard
-                index={0}
-                reduceMotion={reduceMotion}
-                style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}
-              >
-                <View style={styles.inlineIconRow}>
-                  <AppIcon name="meal" size={18} color={theme.meal} />
-                  <Text style={[styles.cardTitle, { color: theme.text }]}>
-                    {strings.track.logMealTitle}
-                  </Text>
-                </View>
-                <Text style={{ color: theme.success, fontSize: 12, marginTop: 4 }}>
-                  {strings.track.noCaloriePenaltyNote}
-                </Text>
-
-                {/* Daily Calorie & Macro Summary Card */}
-                <View
+                <Text
                   style={{
-                    backgroundColor: theme.bgSecondary,
-                    borderColor: theme.outlineVariant,
-                    borderWidth: 1,
-                    borderRadius: 12,
-                    padding: 12,
-                    marginTop: 10,
+                    color: theme.textSecondary,
+                    fontSize: 13,
+                    fontWeight: '700',
+                    textAlign: 'center',
                   }}
                 >
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <View style={styles.inlineIconRow}>
-                      <AppIcon name="meal" size={15} color={theme.meal} />
-                      <Text style={{ color: theme.text, fontSize: 13, fontWeight: '800' }}>
-                        {strings.track.calorieSummaryTitle}
-                      </Text>
-                    </View>
-                    <Text style={{ color: theme.meal, fontSize: 15, fontWeight: '900' }}>
-                      {dailyNutrition.kcal.toLocaleString()} kcal
-                    </Text>
-                  </View>
-
-                  <View style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}>
-                    <View
-                      style={{
-                        flex: 1,
-                        backgroundColor: theme.primaryContainer,
-                        padding: 6,
-                        borderRadius: 8,
-                        alignItems: 'center',
-                      }}
-                    >
-                      <Text style={{ color: theme.onPrimaryContainer, fontSize: 10, fontWeight: '700' }}>
-                        {strings.track.proteinLabel}
-                      </Text>
-                      <Text style={{ color: theme.onPrimaryContainer, fontSize: 12, fontWeight: '900', marginTop: 2 }}>
-                        {dailyNutrition.proteinG}g
-                      </Text>
-                    </View>
-                    <View
-                      style={{
-                        flex: 1,
-                        backgroundColor: theme.warningContainer,
-                        padding: 6,
-                        borderRadius: 8,
-                        alignItems: 'center',
-                      }}
-                    >
-                      <Text style={{ color: theme.onWarningContainer, fontSize: 10, fontWeight: '700' }}>
-                        {strings.track.carbsLabel}
-                      </Text>
-                      <Text style={{ color: theme.onWarningContainer, fontSize: 12, fontWeight: '900', marginTop: 2 }}>
-                        {dailyNutrition.carbsG}g
-                      </Text>
-                    </View>
-                    <View
-                      style={{
-                        flex: 1,
-                        backgroundColor: theme.errorContainer,
-                        padding: 6,
-                        borderRadius: 8,
-                        alignItems: 'center',
-                      }}
-                    >
-                      <Text style={{ color: theme.onErrorContainer, fontSize: 10, fontWeight: '700' }}>
-                        {strings.track.fatLabel}
-                      </Text>
-                      <Text style={{ color: theme.onErrorContainer, fontSize: 12, fontWeight: '900', marginTop: 2 }}>
-                        {dailyNutrition.fatG}g
-                      </Text>
-                    </View>
-                  </View>
-
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      justifyContent: 'space-between',
-                      marginTop: 8,
-                      paddingTop: 6,
-                      borderTopWidth: 1,
-                      borderTopColor: theme.outlineVariant,
-                    }}
-                  >
-                    <Text style={{ color: theme.textMuted, fontSize: 11 }}>
-                      {fmt(strings.track.calorieSlotLine, {
-                        breakfast: dailyNutrition.bySlot.breakfast,
-                        lunch: dailyNutrition.bySlot.lunch,
-                        dinner: dailyNutrition.bySlot.dinner,
-                        snack: dailyNutrition.bySlot.snack,
-                      })}
-                    </Text>
-                    <Text style={{ color: theme.textSecondary, fontSize: 11, fontWeight: '700' }}>
-                      {fmt(strings.track.mealsCountUnit, { count: dailyNutrition.mealCount })}
-                    </Text>
-                  </View>
-                </View>
-
-                {/* Meal Slot Selector */}
-                <View style={[styles.chipRow, { marginTop: 10 }]}>
-                  {(['breakfast', 'lunch', 'dinner', 'snack'] as MealSlot[]).map((slot) => {
-                    const active = mealSlot === slot;
-                    return (
-                      <AnimatedPressable
-                        key={slot}
-                        reduceMotion={reduceMotion}
-                        style={[
-                          styles.chip,
-                          {
-                            backgroundColor: active ? theme.stateSelected : theme.bgSecondary,
-                            borderColor: active ? theme.outline : theme.border,
-                          },
-                        ]}
-                        onPress={() => setMealSlot(slot)}
-                      >
-                        <Text
-                          style={{
-                            color: active ? theme.onStateSelected : theme.textSecondary,
-                            fontWeight: '800',
-                            fontSize: 12,
-                          }}
-                        >
-                          {strings.track.mealSlots[slot]}
-                        </Text>
-                      </AnimatedPressable>
-                    );
-                  })}
-                </View>
-
-                {/* Food Mode Switcher */}
-                <View style={[styles.chipRow, { marginTop: 10 }]}>
-                  {(
-                    [
-                      { id: 'db', icon: 'search' as AppIconName, label: strings.track.searchThaiFood },
-                      { id: 'scan', icon: 'scan' as AppIconName, label: strings.track.aiFoodScanner },
-                      { id: 'manual', icon: 'edit' as AppIconName, label: strings.track.manualFood },
-                      {
-                        id: 'create_template',
-                        icon: 'plus' as AppIconName,
-                        label: strings.track.createMyFoodTab,
-                      },
-                    ] as const
-                  ).map((m) => {
-                    const active = foodMode === m.id;
-                    return (
-                      <AnimatedPressable
-                        key={m.id}
-                        reduceMotion={reduceMotion}
-                        style={[
-                          styles.chip,
-                          {
-                            backgroundColor: active ? theme.stateSelected : theme.bgSecondary,
-                            borderColor: active ? theme.outline : theme.border,
-                          },
-                        ]}
-                        onPress={() => setFoodMode(m.id)}
-                      >
-                        <View style={styles.inlineIconRow}>
-                          <AppIcon
-                            name={m.icon}
-                            size={13}
-                            color={active ? theme.onStateSelected : theme.textSecondary}
-                          />
-                          <Text
-                            style={{
-                              color: active ? theme.onStateSelected : theme.textSecondary,
-                              fontWeight: '800',
-                              fontSize: 12,
-                            }}
-                          >
-                            {m.label}
-                          </Text>
-                        </View>
-                      </AnimatedPressable>
-                    );
-                  })}
-                </View>
-              </AnimatedCard>
-
-              {/* Mode A: Thai Food DB Search */}
-              {foodMode === 'db' && (
+                  {tr.noOfflineFoodMatch}
+                </Text>
+              </View>
+            }
+            renderItem={({ item }) => (
+              <OfflineFoodRow
+                dish={item}
+                servings={servings}
+                theme={theme}
+                lang={lang}
+                reduceMotion={reduceMotion}
+                onLog={handleLogOfflineDish}
+              />
+            )}
+          />
+        ) : subTab === 'timeline' ? (
+          showLedgerView ? (
+            <FlatList
+              data={recentXpLedger}
+              keyExtractor={(ev) => `${ev.id}_${ev.occurredAt}`}
+              contentContainerStyle={styles.content}
+              initialNumToRender={14}
+              maxToRenderPerBatch={14}
+              windowSize={7}
+              removeClippedSubviews
+              ListHeaderComponent={renderTimelineHeader()}
+              renderItem={({ item }) => <XpLedgerRow ev={item} theme={theme} lang={lang} />}
+            />
+          ) : (
+            <FlatList
+              data={filteredTimelineActivities}
+              keyExtractor={(act) => String(act.id)}
+              contentContainerStyle={styles.content}
+              initialNumToRender={14}
+              maxToRenderPerBatch={14}
+              windowSize={7}
+              removeClippedSubviews
+              ListHeaderComponent={renderTimelineHeader()}
+              ListEmptyComponent={
+                <Text style={{ color: theme.textMuted, textAlign: 'center', padding: 20 }}>
+                  {tr.emptyTimeline}
+                </Text>
+              }
+              renderItem={({ item }) => (
+                <TimelineActivityRow
+                  act={item}
+                  theme={theme}
+                  lang={lang}
+                  reduceMotion={reduceMotion}
+                  onRequestDelete={handleRequestDeleteActivity}
+                />
+              )}
+            />
+          )
+        ) : (
+          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+            {/* 1. WATER TRACKER */}
+            {subTab === 'water' && (
+              <>
                 <AnimatedCard
-                  index={1}
+                  index={0}
                   reduceMotion={reduceMotion}
                   style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}
                 >
-                  <TextInput
-                    value={searchQuery}
-                    onChangeText={setSearchQuery}
-                    placeholder={strings.track.searchFoodPlaceholder}
-                    placeholderTextColor={theme.placeholder}
-                    selectionColor={theme.outlineFocus}
-                    cursorColor={theme.outlineFocus}
-                    style={[
-                      styles.input,
-                      {
-                        backgroundColor: theme.bgSecondary,
-                        color: theme.text,
-                        borderColor: theme.border,
-                        marginBottom: 10,
-                      },
-                    ]}
+                  <View style={styles.inlineIconRow}>
+                    <AppIcon name="water" size={18} color={theme.water} />
+                    <AnimatedNumberText
+                      value={todayMetrics.water_ml}
+                      reduceMotion={reduceMotion}
+                      style={[styles.cardTitle, { color: theme.text, flexShrink: 1 }]}
+                    >
+                      {strings.home.waterToday}: {todayMetrics.water_ml.toLocaleString()} /{' '}
+                      {db.profile.waterGoalMl.toLocaleString()} ml
+                    </AnimatedNumberText>
+                  </View>
+                  <Text style={{ color: theme.textSecondary, fontSize: 12, marginTop: 4 }}>
+                    {tr.waterQuickAdd} · {tr.waterGoalBonus}
+                  </Text>
+
+                  <AnimatedProgressBar
+                    percent={waterPct}
+                    fillColor={theme.water}
+                    trackColor={theme.bgSecondary}
+                    borderColor={theme.border}
+                    height={14}
+                    reduceMotion={reduceMotion}
+                    style={{ marginVertical: 12 }}
                   />
 
-                  {/* Portion Size Selector */}
-                  <View style={[styles.chipRow, { marginBottom: 12 }]}>
-                    {[
-                      { mult: 0.75, label: strings.track.portionSmall },
-                      { mult: 1.0, label: strings.track.portionRegular },
-                      { mult: 1.35, label: strings.track.portionLarge },
-                    ].map((p) => {
-                      const active = portionMultiplier === p.mult;
-                      return (
-                        <AnimatedPressable
-                          key={p.mult}
-                          reduceMotion={reduceMotion}
-                          style={[
-                            styles.chip,
-                            {
-                              backgroundColor: active ? theme.successContainer : theme.bgSecondary,
-                              borderColor: active ? theme.success : theme.border,
-                            },
-                          ]}
-                          onPress={() => setPortionMultiplier(p.mult)}
-                        >
-                          <Text
-                            style={{
-                              color: active ? theme.onSuccessContainer : theme.textSecondary,
-                              fontSize: 12,
-                              fontWeight: '700',
-                            }}
-                          >
-                            {p.label}
-                          </Text>
-                        </AnimatedPressable>
-                      );
-                    })}
+                  <View style={styles.waterGrid}>
+                    {[100, 150, 250, 500].map((ml) => (
+                      <AnimatedPressable
+                        key={ml}
+                        reduceMotion={reduceMotion}
+                        style={[
+                          styles.waterBigBtn,
+                          { backgroundColor: theme.primaryContainer, borderColor: theme.outline },
+                        ]}
+                        onPress={() => logWater(ml)}
+                      >
+                        <AppIcon name="water" size={20} color={theme.onPrimaryContainer} />
+                        <Text style={{ color: theme.onPrimaryContainer, fontWeight: '900', fontSize: 16 }}>
+                          +{ml} ml
+                        </Text>
+                        <Text style={{ color: theme.onPrimaryContainer, fontSize: 11.5, fontWeight: '700' }}>
+                          +2 XP
+                        </Text>
+                      </AnimatedPressable>
+                    ))}
                   </View>
 
-                  {foodResults.map((dish: ThaiFoodItem) => {
-                    const scaled = scaleFoodPortion(dish, portionMultiplier);
-                    return (
-                      <View
-                        key={dish.id}
-                        style={[
-                          styles.foodItemRow,
-                          { backgroundColor: theme.bgSecondary, borderColor: theme.border },
-                        ]}
-                      >
-                        <View style={{ flex: 1 }}>
-                          <Text style={{ color: theme.text, fontWeight: '800', fontSize: 14 }}>
-                            {isTh ? dish.name_th : dish.name_en}
-                          </Text>
-                          <View style={styles.estimateRow}>
-                            <Text style={{ color: theme.meal, fontWeight: '700', fontSize: 12 }}>
-                              ~{scaled.caloriesMin}–{scaled.caloriesMax} kcal
-                            </Text>
-                            <View
-                              style={[
-                                styles.estimateBadge,
-                                { backgroundColor: theme.warningContainer, borderColor: theme.warning },
-                              ]}
-                            >
-                              <Text style={{ color: theme.onWarningContainer, fontSize: 10, fontWeight: '800' }}>
-                                {strings.track.estimateBadge}
-                              </Text>
-                            </View>
-                          </View>
-                          <Text style={{ color: theme.textMuted, fontSize: 11, marginTop: 2 }}>
-                            P: {scaled.proteinG}g · C: {scaled.carbsG}g · F: {scaled.fatG}g
-                          </Text>
-                        </View>
-
-                        <AnimatedPressable
-                          reduceMotion={reduceMotion}
-                          style={[styles.primaryBtn, { backgroundColor: theme.primary, borderColor: theme.outline }]}
-                          onPress={() =>
-                            logMeal(isTh ? dish.name_th : dish.name_en, {
-                              mealSlot,
-                              caloriesEst: scaled.caloriesEst,
-                              caloriesMin: scaled.caloriesMin,
-                              caloriesMax: scaled.caloriesMax,
-                              proteinG: scaled.proteinG,
-                              carbsG: scaled.carbsG,
-                              fatG: scaled.fatG,
-                              isEstimate: true,
-                              source: 'database',
-                            })
-                          }
-                        >
-                          <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>+8 XP</Text>
-                        </AnimatedPressable>
-                      </View>
-                    );
-                  })}
+                  {/* Custom water amount */}
+                  <View style={styles.inlineInputRow}>
+                    <TextInput
+                      value={customWaterMl}
+                      onChangeText={setCustomWaterMl}
+                      keyboardType="numeric"
+                      placeholder="ml"
+                      placeholderTextColor={theme.placeholder}
+                      selectionColor={theme.outlineFocus}
+                      cursorColor={theme.outlineFocus}
+                      style={[
+                        styles.input,
+                        {
+                          flex: 1,
+                          backgroundColor: theme.bgSecondary,
+                          color: theme.text,
+                          borderColor: theme.border,
+                        },
+                      ]}
+                    />
+                    <AnimatedPressable
+                      reduceMotion={reduceMotion}
+                      style={[
+                        styles.primaryBtn,
+                        { backgroundColor: theme.primary, borderColor: theme.outline },
+                      ]}
+                      onPress={() => logWater(Number(customWaterMl) || 200)}
+                    >
+                      <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>
+                        {tr.logCustomWaterBtn}
+                      </Text>
+                    </AnimatedPressable>
+                  </View>
                 </AnimatedCard>
-              )}
 
-              {/* Mode B: AI Food Scanner (Section 12) */}
-              {foodMode === 'scan' && (
+                {/* Daily Goal Setting + 7-Day Chart */}
                 <AnimatedCard
                   index={1}
                   reduceMotion={reduceMotion}
                   style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}
                 >
                   <View style={styles.inlineIconRow}>
-                    <AppIcon name="scan" size={18} color={theme.secondary} />
-                    <Text style={[styles.cardTitle, { color: theme.text }]}>
-                      {strings.track.scannerCardTitle}
-                    </Text>
+                    <AppIcon name="chart" size={18} color={theme.water} />
+                    <Text style={[styles.cardTitle, { color: theme.text }]}>{tr.waterHistory7d}</Text>
                   </View>
-                  <Text style={{ color: theme.warning, fontSize: 12, marginTop: 4, lineHeight: 18 }}>
-                    {strings.track.scanWarning}
-                  </Text>
-
-                  <View style={[styles.inlineInputRow, { marginTop: 12 }]}>
-                    <AnimatedPressable
-                      reduceMotion={reduceMotion}
-                      style={[styles.primaryBtn, { backgroundColor: theme.primary, borderColor: theme.outline, flex: 1, alignItems: 'center' }]}
-                      onPress={handlePickCameraOrGallery}
-                    >
-                      <View style={styles.inlineIconRow}>
-                        <AppIcon name="scan" size={16} color={theme.onPrimary} />
-                        <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>
-                          {strings.track.pickPhotoBtn}
-                        </Text>
-                      </View>
-                    </AnimatedPressable>
-                  </View>
-
-                  <Text style={{ color: theme.textSecondary, fontSize: 12, marginTop: 12, marginBottom: 6 }}>
-                    {strings.track.scannerPresetHint}
-                  </Text>
-                  <View style={styles.chipRow}>
-                    {['ข้าวกะเพราไก่', 'ข้าวมันไก่', 'ผัดไทยกุ้งสด', 'ส้มตำไทย', 'ชาไทยเย็น'].map(
-                      (sample) => {
-                        const matchedDish = searchThaiFoodDatabase(sample, db.customFoods)[0];
-                        const displaySample = matchedDish
-                          ? isTh
-                            ? matchedDish.name_th
-                            : matchedDish.name_en
-                          : sample;
-                        return (
-                          <AnimatedPressable
-                            key={sample}
+                  <View style={styles.chartRow}>
+                    {water7DayBars.map(({ dayKey: dk, ml }, idx) => {
+                      const hPct = Math.min(
+                        100,
+                        Math.max(6, Math.round((ml / Math.max(1, db.profile.waterGoalMl)) * 100))
+                      );
+                      return (
+                        <View key={dk} style={styles.chartBarCol}>
+                          <Text style={{ color: theme.textMuted, fontSize: 10 }}>
+                            {ml > 0 ? `${Math.round(ml / 100) / 10}L` : '0'}
+                          </Text>
+                          <AnimatedBarColumn
+                            percent={hPct}
+                            color={ml >= db.profile.waterGoalMl ? theme.success : theme.water}
+                            trackColor={theme.bgSecondary}
+                            delay={idx * 45}
                             reduceMotion={reduceMotion}
-                            style={[
-                              styles.chip,
-                              { backgroundColor: theme.bgSecondary, borderColor: theme.border },
-                            ]}
-                            onPress={() => handleRunSimulatedScan(sample)}
-                          >
-                            <View style={styles.inlineIconRow}>
-                              <AppIcon name="search" size={12} color={theme.secondary} />
-                              <Text style={{ color: theme.text, fontSize: 12 }}>{displaySample}</Text>
-                            </View>
-                          </AnimatedPressable>
-                        );
-                      }
-                    )}
-                  </View>
-
-                  {scanResult && (
-                    <View
-                      style={[
-                        styles.scanResultBox,
-                        { backgroundColor: theme.bgSecondary, borderColor: theme.outline },
-                      ]}
-                    >
-                      <View style={styles.cardHeaderRow}>
-                        <Text style={{ color: theme.secondary, fontWeight: '800', fontSize: 13 }}>
-                          {strings.track.top3Candidates}
-                        </Text>
-                        <View
-                          style={[
-                            styles.estimateBadge,
-                            { backgroundColor: theme.warningContainer, borderColor: theme.warning },
-                          ]}
-                        >
-                          <Text style={{ color: theme.onWarningContainer, fontSize: 10, fontWeight: '800' }}>
-                            {fmt(strings.track.exifStrippedBadge, {
-                              badge: strings.track.scanEstimateBadge,
-                            })}
+                          />
+                          <Text style={{ color: theme.textSecondary, fontSize: 10 }}>
+                            {dk.slice(8)}
                           </Text>
                         </View>
-                      </View>
+                      );
+                    })}
+                  </View>
 
-                      {scanResult.candidates.map((cand, idx) => {
-                        const selected = selectedCandidateIdx === idx;
-                        const confPct = Math.round(cand.confidence * 100);
-                        return (
-                          <Pressable
-                            key={cand.food.id}
-                            style={[
-                              styles.foodItemRow,
-                              {
-                                backgroundColor: selected ? theme.stateSelected : theme.card,
-                                borderColor: selected ? theme.outline : theme.border,
-                              },
-                            ]}
-                            onPress={() => {
-                              setSelectedCandidateIdx(idx);
-                              setEditableScanKcal(String(cand.food.calories_est));
-                            }}
-                          >
-                            <View style={{ flex: 1 }}>
-                              <Text style={{ color: selected ? theme.onStateSelected : theme.text, fontWeight: '800', fontSize: 13 }}>
-                                #{idx + 1} {isTh ? cand.food.name_th : cand.food.name_en}
-                              </Text>
-                              <Text style={{ color: selected ? theme.onStateSelected : theme.meal, fontSize: 12, fontWeight: '700' }}>
-                                {strings.track.approxLabel} {cand.food.calories_min}–
-                                {cand.food.calories_max} kcal
-                              </Text>
-                            </View>
-                            <Text
-                              style={{
-                                color:
-                                  cand.confidenceLevel === 'high'
-                                    ? theme.success
-                                    : cand.confidenceLevel === 'medium'
-                                    ? theme.warning
-                                    : theme.danger,
-                                fontWeight: '800',
-                                fontSize: 12,
-                              }}
-                            >
-                              {confPct}% ({cand.confidenceLevel.toUpperCase()})
-                            </Text>
-                          </Pressable>
-                        );
-                      })}
-
-                      <View style={[styles.inlineInputRow, { marginTop: 8 }]}>
-                        <Text style={{ color: theme.textSecondary, fontSize: 12 }}>
-                          {strings.track.adjustKcalLabel}
-                        </Text>
-                        <TextInput
-                          value={editableScanKcal}
-                          onChangeText={setEditableScanKcal}
-                          keyboardType="numeric"
-                          placeholder="400"
-                          placeholderTextColor={theme.placeholder}
-                          selectionColor={theme.outlineFocus}
-                          cursorColor={theme.outlineFocus}
-                          style={[
-                            styles.input,
-                            {
-                              width: 85,
-                              backgroundColor: theme.card,
-                              color: theme.text,
-                              borderColor: theme.border,
-                            },
-                          ]}
-                        />
-                        <AnimatedPressable
-                          reduceMotion={reduceMotion}
-                          style={[styles.primaryBtn, { backgroundColor: theme.success, borderColor: theme.outline, flex: 1, alignItems: 'center' }]}
-                          onPress={() => {
-                            const chosen =
-                              scanResult.candidates[selectedCandidateIdx] ?? scanResult.candidates[0];
-                            if (!chosen) return;
-                            const editedKcal = Number(editableScanKcal) || chosen.food.calories_est;
-                            if (
-                              selectedCandidateIdx > 0 ||
-                              editedKcal !== chosen.food.calories_est
-                            ) {
-                              recordAppEvent('scan_corrections_total', 1);
-                            }
-                            logMeal(isTh ? chosen.food.name_th : chosen.food.name_en, {
-                              mealSlot,
-                              caloriesEst: editedKcal,
-                              caloriesMin: chosen.food.calories_min,
-                              caloriesMax: chosen.food.calories_max,
-                              proteinG: chosen.food.protein_g,
-                              carbsG: chosen.food.carbs_g,
-                              fatG: chosen.food.fat_g,
-                              isEstimate: true,
-                              source: 'scan',
-                              confidence: chosen.confidence,
-                            });
-                          }}
-                        >
-                          <Text style={[styles.primaryBtnText, { color: theme.onSuccess }]}>
-                            {strings.track.confirmMealBtn}
-                          </Text>
-                        </AnimatedPressable>
-                      </View>
-                    </View>
-                  )}
+                  <View style={[styles.inlineInputRow, { marginTop: 14, flexWrap: 'wrap' }]}>
+                    <Text style={{ color: theme.textSecondary, fontSize: 12.5, fontWeight: '700' }}>
+                      {tr.waterGoalLabel}
+                    </Text>
+                    <TextInput
+                      value={goalInput}
+                      onChangeText={setGoalInput}
+                      keyboardType="numeric"
+                      placeholder="2000"
+                      placeholderTextColor={theme.placeholder}
+                      selectionColor={theme.outlineFocus}
+                      cursorColor={theme.outlineFocus}
+                      style={[
+                        styles.input,
+                        {
+                          width: 96,
+                          backgroundColor: theme.bgSecondary,
+                          color: theme.text,
+                          borderColor: theme.border,
+                        },
+                      ]}
+                    />
+                    <AnimatedPressable
+                      reduceMotion={reduceMotion}
+                      style={[styles.secondaryBtn, { borderColor: theme.outline }]}
+                      onPress={() =>
+                        updateProfile({
+                          waterGoalMl: Math.max(500, Number(goalInput) || 2000),
+                        })
+                      }
+                    >
+                      <Text style={{ color: theme.secondary, fontWeight: '800', fontSize: 12.5 }}>
+                        {tr.saveGoalBtn}
+                      </Text>
+                    </AnimatedPressable>
+                  </View>
                 </AnimatedCard>
-              )}
+              </>
+            )}
 
-              {/* Mode C & D: Manual Entry or Create Custom Food Template */}
-              {(foodMode === 'manual' || foodMode === 'create_template') && (
+            {/* 2. FOOD MANUAL ENTRY & CUSTOM TEMPLATE */}
+            {subTab === 'food' && (foodMode === 'manual' || foodMode === 'create_template') && (
+              <>
+                {renderFoodHeaderCard()}
                 <AnimatedCard
                   index={1}
                   reduceMotion={reduceMotion}
@@ -865,15 +1478,15 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     />
                     <Text style={[styles.cardTitle, { color: theme.text }]}>
                       {foodMode === 'create_template'
-                        ? strings.track.createTemplateTitle
-                        : strings.track.manualMealTitle}
+                        ? tr.createTemplateTitle
+                        : tr.manualMealTitle}
                     </Text>
                   </View>
 
                   <TextInput
                     value={manualFoodName}
                     onChangeText={setManualFoodName}
-                    placeholder={strings.track.foodNamePlaceholder}
+                    placeholder={tr.foodNamePlaceholder}
                     placeholderTextColor={theme.placeholder}
                     selectionColor={theme.outlineFocus}
                     cursorColor={theme.outlineFocus}
@@ -906,7 +1519,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       />
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={{ color: theme.textMuted, fontSize: 11 }}>{strings.track.proteinLabel} (g)</Text>
+                      <Text style={{ color: theme.textMuted, fontSize: 11 }}>{tr.proteinLabel} (g)</Text>
                       <TextInput
                         value={manualProtein}
                         onChangeText={setManualProtein}
@@ -921,8 +1534,11 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         ]}
                       />
                     </View>
+                  </View>
+
+                  <View style={[styles.inlineInputRow, { marginTop: 8 }]}>
                     <View style={{ flex: 1 }}>
-                      <Text style={{ color: theme.textMuted, fontSize: 11 }}>{strings.track.carbsLabel} (g)</Text>
+                      <Text style={{ color: theme.textMuted, fontSize: 11 }}>{tr.carbsLabel} (g)</Text>
                       <TextInput
                         value={manualCarbs}
                         onChangeText={setManualCarbs}
@@ -938,7 +1554,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                       />
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={{ color: theme.textMuted, fontSize: 11 }}>{strings.track.fatLabel} (g)</Text>
+                      <Text style={{ color: theme.textMuted, fontSize: 11 }}>{tr.fatLabel} (g)</Text>
                       <TextInput
                         value={manualFat}
                         onChangeText={setManualFat}
@@ -959,25 +1575,27 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     reduceMotion={reduceMotion}
                     style={[
                       styles.primaryBtn,
-                      { backgroundColor: theme.primary, borderColor: theme.outline, marginTop: 12, alignItems: 'center' },
+                      { backgroundColor: theme.primary, borderColor: theme.outline, marginTop: 12 },
                     ]}
                     onPress={() => {
-                      const name = manualFoodName.trim() || strings.track.defaultManualMeal;
+                      const name = manualFoodName.trim() || tr.defaultManualMeal;
                       const kcal = Number(manualKcal) || 400;
                       if (foodMode === 'create_template') {
                         addCustomFoodTemplate({
                           name_th: name,
                           name_en: name,
-                          category: 'custom',
+                          category: 'dish',
+                          serving: '1 serving',
                           calories_est: kcal,
-                          calories_min: Math.round(kcal * 0.85),
-                          calories_max: Math.round(kcal * 1.15),
+                          calories_min: Math.round(kcal * 0.9),
+                          calories_max: Math.round(kcal * 1.1),
                           protein_g: Number(manualProtein) || 0,
                           carbs_g: Number(manualCarbs) || 0,
                           fat_g: Number(manualFat) || 0,
                           keywords: [name],
                         });
                         setFoodMode('db');
+                        setSelectedCategory('all');
                         setSearchQuery(name);
                       } else {
                         logMeal(name, {
@@ -994,357 +1612,154 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     }}
                   >
                     <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>
-                      {foodMode === 'create_template'
-                        ? strings.track.saveTemplateBtn
-                        : strings.track.logMealTitle}
+                      {foodMode === 'create_template' ? tr.saveTemplateBtn : tr.logMealTitle}
                     </Text>
                   </AnimatedPressable>
                 </AnimatedCard>
-              )}
-            </>
-          )}
+              </>
+            )}
 
-          {/* 3. CUSTOM ACTIVITY TRACKER */}
-          {subTab === 'custom' && (
-            <AnimatedCard
-              index={0}
-              reduceMotion={reduceMotion}
-              style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}
-            >
-              <View style={styles.inlineIconRow}>
-                <AppIcon name="bolt" size={18} color={theme.secondary} />
-                <Text style={[styles.cardTitle, { color: theme.text }]}>
-                  {strings.track.customActivityTitle}
+            {/* 3. CUSTOM ACTIVITY TRACKER */}
+            {subTab === 'custom' && (
+              <AnimatedCard
+                index={0}
+                reduceMotion={reduceMotion}
+                style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}
+              >
+                <View style={styles.inlineIconRow}>
+                  <AppIcon name="bolt" size={18} color={theme.secondary} />
+                  <Text style={[styles.cardTitle, { color: theme.text, flexShrink: 1 }]}>
+                    {tr.customActivityTitle}
+                  </Text>
+                </View>
+                <Text style={{ color: theme.textSecondary, fontSize: 12, marginTop: 4, marginBottom: 12 }}>
+                  {tr.customActivityHint}
                 </Text>
-              </View>
-              <Text style={{ color: theme.textSecondary, fontSize: 12, marginTop: 4, marginBottom: 12 }}>
-                {strings.track.customActivityHint}
-              </Text>
 
-              <View style={[styles.chipRow, { marginBottom: 10 }]}>
-                {[
-                  strings.track.presetReading,
-                  strings.track.presetStretch,
-                  strings.track.presetWalk,
-                  strings.track.presetSleep,
-                ].map((preset) => (
-                  <AnimatedPressable
-                    key={preset}
-                    reduceMotion={reduceMotion}
-                    style={[
-                      styles.chip,
-                      { backgroundColor: theme.bgSecondary, borderColor: theme.border },
-                    ]}
-                    onPress={() => setCustomTitle(preset)}
-                  >
-                    <Text style={{ color: theme.text, fontSize: 12 }}>{preset}</Text>
-                  </AnimatedPressable>
-                ))}
-              </View>
-
-              <TextInput
-                value={customTitle}
-                onChangeText={setCustomTitle}
-                placeholder={strings.track.activityNamePlaceholder}
-                placeholderTextColor={theme.placeholder}
-                selectionColor={theme.outlineFocus}
-                cursorColor={theme.outlineFocus}
-                style={[
-                  styles.input,
-                  {
-                    backgroundColor: theme.bgSecondary,
-                    color: theme.text,
-                    borderColor: theme.border,
-                    marginBottom: 10,
-                  },
-                ]}
-              />
-
-              <View style={[styles.chipRow, { marginBottom: 10 }]}>
-                {(
-                  [
-                    { id: 'light', label: strings.track.intensityLight },
-                    { id: 'mid', label: strings.track.intensityMid },
-                    { id: 'hard', label: strings.track.intensityHard },
-                  ] as const
-                ).map((lv) => {
-                  const active = customIntensity === lv.id;
-                  return (
+                <View style={[styles.chipRow, { marginBottom: 10 }]}>
+                  {[
+                    tr.presetReading,
+                    tr.presetStretch,
+                    tr.presetWalk,
+                    tr.presetSleep,
+                  ].map((preset) => (
                     <AnimatedPressable
-                      key={lv.id}
+                      key={preset}
                       reduceMotion={reduceMotion}
                       style={[
                         styles.chip,
-                        {
-                          backgroundColor: active ? theme.stateSelected : theme.bgSecondary,
-                          borderColor: active ? theme.outline : theme.border,
-                        },
+                        { backgroundColor: theme.bgSecondary, borderColor: theme.border },
                       ]}
-                      onPress={() => setCustomIntensity(lv.id)}
+                      onPress={() => setCustomTitle(preset)}
                     >
-                      <Text
-                        style={{
-                          color: active ? theme.onStateSelected : theme.textSecondary,
-                          fontWeight: '800',
-                          fontSize: 12,
-                        }}
-                      >
-                        {lv.label}
+                      <Text style={{ color: theme.text, fontSize: 12.5, fontWeight: '700' }}>
+                        {preset}
                       </Text>
                     </AnimatedPressable>
-                  );
-                })}
-              </View>
-
-              <Pressable
-                style={[
-                  styles.chip,
-                  {
-                    backgroundColor: isBackdatedDemo ? theme.warningContainer : theme.bgSecondary,
-                    borderColor: isBackdatedDemo ? theme.warning : theme.border,
-                    marginBottom: 12,
-                    alignSelf: 'flex-start',
-                  },
-                ]}
-                onPress={() => setIsBackdatedDemo(!isBackdatedDemo)}
-              >
-                <Text style={{ color: isBackdatedDemo ? theme.onWarningContainer : theme.textSecondary, fontSize: 12 }}>
-                  {isBackdatedDemo ? '✓ ' : ''}
-                  {strings.track.backfillToggle}
-                </Text>
-              </Pressable>
-
-              <AnimatedPressable
-                reduceMotion={reduceMotion}
-                style={[styles.primaryBtn, { backgroundColor: theme.primary, borderColor: theme.outline, alignItems: 'center' }]}
-                onPress={() => {
-                  const occ = isBackdatedDemo ? Date.now() - 30 * 3600 * 1000 : Date.now();
-                  logCustomActivity(
-                    customTitle || strings.track.defaultCustomActivity,
-                    Number(customMinutes) || 20,
-                    'min',
-                    customIntensity,
-                    undefined,
-                    occ
-                  );
-                  setCustomTitle('');
-                }}
-              >
-                <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>
-                  {strings.track.logCustomActivityBtn}
-                </Text>
-              </AnimatedPressable>
-            </AnimatedCard>
-          )}
-
-          {/* 4. TIMELINE (ACTIVITY LOG & XP LEDGER) */}
-          {subTab === 'timeline' && (
-            <AnimatedCard
-              index={0}
-              reduceMotion={reduceMotion}
-              style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}
-            >
-              <View
-                style={{
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  marginBottom: 8,
-                }}
-              >
-                <View style={styles.inlineIconRow}>
-                  <AppIcon name="clock" size={18} color={theme.secondary} />
-                  <Text style={[styles.cardTitle, { color: theme.text }]}>
-                    {showLedgerView
-                      ? strings.track.xpLedgerTitle
-                      : strings.track.timelineTitle}
-                  </Text>
+                  ))}
                 </View>
 
-                <AnimatedPressable
-                  reduceMotion={reduceMotion}
-                  onPress={() => setShowLedgerView((v) => !v)}
-                  style={{
-                    paddingHorizontal: 10,
-                    paddingVertical: 5,
-                    borderRadius: 999,
-                    backgroundColor: showLedgerView
-                      ? theme.primaryContainer
-                      : theme.bgSecondary,
-                    borderWidth: 1,
-                    borderColor: showLedgerView ? theme.outline : theme.border,
-                  }}
+                <TextInput
+                  value={customTitle}
+                  onChangeText={setCustomTitle}
+                  placeholder={tr.activityNamePlaceholder}
+                  placeholderTextColor={theme.placeholder}
+                  selectionColor={theme.outlineFocus}
+                  cursorColor={theme.outlineFocus}
+                  style={[
+                    styles.input,
+                    {
+                      backgroundColor: theme.bgSecondary,
+                      color: theme.text,
+                      borderColor: theme.border,
+                      marginBottom: 10,
+                    },
+                  ]}
+                />
+
+                <View style={[styles.chipRow, { marginBottom: 10 }]}>
+                  {(
+                    [
+                      { id: 'light', label: tr.intensityLight },
+                      { id: 'mid', label: tr.intensityMid },
+                      { id: 'hard', label: tr.intensityHard },
+                    ] as const
+                  ).map((lv) => {
+                    const active = customIntensity === lv.id;
+                    return (
+                      <AnimatedPressable
+                        key={lv.id}
+                        reduceMotion={reduceMotion}
+                        style={[
+                          styles.chip,
+                          {
+                            backgroundColor: active ? theme.stateSelected : theme.bgSecondary,
+                            borderColor: active ? theme.outline : theme.border,
+                          },
+                        ]}
+                        onPress={() => setCustomIntensity(lv.id)}
+                      >
+                        <Text
+                          style={{
+                            color: active ? theme.onStateSelected : theme.textSecondary,
+                            fontWeight: '800',
+                            fontSize: 12.5,
+                          }}
+                        >
+                          {lv.label}
+                        </Text>
+                      </AnimatedPressable>
+                    );
+                  })}
+                </View>
+
+                <Pressable
+                  style={[
+                    styles.chip,
+                    {
+                      backgroundColor: isBackdatedDemo ? theme.warningContainer : theme.bgSecondary,
+                      borderColor: isBackdatedDemo ? theme.warning : theme.border,
+                      marginBottom: 12,
+                      alignSelf: 'flex-start',
+                    },
+                  ]}
+                  onPress={() => setIsBackdatedDemo(!isBackdatedDemo)}
                 >
                   <Text
                     style={{
-                      color: showLedgerView ? theme.onPrimaryContainer : theme.textSecondary,
-                      fontSize: 11,
-                      fontWeight: '800',
+                      color: isBackdatedDemo ? theme.onWarningContainer : theme.textSecondary,
+                      fontSize: 12.5,
                     }}
                   >
-                    {showLedgerView
-                      ? strings.track.viewActivitiesBtn
-                      : strings.track.viewLedgerBtn}
+                    {isBackdatedDemo ? '✓ ' : ''}
+                    {tr.backfillToggle}
+                  </Text>
+                </Pressable>
+
+                <AnimatedPressable
+                  reduceMotion={reduceMotion}
+                  style={[styles.primaryBtn, { backgroundColor: theme.primary, borderColor: theme.outline }]}
+                  onPress={() => {
+                    const occ = isBackdatedDemo ? Date.now() - 30 * 3600 * 1000 : Date.now();
+                    logCustomActivity(
+                      customTitle || tr.defaultCustomActivity,
+                      Number(customMinutes) || 20,
+                      'min',
+                      customIntensity,
+                      undefined,
+                      occ
+                    );
+                    setCustomTitle('');
+                  }}
+                >
+                  <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>
+                    {tr.logCustomActivityBtn}
                   </Text>
                 </AnimatedPressable>
-              </View>
-
-              {deleteBanner && (
-                <View
-                  style={[
-                    styles.banner,
-                    { backgroundColor: theme.primaryContainer, borderColor: theme.outline },
-                  ]}
-                >
-                  <Text style={{ color: theme.onPrimaryContainer, fontSize: 12, fontWeight: '700' }}>
-                    {deleteBanner}
-                  </Text>
-                </View>
-              )}
-
-              {showLedgerView ? (
-                <View style={{ gap: 8 }}>
-                  {db.xpEvents
-                    .slice()
-                    .reverse()
-                    .slice(0, 60)
-                    .map((ev) => {
-                      const isPositive = ev.amount >= 0;
-                      const isPenalty = ev.sourceType === 'penalty';
-                      return (
-                        <View
-                          key={`${ev.id}_${ev.occurredAt}`}
-                          style={[
-                            styles.timelineItem,
-                            {
-                              backgroundColor: theme.bgSecondary,
-                              borderColor: isPenalty ? theme.error : theme.border,
-                            },
-                          ]}
-                        >
-                          <View style={{ flex: 1 }}>
-                            <Text style={{ color: theme.text, fontWeight: '800', fontSize: 13 }}>
-                              {ev.reasonKey} ({ev.sourceType.toUpperCase()})
-                            </Text>
-                            <Text style={{ color: theme.textMuted, fontSize: 11, marginTop: 2 }}>
-                              {ev.dayKey ?? getLocalDayKey(ev.occurredAt)} ·{' '}
-                              {formatTimeHHMM(ev.occurredAt)}
-                              {isPenalty ? strings.track.lockedSystemEntry : ''}
-                            </Text>
-                          </View>
-                          <Text
-                            style={{
-                              color: isPositive ? theme.success : theme.danger,
-                              fontWeight: '900',
-                              fontSize: 13,
-                            }}
-                          >
-                            {isPositive ? `+${ev.amount}` : `${ev.amount}`} XP
-                          </Text>
-                        </View>
-                      );
-                    })}
-                </View>
-              ) : (
-                <>
-                  <View style={[styles.chipRow, { marginBottom: 12 }]}>
-                    {(['all', 'water', 'meal', 'workout', 'focus', 'custom', 'rest'] as const).map(
-                      (f) => {
-                        const active = timelineFilter === f;
-                        return (
-                          <AnimatedPressable
-                            key={f}
-                            reduceMotion={reduceMotion}
-                            style={[
-                              styles.chip,
-                              {
-                                backgroundColor: active
-                                  ? theme.stateSelected
-                                  : theme.bgSecondary,
-                                borderColor: active ? theme.outline : theme.border,
-                              },
-                            ]}
-                            onPress={() => setTimelineFilter(f)}
-                          >
-                            <Text
-                              style={{
-                                color: active ? theme.onStateSelected : theme.textSecondary,
-                                fontSize: 11,
-                                fontWeight: '800',
-                              }}
-                            >
-                              {strings.track.filterLabels[f]}
-                            </Text>
-                          </AnimatedPressable>
-                        );
-                      }
-                    )}
-                  </View>
-
-                  {db.activities
-                    .filter(
-                      (a) =>
-                        !a.deletedAt && (timelineFilter === 'all' || a.type === timelineFilter)
-                    )
-                    .map((act) => {
-                      return (
-                        <View
-                          key={act.id}
-                          style={[
-                            styles.timelineItem,
-                            { backgroundColor: theme.bgSecondary, borderColor: theme.border },
-                          ]}
-                        >
-                          <View style={{ flex: 1 }}>
-                            <Text style={{ color: theme.text, fontWeight: '800', fontSize: 14 }}>
-                              {act.title}
-                            </Text>
-                            <Text style={{ color: theme.textMuted, fontSize: 11, marginTop: 2 }}>
-                              {getLocalDayKey(act.occurredAt, act.tzOffsetMin)}{' '}
-                              {formatTimeHHMM(act.occurredAt)} · {act.value} {act.unit}
-                              {act.mealDetail?.isEstimate ? ` (${strings.track.estimateBadge})` : ''}
-                              {act.isBackfilled ? strings.track.backfilledTag : ''}
-                            </Text>
-                          </View>
-
-                          <View style={{ alignItems: 'flex-end', gap: 4 }}>
-                            <Text style={{ color: theme.success, fontWeight: '800', fontSize: 13 }}>
-                              +{act.xpAwarded} XP
-                            </Text>
-                            <AnimatedPressable
-                              reduceMotion={reduceMotion}
-                              style={[styles.deleteMiniBtn, { borderColor: theme.danger }]}
-                              onPress={() => {
-                                const preview = previewDeleteActivity(act.id);
-                                if (preview) {
-                                  setPendingDeletePreview(preview);
-                                }
-                              }}
-                            >
-                              <View style={styles.inlineIconRow}>
-                                <AppIcon name="trash" size={11} color={theme.danger} />
-                                <Text
-                                  style={{ color: theme.danger, fontSize: 10, fontWeight: '700' }}
-                                >
-                                  {strings.common.deleteShort}
-                                </Text>
-                              </View>
-                            </AnimatedPressable>
-                          </View>
-                        </View>
-                      );
-                    })}
-
-                  {db.activities.filter((a) => !a.deletedAt).length === 0 && (
-                    <Text style={{ color: theme.textMuted, textAlign: 'center', padding: 20 }}>
-                      {strings.track.emptyTimeline}
-                    </Text>
-                  )}
-                </>
-              )}
-            </AnimatedCard>
-          )}
-        </ScrollView>
+              </AnimatedCard>
+            )}
+          </ScrollView>
+        )}
       </AnimatedScreenWrapper>
 
       {/* Delete Confirmation Modal with Exact EXP & Level Impact (Section 6.5) */}
@@ -1379,7 +1794,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               <View style={styles.inlineIconRow}>
                 <AppIcon name="trash" size={18} color={theme.danger} />
                 <Text style={{ color: theme.text, fontSize: 16, fontWeight: '900' }}>
-                  {strings.track.deleteModalTitle}
+                  {tr.deleteModalTitle}
                 </Text>
               </View>
 
@@ -1398,7 +1813,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 }}
               >
                 <Text style={{ color: theme.danger, fontSize: 14, fontWeight: '900' }}>
-                  {fmt(strings.track.deleteImpactSummary, {
+                  {fmt(tr.deleteImpactSummary, {
                     loss: pendingDeletePreview.totalXpLoss,
                     oldLv: pendingDeletePreview.oldLevel,
                     newLv: pendingDeletePreview.newLevel,
@@ -1406,14 +1821,14 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                 </Text>
 
                 <Text style={{ color: theme.textMuted, fontSize: 11.5, marginTop: 2 }}>
-                  {fmt(strings.track.deleteDirectXp, {
+                  {fmt(tr.deleteDirectXp, {
                     xp: pendingDeletePreview.directXp,
                   })}
                 </Text>
 
                 {pendingDeletePreview.revertedQuestXp > 0 && (
                   <Text style={{ color: theme.warning, fontSize: 11.5, fontWeight: '700' }}>
-                    {fmt(strings.track.deleteRevertedQuestXp, {
+                    {fmt(tr.deleteRevertedQuestXp, {
                       xp: pendingDeletePreview.revertedQuestXp,
                       titles: pendingDeletePreview.revertedQuestTitles.join(', '),
                     })}
@@ -1422,7 +1837,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
 
                 {pendingDeletePreview.revertedBonusXp > 0 && (
                   <Text style={{ color: theme.warning, fontSize: 11.5, fontWeight: '700' }}>
-                    {fmt(strings.track.deleteRevertedBonusXp, {
+                    {fmt(tr.deleteRevertedBonusXp, {
                       xp: pendingDeletePreview.revertedBonusXp,
                     })}
                   </Text>
@@ -1434,12 +1849,15 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   onPress={() => setPendingDeletePreview(null)}
                   style={{
                     flex: 1,
+                    minHeight: 48,
                     paddingVertical: 11,
-                    borderRadius: 10,
+                    paddingHorizontal: 12,
+                    borderRadius: radius.chip,
                     backgroundColor: theme.bgSecondary,
-                    borderWidth: 1,
+                    borderWidth: stroke,
                     borderColor: theme.border,
                     alignItems: 'center',
+                    justifyContent: 'center',
                   }}
                 >
                   <Text style={{ color: theme.textSecondary, fontWeight: '800', fontSize: 13 }}>
@@ -1455,7 +1873,7 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                     const res = deleteActivity(targetId);
                     setPendingDeletePreview(null);
                     setDeleteBanner(
-                      fmt(strings.track.deleteSuccessBanner, {
+                      fmt(tr.deleteSuccessBanner, {
                         xp: res.xpAmount,
                         oldLv,
                         newLv,
@@ -1464,14 +1882,19 @@ export const TrackScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                   }}
                   style={{
                     flex: 1,
+                    minHeight: 48,
                     paddingVertical: 11,
-                    borderRadius: 10,
+                    paddingHorizontal: 12,
+                    borderRadius: radius.chip,
                     backgroundColor: theme.danger,
+                    borderWidth: stroke,
+                    borderColor: theme.outline,
                     alignItems: 'center',
+                    justifyContent: 'center',
                   }}
                 >
                   <Text style={{ color: theme.onError, fontWeight: '900', fontSize: 13 }}>
-                    {strings.track.confirmDeleteBtn}
+                    {tr.confirmDeleteBtn}
                   </Text>
                 </Pressable>
               </View>
@@ -1490,25 +1913,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
   },
-  subTabBar: {
-    flexDirection: 'row',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    gap: 6,
-    borderBottomWidth: 1,
-  },
-  subTabBtn: {
-    flex: 1,
-    paddingVertical: 8,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: 'transparent',
-    alignItems: 'center',
-  },
   content: {
     padding: 16,
-    paddingBottom: 100,
-    gap: 14,
+    paddingBottom: 110,
+    gap: 12,
   },
   card: {
     borderRadius: radius.card,
@@ -1516,12 +1924,6 @@ const styles = StyleSheet.create({
     borderBottomWidth: stroke + 2.5,
     borderRightWidth: stroke + 2.5,
     padding: 15,
-  },
-  cardHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
   },
   cardTitle: {
     fontSize: 16,
@@ -1535,6 +1937,7 @@ const styles = StyleSheet.create({
   },
   waterBigBtn: {
     width: 145,
+    minHeight: 72,
     flexGrow: 1,
     paddingVertical: 14,
     borderRadius: radius.card,
@@ -1542,39 +1945,47 @@ const styles = StyleSheet.create({
     borderBottomWidth: stroke + 2,
     borderRightWidth: stroke + 2,
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 3,
   },
   inlineInputRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 10,
   },
   input: {
+    minHeight: 48,
     paddingHorizontal: 12,
-    paddingVertical: 9,
+    paddingVertical: 10,
     borderRadius: radius.input,
     borderWidth: stroke,
     fontSize: 14,
     fontWeight: '700',
   },
   primaryBtn: {
+    minHeight: 48,
     paddingHorizontal: 16,
     paddingVertical: 11,
     borderRadius: radius.chip,
     borderWidth: stroke,
     borderBottomWidth: stroke + 2,
     borderRightWidth: stroke + 2,
+    alignItems: 'center',
     justifyContent: 'center',
   },
   primaryBtnText: {
     fontWeight: '900',
-    fontSize: 13,
+    fontSize: 13.5,
+    textAlign: 'center',
   },
   secondaryBtn: {
+    minHeight: 48,
     paddingHorizontal: 14,
-    paddingVertical: 9,
+    paddingVertical: 10,
     borderRadius: radius.chip,
     borderWidth: stroke,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   chartRow: {
     flexDirection: 'row',
@@ -1593,64 +2004,90 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
+    alignItems: 'center',
   },
   chip: {
-    paddingHorizontal: 12,
-    paddingVertical: 7,
+    minHeight: 48,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
     borderRadius: radius.chip,
-    borderWidth: 2,
+    borderWidth: stroke,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   foodItemRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: 12,
-    borderRadius: 16,
+    padding: 14,
+    borderRadius: radius.card,
     borderWidth: stroke,
     borderBottomWidth: stroke + 2,
     borderRightWidth: stroke + 2,
-    marginBottom: 8,
-    gap: 10,
+    marginBottom: 10,
+  },
+  foodItemBody: {
+    gap: 2,
   },
   estimateRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    marginTop: 2,
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 4,
   },
   estimateBadge: {
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: radius.chip,
+    borderRadius: 999,
     borderWidth: 1.5,
   },
-  scanResultBox: {
-    marginTop: 14,
-    padding: 12,
-    borderRadius: 16,
+  onlineBox: {
+    borderRadius: 14,
     borderWidth: stroke,
+    padding: 12,
+    gap: 10,
   },
-  timelineItem: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+  onlineHitRow: {
+    borderRadius: 12,
+    borderWidth: 1.5,
+    padding: 12,
+    gap: 2,
+  },
+  reviewBox: {
+    borderRadius: 14,
+    borderWidth: stroke,
+    padding: 12,
+    gap: 8,
+  },
+  inmuFooterCard: {
+    borderRadius: 12,
+    borderWidth: 1.5,
+    padding: 12,
     alignItems: 'center',
-    padding: 12,
-    borderRadius: 16,
-    borderWidth: stroke,
-    borderBottomWidth: stroke + 2,
-    borderRightWidth: stroke + 2,
-    marginBottom: 8,
-  },
-  deleteMiniBtn: {
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: radius.chip,
-    borderWidth: 1.8,
+    marginTop: 4,
   },
   banner: {
     padding: 10,
+    borderRadius: 10,
+    borderWidth: 1.5,
+    marginBottom: 8,
+  },
+  timelineItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    padding: 12,
     borderRadius: 14,
-    borderWidth: stroke,
-    marginBottom: 10,
+    borderWidth: 1.5,
+    marginBottom: 8,
+  },
+  deleteMiniBtn: {
+    minHeight: 48,
+    minWidth: 68,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: radius.chip,
+    borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

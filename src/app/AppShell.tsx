@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Animated,
   AppState,
@@ -11,7 +11,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { getSystemHudTokens, getTheme, radius, stroke } from './theme';
+import { AppTheme, getSystemHudTokens, getTheme, radius, stroke } from './theme';
 import { APP_VERSION } from './appVersion';
 import { ThemeProvider } from './ThemeContext';
 import { useAwakened } from '../data/repository';
@@ -56,20 +56,120 @@ import {
   AppIcon,
   AppIconName,
 } from '../features/components/AppIcons';
+import { EmergencyQuestState, LanguageCode } from '../core/engine/types';
 import {
   AnimatedPressable,
-  AnimatedPulseView,
   AnimatedScreenWrapper,
   FloatingXpToast,
 } from '../features/components/AnimatedComponents';
 
 export type NavTab = 'home' | 'track' | 'train' | 'journey' | 'profile';
 
+export interface SubTabRequest<T extends string = string> {
+  subTab: T;
+  token: number;
+}
+
 export interface ProfileDeepLinkRequest {
   window: 'trophies' | 'settings';
   settingsSubTab?: 'privacy' | 'personal_data' | 'notifications' | 'widgets';
   token: number;
 }
+
+/**
+ * Isolated 1-second timer components so Emergency Quest countdown ticks
+ * never trigger full-tree re-renders of AppShell or the active scrolling screen.
+ */
+const EmergencyStatusChip: React.FC<{
+  activeEmergencyQuest: EmergencyQuestState | null;
+  statusChipLabel: string;
+  hudTokens: ReturnType<typeof getSystemHudTokens>;
+  reduceMotion: boolean;
+  onPress: () => void;
+}> = React.memo(({ activeEmergencyQuest, statusChipLabel, hudTokens, reduceMotion, onPress }) => {
+  const [tickNow, setTickNow] = useState(Date.now);
+  useEffect(() => {
+    if (!activeEmergencyQuest) return;
+    setTickNow(Date.now());
+    const id = setInterval(() => setTickNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [activeEmergencyQuest]);
+
+  const remainingSec = getEmergencyRemainingSec(activeEmergencyQuest, tickNow);
+  const running = Boolean(activeEmergencyQuest && !isEmergencyExpired(activeEmergencyQuest, tickNow));
+
+  return (
+    <AnimatedPressable
+      reduceMotion={reduceMotion}
+      style={[
+        styles.headerChip,
+        {
+          backgroundColor: hudTokens.panelFlat,
+          borderColor: running ? hudTokens.warning : hudTokens.glowBorder,
+        },
+      ]}
+      onPress={onPress}
+    >
+      <Text
+        style={{
+          color: running ? hudTokens.warning : hudTokens.accent,
+          fontWeight: '900',
+          fontSize: 11,
+          letterSpacing: 0.6,
+        }}
+      >
+        {running ? formatCountdownMMSS(remainingSec) : statusChipLabel}
+      </Text>
+    </AnimatedPressable>
+  );
+});
+
+const EmergencyBannerStrip: React.FC<{
+  activeEmergencyQuest: EmergencyQuestState | null;
+  lang: LanguageCode;
+  bannerTemplate: string;
+  hudTokens: ReturnType<typeof getSystemHudTokens>;
+  onPress: () => void;
+}> = React.memo(({ activeEmergencyQuest, lang, bannerTemplate, hudTokens, onPress }) => {
+  const [tickNow, setTickNow] = useState(Date.now);
+  useEffect(() => {
+    if (!activeEmergencyQuest) return;
+    setTickNow(Date.now());
+    const id = setInterval(() => setTickNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [activeEmergencyQuest]);
+
+  if (!activeEmergencyQuest || isEmergencyExpired(activeEmergencyQuest, tickNow)) {
+    return null;
+  }
+  const remainingSec = getEmergencyRemainingSec(activeEmergencyQuest, tickNow);
+
+  return (
+    <Pressable
+      onPress={onPress}
+      style={[
+        styles.emergencyStrip,
+        {
+          backgroundColor: hudTokens.panelBg,
+          borderColor: hudTokens.warning,
+        },
+      ]}
+    >
+      <AppIcon name="bolt" size={14} color={hudTokens.warning} />
+      <Text
+        numberOfLines={1}
+        style={{ color: hudTokens.text, fontSize: 11.5, fontWeight: '900', flex: 1 }}
+      >
+        {lang === 'th' ? activeEmergencyQuest.titleTh : activeEmergencyQuest.titleEn}
+      </Text>
+      <Text style={{ color: hudTokens.warning, fontSize: 11.5, fontWeight: '900' }}>
+        {fmt(bannerTemplate, {
+          time: formatCountdownMMSS(remainingSec),
+        })}
+      </Text>
+    </Pressable>
+  );
+});
 
 export const AppShell: React.FC = () => {
   const {
@@ -100,6 +200,15 @@ export const AppShell: React.FC = () => {
   } = useAwakened();
 
   const [activeTab, setActiveTab] = useState<NavTab>('home');
+  const [trackSubTabReq, setTrackSubTabReq] = useState<
+    SubTabRequest<'water' | 'food' | 'custom' | 'timeline'> | null
+  >(null);
+  const [trainSubTabReq, setTrainSubTabReq] = useState<
+    SubTabRequest<'reps' | 'timer' | 'pomodoro' | 'plan' | 'history'> | null
+  >(null);
+  const [journeySubTabReq, setJourneySubTabReq] = useState<
+    SubTabRequest<'journal' | 'mood' | 'calendar' | 'recap'> | null
+  >(null);
   const [profileDeepLink, setProfileDeepLink] = useState<ProfileDeepLinkRequest | null>(null);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [statusWindowOpen, setStatusWindowOpen] = useState(false);
@@ -108,7 +217,6 @@ export const AppShell: React.FC = () => {
     () => getAppUpdateSnapshot().availableRelease?.version ?? null
   );
   const autoUpdateCheckedRef = useRef(false);
-  const [emgTickNow, setEmgTickNow] = useState(Date.now());
   const [isUnlocked, setIsUnlocked] = useState(false);
   const [alarmBlockingOverlay, setAlarmBlockingOverlay] = useState(false);
   const backgroundedAtRef = useRef<number | null>(null);
@@ -200,7 +308,6 @@ export const AppShell: React.FC = () => {
       void getInstalledSigningInfo()
         .then((signing) =>
           checkForGitHubUpdate(APP_VERSION, {
-            preferredVariant: db.profile.updateBuildVariant ?? 'auto',
             installedSigning: signing.signingType,
           })
         )
@@ -227,15 +334,41 @@ export const AppShell: React.FC = () => {
     isAppLocked,
     db.onboarding?.completed,
     db.profile.autoCheckUpdates,
-    db.profile.updateBuildVariant,
     db.profile.lastUpdateCheckAtMs,
     updateProfile,
   ]);
 
-  const handleSelectTab = (tab: NavTab) => {
-    setActiveTab(tab);
-    recordTabVisited(tab);
-  };
+  const handleSelectTab = useCallback(
+    (tab: NavTab, subTab?: string) => {
+      const token = Date.now();
+      if (
+        tab === 'track' &&
+        (subTab === 'water' || subTab === 'food' || subTab === 'custom' || subTab === 'timeline')
+      ) {
+        setTrackSubTabReq({ subTab, token });
+      } else if (
+        tab === 'train' &&
+        (subTab === 'reps' ||
+          subTab === 'timer' ||
+          subTab === 'pomodoro' ||
+          subTab === 'plan' ||
+          subTab === 'history')
+      ) {
+        setTrainSubTabReq({ subTab, token });
+      } else if (
+        tab === 'journey' &&
+        (subTab === 'journal' ||
+          subTab === 'mood' ||
+          subTab === 'calendar' ||
+          subTab === 'recap')
+      ) {
+        setJourneySubTabReq({ subTab, token });
+      }
+      setActiveTab(tab);
+      recordTabVisited(tab);
+    },
+    [recordTabVisited]
+  );
 
   // Handle deep-link navigation when user taps any Awakened home-screen widget
   useEffect(() => {
@@ -244,26 +377,27 @@ export const AppShell: React.FC = () => {
       if (!rawRoute) return;
       const route = rawRoute.trim();
       if (route === 'home' || route === 'track' || route === 'train' || route === 'journey') {
-        setActiveTab(route);
-        recordTabVisited(route);
+        handleSelectTab(route);
+      } else if (route.startsWith('track:')) {
+        handleSelectTab('track', route.slice('track:'.length));
+      } else if (route.startsWith('train:')) {
+        handleSelectTab('train', route.slice('train:'.length));
+      } else if (route.startsWith('journey:')) {
+        handleSelectTab('journey', route.slice('journey:'.length));
       } else if (route === 'profile') {
-        setActiveTab('profile');
-        recordTabVisited('profile');
+        handleSelectTab('profile');
       } else if (route === 'profile:trophies') {
-        setActiveTab('profile');
-        recordTabVisited('profile');
+        handleSelectTab('profile');
         setProfileDeepLink({ window: 'trophies', token: Date.now() });
       } else if (route === 'profile:settings:notifications') {
-        setActiveTab('profile');
-        recordTabVisited('profile');
+        handleSelectTab('profile');
         setProfileDeepLink({
           window: 'settings',
           settingsSubTab: 'notifications',
           token: Date.now(),
         });
       } else if (route === 'profile:settings:widgets') {
-        setActiveTab('profile');
-        recordTabVisited('profile');
+        handleSelectTab('profile');
         setProfileDeepLink({
           window: 'settings',
           settingsSubTab: 'widgets',
@@ -295,28 +429,20 @@ export const AppShell: React.FC = () => {
     };
   }, [isLoaded]);
 
-  const theme = getTheme(
-    db.profile.theme,
-    db.profile.customAccentColor,
-    db.profile.characterId ?? 'inky'
+  const theme: AppTheme = useMemo(
+    () =>
+      getTheme(
+        db.profile.theme,
+        db.profile.customAccentColor,
+        db.profile.characterId ?? 'inky'
+      ),
+    [db.profile.theme, db.profile.customAccentColor, db.profile.characterId]
   );
   const lang = db.profile.language;
   const strings = t(lang);
   const reduceMotion = db.profile.reduceEffects;
   const systemModeEnabled = Boolean(db.profile.systemModeEnabled);
-  const hudTokens = getSystemHudTokens(theme);
-
-  useEffect(() => {
-    if (!systemModeEnabled || !activeEmergencyQuest) return;
-    setEmgTickNow(Date.now());
-    const timer = setInterval(() => setEmgTickNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, [systemModeEnabled, activeEmergencyQuest]);
-
-  const emergencyRemainingSec = getEmergencyRemainingSec(activeEmergencyQuest, emgTickNow);
-  const emergencyRunning = Boolean(
-    systemModeEnabled && activeEmergencyQuest && !isEmergencyExpired(activeEmergencyQuest, emgTickNow)
-  );
+  const hudTokens = useMemo(() => getSystemHudTokens(theme), [theme]);
 
   const isRestToday =
     db.profile.restModeToday === todayKey ||
@@ -425,41 +551,33 @@ export const AppShell: React.FC = () => {
           accessibilityRole="button"
           accessibilityLabel="Profile"
         >
-          <AnimatedPulseView
-            active
-            reduceMotion={reduceMotion}
-            minScale={1}
-            maxScale={1.05}
-            duration={2000}
+          <View
+            style={[
+              styles.avatarRing,
+              { borderColor: theme.headerAccent, backgroundColor: theme.headerAvatarBg },
+            ]}
           >
-            <View
-              style={[
-                styles.avatarRing,
-                { borderColor: theme.headerAccent, backgroundColor: theme.headerAvatarBg },
-              ]}
-            >
-              {db.profile.avatarUri ? (
-                <Image
-                  source={{ uri: db.profile.avatarUri }}
-                  style={{
-                    width: 34,
-                    height: 34,
-                    borderRadius: 17,
-                  }}
-                />
-              ) : (
-                <CharacterSvg
-                  characterId={theme.characterId}
-                  mood="idle"
-                  rankId={currentRank.id}
-                  level={levelState.level}
-                  size={34}
-                  includeParticles={false}
-                  includeShadow={false}
-                />
-              )}
-            </View>
-          </AnimatedPulseView>
+            {db.profile.avatarUri ? (
+              <Image
+                source={{ uri: db.profile.avatarUri }}
+                style={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: 17,
+                }}
+              />
+            ) : (
+              <CharacterSvg
+                characterId={theme.characterId}
+                mood="idle"
+                rankId={currentRank.id}
+                level={levelState.level}
+                size={34}
+                includeParticles={false}
+                includeShadow={false}
+              />
+            )}
+          </View>
           <View>
             <View style={styles.brandNameRow}>
               <Text style={[styles.brandTitle, { color: theme.onHeaderSurface }]} numberOfLines={1}>
@@ -475,30 +593,13 @@ export const AppShell: React.FC = () => {
 
         <View style={styles.topActions}>
           {systemModeEnabled && (
-            <AnimatedPressable
+            <EmergencyStatusChip
+              activeEmergencyQuest={activeEmergencyQuest}
+              statusChipLabel={strings.systemMode.statusChipLabel}
+              hudTokens={hudTokens}
               reduceMotion={reduceMotion}
-              style={[
-                styles.headerChip,
-                {
-                  backgroundColor: hudTokens.panelFlat,
-                  borderColor: emergencyRunning ? hudTokens.warning : hudTokens.glowBorder,
-                },
-              ]}
               onPress={() => setStatusWindowOpen(true)}
-            >
-              <Text
-                style={{
-                  color: emergencyRunning ? hudTokens.warning : hudTokens.accent,
-                  fontWeight: '900',
-                  fontSize: 11,
-                  letterSpacing: 0.6,
-                }}
-              >
-                {emergencyRunning
-                  ? formatCountdownMMSS(emergencyRemainingSec)
-                  : strings.systemMode.statusChipLabel}
-              </Text>
-            </AnimatedPressable>
+            />
           )}
 
           <AnimatedPressable
@@ -601,30 +702,14 @@ export const AppShell: React.FC = () => {
         )}
 
       {/* Active Timed Emergency Quest Strip (System Mode only) */}
-      {emergencyRunning && activeEmergencyQuest && (
-        <Pressable
+      {systemModeEnabled && (
+        <EmergencyBannerStrip
+          activeEmergencyQuest={activeEmergencyQuest}
+          lang={lang}
+          bannerTemplate={strings.systemMode.emergencyBannerLabel}
+          hudTokens={hudTokens}
           onPress={() => setStatusWindowOpen(true)}
-          style={[
-            styles.emergencyStrip,
-            {
-              backgroundColor: hudTokens.panelBg,
-              borderColor: hudTokens.warning,
-            },
-          ]}
-        >
-          <AppIcon name="bolt" size={14} color={hudTokens.warning} />
-          <Text
-            numberOfLines={1}
-            style={{ color: hudTokens.text, fontSize: 11.5, fontWeight: '900', flex: 1 }}
-          >
-            {lang === 'th' ? activeEmergencyQuest.titleTh : activeEmergencyQuest.titleEn}
-          </Text>
-          <Text style={{ color: hudTokens.warning, fontSize: 11.5, fontWeight: '900' }}>
-            {fmt(strings.systemMode.emergencyBannerLabel, {
-              time: formatCountdownMMSS(emergencyRemainingSec),
-            })}
-          </Text>
-        </Pressable>
+        />
       )}
 
       {/* Main Content Area with Character Motif Backdrop, Tab Transitions & Floating +XP Toast */}
@@ -638,42 +723,40 @@ export const AppShell: React.FC = () => {
 
         <AnimatedScreenWrapper triggerKey={activeTab} reduceMotion={reduceMotion}>
           {activeTab === 'home' && (
-            <HomeScreen theme={theme} onNavigateTab={(tab) => handleSelectTab(tab)} />
+            <HomeScreen theme={theme} onNavigateTab={handleSelectTab} />
           )}
-          {activeTab === 'track' && <TrackScreen theme={theme} />}
-          {activeTab === 'train' && <TrainScreen theme={theme} />}
-          {activeTab === 'journey' && <JourneyScreen theme={theme} />}
+          {activeTab === 'track' && (
+            <TrackScreen theme={theme} subTabRequest={trackSubTabReq} />
+          )}
+          {activeTab === 'train' && (
+            <TrainScreen theme={theme} subTabRequest={trainSubTabReq} />
+          )}
+          {activeTab === 'journey' && (
+            <JourneyScreen theme={theme} subTabRequest={journeySubTabReq} />
+          )}
           {activeTab === 'profile' && (
             <ProfileScreen theme={theme} deepLinkRequest={profileDeepLink} />
           )}
         </AnimatedScreenWrapper>
 
-        {/* Animated Floating Quick Add FAB — Peach Circle with Thick Outline */}
+        {/* Floating Quick Add FAB — Peach Circle with Thick Outline (zero idle animation loop) */}
         <View style={styles.fabContainer}>
-          <AnimatedPulseView
-            active={!quickAddOpen}
+          <AnimatedPressable
+            accessibilityLabel="Quick Add Activity"
             reduceMotion={reduceMotion}
-            minScale={1}
-            maxScale={1.06}
-            duration={1600}
+            style={[
+              styles.fab,
+              {
+                backgroundColor: theme.primary,
+                borderColor: theme.outline,
+              },
+            ]}
+            onPress={() => setQuickAddOpen(true)}
           >
-            <AnimatedPressable
-              accessibilityLabel="Quick Add Activity"
-              reduceMotion={reduceMotion}
-              style={[
-                styles.fab,
-                {
-                  backgroundColor: theme.primary,
-                  borderColor: theme.outline,
-                },
-              ]}
-              onPress={() => setQuickAddOpen(true)}
-            >
-              <Animated.View style={{ transform: [{ rotate: fabSpin }] }}>
-                <AppIcon name="plus" size={24} color={theme.onPrimary} />
-              </Animated.View>
-            </AnimatedPressable>
-          </AnimatedPulseView>
+            <Animated.View style={{ transform: [{ rotate: fabSpin }] }}>
+              <AppIcon name="plus" size={24} color={theme.onPrimary} />
+            </Animated.View>
+          </AnimatedPressable>
         </View>
       </View>
 
@@ -735,7 +818,7 @@ export const AppShell: React.FC = () => {
         theme={theme}
         lang={lang}
         onQuickWater={(ml) => logWater(ml)}
-        onNavigateTab={(tab) => handleSelectTab(tab)}
+        onNavigateTab={(tab, subTab) => handleSelectTab(tab, subTab)}
         onQuickRestCheckin={() => logRestDayCheckin(strings.quickAdd.restCheckinNote)}
         reduceMotion={reduceMotion}
       />
@@ -870,8 +953,10 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   headerChip: {
+    minWidth: 48,
+    minHeight: 40,
     paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingVertical: 8,
     borderRadius: radius.chip,
     borderWidth: 2,
     alignItems: 'center',

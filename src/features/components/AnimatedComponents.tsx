@@ -235,7 +235,7 @@ export const AnimatedCard: React.FC<{
 };
 
 /**
- * 4. Smooth Animated Progress Bar with Shimmer Glow
+ * 4. Smooth GPU-Accelerated Progress Bar (100% native driver, zero JS layout ticks or idle loops)
  */
 export const AnimatedProgressBar: React.FC<{
   percent: number;
@@ -245,7 +245,7 @@ export const AnimatedProgressBar: React.FC<{
   height?: number;
   reduceMotion?: boolean;
   style?: StyleProp<ViewStyle>;
-}> = ({
+}> = React.memo(({
   percent,
   fillColor,
   trackColor,
@@ -254,53 +254,41 @@ export const AnimatedProgressBar: React.FC<{
   reduceMotion = false,
   style,
 }) => {
-  const clamped = Math.min(100, Math.max(0, percent));
-  const animWidth = useRef(new Animated.Value(clamped)).current;
-  const pulseOpacity = useRef(new Animated.Value(0.25)).current;
+  const clamped = Math.min(100, Math.max(0, Number.isFinite(percent) ? percent : 0));
+  const [trackWidth, setTrackWidth] = useState(0);
+  const animRatio = useRef(new Animated.Value(clamped / 100)).current;
 
   useEffect(() => {
+    const nextRatio = clamped / 100;
     if (reduceMotion) {
-      animWidth.setValue(clamped);
+      animRatio.setValue(nextRatio);
       return;
     }
-    Animated.timing(animWidth, {
-      toValue: clamped,
-      duration: 520,
+    Animated.timing(animRatio, {
+      toValue: nextRatio,
+      duration: 320,
       easing: Easing.out(Easing.cubic),
-      useNativeDriver: false,
+      useNativeDriver: true,
     }).start();
-  }, [clamped, reduceMotion]);
+  }, [clamped, reduceMotion, animRatio]);
 
-  useEffect(() => {
-    if (reduceMotion) return;
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulseOpacity, {
-          toValue: 0.6,
-          duration: 1200,
-          easing: Easing.inOut(Easing.quad),
-          useNativeDriver: true,
-        }),
-        Animated.timing(pulseOpacity, {
-          toValue: 0.15,
-          duration: 1200,
-          easing: Easing.inOut(Easing.quad),
-          useNativeDriver: true,
-        }),
-      ])
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [reduceMotion]);
-
-  const widthInterpolated = animWidth.interpolate({
-    inputRange: [0, 100],
-    outputRange: ['0%', '100%'],
-    extrapolate: 'clamp',
-  });
+  const translateX =
+    trackWidth > 0
+      ? animRatio.interpolate({
+          inputRange: [0, 1],
+          outputRange: [-trackWidth, 0],
+          extrapolate: 'clamp',
+        })
+      : 0;
 
   return (
     <View
+      onLayout={(e) => {
+        const w = Math.round(e.nativeEvent.layout.width);
+        if (w > 0 && w !== trackWidth) {
+          setTrackWidth(w);
+        }
+      }}
       style={[
         {
           height,
@@ -316,30 +304,35 @@ export const AnimatedProgressBar: React.FC<{
       <Animated.View
         style={{
           height: '100%',
-          width: widthInterpolated,
+          width: trackWidth > 0 ? trackWidth : `${clamped}%`,
           backgroundColor: fillColor,
           borderRadius: 999,
+          transform: trackWidth > 0 ? [{ translateX }] : undefined,
         }}
       >
-        <Animated.View
-          style={{
-            position: 'absolute',
-            right: 0,
-            top: 0,
-            bottom: 0,
-            width: 24,
-            backgroundColor: onColorFor(fillColor),
-            opacity: pulseOpacity,
-            borderRadius: 999,
-          }}
-        />
+        {clamped > 8 && (
+          <View
+            style={{
+              position: 'absolute',
+              right: 0,
+              top: 0,
+              bottom: 0,
+              width: 18,
+              backgroundColor: onColorFor(fillColor),
+              opacity: 0.22,
+              borderRadius: 999,
+            }}
+          />
+        )}
       </Animated.View>
     </View>
   );
-};
+});
+
+const BAR_COLUMN_HEIGHT = 85;
 
 /**
- * 5. Animated Vertical Chart Bar Column
+ * 5. Animated Vertical Chart Bar Column (GPU translateY, zero JS layout animation)
  */
 export const AnimatedBarColumn: React.FC<{
   percent: number;
@@ -347,37 +340,33 @@ export const AnimatedBarColumn: React.FC<{
   trackColor: string;
   delay?: number;
   reduceMotion?: boolean;
-}> = ({ percent, color, trackColor, delay = 0, reduceMotion = false }) => {
-  const clamped = Math.min(100, Math.max(6, percent));
-  const animHeight = useRef(new Animated.Value(reduceMotion ? clamped : 6)).current;
+}> = React.memo(({ percent, color, trackColor, delay = 0, reduceMotion = false }) => {
+  const clamped = Math.min(100, Math.max(6, Number.isFinite(percent) ? percent : 6));
+  const targetTranslateY = BAR_COLUMN_HEIGHT * (1 - clamped / 100);
+  const animTranslateY = useRef(
+    new Animated.Value(reduceMotion ? targetTranslateY : BAR_COLUMN_HEIGHT * 0.94)
+  ).current;
 
   useEffect(() => {
     if (reduceMotion) {
-      animHeight.setValue(clamped);
+      animTranslateY.setValue(targetTranslateY);
       return;
     }
-    Animated.timing(animHeight, {
-      toValue: clamped,
-      duration: 500,
+    Animated.timing(animTranslateY, {
+      toValue: targetTranslateY,
+      duration: 380,
       delay,
       easing: Easing.out(Easing.cubic),
-      useNativeDriver: false,
+      useNativeDriver: true,
     }).start();
-  }, [clamped, delay, reduceMotion]);
-
-  const heightInterpolated = animHeight.interpolate({
-    inputRange: [0, 100],
-    outputRange: ['0%', '100%'],
-    extrapolate: 'clamp',
-  });
+  }, [targetTranslateY, delay, reduceMotion, animTranslateY]);
 
   return (
     <View
       style={{
         width: 20,
-        height: 85,
+        height: BAR_COLUMN_HEIGHT,
         borderRadius: 6,
-        justifyContent: 'flex-end',
         overflow: 'hidden',
         backgroundColor: trackColor,
       }}
@@ -385,14 +374,15 @@ export const AnimatedBarColumn: React.FC<{
       <Animated.View
         style={{
           width: '100%',
-          height: heightInterpolated,
+          height: BAR_COLUMN_HEIGHT,
           backgroundColor: color,
           borderRadius: 6,
+          transform: [{ translateY: animTranslateY }],
         }}
       />
     </View>
   );
-};
+});
 
 /**
  * 6. Continuous Gentle Breathing / Pulse Wrapper

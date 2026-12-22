@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { AppTheme, radius, stroke } from '../../app/theme';
+import type { SubTabRequest } from '../../app/AppShell';
 import {
   SegmentedTabs,
   WeeklyCollectibleCardData,
@@ -73,7 +74,10 @@ const QUICK_MOOD_NOTE_KEYS: ReadonlyArray<QuickMoodNoteKey> = [
   'n5',
 ];
 
-export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
+export const JourneyScreen: React.FC<{
+  theme: AppTheme;
+  subTabRequest?: SubTabRequest<'journal' | 'mood' | 'calendar' | 'recap'> | null;
+}> = ({ theme, subTabRequest }) => {
   const {
     db,
     todayKey,
@@ -89,6 +93,11 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
   } = useAwakened();
 
   const [subTab, setSubTab] = useState<'journal' | 'mood' | 'calendar' | 'recap'>('journal');
+  useEffect(() => {
+    if (subTabRequest?.subTab) {
+      setSubTab(subTabRequest.subTab);
+    }
+  }, [subTabRequest?.token, subTabRequest?.subTab]);
   const lang = db.profile.language;
   const strings = t(lang);
   const jr = strings.journey;
@@ -115,34 +124,86 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
   const [showCalendarPicker, setShowCalendarPicker] = useState(false);
 
   const charCount = journalBody.trim().length;
-  const filteredJournals = db.journals.filter(
-    (j) =>
-      !searchText.trim() ||
-      j.title.toLowerCase().includes(searchText.toLowerCase()) ||
-      j.body.toLowerCase().includes(searchText.toLowerCase()) ||
-      j.entryDate.includes(searchText.trim())
-  );
+  const filteredJournals = useMemo(() => {
+    const q = searchText.trim().toLowerCase();
+    if (!q) return db.journals;
+    return db.journals.filter(
+      (j) =>
+        j.title.toLowerCase().includes(q) ||
+        j.body.toLowerCase().includes(q) ||
+        j.entryDate.includes(q)
+    );
+  }, [db.journals, searchText]);
 
-  const last14Days = Array.from({ length: 14 }, (_, i) =>
-    addDaysToDayKey(todayKey, -(13 - i))
+  // Pre-indexed day sets/maps so the 42-cell month calendar renders in O(42) instead of O(42 × N)
+  const { activityDaySet, activitiesByDayMap, hasAnyWaterActivity } = useMemo(() => {
+    const daySet = new Set<string>();
+    const byDay = new Map<string, typeof db.activities>();
+    let anyWater = false;
+    for (const a of db.activities) {
+      if (a.deletedAt) continue;
+      if (a.type === 'water') anyWater = true;
+      const dk = getLocalDayKey(a.occurredAt, a.tzOffsetMin);
+      daySet.add(dk);
+      const list = byDay.get(dk);
+      if (list) list.push(a);
+      else byDay.set(dk, [a]);
+    }
+    return { activityDaySet: daySet, activitiesByDayMap: byDay, hasAnyWaterActivity: anyWater };
+  }, [db.activities]);
+
+  const { journalDaySet, journalsByDayMap } = useMemo(() => {
+    const daySet = new Set<string>();
+    const byDay = new Map<string, typeof db.journals>();
+    for (const j of db.journals) {
+      daySet.add(j.entryDate);
+      const list = byDay.get(j.entryDate);
+      if (list) list.push(j);
+      else byDay.set(j.entryDate, [j]);
+    }
+    return { journalDaySet: daySet, journalsByDayMap: byDay };
+  }, [db.journals]);
+
+  const { moodDaySet, moodsByDayMap, todayMoodLogs, distinctMoodLevelsCount, moodDistribution, topMood } =
+    useMemo(() => {
+      const daySet = new Set<string>();
+      const byDay = new Map<string, typeof db.moods>();
+      const levelCounts = new Map<number, number>();
+      for (const m of db.moods) {
+        daySet.add(m.dayKey);
+        const list = byDay.get(m.dayKey);
+        if (list) list.push(m);
+        else byDay.set(m.dayKey, [m]);
+        levelCounts.set(m.moodLevel, (levelCounts.get(m.moodLevel) ?? 0) + 1);
+      }
+      const dist = MOOD_LEVELS.map((m) => ({
+        ...m,
+        count: levelCounts.get(m.level) ?? 0,
+      }));
+      const top = [...dist].sort((a, b) => b.count - a.count)[0];
+      return {
+        moodDaySet: daySet,
+        moodsByDayMap: byDay,
+        todayMoodLogs: byDay.get(todayKey) ?? [],
+        distinctMoodLevelsCount: levelCounts.size,
+        moodDistribution: dist,
+        topMood: top,
+      };
+    }, [db.moods, todayKey]);
+
+  const last14Days = useMemo(
+    () => Array.from({ length: 14 }, (_, i) => addDaysToDayKey(todayKey, -(13 - i))),
+    [todayKey]
   );
-  const last7Days = Array.from({ length: 7 }, (_, i) =>
-    addDaysToDayKey(todayKey, -(6 - i))
+  const last7Days = useMemo(
+    () => Array.from({ length: 7 }, (_, i) => addDaysToDayKey(todayKey, -(6 - i))),
+    [todayKey]
   );
 
   // Mood derived state
   const activeMoodMeta =
     MOOD_LEVELS.find((m) => m.level === selectedMood) ?? MOOD_LEVELS[3];
-  const todayMoodLogs = db.moods.filter((m) => m.dayKey === todayKey);
-  const distinctMoodLevelsCount = new Set(db.moods.map((m) => m.moodLevel)).size;
-  const recentMoodLogs = db.moods.slice(0, 8);
-
-  // Mood counts for Recap (strictly descriptive, non-diagnostic per Section 6.7)
-  const moodDistribution = MOOD_LEVELS.map((m) => ({
-    ...m,
-    count: db.moods.filter((entry) => entry.moodLevel === m.level).length,
-  }));
-  const topMood = [...moodDistribution].sort((a, b) => b.count - a.count)[0];
+  const recentMoodLogs = useMemo(() => db.moods.slice(0, 8), [db.moods]);
 
   const subTabs: ReadonlyArray<{
     id: 'journal' | 'mood' | 'calendar' | 'recap';
@@ -170,7 +231,7 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
       badgeText: 'VIT ✦',
       mood: 'happy',
       seed: 1,
-      unlocked: todayMetrics.water_ml > 0 || db.activities.some((a) => !a.deletedAt && a.type === 'water'),
+      unlocked: todayMetrics.water_ml > 0 || hasAnyWaterActivity,
     },
     {
       id: 'wk_rest',
@@ -1121,11 +1182,9 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
           {subTab === 'calendar' && (() => {
             const monthWeeks = buildMonthGrid(calendarYear, calendarMonthIndex, db.profile.weekStartDay);
             const weekdayHeaders = getWeekdayHeaders(db.profile.weekStartDay, isTh);
-            const selectedActivities = db.activities.filter(
-              (a) => !a.deletedAt && getLocalDayKey(a.occurredAt, a.tzOffsetMin) === selectedDayKey
-            );
-            const selectedJournals = db.journals.filter((j) => j.entryDate === selectedDayKey);
-            const selectedMoods = db.moods.filter((m) => m.dayKey === selectedDayKey);
+            const selectedActivities = activitiesByDayMap.get(selectedDayKey) ?? [];
+            const selectedJournals = journalsByDayMap.get(selectedDayKey) ?? [];
+            const selectedMoods = moodsByDayMap.get(selectedDayKey) ?? [];
             const selectedStreak = streakState.updatedLogs[selectedDayKey];
             const isSelectedToday = selectedDayKey === todayKey;
 
@@ -1279,9 +1338,9 @@ export const JourneyScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
                         const isSelected = selectedDayKey === dk;
                         const isToday = todayKey === dk;
                         const st = streakState.updatedLogs[dk];
-                        const hasJournal = db.journals.some((j) => j.entryDate === dk);
-                        const hasMood = db.moods.some((m) => m.dayKey === dk);
-                        const hasActivity = db.activities.some((a) => !a.deletedAt && getLocalDayKey(a.occurredAt, a.tzOffsetMin) === dk);
+                        const hasJournal = journalDaySet.has(dk);
+                        const hasMood = moodDaySet.has(dk);
+                        const hasActivity = activityDaySet.has(dk);
                         const isActiveDay = st === 'active' || hasActivity || hasJournal || hasMood;
                         const isRestDay = st === 'rest' || (isToday && db.profile.restModeToday === todayKey);
 
@@ -1620,14 +1679,18 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   chip: {
-    paddingHorizontal: 11,
-    paddingVertical: 6,
+    minHeight: 48,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
     borderRadius: radius.chip,
     borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   input: {
+    minHeight: 48,
     paddingHorizontal: 12,
-    paddingVertical: 9,
+    paddingVertical: 10,
     borderRadius: radius.input,
     borderWidth: stroke,
     fontSize: 14,
@@ -1644,6 +1707,7 @@ const styles = StyleSheet.create({
     textAlignVertical: 'top',
   },
   primaryBtn: {
+    minHeight: 48,
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderRadius: radius.chip,
@@ -1651,10 +1715,12 @@ const styles = StyleSheet.create({
     borderBottomWidth: stroke + 2,
     borderRightWidth: stroke + 2,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   primaryBtnText: {
     fontWeight: '900',
-    fontSize: 13,
+    fontSize: 13.5,
+    textAlign: 'center',
   },
   journalCard: {
     padding: 12,
@@ -1765,10 +1831,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   quickPromptChip: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
+    minHeight: 44,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 10,
     borderWidth: 1,
+    justifyContent: 'center',
   },
   moodWaveChart: {
     flexDirection: 'row',
@@ -1840,27 +1908,27 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   monthNavBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 8,
-    borderWidth: 1,
+    minWidth: 48,
+    minHeight: 48,
+    borderRadius: 10,
+    borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
   },
   monthTitleBtn: {
     flex: 1,
-    height: 34,
+    minHeight: 48,
     paddingHorizontal: 10,
-    borderRadius: 8,
-    borderWidth: 1,
+    borderRadius: 10,
+    borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
   },
   todayJumpBtn: {
-    paddingHorizontal: 10,
-    height: 34,
-    borderRadius: 8,
-    borderWidth: 1,
+    paddingHorizontal: 12,
+    minHeight: 48,
+    borderRadius: 10,
+    borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1871,10 +1939,13 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   calendarYearChip: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 6,
+    minHeight: 44,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
     borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   calendarMonthGrid: {
     flexDirection: 'row',
@@ -1883,10 +1954,12 @@ const styles = StyleSheet.create({
   },
   calendarMonthChip: {
     width: '23%',
-    paddingVertical: 6,
-    borderRadius: 6,
+    minHeight: 44,
+    paddingVertical: 8,
+    borderRadius: 8,
     borderWidth: 1,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   weekdayHeaderRow: {
     flexDirection: 'row',

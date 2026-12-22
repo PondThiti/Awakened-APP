@@ -170,7 +170,7 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
               styles.rowTitle,
               { color: destructive ? theme.danger : theme.text },
             ]}
-            numberOfLines={1}
+            numberOfLines={2}
           >
             {title}
           </Text>
@@ -593,10 +593,13 @@ const styles = StyleSheet.create({
     lineHeight: 19,
   },
   modalPrimaryBtn: {
-    paddingVertical: 10,
+    minHeight: 48,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
     borderRadius: radius.chip,
     borderWidth: stroke,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   confirmBtnRow: {
     flexDirection: 'row',
@@ -605,8 +608,9 @@ const styles = StyleSheet.create({
   },
   confirmBtn: {
     flex: 1,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
+    minHeight: 48,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
     borderRadius: radius.chip,
     borderWidth: stroke,
     alignItems: 'center',

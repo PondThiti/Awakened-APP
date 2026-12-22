@@ -69,6 +69,9 @@ class AwakenedQuestsWidgetProvider : AppWidgetProvider() {
 
         val q = questList.optJSONObject(index) ?: return
         if (q.optBoolean("done", false)) return
+        // Only genuinely manual quests may be completed directly from the widget;
+        // log-backed quests (water, food, workout, focus, journal, mood, etc.) must complete from real records.
+        if (!q.optBoolean("isManual", false)) return
 
         val target = q.optInt("target", 1).coerceAtLeast(1)
         val rewardXp = q.optInt("rewardXp", 15)
@@ -285,10 +288,17 @@ class AwakenedQuestsWidgetProvider : AppWidgetProvider() {
             if (done) theme.success else theme.accent,
             14
           )
+          val isManual = q.optBoolean("isManual", false)
+          val logRoute = q.optString("logRoute", AwakenedWidgetTheme.ROUTE_HOME)
           if (done) {
             views.setOnClickPendingIntent(itemIds[i], trainIntent)
-          } else {
+          } else if (isManual) {
             views.setOnClickPendingIntent(itemIds[i], completeQuestPendingIntent(context, i))
+          } else {
+            views.setOnClickPendingIntent(
+              itemIds[i],
+              AwakenedWidgetTheme.routeClickIntent(context, logRoute, 7420 + i)
+            )
           }
         } else {
           views.setViewVisibility(itemIds[i], View.GONE)

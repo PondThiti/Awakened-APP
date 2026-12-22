@@ -5,6 +5,38 @@ All notable changes to **Awakened** (Life RPG), following Semantic Versioning.
 
 ---
 
+## [v0.11.2] - 2026-12-23
+
+เทียบจากเวอร์ชันก่อนหน้า / Compare: [`v0.11.1...v0.11.2`](https://github.com/PondThiti/Awakened-APP/compare/v0.11.1...v0.11.2)
+
+### เพิ่มใหม่ / Added
+- **ฐานข้อมูลอาหารไทยออฟไลน์ (236 รายการ) & ค้นหาเพิ่มเติมออนไลน์แบบเลือกกดเอง:**
+  - ขยาย `assets/config/thai_foods.json` จาก 18 รายการเป็น **236 รายการ** (คง schema และ ID เดิมทั้ง 18 รายการครบถ้วน พร้อม `serving`, `source`, `source_url` ทุกรายการ) โดยใช้ค่าโภชนาการจริงจาก **USDA FoodData Central (CC0)** และ **Open Food Facts (ODbL)** พร้อมป้าย "ค่าประมาณ", กรองหมวดหมู่, ค้นหาไทย/อังกฤษ/คำค้น และปรับจำนวนหน่วยบริโภคได้อิสระ
+  - เพิ่มบริการ `src/services/thaiFoodService.ts` และ `src/services/onlineFoodService.ts` สำหรับปุ่ม **"ค้นหาเพิ่มเติมออนไลน์"** (Open Food Facts Search-a-licious, ไลเซนส์ ODbL) ที่ทำงานเฉพาะเมื่อผู้ใช้กดเอง แสดง **"ไม่มีข้อมูล"** สำหรับค่าที่ขาด (ไม่เติมเป็น 0) ให้ตรวจสอบก่อนบันทึก และเก็บแคชใช้ออฟไลน์ได้ พร้อมลิงก์อ้างอิง INMU Thai FCD และอัปเดต `CREDITS.md`
+  - *EN:* Expanded offline `assets/config/thai_foods.json` to **236 items** (preserving all 18 legacy IDs with `serving`, `source`, `source_url` from USDA FoodData Central CC0 and Open Food Facts ODbL), added category filtering and flexible serving scaling, and added opt-in Open Food Facts online search with ODbL attribution, null-safe "No data" display, review-before-save, and offline caching.
+- **ปุ่มลัด "บันทึก / Log" บนการ์ดเควสต์:** เควสต์ที่อิงจากบันทึกจริง (น้ำ อาหาร ออกกำลังกาย โฟกัส ไดอารี อารมณ์ วันพัก/ยืดเหยียด) แสดงความคืบหน้าและปุ่มลัดไปยังหน้าบันทึกที่ตรงหมวดหมู่โดยตรง
+  - *EN:* Added progress bar + direct **"Log / บันทึก"** shortcut button on log-backed quests routing straight to the matching screen and sub-tab.
+
+### ปรับปรุงและแก้ไข / Changed & Fixed
+- **แก้ปัญหาการเลื่อนกระตุกและประสิทธิภาพ UI:**
+  - เปลี่ยน `AnimatedProgressBar` และ `AnimatedBarColumn` ให้ใช้ `useNativeDriver: true` แทน layout animation และยกเลิก `Animated.loop` ต่อเนื่องที่เคยรันพร้อมกันสูงสุด 199 ตัวใน Trophy Room รวมถึงถอด `AnimatedPulseView` ที่รันค้างบน Header/FAB
+  - แยก 1s timer ของ Emergency Quest ออกจาก `AppShell`, หยุด 1s `setInterval` ใน `TrainScreen` เมื่อไม่ได้จับเวลา, memoize `theme`, `hudTokens`, `AwakenedContextValue` + action refs และใช้ debounce persistence พร้อม flush ทันทีเมื่อแอปเข้าสู่พื้นหลัง (`AppState`)
+  - เปลี่ยนการคำนวณกราฟ 7 วัน (`HomeScreen`, `TrackScreen`, `TrainScreen`) และปฏิทิน 42 ช่อง (`JourneyScreen`) เป็น `O(N)` single-pass / `Set` lookup และเปลี่ยน Trophy Room 199 เหรียญ (`ProfileScreen`), คลังอาหาร 236 รายการ และ Timeline (`TrackScreen`) เป็น virtualized `FlatList`
+  - *EN:* Refactored `AnimatedProgressBar`/`AnimatedBarColumn` to native-driver transforms with zero idle shimmer loops, removed always-on Header/FAB pulse loops and idle 1s timers, debounced AsyncStorage writes with guaranteed `AppState` background flush, tightened `useMemo` slices & context stability, pre-indexed 7-day charts and 42-cell calendar lookups, and virtualized Trophy Room, Thai Food DB, and Activity Timeline via `FlatList`.
+- **บังคับเควสต์ที่ต้องบันทึกจริงไม่ให้ติ๊กข้ามได้:** ปิดช่องโหว่ `template.micro` ใน `HomeScreen.tsx`, บังคับตรวจ `metric === 'manual'` ใน `questEngine.ts` (`applyManualDailyQuestCompletion`, `applyPersonalQuestCompletion`), `repository.tsx` และ `AwakenedQuestsWidgetProvider.kt` (วิดเจ็ตเปิดหน้าบันทึกแทนการติ๊กจบเควสต์สำหรับเควสต์ที่อิงบันทึก)
+  - *EN:* Closed the manual-completion hole for tracked micro quests across `HomeScreen.tsx`, `questEngine.ts`, `repository.tsx`, and `AwakenedQuestsWidgetProvider.kt`; genuinely manual quests retain their Done button and already-completed quests remain completed.
+- **จัดระเบียบปุ่มทั่วแอป:** ปรับความสูงขั้นต่ำของปุ่มกดหลัก/รอง/ชิปให้มีพื้นที่สัมผัส ≥ 48dp และระยะห่างชัดเจน โดยเฉพาะปุ่มบนการ์ดเควสต์ พร้อมรองรับข้อความไทย/อังกฤษที่ขนาดฟอนต์ระบบใหญ่โดยไม่ถูกตัด
+  - *EN:* Standardized button spacing, hierarchy, and ≥ 48dp touch targets across Home, Track, Train, Journey, Profile, and Settings with large-font TH/EN wrapping.
+- **เวอร์ชันและการอัปเกรดจาก `0.11.1`:** อัปเดตเป็น `0.11.2` (`versionCode 14`) คงชื่อไฟล์ APK (`Awakened-v0.11.2-android-debug.apk`, `Awakened-v0.11.2-release-key.apk`, `SHA256SUMS.txt`), `applicationId` และ signing keys เดิมครบถ้วน
+
+### ถอดออก / Removed
+- **ถอดการตั้งค่า "สายไฟล์อัปเดต / Update Build Channel":** เหลือรายการ **"อัปเดตแอป"** เดียวในหน้าตั้งค่า โดยเลือกไฟล์ APK ให้ตรงกับลายเซ็นของแอปในเครื่องโดยอัตโนมัติ และละเว้นค่า `updateBuildVariant` เก่า (`debug`/`release`) ในข้อมูลเดิมหรือไฟล์สำรองอย่างปลอดภัย
+  - *EN:* Removed the Update Build Channel setting row, variant picker UI, and unused strings; updates now always auto-match the installed app signature while safely ignoring legacy `updateBuildVariant` values.
+- **ถอดฟีเจอร์ "สแกนรูปอาหาร / Food Scanner":** ลบ `src/services/foodScannerService.ts`, สิทธิ์ `CAMERA`, แพ็กเกจ `expo-image-picker` และเมธอด `pickImage` ฝั่ง Android Native (คงการบันทึกอาหารด้วยตนเอง ประวัติอาหารเดิม และการเลือกรูปโปรไฟล์ `pickProfileImage` ไว้ครบถ้วน)
+  - *EN:* Removed food photo scanning UI/flow, `foodScannerService.ts`, `expo-image-picker`, `CAMERA` permission, and native `pickImage` while preserving manual food logging, meal history, and profile avatar selection.
+
+---
+
 ## [v0.11.1] - 2026-12-20
 
 เทียบจากเวอร์ชันก่อนหน้า / Compare: [`v0.11.0...v0.11.1`](https://github.com/PondThiti/Awakened-APP/compare/v0.11.0...v0.11.1)

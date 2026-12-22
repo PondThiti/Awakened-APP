@@ -1,6 +1,6 @@
 # Awakened
 
-[![Version](https://img.shields.io/badge/version-0.11.1-FFB88A?style=flat-square&labelColor=16142B)](https://github.com/PondThiti/Awakened-APP/releases)
+[![Version](https://img.shields.io/badge/version-0.11.2-FFB88A?style=flat-square&labelColor=16142B)](https://github.com/PondThiti/Awakened-APP/releases)
 [![Platform](https://img.shields.io/badge/platform-Android%207.0%2B%20(API%2024)-6EE7B7?style=flat-square&labelColor=16142B)](https://github.com/PondThiti/Awakened-APP/releases)
 [![Stack](https://img.shields.io/badge/Expo%2052-React%20Native%200.76-FFE3CC?style=flat-square&labelColor=16142B)](#เทคโนโลยีที่ใช้จริง-tech-stack)
 [![Credits & Licenses](https://img.shields.io/badge/licenses-Open%20Source%20(CREDITS.md)-9A4D1C?style=flat-square&labelColor=16142B)](./CREDITS.md)
@@ -16,11 +16,11 @@
 
 แอปมือถือ Life RPG แบบ **Offline-First (ข้อมูลอยู่ในเครื่อง 100%)** ที่เปลี่ยนกิจวัตรประจำวันอย่างการออกกำลังกาย ดื่มน้ำ จดอาหาร จับเวลาโฟกัส และเขียนไดอารี ให้กลายเป็นการสะสม XP อัปเลเวล ไต่แรงค์ และเติบโตไปพร้อมตัวละครคู่หูของคุณ
 
-> **หมายเหตุเรื่องการทำงานแบบออฟไลน์:** ฟีเจอร์หลักและข้อมูลผู้ใช้ทั้งหมดเก็บและประมวลผลในเครื่อง 100% ไม่ต้องสมัครสมาชิก ไม่มีคลาวด์ ไม่มีโฆษณา และไม่มีการติดตามพฤติกรรม — แอปใช้การเชื่อมต่ออินเทอร์เน็ต **เฉพาะ** ระบบตรวจสอบและดาวน์โหลดอัปเดตผ่าน GitHub Releases อย่างเป็นทางการเท่านั้น (ซึ่งสามารถปิดการเช็กอัตโนมัติในหน้าตั้งค่าได้)
+> **หมายเหตุเรื่องการทำงานแบบออฟไลน์:** ฟีเจอร์หลักและข้อมูลผู้ใช้ทั้งหมดเก็บและประมวลผลในเครื่อง 100% ไม่ต้องสมัครสมาชิก ไม่มีคลาวด์ ไม่มีโฆษณา และไม่มีการติดตามพฤติกรรม — แอปใช้การเชื่อมต่ออินเทอร์เน็ต **เฉพาะ** ระบบตรวจสอบและดาวน์โหลดอัปเดตผ่าน GitHub Releases อย่างเป็นทางการ (ปิดอัตโนมัติได้ในหน้าตั้งค่า) และปุ่ม **"ค้นหาเพิ่มเติมออนไลน์"** ในหน้าอาหารเมื่อผู้ใช้กดค้นหาด้วยตนเองเท่านั้น (Open Food Facts, ไลเซนส์ ODbL)
 
 ### สถานะตอนนี้
 
-**เวอร์ชัน `0.11.1`** (`versionCode 13`) — แอป Android (React Native + Expo + Native Kotlin) ที่เซ็นด้วย Release Keystore ส่วนตัว พร้อมตัวละครต้นฉบับ 6 ตัวและธีมประจำตัวละคร, ตัวเลือกสีหลักอิสระ (แถบสี + HEX) ที่ผ่าน WCAG 2.1 AA, ไอคอนแอป 6 แบบ (Adaptive + Monochrome Android 13+), ตัวละครขยับได้บนหน้าจอปลุกและการแจ้งเตือน, วิดเจ็ตหน้าโฮม Android 7 รูปแบบ (รวมวิดเจ็ตตัวละคร 2×2 และ 4×2), **System Mode** พร้อม **System Activation Popup (`SYSTEM INITIALIZED`)** และระบบจัดการคิวเหตุการณ์ (ลำดับความสำคัญ, กันซ้ำ, หมดอายุ, ประวัติเหตุการณ์, Quiet Hours, ผูกเสียง, กันชนหน้าจอปลุก + Schema v2 Migration), หน้าตั้งค่าใหม่ 5 หมวดกระชับ, แปลภาษาไทย/อังกฤษรวมศูนย์ และระบบอัปเดตในแอปผ่าน GitHub Releases ที่ตรวจ SHA-256 ก่อนติดตั้ง
+**เวอร์ชัน `0.11.2`** (`versionCode 14`) — แอป Android (React Native 0.76.7 + Expo 52 + TypeScript + Native Kotlin) ที่รองรับการทำงานแบบออฟไลน์ 100%, ปรับปรุงความลื่นไหลของการเลื่อนหน้าจอและขนาดปุ่มกดมาตรฐาน ≥ 48dp, บังคับให้เควสต์ที่อิงบันทึกจริงต้องทำจากการบันทึกจริงเท่านั้น (ไม่ให้ติ๊กข้ามได้), อัปเดตอัตโนมัติตามลายเซ็นของแอปในเครื่อง, ถอดฟีเจอร์สแกนรูปอาหารและสิทธิ์ `CAMERA`, และขยายฐานข้อมูลโภชนาการอาหารไทยแบบออฟไลน์เป็น **236 รายการ** พร้อมค้นหาเพิ่มเติมออนไลน์แบบเลือกกดเองผ่าน Open Food Facts (ODbL)
 
 📖 **อ่านเอกสารออกแบบเพิ่มเติมได้ที่ [Wiki](../../wiki)**
 
@@ -47,8 +47,9 @@
   - **Schema v2 Migration (`src/data/migrations.ts`):** อัปเกรดโครงสร้างบันทึกข้อมูลแบบปลอดภัย รักษาข้อมูลเดิมครบ 100% และรองรับไฟล์สำรอง JSON ทั้งรุ่น v1 และ v2
   - คงหน้าต่างสถานะ `STR / VIT / INT / WIL` ฉายา และ **เควสต์ฉุกเฉินแบบจับเวลา** โดยใช้กฎเควสต์และบทลงโทษเดิม ไม่เพิ่มบทลงโทษให้หนักขึ้น วันพักยังใช้ได้ และตอนอยู่นอกแอปใช้แจ้งเตือนปกติเท่านั้น
 - **หน้าตั้งค่าใหม่ 5 หมวด & แปลภาษา TH/EN รวมศูนย์:** แยกออกจากหน้าโปรไฟล์เป็น 5 กลุ่มกระชับ (หน้าตา / การแจ้งเตือน / ความปลอดภัย / ข้อมูล / เกี่ยวกับและอัปเดต) แถวละ 1 หน้าที่ ซ่อนคำอธิบายยาวในปุ่ม `(i)` และรวมศูนย์ข้อความแปลทั้ง TypeScript และ Android XML
-- **อัปเดตในแอปผ่าน GitHub Releases (เลือกสายไฟล์ได้):** เช็กเวอร์ชันล่าสุดจาก GitHub Releases สาธารณะอัตโนมัติไม่เกินวันละครั้ง (ปิดได้) + ปุ่มเช็กเอง, ตรวจจับลายเซ็นของแอปในเครื่อง (`Debug` / `Release Key`), **เลือกสายไฟล์ติดตั้ง (`อัตโนมัติ` / `Debug (หลัก)` / `Release Key`) และเลือกไฟล์ APK ได้โดยตรงในแอป**, ดาวน์โหลดพร้อมแถบความคืบหน้า และ **ตรวจ SHA-256 กับ `SHA256SUMS.txt` ทั้งตอนโหลดและก่อนเปิดตัวติดตั้ง** พร้อมจัดการสิทธิ์ติดตั้ง กรณีออฟไลน์ และ GitHub rate limit (ไม่มี token ฝังในแอป)
-- **ฟีเจอร์ Life RPG ครบชุด:** Dashboard, Activity Log & XP Ledger (น้ำ อาหาร คลังอาหารไทย ออกกำลังกาย โฟกัส), Workout & Pomodoro Timer, Quest & Trophy Room, Rank Carousel (`E` ถึง `SS` + แรงค์ลับ), Journal & Mood Calendar, WheelTimePicker 12h/24h และ App Lock (PIN 4/6 หลัก + ลายนิ้วมือ)
+- **อัปเดตในแอปผ่าน GitHub Releases (จับคู่ลายเซ็นอัตโนมัติ):** เช็กเวอร์ชันล่าสุดจาก GitHub Releases สาธารณะอัตโนมัติไม่เกินวันละครั้ง (ปิดได้) + ปุ่มเช็กเองในเมนู **อัปเดตแอป** เดียว, ตรวจจับลายเซ็นของแอปในเครื่อง (`Debug` / `Release Key`) แล้วเลือกไฟล์ APK ที่ตรงกันให้อัตโนมัติ, ดาวน์โหลดพร้อมแถบความคืบหน้า และ **ตรวจ SHA-256 กับ `SHA256SUMS.txt` ทั้งตอนโหลดและก่อนเปิดตัวติดตั้ง** (ไม่มี token ฝังในแอป)
+- **ฐานข้อมูลอาหารไทยออฟไลน์ (236 รายการ) + ค้นหาออนไลน์เสริม (Open Food Facts ODbL):** ค้นหาชื่อไทย/อังกฤษ/คำค้นและกรองตามหมวดหมู่ ปรับจำนวนหน่วยบริโภคได้อิสระ แสดง kcal โปรตีน คาร์โบไฮเดรต ไขมัน หน่วยบริโภค แหล่งข้อมูล และป้าย "ค่าประมาณ" อ้างอิงจาก USDA FoodData Central (CC0) และ Open Food Facts (ODbL) พร้อมปุ่มเสริม **"ค้นหาเพิ่มเติมออนไลน์"** เฉพาะเมื่อผู้ใช้กดเอง (ระบุ "ไม่มีข้อมูล" สำหรับค่าที่ขาด ไม่เติมเป็น 0 และเก็บแคชใช้ออฟไลน์ได้)
+- **ฟีเจอร์ Life RPG ครบชุด:** Dashboard (เควสต์ที่อิงบันทึกจริงแสดงความคืบหน้าและปุ่มลัด "บันทึก" แทนการติ๊กข้าม), Activity Log & XP Ledger (น้ำ อาหาร ออกกำลังกาย โฟกัส), Workout & Pomodoro Timer, Quest & Trophy Room (virtualized `FlatList`), Rank Carousel (`E` ถึง `SS` + แรงค์ลับ), Journal & Mood Calendar, WheelTimePicker 12h/24h และ App Lock (PIN 4/6 หลัก + ลายนิ้วมือ)
 
 ### ภาพหน้าจอ / วิดีโอสาธิต
 
@@ -69,16 +70,17 @@
 
 ### วิธีติดตั้งและอัปเกรด
 
-> **เลือกไฟล์ให้ตรงกับแอปเดิมในเครื่อง (`v0.11.1` รองรับทั้ง 2 สายและเลือกได้ในแอป):**
-> - **ไฟล์หลัก — `Awakened-v0.11.1-android-debug.apk` (Debug · `debug.keystore` v2):** ติดตั้งทับเวอร์ชัน `v0.10.9` หรือบิลด์สาย debug เดิมได้ทันที **โดยไม่ต้องถอนการติดตั้งแอป** ข้อมูลอยู่ครบและไมเกรตเป็น Schema v2 ให้อัตโนมัติ
-> - **ไฟล์สายคีย์ส่วนตัว — `Awakened-v0.11.1-release-key.apk` (Release Key · v3):** สำหรับผู้ใช้ **`v0.11.0` สาย Release Key** เพื่ออัปเดตทับได้โดยตรงโดยไม่ต้องลบแอป (หรือผู้ใช้ที่ต้องการย้ายมาใช้คีย์ส่วนตัว โดยสำรอง JSON → ถอนการติดตั้งแอปเดิม → ติดตั้งไฟล์นี้ → นำเข้า JSON)
-> - **เลือกสายอัปเดตในแอป:** เข้า **โปรไฟล์ → ตั้งค่า → สายไฟล์อัปเดต / อัปเดตแอป** เพื่อเลือก `อัตโนมัติ`, `Debug (หลัก)` หรือ `Release Key` และเลือกแพ็กเกจ APK ที่ต้องการพร้อมตรวจ SHA-256 ก่อนติดตั้งทุกครั้ง
+> **อัปเกรดจาก `v0.11.1` เป็น `v0.11.2` โดยไม่ต้องลบแอป:**
+> - **อัปเดตในแอป:** เข้า **โปรไฟล์ → ตั้งค่า → อัปเดตแอป** ระบบจะจับคู่ไฟล์ APK ให้ตรงกับลายเซ็นของแอปในเครื่องโดยอัตโนมัติและตรวจ SHA-256 ก่อนติดตั้ง
+> - **ติดตั้งเองจาก GitHub Releases:**
+>   - **`Awakened-v0.11.2-android-debug.apk` (Debug · `debug.keystore` v2):** ติดตั้งทับ `v0.11.1` สาย debug หรือ `v0.10.9` ได้ทันทีโดยไม่ต้องลบแอป
+>   - **`Awakened-v0.11.2-release-key.apk` (Release Key · v3):** ติดตั้งทับ `v0.11.1` / `v0.11.0` สาย Release Key ได้โดยตรงโดยไม่ต้องลบแอป
 
 #### ขั้นตอนติดตั้ง APK จาก GitHub Releases
-1. ไปที่หน้า [GitHub Releases](https://github.com/PondThiti/Awakened-APP/releases) แล้วดาวน์โหลด **`Awakened-v0.11.1-android-debug.apk`** (ไฟล์หลัก) หรือ **`Awakened-v0.11.1-release-key.apk`** (สาย Release Key) พร้อม `SHA256SUMS.txt`
+1. ไปที่หน้า [GitHub Releases](https://github.com/PondThiti/Awakened-APP/releases) แล้วดาวน์โหลด **`Awakened-v0.11.2-android-debug.apk`** (ไฟล์หลัก) หรือ **`Awakened-v0.11.2-release-key.apk`** (สาย Release Key) พร้อม `SHA256SUMS.txt`
 2. ตรวจสอบ checksum (ตัวเลือกเสริมบนคอมพิวเตอร์):
    ```powershell
-   Get-FileHash .\Awakened-v0.11.1-android-debug.apk -Algorithm SHA256
+   Get-FileHash .\Awakened-v0.11.2-android-debug.apk -Algorithm SHA256
    ```
    เทียบค่าแฮชที่ได้กับไฟล์ `SHA256SUMS.txt`
 3. เปิดไฟล์ `.apk` บนเครื่อง Android และอนุญาต **ติดตั้งแอปที่ไม่รู้จัก (Install unknown apps)** เพื่อติดตั้ง
@@ -93,8 +95,7 @@
 | `WAKE_LOCK` | ป้องกันเครื่องพักการทำงานระหว่างที่นาฬิกาปลุกกำลังดัง |
 | `VIBRATE` | สั่นเตือนสำหรับนาฬิกาปลุก Haptic วงล้อเวลา และ System Mode |
 | `RECEIVE_BOOT_COMPLETED` | ตั้งตารางปลุกและแจ้งเตือนใหม่หลังรีสตาร์ทเครื่องหรือเปลี่ยนเขตเวลา |
-| `CAMERA` | ถ่ายรูปอาหารหรือเลือกภาพเพื่อประเมินแคลอรีและตั้งรูปโปรไฟล์ (ไม่บังคับ) |
-| `INTERNET` | ใช้เฉพาะเช็กและดาวน์โหลดอัปเดตจาก GitHub Releases อย่างเป็นทางการ (ปิดอัตโนมัติได้) |
+| `INTERNET` | ใช้เฉพาะเช็ก/ดาวน์โหลดอัปเดตจาก GitHub Releases (ปิดอัตโนมัติได้) และค้นหาอาหารออนไลน์เมื่อผู้ใช้กดปุ่มเอง |
 | `REQUEST_INSTALL_PACKAGES` | เปิดตัวติดตั้งของ Android หลังจากดาวน์โหลดและตรวจ SHA-256 ไฟล์อัปเดตผ่านแล้ว |
 | `INSTALL_SHORTCUT` | ปักหมุดทางลัดโปรไฟล์บนหน้าโฮมเมื่อผู้ใช้กดเลือกเอง |
 
@@ -103,7 +104,7 @@
 - **Expo ~52.0** + **React Native 0.76** + **TypeScript 5.3** + **react-native-svg**
 - **Native Android (Kotlin 1.9.25):** วิดเจ็ตหน้าจอหลัก 7 แบบ (`AppWidgetProvider`), นาฬิกาปลุกเต็มจอและแจ้งเตือน (`AlarmManager`), สลับไอคอนแอป (`activity-alias`), อัปเดต APK + ตรวจ SHA-256 (`FileProvider`), สแกนลายนิ้วมือ (`BiometricPrompt`) และ CSPRNG (`SecureRandom`)
 - **Storage:** `AsyncStorage` / `expo-sqlite` / `expo-file-system` พร้อม Schema v2 migration (`src/data/migrations.ts`) และระบบสำรอง/กู้คืนข้อมูล JSON
-- **Testing:** `Vitest` ครอบคลุม 14 ชุดทดสอบ (**102 unit tests**): engines, security/backup, WCAG 2.1 AA contrast, localization TH/EN parity, settings screen, 6 characters & SVGs, custom accent, companion native/widgets, app icons, System Mode & Schema v2 migration, scheduler, WheelTimePicker, GitHub updater/multi-variant/signing/version parity และ Android native autolinking guard
+- **Testing:** `Vitest` ครอบคลุม 16 ชุดทดสอบ (**111 unit tests**): engines, quest log enforcement, security/backup, WCAG 2.1 AA contrast, localization TH/EN parity, settings screen, 6 characters & SVGs, custom accent, companion native/widgets, app icons, System Mode & Schema v2 migration, scheduler, WheelTimePicker, GitHub updater/auto signing/version parity, offline Thai food DB + Open Food Facts client และ Android native autolinking guard
 
 ### วิธี Build จากซอร์ส
 
@@ -160,10 +161,10 @@ Awakened/
 │   ├── data/                     # Repository (สถานะแอป + AsyncStorage/SQLite + Schema v2 migrations + Backup)
 │   ├── features/                 # Home, Track, Train, Journey, Profile, Settings (5 groups + AppUpdateModal), Characters (6 SVG companions), SystemMode, Onboarding
 │   ├── l10n/                     # คำแปลไทย/อังกฤษรวมศูนย์ (translations.ts)
-│   └── services/                 # Central scheduler, GitHub appUpdater, Native bridge, Sound, Food scanner
+│   └── services/                 # Central scheduler, GitHub appUpdater, Native bridge, Sound, Thai Food DB & Open Food Facts client
 ├── scripts/                      # sync-widget-tokens.mjs, generate-character-assets.mjs
 ├── android/                      # Native Kotlin (7 Widgets, AlarmActivity, IconSwitcher, AppUpdater + FileProvider, Biometrics, CSPRNG) & keystore.properties.example
-├── test/                         # ชุดทดสอบ Vitest (14 suites / 102 tests)
+├── test/                         # ชุดทดสอบ Vitest (16 suites / 111 tests)
 └── topic/                        # เอกสารสเปกการออกแบบระบบ
 ```
 
@@ -194,36 +195,33 @@ Awakened/
 
 **Awakened** is an **offline-first, local-privacy Life RPG** mobile app for Android that turns daily habits—workouts, hydration, meal tracking, focus sessions, and journaling—into XP, levels, ranks, and achievements alongside your own companion character.
 
-> **Offline & Privacy Note:** All user data and core features stay **100% local on your device** (no accounts, no cloud sync, no ads, no analytics/tracking). Internet access is used **only** when checking or downloading official updates from GitHub Releases, and automatic daily checks can be switched off in Settings.
+> **Offline & Privacy Note:** All user data and core features stay **100% local on your device** (no accounts, no cloud sync, no ads, no analytics/tracking). Internet access is used **only** when checking/downloading official updates from GitHub Releases (auto-check can be disabled in Settings) or when you explicitly tap **"Search more online"** in Food Tracking (Open Food Facts, ODbL).
 
-### What's in `v0.11.1` (`versionCode 13`)
+### What's in `v0.11.2` (`versionCode 14`)
 
-- **System Activation Popup (`SYSTEM INITIALIZED`):** Centered HUD popup triggered when enabling System Mode showing `SYSTEM INITIALIZED`, current Player Rank & Level, Confirm and Skip actions, typewriter reveal, independent sound & haptic toggles, reduced-motion support, duplicate activation prevention, and alarm-screen conflict deferral.
-- **System Event Management & Schema v2 Migration:** Priority event queue (`critical / high / normal / low`), ID + `dedupeKey` + cooldown deduplication across restarts, TTL expiration pruning, bounded persisted event history (`systemEventHistory`, max 100), Quiet Hours, per-kind sound mapping, native Android alarm-state conflict prevention via the single central `scheduler.ts`, and idempotent Schema v1 → v2 migration (`src/data/migrations.ts`) preserving legacy user data and JSON backups.
-- **6 Original Companions & Character Themes:** Choose from **Inky**, **Mochi**, **Sprout**, **Nyx**, **Volt**, and **Ember**—each with 6 moods, rank evolutions (`E → M`), Thai/English dialogue, Light/Dark palettes + background motifs, generated from a single SVG source for both React Native and Android VectorDrawables.
-- **Custom Accent Color Picker:** Defaults to your chosen companion's palette or customize freely with Hue/Tone sliders + HEX input, live WCAG 2.1 AA contrast preview, and reset button—synced across the app, widgets, alarm screen, and notifications.
-- **6 Adaptive App Icons (with Android 13+ Monochrome):** Automatically switches launcher icons to match your companion via `activity-alias` without breaking widgets or deep links.
-- **Companion Alarm, Notifications & 7 Android Home Widgets:** Animated companion with character voice lines on the full-screen alarm (`AwakenedAlarmActivity`), character avatars/lines in notifications, and 7 themed widgets including new **2×2 and 4×2 Companion Widgets** whose mood reflects your daily quest progress.
-- **Optional System Mode (Off by Default):** Translucent glowing RPG HUD window with typewriter text, sound/haptics, event queue + skip, `STR / VIT / INT / WIL` status window, title display, and timed Emergency Quests—using the exact same fair quest/penalty rules with rest days respected (outside the app, standard notifications are used; full-screen remains strictly reserved for alarms).
-- **Redesigned 5-Group Settings & Centralized TH/EN Localization:** Modular Settings (`Appearance / Notifications / Security / Data / About & Updates`) with compact rows and `(i)` popups, plus 100%-parity TH/EN dictionaries across TypeScript and Android XML.
-- **In-App Updates via GitHub Releases (Selectable Build Variants):** Optional auto-check (max once per 24h) + manual check, runtime detection of the installed app signing key (`Debug` / `Release Key`), **in-app build channel (`Auto` / `Debug (Primary)` / `Release Key`) and APK package selector**, progress bar download, mandatory **SHA-256 verification against `SHA256SUMS.txt`** before launching Android's installer, offline/rate-limit/permission handling, and zero embedded GitHub tokens.
+- **Smooth Scrolling & UI Performance:** Eliminated `useNativeDriver: false` layout animations and 199 concurrent `Animated.loop` shimmers in `AnimatedProgressBar`/`AnimatedBarColumn`, removed idle `AnimatedPulseView` loops and unconditional 1-second timer re-renders, debounced `AsyncStorage` persistence with guaranteed `AppState` background flush, tightened `useMemo` slices + stabilized context actions in `repository.tsx`, pre-indexed 7-day sparklines and 42-cell calendar lookups to O(1), and virtualized the 199-badge Trophy Room, 236-item Thai Food DB, and Activity Timeline via `FlatList`.
+- **Log-Backed Quests Cannot Be Ticked Manually:** Removed the micro-quest bypass in `HomeScreen.tsx`, enforced manual-only completion in `questEngine.ts`, `repository.tsx`, and Android's `AwakenedQuestsWidgetProvider.kt`, and replaced the Done button on tracked quests with real progress + a **"Log / บันทึก"** shortcut directly to the right logging screen & sub-tab.
+- **Simplified Automatic In-App Updates:** Removed the manual "Update Build Channel" setting row and variant picker UI; the single **App Updates** flow automatically selects the APK matching the installed app's signing key while safely ignoring any legacy saved `updateBuildVariant`.
+- **Food Photo Scanner Removed:** Removed food photo scanning UI/service, `expo-image-picker`, `CAMERA` permission, and native `pickImage` (keeping manual meal logging, past meal records, and profile avatar selection intact).
+- **Consistent ≥ 48dp Button Ergonomics:** Standardized button heights, alignment, and spacing across Home (including full-width quest card action rows), Track, Train, Journey, Profile, and Settings so both Thai and English labels fit cleanly at large system font sizes.
+- **Offline-First Thai Food Database (236 items) + Optional Online Lookup:** Expanded `assets/config/thai_foods.json` with verified values from **USDA FoodData Central (CC0)** and **Open Food Facts (ODbL)**, adding `serving`, `source`, `source_url`, flexible serving scaling, category filters, and clear Estimate labels—plus an opt-in **"Search more online"** lookup via Open Food Facts (ODbL attribution, missing values shown as "No data" instead of `0`, review before saving, offline caching).
 
-### Upgrading to `v0.11.1`
+### Upgrading to `v0.11.2`
 
-- **Primary APK — `Awakened-v0.11.1-android-debug.apk` (`debug.keystore` v2):** Installs directly in-place over **`v0.10.9`** or previous debug-signed builds **without uninstalling**; all data stays intact and migrates automatically to Schema v2.
-- **Release-Key APK — `Awakened-v0.11.1-release-key.apk` (Private Release Key v3):** Installs directly in-place over **`v0.11.0`** Release Key builds without uninstalling (or export JSON → uninstall → install → import JSON to switch channels).
-- **Choose Inside the App:** Open **Profile → Settings → Update Build Channel / App Updates** to select `Auto`, `Debug (Primary)`, or `Release Key`, pick any available APK in the release, and verify SHA-256 automatically before installing.
+- **In-App Updater:** Open **Profile → Settings → App Updates**. Awakened automatically picks the APK matching your installed signing key and verifies SHA-256 before launching Android's installer.
+- **Manual APK Upgrade from GitHub Releases:**
+  - **`Awakened-v0.11.2-android-debug.apk` (`debug.keystore` v2):** Installs directly over `v0.11.1` debug builds (or `v0.10.9`) with all data preserved.
+  - **`Awakened-v0.11.2-release-key.apk` (Private Release Key v3):** Installs directly over `v0.11.1` / `v0.11.0` Release Key builds with all data preserved.
 
 ### Known Limitations
 
 - Persisted `SystemModePreferences` (per-kind event toggles, Quiet Hours, sound mapping, independent sound/haptic/typewriter toggles) and `systemEventHistory` are fully implemented in the engine, repository, Schema v2 migration, and JSON backup layers; their dedicated configuration & history UI (**System Control Center**) is planned for **Milestone 2**.
-- Live Android hardware/emulator runtime verification (actual reboot broadcasts, physical audio/vibration audition, and lock-screen alarm UI handoff) is not run in headless automated builds (verified via unit tests and Gradle compilation).
+- Live Android hardware/emulator runtime verification (including live `0.11.1 → 0.11.2` in-place upgrade testing, reboot broadcasts, audio/vibration, and lock-screen alarm UI handoff) requires a physical Android device or emulator.
 
 ### Permissions Used
 
 - `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `USE_FULL_SCREEN_INTENT`, `WAKE_LOCK`, `VIBRATE`, `RECEIVE_BOOT_COMPLETED`: Reliable daily reminders and lock-screen mission alarms (with single-scheduler duplicate prevention).
-- `CAMERA`: Optional food photo estimation and profile avatar selection.
-- `INTERNET`, `REQUEST_INSTALL_PACKAGES`: Checking GitHub Releases and launching Android's installer only after SHA-256 verification passes.
+- `INTERNET`, `REQUEST_INSTALL_PACKAGES`: Checking GitHub Releases (SHA-256 verified before launching Android's installer) and optional user-initiated Open Food Facts food lookup.
 - `INSTALL_SHORTCUT`: Pinning a home-screen profile shortcut when requested.
 
 ### Requirements & Build from Source
@@ -233,7 +231,7 @@ Awakened/
   ```bash
   npm install
   npm run typecheck
-  npm test            # 14 suites / 102 unit tests
+  npm test            # 16 suites / 111 unit tests
   npm run build:apk   # Signed APK + SHA256SUMS.txt on Windows PowerShell
   ```
 

@@ -269,12 +269,9 @@ export function validateAndNormalizeBackupJson<T extends { profile: UserProfile 
         typeof rawProfile.autoCheckUpdates === 'boolean'
           ? rawProfile.autoCheckUpdates
           : defaultProfile.autoCheckUpdates !== false,
-      updateBuildVariant:
-        rawProfile.updateBuildVariant === 'auto' ||
-        rawProfile.updateBuildVariant === 'debug' ||
-        rawProfile.updateBuildVariant === 'release'
-          ? rawProfile.updateBuildVariant
-          : defaultProfile.updateBuildVariant ?? 'auto',
+      // Legacy updateBuildVariant ('debug' | 'release') from <= 0.11.1 is ignored safely;
+      // the updater always auto-matches the installed app's signing key.
+      updateBuildVariant: 'auto',
       lastUpdateCheckAtMs:
         typeof rawProfile.lastUpdateCheckAtMs === 'number' &&
         Number.isFinite(rawProfile.lastUpdateCheckAtMs) &&

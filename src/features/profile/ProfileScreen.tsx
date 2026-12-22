@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Animated,
   BackHandler,
@@ -40,8 +40,11 @@ import {
   AchievementCategory,
   AchievementDef,
   AchievementTier,
+  BossId,
+  LanguageCode,
   RankDef,
 } from '../../core/engine/types';
+import { isManualQuest } from '../../core/engine/questEngine';
 import {
   ACHIEVEMENT_CATEGORIES,
   TIER_METADATA,
@@ -69,6 +72,146 @@ import {
 import { SettingsFocusRequest, SettingsScreen } from '../settings/SettingsScreen';
 import { CharacterPickerModal } from '../characters/CharacterPickerModal';
 import { resolveCharacterId } from '../characters/characterDialogue';
+
+const TrophyBadgeTile: React.FC<{
+  ach: AchievementDef;
+  unlocked: boolean;
+  unlockedAt: number | undefined;
+  isPinned: boolean;
+  progress: { current: number; target: number; percent: number };
+  bosses: BossId[];
+  theme: AppTheme;
+  lang: LanguageCode;
+  onTogglePin: (achId: string) => void;
+}> = React.memo(
+  ({ ach, unlocked, unlockedAt, isPinned, progress, bosses, theme, lang, onTogglePin }) => {
+    const pr = t(lang).profile;
+    const tMeta = TIER_METADATA[ach.tier];
+    const tierSurf = getTierSurface(ach.tier, theme);
+    const isMaskedSecret = ach.hidden && !unlocked;
+
+    return (
+      <View
+        style={[
+          styles.badgeTile,
+          {
+            backgroundColor: unlocked ? tierSurf.tintBg : theme.bgSecondary,
+            borderColor: unlocked ? tierSurf.border : theme.border,
+            borderWidth: unlocked ? 1.5 : 1,
+          },
+        ]}
+      >
+        <View style={styles.headerRowBetween}>
+          <View
+            style={[
+              styles.tierMiniPill,
+              {
+                backgroundColor: tierSurf.tintBg,
+                borderColor: tierSurf.border,
+              },
+            ]}
+          >
+            <Text style={{ color: tierSurf.accentText, fontSize: 10, fontWeight: '900' }}>
+              {tMeta.badgeEmoji} +{ach.xp} XP
+            </Text>
+          </View>
+          <Text
+            style={{
+              color: unlocked ? theme.success : theme.textMuted,
+              fontSize: 10,
+              fontWeight: '800',
+            }}
+          >
+            {ach.stat ?? 'ALL'}
+          </Text>
+        </View>
+
+        <Text
+          style={{
+            color: unlocked ? theme.text : theme.textSecondary,
+            fontWeight: '900',
+            fontSize: 13,
+            marginTop: 8,
+          }}
+        >
+          {isMaskedSecret ? '🔒 ???' : getAchievementDisplayTitle(ach, lang, bosses)}
+        </Text>
+
+        <Text
+          style={{
+            color: theme.textMuted,
+            fontSize: 11,
+            marginTop: 3,
+            lineHeight: 15,
+          }}
+        >
+          {isMaskedSecret ? getSecretHint(ach, lang) : ach.description}
+        </Text>
+
+        {!unlocked && !isMaskedSecret && (
+          <View style={{ marginTop: 8 }}>
+            <View style={[styles.headerRowBetween, { marginBottom: 3 }]}>
+              <Text style={{ color: theme.textMuted, fontSize: 10 }}>{pr.progressLabel}</Text>
+              <Text
+                style={{
+                  color: progress.percent >= 70 ? theme.accent : theme.textSecondary,
+                  fontSize: 10,
+                  fontWeight: '800',
+                }}
+              >
+                {progress.current}/{progress.target} ({progress.percent}%)
+              </Text>
+            </View>
+            {/* Lightweight static progress bar inside virtualized 199-item grid (zero animated loops) */}
+            <View
+              style={{
+                height: 6,
+                borderRadius: 999,
+                borderWidth: 1,
+                borderColor: theme.border,
+                backgroundColor: theme.card,
+                overflow: 'hidden',
+              }}
+            >
+              <View
+                style={{
+                  height: '100%',
+                  width: `${Math.min(100, Math.max(0, progress.percent))}%`,
+                  backgroundColor: progress.percent >= 70 ? theme.accent : tierSurf.border,
+                  borderRadius: 999,
+                }}
+              />
+            </View>
+          </View>
+        )}
+
+        {unlocked && (
+          <View style={[styles.headerRowBetween, { marginTop: 8 }]}>
+            <Text style={{ color: theme.success, fontSize: 10, fontWeight: '800' }}>
+              ✓{' '}
+              {unlockedAt ? new Date(unlockedAt).toISOString().slice(0, 10) : pr.unlockedLabel}
+            </Text>
+            <Pressable
+              hitSlop={8}
+              onPress={() => onTogglePin(ach.id)}
+              style={{ minHeight: 36, justifyContent: 'center', paddingHorizontal: 4 }}
+            >
+              <Text
+                style={{
+                  color: isPinned ? theme.warning : theme.accent,
+                  fontSize: 10.5,
+                  fontWeight: '900',
+                }}
+              >
+                {isPinned ? pr.pinnedBadge : pr.pinBadge}
+              </Text>
+            </Pressable>
+          </View>
+        )}
+      </View>
+    );
+  }
+);
 
 export const ProfileScreen: React.FC<{
   theme: AppTheme;
@@ -185,97 +328,172 @@ export const ProfileScreen: React.FC<{
   }, [activeWindow, currentRank.id, ranksToShow.length]);
 
   const allCategories = ACHIEVEMENT_CATEGORIES;
-  const unlockedSet = new Set(db.achievementsUnlocked.map((u) => u.achievementId));
-  const unlockedAtMap = new Map(
-    db.achievementsUnlocked.map((u) => [u.achievementId, u.unlockedAt])
+  const unlockedSet = useMemo(
+    () => new Set(db.achievementsUnlocked.map((u) => u.achievementId)),
+    [db.achievementsUnlocked]
   );
-  const donePersonalToday = new Set(db.personalQuestDoneByDay[todayKey] ?? []);
+  const unlockedAtMap = useMemo(
+    () => new Map(db.achievementsUnlocked.map((u) => [u.achievementId, u.unlockedAt])),
+    [db.achievementsUnlocked]
+  );
+  const donePersonalToday = useMemo(
+    () => new Set(db.personalQuestDoneByDay[todayKey] ?? []),
+    [db.personalQuestDoneByDay, todayKey]
+  );
 
-  const catalog = getAchievementCatalog();
-  const visibleAchievements = catalog.filter((ach) =>
-    isAchievementVisibleForUser(
-      ach,
+  const catalog = useMemo(() => getAchievementCatalog(), []);
+  const visibleAchievements = useMemo(
+    () =>
+      catalog.filter((ach) =>
+        isAchievementVisibleForUser(ach, db.onboarding.ageBand, db.onboarding.safetyFlags)
+      ),
+    [catalog, db.onboarding.ageBand, db.onboarding.safetyFlags]
+  );
+
+  const inTrophyRoom = activeWindow === 'trophies';
+
+  const categoryTitlesProgress = useMemo(
+    () =>
+      inTrophyRoom
+        ? getCategoryTitleProgress(
+            unlockedSet,
+            db.onboarding.ageBand,
+            db.onboarding.safetyFlags,
+            [],
+            catalog
+          )
+        : [],
+    [inTrophyRoom, unlockedSet, db.onboarding.ageBand, db.onboarding.safetyFlags, catalog]
+  );
+
+  const nearCompletionAchievements = useMemo(
+    () =>
+      inTrophyRoom
+        ? getNearCompletionAchievements(
+            achievementMetrics,
+            unlockedSet,
+            db.onboarding.ageBand,
+            db.onboarding.safetyFlags,
+            catalog,
+            3
+          )
+        : [],
+    [
+      inTrophyRoom,
+      achievementMetrics,
+      unlockedSet,
       db.onboarding.ageBand,
-      db.onboarding.safetyFlags
-    )
-  );
-  const categoryTitlesProgress = getCategoryTitleProgress(
-    unlockedSet,
-    db.onboarding.ageBand,
-    db.onboarding.safetyFlags,
-    [],
-    catalog
-  );
-  const nearCompletionAchievements = getNearCompletionAchievements(
-    achievementMetrics,
-    unlockedSet,
-    db.onboarding.ageBand,
-    db.onboarding.safetyFlags,
-    catalog,
-    3
+      db.onboarding.safetyFlags,
+      catalog,
+    ]
   );
 
-  // Visible unlocked count
-  const visibleUnlockedCount = visibleAchievements.filter((a) =>
-    unlockedSet.has(a.id)
-  ).length;
-  const overallAchPct =
-    visibleAchievements.length > 0
-      ? Math.round((visibleUnlockedCount / visibleAchievements.length) * 100)
-      : 0;
+  // Visible unlocked count + tier & category counts in one O(N) memoized pass
+  const { visibleUnlockedCount, overallAchPct, tierCounts, categoryCountsMap } = useMemo(() => {
+    let unlockedTotal = 0;
+    const tierTotal: Record<AchievementTier, number> = {
+      bronze: 0,
+      silver: 0,
+      gold: 0,
+      legend: 0,
+    };
+    const tierUnlocked: Record<AchievementTier, number> = {
+      bronze: 0,
+      silver: 0,
+      gold: 0,
+      legend: 0,
+    };
+    const catMap = new Map<string, { unlocked: number; total: number }>();
 
-  // Tier breakdown counts
-  const tierCounts = (['bronze', 'silver', 'gold', 'legend'] as const).map((tier) => {
-    const totalInTier = visibleAchievements.filter((a) => a.tier === tier).length;
-    const unlockedInTier = visibleAchievements.filter(
-      (a) => a.tier === tier && unlockedSet.has(a.id)
-    ).length;
-    return {
+    for (const a of visibleAchievements) {
+      const isU = unlockedSet.has(a.id);
+      if (isU) unlockedTotal++;
+      tierTotal[a.tier]++;
+      if (isU) tierUnlocked[a.tier]++;
+      const entry = catMap.get(a.category) ?? { unlocked: 0, total: 0 };
+      entry.total++;
+      if (isU) entry.unlocked++;
+      catMap.set(a.category, entry);
+    }
+
+    const pct =
+      visibleAchievements.length > 0
+        ? Math.round((unlockedTotal / visibleAchievements.length) * 100)
+        : 0;
+    const tiers = (['bronze', 'silver', 'gold', 'legend'] as const).map((tier) => ({
       tier,
       meta: TIER_METADATA[tier],
-      unlocked: unlockedInTier,
-      total: totalInTier,
-    };
-  });
+      unlocked: tierUnlocked[tier],
+      total: tierTotal[tier],
+    }));
 
-  // Filtered achievements for Trophy Room
-  const filteredAchievements = visibleAchievements.filter((ach) => {
-    if (selectedCategory !== 'all' && ach.category !== selectedCategory) return false;
-    if (selectedTier !== 'all' && ach.tier !== selectedTier) return false;
-    const isUnlocked = unlockedSet.has(ach.id);
-    if (statusFilter === 'unlocked' && !isUnlocked) return false;
-    if (statusFilter === 'locked' && isUnlocked) return false;
-    if (searchAchievement.trim()) {
-      const q = searchAchievement.trim().toLowerCase();
-      if (ach.hidden && !isUnlocked) {
-        return '???'.includes(q) || String(ach.category).toLowerCase().includes(q);
+    return {
+      visibleUnlockedCount: unlockedTotal,
+      overallAchPct: pct,
+      tierCounts: tiers,
+      categoryCountsMap: catMap,
+    };
+  }, [visibleAchievements, unlockedSet]);
+
+  // Filtered achievements for Trophy Room (skipped when Trophy Room is collapsed or closed)
+  const filteredAchievements = useMemo(() => {
+    if (!inTrophyRoom || !isTrophyRoomExpanded) return [];
+    const q = searchAchievement.trim().toLowerCase();
+    return visibleAchievements.filter((ach) => {
+      if (selectedCategory !== 'all' && ach.category !== selectedCategory) return false;
+      if (selectedTier !== 'all' && ach.tier !== selectedTier) return false;
+      const isUnlocked = unlockedSet.has(ach.id);
+      if (statusFilter === 'unlocked' && !isUnlocked) return false;
+      if (statusFilter === 'locked' && isUnlocked) return false;
+      if (q) {
+        if (ach.hidden && !isUnlocked) {
+          return '???'.includes(q) || String(ach.category).toLowerCase().includes(q);
+        }
+        const title = getAchievementDisplayTitle(ach, lang, db.onboarding.bosses).toLowerCase();
+        const desc = (ach.description ?? '').toLowerCase();
+        return title.includes(q) || desc.includes(q) || ach.id.toLowerCase().includes(q);
       }
-      const title = getAchievementDisplayTitle(ach, lang, db.onboarding.bosses).toLowerCase();
-      const desc = (ach.description ?? '').toLowerCase();
-      return title.includes(q) || desc.includes(q) || ach.id.toLowerCase().includes(q);
-    }
-    return true;
-  });
+      return true;
+    });
+  }, [
+    inTrophyRoom,
+    isTrophyRoomExpanded,
+    visibleAchievements,
+    selectedCategory,
+    selectedTier,
+    statusFilter,
+    searchAchievement,
+    unlockedSet,
+    lang,
+    db.onboarding.bosses,
+  ]);
 
   // Equipped Category Title & Featured Badges
   const equippedTitleDef = ACHIEVEMENT_CATEGORIES.find(
     (ct) => ct.id === db.profile.selectedTitleId
   );
   const featuredIds = db.profile.featuredBadgeIds ?? [];
-  const featuredBadges = featuredIds
-    .map((id) => visibleAchievements.find((a) => a.id === id))
-    .filter((a): a is AchievementDef => Boolean(a));
+  const featuredBadges = useMemo(
+    () =>
+      featuredIds
+        .map((id) => visibleAchievements.find((a) => a.id === id))
+        .filter((a): a is AchievementDef => Boolean(a)),
+    [featuredIds, visibleAchievements]
+  );
 
-  const toggleFeaturedBadge = (achId: string) => {
-    const current = db.profile.featuredBadgeIds ?? [];
-    if (current.includes(achId)) {
-      updateProfile({ featuredBadgeIds: current.filter((id) => id !== achId) });
-    } else if (current.length < 3) {
-      updateProfile({ featuredBadgeIds: [...current, achId] });
-    } else {
-      updateProfile({ featuredBadgeIds: [...current.slice(1), achId] });
-    }
-  };
+  const toggleFeaturedBadge = useCallback(
+    (achId: string) => {
+      const current = db.profile.featuredBadgeIds ?? [];
+      if (current.includes(achId)) {
+        updateProfile({ featuredBadgeIds: current.filter((id) => id !== achId) });
+      } else if (current.length < 3) {
+        updateProfile({ featuredBadgeIds: [...current, achId] });
+      } else {
+        updateProfile({ featuredBadgeIds: [...current.slice(1), achId] });
+      }
+    },
+    [db.profile.featuredBadgeIds, updateProfile]
+  );
 
   // Collectible Weekly Ink Cards
   const weeklyCollectibleCards: WeeklyCollectibleCardData[] = useMemo(
@@ -432,6 +650,400 @@ export const ProfileScreen: React.FC<{
 
       {activeWindow === 'settings' ? (
         <SettingsScreen theme={theme} focusRequest={settingsFocusRequest} />
+      ) : activeWindow === 'trophies' && isTrophyRoomExpanded ? (
+        <FlatList
+          data={filteredAchievements}
+          keyExtractor={(ach) => ach.id}
+          numColumns={2}
+          columnWrapperStyle={styles.badgeGridRow}
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+          initialNumToRender={10}
+          maxToRenderPerBatch={12}
+          windowSize={5}
+          removeClippedSubviews
+          ListHeaderComponent={
+            <View
+              style={[
+                styles.card,
+                { backgroundColor: theme.card, borderColor: theme.border, marginBottom: 4 },
+              ]}
+            >
+              {/* Header & Overall Progress */}
+              <View style={styles.headerRowBetween}>
+                <View style={styles.inlineIconRow}>
+                  <AppIcon name="trophy" size={18} color={theme.warning} />
+                  <Text style={[styles.cardTitle, { color: theme.text }]}>
+                    {pr.trophyRoomTitle}
+                  </Text>
+                </View>
+                <Text style={{ color: theme.warning, fontWeight: '900', fontSize: 13 }}>
+                  {visibleUnlockedCount} / {visibleAchievements.length} ({overallAchPct}%)
+                </Text>
+              </View>
+
+              <View style={{ marginTop: 8, marginBottom: 12 }}>
+                <AnimatedProgressBar
+                  percent={overallAchPct}
+                  fillColor={theme.warning}
+                  trackColor={theme.bgSecondary}
+                  borderColor={theme.border}
+                  height={10}
+                  reduceMotion={reduceMotion}
+                />
+              </View>
+
+              {/* Tier Breakdown Summary */}
+              <View style={styles.tierSummaryRow}>
+                {tierCounts.map(({ tier, meta, unlocked, total }) => {
+                  const active = selectedTier === tier;
+                  const tierSurf = getTierSurface(tier, theme);
+                  return (
+                    <AnimatedPressable
+                      key={tier}
+                      reduceMotion={reduceMotion}
+                      style={[
+                        styles.tierSummaryPill,
+                        {
+                          backgroundColor: active ? tierSurf.tintBg : theme.bgSecondary,
+                          borderColor: active ? tierSurf.border : theme.outlineVariant,
+                        },
+                      ]}
+                      onPress={() => setSelectedTier(active ? 'all' : tier)}
+                    >
+                      <Text style={{ fontSize: 14 }}>{meta.badgeEmoji}</Text>
+                      <Text style={{ color: tierSurf.accentText, fontSize: 11, fontWeight: '900' }}>
+                        {unlocked}/{total}
+                      </Text>
+                      <Text style={{ color: theme.textMuted, fontSize: 9, fontWeight: '700' }}>
+                        +{meta.xp} XP
+                      </Text>
+                    </AnimatedPressable>
+                  );
+                })}
+              </View>
+
+              <AnimatedPressable
+                reduceMotion={reduceMotion}
+                style={[
+                  styles.trophyToggleBtn,
+                  { backgroundColor: theme.bgSecondary, borderColor: theme.border, marginTop: 12 },
+                ]}
+                onPress={() => setIsTrophyRoomExpanded(false)}
+              >
+                <View style={styles.inlineIconRow}>
+                  <Text style={{ color: theme.textSecondary, fontSize: 12.5, fontWeight: '800' }}>
+                    {pr.collapseTrophyRoomBtn}
+                  </Text>
+                </View>
+              </AnimatedPressable>
+
+              {/* Category Completion Titles Drawer Toggle */}
+              <AnimatedPressable
+                reduceMotion={reduceMotion}
+                style={[
+                  styles.subBox,
+                  {
+                    backgroundColor: theme.warningContainer,
+                    borderColor: theme.warning,
+                    marginTop: 12,
+                  },
+                ]}
+                onPress={() => setShowTitlesDrawer((prev) => !prev)}
+              >
+                <View style={styles.headerRowBetween}>
+                  <View style={styles.inlineIconRow}>
+                    <AppIcon name="crown" size={15} color={theme.onWarningContainer} />
+                    <Text style={{ color: theme.onWarningContainer, fontWeight: '900', fontSize: 12 }}>
+                      {fmt(pr.categoryTitlesBtn, {
+                        done: categoryTitlesProgress.filter((c) => c.isCompleted).length,
+                      })}
+                    </Text>
+                  </View>
+                  <Text style={{ color: theme.onWarningContainer, fontSize: 11, fontWeight: '800' }}>
+                    {showTitlesDrawer ? pr.hideDrawer : pr.selectTitleDrawer}
+                  </Text>
+                </View>
+              </AnimatedPressable>
+
+              {showTitlesDrawer && (
+                <View style={{ marginTop: 8, gap: 6 }}>
+                  {categoryTitlesProgress.map((ct) => {
+                    const isEquipped = db.profile.selectedTitleId === ct.category.id;
+                    return (
+                      <Pressable
+                        key={ct.category.id}
+                        style={[
+                          styles.titleMasteryRow,
+                          {
+                            backgroundColor: isEquipped
+                              ? theme.warningContainer
+                              : theme.bgSecondary,
+                            borderColor: isEquipped
+                              ? theme.warning
+                              : ct.isCompleted
+                              ? theme.success
+                              : theme.border,
+                          },
+                        ]}
+                        onPress={() => {
+                          if (ct.isCompleted) {
+                            updateProfile({
+                              selectedTitleId: isEquipped ? null : ct.category.id,
+                            });
+                          }
+                        }}
+                      >
+                        <View style={{ flex: 1 }}>
+                          <Text
+                            style={{
+                              color: isEquipped
+                                ? theme.onWarningContainer
+                                : ct.isCompleted
+                                ? theme.warning
+                                : theme.textSecondary,
+                              fontWeight: '900',
+                              fontSize: 12,
+                            }}
+                          >
+                            {ct.isCompleted ? '👑 ' : '🔒 '}
+                            {isTh ? ct.category.title_th : ct.category.title_en}
+                          </Text>
+                          <Text
+                            style={{
+                              color: isEquipped ? theme.onWarningContainer : theme.textMuted,
+                              fontSize: 10,
+                            }}
+                          >
+                            {isTh ? ct.category.name_th : ct.category.name_en} · {ct.unlockedCount}/
+                            {ct.eligibleTotal}
+                          </Text>
+                        </View>
+                        <Text
+                          style={{
+                            color: isEquipped
+                              ? theme.onWarningContainer
+                              : ct.isCompleted
+                              ? theme.success
+                              : theme.textMuted,
+                            fontSize: 11,
+                            fontWeight: '800',
+                          }}
+                        >
+                          {isEquipped
+                            ? pr.equippedLabel
+                            : ct.isCompleted
+                            ? pr.tapToEquipLabel
+                            : `${Math.round((ct.unlockedCount / Math.max(1, ct.eligibleTotal)) * 100)}%`}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              )}
+
+              {/* Near Completion Section */}
+              {nearCompletionAchievements.length > 0 && (
+                <View
+                  style={[
+                    styles.subBox,
+                    {
+                      backgroundColor: theme.primaryContainer,
+                      borderColor: theme.outline,
+                      marginTop: 12,
+                    },
+                  ]}
+                >
+                  <View style={[styles.inlineIconRow, { marginBottom: 8 }]}>
+                    <AppIcon name="fire" size={15} color={theme.onPrimaryContainer} />
+                    <Text style={{ color: theme.onPrimaryContainer, fontWeight: '900', fontSize: 12 }}>
+                      {pr.nearCompletionTitle}
+                    </Text>
+                  </View>
+                  {nearCompletionAchievements.map(({ achievement, current, target, percent }) => {
+                    const tMeta = TIER_METADATA[achievement.tier];
+                    return (
+                      <View key={achievement.id} style={styles.nearItemRow}>
+                        <View style={styles.headerRowBetween}>
+                          <Text
+                            style={{
+                              color: theme.onPrimaryContainer,
+                              fontWeight: '800',
+                              fontSize: 12,
+                              flex: 1,
+                            }}
+                          >
+                            {tMeta.badgeEmoji}{' '}
+                            {getAchievementDisplayTitle(achievement, lang, db.onboarding.bosses)}
+                          </Text>
+                          <Text style={{ color: theme.onPrimaryContainer, fontWeight: '900', fontSize: 11 }}>
+                            {current}/{target} ({percent}%)
+                          </Text>
+                        </View>
+                        <Text style={{ color: theme.onPrimaryContainer, fontSize: 11, marginBottom: 4 }}>
+                          {achievement.description}
+                        </Text>
+                        <AnimatedProgressBar
+                          percent={percent}
+                          fillColor={theme.accent}
+                          trackColor={theme.card}
+                          borderColor={theme.border}
+                          height={7}
+                          reduceMotion={reduceMotion}
+                        />
+                      </View>
+                    );
+                  })}
+                </View>
+              )}
+
+              {/* Search & Status Filters */}
+              <TextInput
+                value={searchAchievement}
+                onChangeText={setSearchAchievement}
+                placeholder={pr.searchAchievementsPlaceholder}
+                placeholderTextColor={theme.placeholder}
+                selectionColor={theme.outlineFocus}
+                cursorColor={theme.outlineFocus}
+                style={[
+                  styles.input,
+                  {
+                    backgroundColor: theme.bgSecondary,
+                    color: theme.text,
+                    borderColor: theme.border,
+                    marginTop: 12,
+                  },
+                ]}
+              />
+
+              <View style={[styles.chipRow, { marginTop: 8 }]}>
+                {(
+                  [
+                    { id: 'all', label: pr.statusAll },
+                    { id: 'unlocked', label: pr.statusUnlocked },
+                    { id: 'locked', label: pr.statusLocked },
+                  ] as const
+                ).map((sf) => {
+                  const active = statusFilter === sf.id;
+                  return (
+                    <Pressable
+                      key={sf.id}
+                      style={[
+                        styles.chip,
+                        {
+                          backgroundColor: active ? theme.stateSelected : theme.bgSecondary,
+                          borderColor: active ? theme.outline : theme.border,
+                        },
+                      ]}
+                      onPress={() => setStatusFilter(sf.id)}
+                    >
+                      <Text
+                        style={{
+                          color: active ? theme.onStateSelected : theme.textSecondary,
+                          fontSize: 12,
+                          fontWeight: '800',
+                        }}
+                      >
+                        {sf.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+
+              {/* 12 Category Filter Chips */}
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={[styles.categoryScrollRow, { marginTop: 8 }]}
+              >
+                <Pressable
+                  style={[
+                    styles.chip,
+                    {
+                      backgroundColor:
+                        selectedCategory === 'all' ? theme.warningContainer : theme.bgSecondary,
+                      borderColor: selectedCategory === 'all' ? theme.warning : theme.border,
+                    },
+                  ]}
+                  onPress={() => setSelectedCategory('all')}
+                >
+                  <Text
+                    style={{
+                      color:
+                        selectedCategory === 'all' ? theme.onWarningContainer : theme.textSecondary,
+                      fontSize: 12,
+                      fontWeight: '900',
+                    }}
+                  >
+                    {fmt(pr.allCountChip, { count: visibleAchievements.length })}
+                  </Text>
+                </Pressable>
+
+                {allCategories.map((cat) => {
+                  const active = selectedCategory === cat.id;
+                  const counts = categoryCountsMap.get(cat.id) ?? { unlocked: 0, total: 0 };
+                  return (
+                    <Pressable
+                      key={cat.id}
+                      style={[
+                        styles.chip,
+                        {
+                          backgroundColor: active ? theme.warningContainer : theme.bgSecondary,
+                          borderColor: active ? theme.warning : theme.border,
+                        },
+                      ]}
+                      onPress={() => setSelectedCategory(active ? 'all' : cat.id)}
+                    >
+                      <Text
+                        style={{
+                          color: active ? theme.onWarningContainer : theme.textSecondary,
+                          fontSize: 12,
+                          fontWeight: '800',
+                        }}
+                      >
+                        {isTh ? cat.name_th : cat.name_en} ({counts.unlocked}/{counts.total})
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+            </View>
+          }
+          ListFooterComponent={
+            <AnimatedPressable
+              reduceMotion={reduceMotion}
+              style={[
+                styles.trophyToggleBtn,
+                { backgroundColor: theme.bgSecondary, borderColor: theme.border, marginTop: 8 },
+              ]}
+              onPress={() => setIsTrophyRoomExpanded(false)}
+            >
+              <Text style={{ color: theme.textSecondary, fontSize: 12.5, fontWeight: '800' }}>
+                {pr.collapseTrophyRoomBtn}
+              </Text>
+            </AnimatedPressable>
+          }
+          renderItem={({ item: ach }) => {
+            const unlocked = unlockedSet.has(ach.id);
+            const prog = unlocked
+              ? { current: 1, target: 1, percent: 100 }
+              : getAchievementProgress(ach, achievementMetrics);
+            return (
+              <TrophyBadgeTile
+                ach={ach}
+                unlocked={unlocked}
+                unlockedAt={unlockedAtMap.get(ach.id)}
+                isPinned={featuredIds.includes(ach.id)}
+                progress={prog}
+                bosses={db.onboarding.bosses}
+                theme={theme}
+                lang={lang}
+                onTogglePin={toggleFeaturedBadge}
+              />
+            );
+          }}
+        />
       ) : (
       <ScrollView
         style={styles.container}
@@ -902,6 +1514,7 @@ export const ProfileScreen: React.FC<{
 
         {db.personalQuestTemplates.map((pq) => {
           const done = donePersonalToday.has(pq.id);
+          const allowManual = !pq.condition || isManualQuest(pq);
           return (
             <View
               key={pq.id}
@@ -911,23 +1524,25 @@ export const ProfileScreen: React.FC<{
               ]}
             >
               <View style={{ flex: 1 }}>
-                <Text style={{ color: theme.text, fontWeight: '700', fontSize: 13 }}>
+                <Text style={{ color: theme.text, fontWeight: '700', fontSize: 13.5 }}>
                   {isTh ? pq.title_th : pq.title_en}
                 </Text>
-                <Text style={{ color: theme.secondary, fontSize: 11, fontWeight: '700' }}>
+                <Text style={{ color: theme.secondary, fontSize: 11.5, fontWeight: '700' }}>
                   +{pq.reward_xp} XP
                 </Text>
               </View>
               {!done ? (
-                <AnimatedPressable
-                  reduceMotion={reduceMotion}
-                  style={[styles.primaryBtn, { backgroundColor: theme.success, borderColor: theme.outline }]}
-                  onPress={() => completePersonalQuest(pq.id)}
-                >
-                  <Text style={[styles.primaryBtnText, { color: theme.onSuccess }]}>
-                    {pr.completeQuestBtn}
-                  </Text>
-                </AnimatedPressable>
+                allowManual ? (
+                  <AnimatedPressable
+                    reduceMotion={reduceMotion}
+                    style={[styles.primaryBtn, { backgroundColor: theme.success, borderColor: theme.outline }]}
+                    onPress={() => completePersonalQuest(pq.id)}
+                  >
+                    <Text style={[styles.primaryBtnText, { color: theme.onSuccess }]}>
+                      {pr.completeQuestBtn}
+                    </Text>
+                  </AnimatedPressable>
+                ) : null
               ) : (
                 <View style={styles.inlineIconRow}>
                   <AppIcon name="check" size={14} color={theme.success} />
@@ -936,8 +1551,19 @@ export const ProfileScreen: React.FC<{
                   </Text>
                 </View>
               )}
-              <Pressable onPress={() => deletePersonalQuest(pq.id)} style={{ padding: 6 }}>
-                <AppIcon name="trash" size={14} color={theme.textMuted} />
+              <Pressable
+                onPress={() => deletePersonalQuest(pq.id)}
+                accessibilityRole="button"
+                accessibilityLabel={strings.common.deleteShort}
+                style={{
+                  minWidth: 48,
+                  minHeight: 48,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  marginRight: -8,
+                }}
+              >
+                <AppIcon name="trash" size={16} color={theme.textMuted} />
               </Pressable>
             </View>
           );
@@ -981,14 +1607,13 @@ export const ProfileScreen: React.FC<{
       </AnimatedCard>
       )}
 
-      {/* 3. Trophy Room */}
-      {activeWindow === 'trophies' && (
+      {/* 3. Trophy Room (Collapsed Summary; expanded state uses virtualized FlatList above) */}
+      {activeWindow === 'trophies' && !isTrophyRoomExpanded && (
       <AnimatedCard
         index={2}
         reduceMotion={reduceMotion}
         style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}
       >
-        {/* Header & Overall Progress */}
         <View style={styles.headerRowBetween}>
           <View style={styles.inlineIconRow}>
             <AppIcon name="trophy" size={18} color={theme.warning} />
@@ -1012,7 +1637,6 @@ export const ProfileScreen: React.FC<{
           />
         </View>
 
-        {/* Tier Breakdown Summary (Bronze / Silver / Gold / Legend) */}
         <View style={styles.tierSummaryRow}>
           {tierCounts.map(({ tier, meta, unlocked, total }) => {
             const active = selectedTier === tier;
@@ -1028,7 +1652,10 @@ export const ProfileScreen: React.FC<{
                     borderColor: active ? tierSurf.border : theme.outlineVariant,
                   },
                 ]}
-                onPress={() => setSelectedTier(active ? 'all' : tier)}
+                onPress={() => {
+                  setSelectedTier(active ? 'all' : tier);
+                  setIsTrophyRoomExpanded(true);
+                }}
               >
                 <Text style={{ fontSize: 14 }}>{meta.badgeEmoji}</Text>
                 <Text style={{ color: tierSurf.accentText, fontSize: 11, fontWeight: '900' }}>
@@ -1042,452 +1669,22 @@ export const ProfileScreen: React.FC<{
           })}
         </View>
 
-        {/* Toggle Expand / Collapse Trophy Room */}
-        {!isTrophyRoomExpanded ? (
-          <AnimatedPressable
-            reduceMotion={reduceMotion}
-            style={[
-              styles.trophyToggleBtn,
-              { backgroundColor: theme.warningContainer, borderColor: theme.warning, marginTop: 12 },
-            ]}
-            onPress={() => setIsTrophyRoomExpanded(true)}
-          >
-            <View style={styles.inlineIconRow}>
-              <AppIcon name="trophy" size={16} color={theme.onWarningContainer} />
-              <Text style={{ color: theme.onWarningContainer, fontSize: 13, fontWeight: '900' }}>
-                {fmt(pr.expandTrophyRoomBtn, { total: visibleAchievements.length })}
-              </Text>
-              <Text style={{ color: theme.onWarningContainer, fontSize: 12 }}>▼</Text>
-            </View>
-          </AnimatedPressable>
-        ) : (
-          <>
-            <AnimatedPressable
-              reduceMotion={reduceMotion}
-              style={[
-                styles.trophyToggleBtn,
-                { backgroundColor: theme.bgSecondary, borderColor: theme.border, marginTop: 12 },
-              ]}
-              onPress={() => setIsTrophyRoomExpanded(false)}
-            >
-              <View style={styles.inlineIconRow}>
-                <Text style={{ color: theme.textSecondary, fontSize: 12, fontWeight: '800' }}>
-                  {pr.collapseTrophyRoomBtn}
-                </Text>
-              </View>
-            </AnimatedPressable>
-
-            {/* Category Completion Titles Drawer Toggle (Section 5) */}
-            <AnimatedPressable
+        <AnimatedPressable
           reduceMotion={reduceMotion}
           style={[
-            styles.subBox,
-            {
-              backgroundColor: theme.warningContainer,
-              borderColor: theme.warning,
-              marginTop: 12,
-            },
+            styles.trophyToggleBtn,
+            { backgroundColor: theme.warningContainer, borderColor: theme.warning, marginTop: 12 },
           ]}
-          onPress={() => setShowTitlesDrawer((prev) => !prev)}
+          onPress={() => setIsTrophyRoomExpanded(true)}
         >
-          <View style={styles.headerRowBetween}>
-            <View style={styles.inlineIconRow}>
-              <AppIcon name="crown" size={15} color={theme.onWarningContainer} />
-              <Text style={{ color: theme.onWarningContainer, fontWeight: '900', fontSize: 12 }}>
-                {fmt(pr.categoryTitlesBtn, {
-                  done: categoryTitlesProgress.filter((c) => c.isCompleted).length,
-                })}
-              </Text>
-            </View>
-            <Text style={{ color: theme.onWarningContainer, fontSize: 11, fontWeight: '800' }}>
-              {showTitlesDrawer ? pr.hideDrawer : pr.selectTitleDrawer}
+          <View style={styles.inlineIconRow}>
+            <AppIcon name="trophy" size={16} color={theme.onWarningContainer} />
+            <Text style={{ color: theme.onWarningContainer, fontSize: 13.5, fontWeight: '900' }}>
+              {fmt(pr.expandTrophyRoomBtn, { total: visibleAchievements.length })}
             </Text>
+            <Text style={{ color: theme.onWarningContainer, fontSize: 12 }}>▼</Text>
           </View>
         </AnimatedPressable>
-
-        {showTitlesDrawer && (
-          <View style={{ marginTop: 8, gap: 6 }}>
-            {categoryTitlesProgress.map((ct) => {
-              const isEquipped = db.profile.selectedTitleId === ct.category.id;
-              return (
-                <Pressable
-                  key={ct.category.id}
-                  style={[
-                    styles.titleMasteryRow,
-                    {
-                      backgroundColor: isEquipped
-                        ? theme.warningContainer
-                        : theme.bgSecondary,
-                      borderColor: isEquipped
-                        ? theme.warning
-                        : ct.isCompleted
-                        ? theme.success
-                        : theme.border,
-                    },
-                  ]}
-                  onPress={() => {
-                    if (ct.isCompleted) {
-                      updateProfile({
-                        selectedTitleId: isEquipped ? null : ct.category.id,
-                      });
-                    }
-                  }}
-                >
-                  <View style={{ flex: 1 }}>
-                    <Text
-                      style={{
-                        color: isEquipped
-                          ? theme.onWarningContainer
-                          : ct.isCompleted
-                          ? theme.warning
-                          : theme.textSecondary,
-                        fontWeight: '900',
-                        fontSize: 12,
-                      }}
-                    >
-                      {ct.isCompleted ? '👑 ' : '🔒 '}
-                      {isTh ? ct.category.title_th : ct.category.title_en}
-                    </Text>
-                    <Text style={{ color: isEquipped ? theme.onWarningContainer : theme.textMuted, fontSize: 10 }}>
-                      {isTh ? ct.category.name_th : ct.category.name_en} · {ct.unlockedCount}/
-                      {ct.eligibleTotal}
-                    </Text>
-                  </View>
-                  <Text
-                    style={{
-                      color: isEquipped
-                        ? theme.onWarningContainer
-                        : ct.isCompleted
-                        ? theme.success
-                        : theme.textMuted,
-                      fontSize: 11,
-                      fontWeight: '800',
-                    }}
-                  >
-                    {isEquipped
-                      ? pr.equippedLabel
-                      : ct.isCompleted
-                      ? pr.tapToEquipLabel
-                      : `${Math.round((ct.unlockedCount / Math.max(1, ct.eligibleTotal)) * 100)}%`}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        )}
-
-        {/* Near Completion Section */}
-        {nearCompletionAchievements.length > 0 && (
-          <View
-            style={[
-              styles.subBox,
-              {
-                backgroundColor: theme.primaryContainer,
-                borderColor: theme.outline,
-                marginTop: 12,
-              },
-            ]}
-          >
-            <View style={[styles.inlineIconRow, { marginBottom: 8 }]}>
-              <AppIcon name="fire" size={15} color={theme.onPrimaryContainer} />
-              <Text style={{ color: theme.onPrimaryContainer, fontWeight: '900', fontSize: 12 }}>
-                {pr.nearCompletionTitle}
-              </Text>
-            </View>
-            {nearCompletionAchievements.map(({ achievement, current, target, percent }) => {
-              const tMeta = TIER_METADATA[achievement.tier];
-              return (
-                <View key={achievement.id} style={styles.nearItemRow}>
-                  <View style={styles.headerRowBetween}>
-                    <Text style={{ color: theme.onPrimaryContainer, fontWeight: '800', fontSize: 12 }}>
-                      {tMeta.badgeEmoji}{' '}
-                      {getAchievementDisplayTitle(achievement, lang, db.onboarding.bosses)}
-                    </Text>
-                    <Text style={{ color: theme.onPrimaryContainer, fontWeight: '900', fontSize: 11 }}>
-                      {current}/{target} ({percent}%)
-                    </Text>
-                  </View>
-                  <Text style={{ color: theme.onPrimaryContainer, fontSize: 11, marginBottom: 4 }}>
-                    {achievement.description}
-                  </Text>
-                  <AnimatedProgressBar
-                    percent={percent}
-                    fillColor={theme.accent}
-                    trackColor={theme.card}
-                    borderColor={theme.border}
-                    height={7}
-                    reduceMotion={reduceMotion}
-                  />
-                </View>
-              );
-            })}
-          </View>
-        )}
-
-        {/* Search & Status Filters */}
-        <TextInput
-          value={searchAchievement}
-          onChangeText={setSearchAchievement}
-          placeholder={pr.searchAchievementsPlaceholder}
-          placeholderTextColor={theme.placeholder}
-          selectionColor={theme.outlineFocus}
-          cursorColor={theme.outlineFocus}
-          style={[
-            styles.input,
-            {
-              backgroundColor: theme.bgSecondary,
-              color: theme.text,
-              borderColor: theme.border,
-              marginTop: 12,
-            },
-          ]}
-        />
-
-        {/* Status Filter Row */}
-        <View style={[styles.chipRow, { marginTop: 8 }]}>
-          {(
-            [
-              { id: 'all', label: pr.statusAll },
-              { id: 'unlocked', label: pr.statusUnlocked },
-              { id: 'locked', label: pr.statusLocked },
-            ] as const
-          ).map((sf) => {
-            const active = statusFilter === sf.id;
-            return (
-              <Pressable
-                key={sf.id}
-                style={[
-                  styles.chip,
-                  {
-                    backgroundColor: active ? theme.stateSelected : theme.bgSecondary,
-                    borderColor: active ? theme.outline : theme.border,
-                  },
-                ]}
-                onPress={() => setStatusFilter(sf.id)}
-              >
-                <Text
-                  style={{
-                    color: active ? theme.onStateSelected : theme.textSecondary,
-                    fontSize: 11,
-                    fontWeight: '800',
-                  }}
-                >
-                  {sf.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-
-        {/* 12 Category Filter Chips */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={[styles.categoryScrollRow, { marginTop: 8, marginBottom: 12 }]}
-        >
-          <Pressable
-            style={[
-              styles.chip,
-              {
-                backgroundColor:
-                  selectedCategory === 'all' ? theme.warningContainer : theme.bgSecondary,
-                borderColor: selectedCategory === 'all' ? theme.warning : theme.border,
-              },
-            ]}
-            onPress={() => setSelectedCategory('all')}
-          >
-            <Text
-              style={{
-                color: selectedCategory === 'all' ? theme.onWarningContainer : theme.textSecondary,
-                fontSize: 11,
-                fontWeight: '900',
-              }}
-            >
-              {fmt(pr.allCountChip, { count: visibleAchievements.length })}
-            </Text>
-          </Pressable>
-
-          {allCategories.map((cat) => {
-            const active = selectedCategory === cat.id;
-            const catTotal = visibleAchievements.filter((a) => a.category === cat.id).length;
-            const catUnlocked = visibleAchievements.filter(
-              (a) => a.category === cat.id && unlockedSet.has(a.id)
-            ).length;
-            return (
-              <Pressable
-                key={cat.id}
-                style={[
-                  styles.chip,
-                  {
-                    backgroundColor: active ? theme.warningContainer : theme.bgSecondary,
-                    borderColor: active ? theme.warning : theme.border,
-                  },
-                ]}
-                onPress={() => setSelectedCategory(active ? 'all' : cat.id)}
-              >
-                <Text
-                  style={{
-                    color: active ? theme.onWarningContainer : theme.textSecondary,
-                    fontSize: 11,
-                    fontWeight: '800',
-                  }}
-                >
-                  {isTh ? cat.name_th : cat.name_en} ({catUnlocked}/{catTotal})
-                </Text>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
-
-        {/* Achievements Grid */}
-        <View style={styles.badgeGrid}>
-          {filteredAchievements.map((ach) => {
-            const unlocked = unlockedSet.has(ach.id);
-            const unlockedAt = unlockedAtMap.get(ach.id);
-            const tMeta = TIER_METADATA[ach.tier];
-            const tierSurf = getTierSurface(ach.tier, theme);
-            const isMaskedSecret = ach.hidden && !unlocked;
-            const prog = getAchievementProgress(ach, achievementMetrics);
-            const isPinned = featuredIds.includes(ach.id);
-
-            return (
-              <View
-                key={ach.id}
-                style={[
-                  styles.badgeTile,
-                  {
-                    backgroundColor: unlocked
-                      ? tierSurf.tintBg
-                      : theme.bgSecondary,
-                    borderColor: unlocked ? tierSurf.border : theme.border,
-                    borderWidth: unlocked ? 1.5 : 1,
-                  },
-                ]}
-              >
-                {/* Top Row: Tier Badge + Stat Tag */}
-                <View style={styles.headerRowBetween}>
-                  <View
-                    style={[
-                      styles.tierMiniPill,
-                      {
-                        backgroundColor: tierSurf.tintBg,
-                        borderColor: tierSurf.border,
-                      },
-                    ]}
-                  >
-                    <Text style={{ color: tierSurf.accentText, fontSize: 10, fontWeight: '900' }}>
-                      {tMeta.badgeEmoji} +{ach.xp} XP
-                    </Text>
-                  </View>
-                  <Text
-                    style={{
-                      color: unlocked ? theme.success : theme.textMuted,
-                      fontSize: 10,
-                      fontWeight: '800',
-                    }}
-                  >
-                    {ach.stat ?? 'ALL'}
-                  </Text>
-                </View>
-
-                {/* Title */}
-                <Text
-                  style={{
-                    color: unlocked ? theme.text : theme.textSecondary,
-                    fontWeight: '900',
-                    fontSize: 13,
-                    marginTop: 8,
-                  }}
-                >
-                  {isMaskedSecret
-                    ? '🔒 ???'
-                    : getAchievementDisplayTitle(ach, lang, db.onboarding.bosses)}
-                </Text>
-
-                {/* Description or Secret Hint */}
-                <Text
-                  style={{
-                    color: theme.textMuted,
-                    fontSize: 11,
-                    marginTop: 3,
-                    lineHeight: 15,
-                  }}
-                >
-                  {isMaskedSecret
-                    ? getSecretHint(ach, lang)
-                    : ach.description}
-                </Text>
-
-                {/* Progress Bar (for locked non-secret) or Unlocked Footer */}
-                {!unlocked && !isMaskedSecret && (
-                  <View style={{ marginTop: 8 }}>
-                    <View style={[styles.headerRowBetween, { marginBottom: 3 }]}>
-                      <Text style={{ color: theme.textMuted, fontSize: 10 }}>
-                        {pr.progressLabel}
-                      </Text>
-                      <Text
-                        style={{
-                          color: prog.percent >= 70 ? theme.accent : theme.textSecondary,
-                          fontSize: 10,
-                          fontWeight: '800',
-                        }}
-                      >
-                        {prog.current}/{prog.target} ({prog.percent}%)
-                      </Text>
-                    </View>
-                    <AnimatedProgressBar
-                      percent={prog.percent}
-                      fillColor={prog.percent >= 70 ? theme.accent : tierSurf.border}
-                      trackColor={theme.card}
-                      borderColor={theme.border}
-                      height={6}
-                      reduceMotion={reduceMotion}
-                    />
-                  </View>
-                )}
-
-                {unlocked && (
-                  <View style={[styles.headerRowBetween, { marginTop: 8 }]}>
-                    <Text style={{ color: theme.success, fontSize: 10, fontWeight: '800' }}>
-                      ✓{' '}
-                      {unlockedAt
-                        ? new Date(unlockedAt).toISOString().slice(0, 10)
-                        : pr.unlockedLabel}
-                    </Text>
-                    <Pressable onPress={() => toggleFeaturedBadge(ach.id)}>
-                      <Text
-                        style={{
-                          color: isPinned ? theme.warning : theme.accent,
-                          fontSize: 10,
-                          fontWeight: '900',
-                        }}
-                      >
-                        {isPinned ? pr.pinnedBadge : pr.pinBadge}
-                      </Text>
-                    </Pressable>
-                  </View>
-                )}
-              </View>
-            );
-          })}
-        </View>
-
-            <AnimatedPressable
-              reduceMotion={reduceMotion}
-              style={[
-                styles.trophyToggleBtn,
-                { backgroundColor: theme.bgSecondary, borderColor: theme.border, marginTop: 14 },
-              ]}
-              onPress={() => setIsTrophyRoomExpanded(false)}
-            >
-              <View style={styles.inlineIconRow}>
-                <Text style={{ color: theme.textSecondary, fontSize: 12, fontWeight: '800' }}>
-                  {pr.collapseTrophyRoomBtn}
-                </Text>
-              </View>
-            </AnimatedPressable>
-          </>
-        )}
       </AnimatedCard>
       )}
 
@@ -2000,7 +2197,7 @@ export const ProfileScreen: React.FC<{
                 flexWrap: 'wrap',
               }}
             >
-              {`Awakened v${APP_VERSION} · Open-Source Licenses: React Native & Expo (MIT), AsyncStorage & SQLite (MIT), React Native SVG (MIT), Vector Icons sourced from FreeIcons.io (Iconly Essential & Free Vector Sets), Thai Food Nutrition Reference (Public Domain / DOH Estimation).`}
+              {`Awakened v${APP_VERSION} · Open-Source Licenses: React Native & Expo (MIT), AsyncStorage & SQLite (MIT), React Native SVG (MIT), Vector Icons (FreeIcons.io), Nutrition Data: USDA FoodData Central (CC0), Open Food Facts (ODbL), INMU Thai FCD Reference.`}
             </Text>
           </View>
         </AnimatedCard>
@@ -2178,11 +2375,12 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   input: {
+    minHeight: 48,
     paddingHorizontal: 12,
-    paddingVertical: 9,
+    paddingVertical: 10,
     borderRadius: radius.input,
     borderWidth: stroke,
-    fontSize: 13,
+    fontSize: 13.5,
     fontWeight: '700',
   },
   chipRow: {
@@ -2191,14 +2389,18 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   chip: {
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    borderRadius: radius.chip,
-    borderWidth: 2,
-  },
-  primaryBtn: {
+    minHeight: 48,
     paddingHorizontal: 14,
     paddingVertical: 10,
+    borderRadius: radius.chip,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  primaryBtn: {
+    minHeight: 48,
+    paddingHorizontal: 16,
+    paddingVertical: 11,
     borderRadius: radius.chip,
     borderWidth: stroke,
     alignItems: 'center',
@@ -2210,7 +2412,8 @@ const styles = StyleSheet.create({
   },
   primaryBtnText: {
     fontWeight: '900',
-    fontSize: 12,
+    fontSize: 13,
+    textAlign: 'center',
   },
   questItem: {
     flexDirection: 'row',
@@ -2258,14 +2461,12 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     borderWidth: 1,
   },
-  badgeGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+  badgeGridRow: {
     gap: 10,
+    marginBottom: 10,
   },
   badgeTile: {
-    width: '48%',
-    flexGrow: 1,
+    flex: 1,
     padding: 12,
     borderRadius: 12,
     borderWidth: 1,
@@ -2288,18 +2489,20 @@ const styles = StyleSheet.create({
   },
   avatarActionBtn: {
     flex: 1,
-    paddingVertical: 7,
-    paddingHorizontal: 10,
-    borderRadius: 8,
-    borderWidth: 1,
+    minHeight: 48,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: radius.chip,
+    borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
   },
   trophyToggleBtn: {
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    borderRadius: 10,
-    borderWidth: 1,
+    minHeight: 48,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderRadius: radius.chip,
+    borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
   },

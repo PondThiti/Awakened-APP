@@ -18,6 +18,9 @@ import {
   selectReleaseAssets,
   shouldAutoCheckUpdate,
 } from '../src/services/appUpdater';
+import { validateAndNormalizeBackupJson } from '../src/core/utils/backupSecurity';
+import { migrateAwakenedDatabaseState } from '../src/data/migrations';
+import { UserProfile } from '../src/core/engine/types';
 
 const rootDir = path.resolve(__dirname, '..');
 const VALID_SHA = 'a'.repeat(64);
@@ -378,9 +381,12 @@ describe('Phase 8: GitHub Releases In-App Updater & Release Signing', () => {
       expect(resDefault.release.apkVariants[0].expectedSha256).toBe(DEBUG_SHA);
       expect(resDefault.release.apkVariants[1].expectedSha256).toBe(RELEASE_SHA);
 
-      // Direct helper picks release when explicitly requested or when installedSigning is release
+      // Legacy preferredVariant ('debug' | 'release') is ignored — selection ALWAYS follows installedSigning
       expect(
         selectPreferredApkOption(resDefault.release.apkVariants, 'release', 'debug')?.name
+      ).toBe('Awakened-v0.11.1-android-debug.apk');
+      expect(
+        selectPreferredApkOption(resDefault.release.apkVariants, 'debug', 'release')?.name
       ).toBe('Awakened-v0.11.1-release-key.apk');
       expect(
         selectPreferredApkOption(resDefault.release.apkVariants, 'auto', 'release')?.name
@@ -390,10 +396,10 @@ describe('Phase 8: GitHub Releases In-App Updater & Release Signing', () => {
       ).toBe('Awakened-v0.11.1-android-debug.apk');
     }
 
-    // Auto with installedSigning = release picks release-key APK & its SHA-256
+    // Even if a legacy caller passes preferredVariant: 'debug', installedSigning = 'release' wins
     const resReleaseAuto = await checkForGitHubUpdate('0.11.0', {
       fetchImpl: dualFetch,
-      preferredVariant: 'auto',
+      preferredVariant: 'debug',
       installedSigning: 'release',
     });
     expect(resReleaseAuto.status).toBe('update_available');
@@ -403,32 +409,103 @@ describe('Phase 8: GitHub Releases In-App Updater & Release Signing', () => {
       expect(resReleaseAuto.release.selectedVariant).toBe('release');
     }
 
-    // Already on v0.11.1 still exposes both APK variants for in-app selection
-    const resCurrent = await checkForGitHubUpdate('0.11.1', {
+    // Even if a legacy caller passes preferredVariant: 'release', installedSigning = 'debug' wins
+    const resDebugAuto = await checkForGitHubUpdate('0.11.0', {
       fetchImpl: dualFetch,
-      preferredVariant: 'debug',
+      preferredVariant: 'release',
       installedSigning: 'debug',
     });
-    expect(resCurrent.status).toBe('up_to_date');
-    if (resCurrent.status === 'up_to_date') {
-      expect(resCurrent.release?.apkVariants).toHaveLength(2);
-      expect(resCurrent.release?.apkName).toBe('Awakened-v0.11.1-android-debug.apk');
-      expect(resCurrent.release?.expectedSha256).toBe(DEBUG_SHA);
+    expect(resDebugAuto.status).toBe('update_available');
+    if (resDebugAuto.status === 'update_available') {
+      expect(resDebugAuto.release.apkName).toBe('Awakened-v0.11.1-android-debug.apk');
+      expect(resDebugAuto.release.expectedSha256).toBe(DEBUG_SHA);
+      expect(resDebugAuto.release.selectedVariant).toBe('debug');
     }
 
-    // UI and Native updater expose variant picker and installed signing detection
+    // Update channel setting row & manual APK picker are removed from UI; signing auto-detection remains
+    const settingsSrc = fs.readFileSync(
+      path.join(rootDir, 'src/features/settings/SettingsScreen.tsx'),
+      'utf8'
+    );
+    expect(settingsSrc).toContain('rowAppUpdates');
+    expect(settingsSrc).not.toContain('rowUpdateVariant');
+    expect(settingsSrc).not.toContain('updateBuildVariant');
+
     const modalSrc = fs.readFileSync(
       path.join(rootDir, 'src/features/settings/AppUpdateModal.tsx'),
       'utf8'
     );
     expect(modalSrc).toContain('getInstalledSigningInfo');
-    expect(modalSrc).toContain('updateBuildVariant');
-    expect(modalSrc).toContain('apkOptions.map');
+    expect(modalSrc).not.toContain('updateBuildVariant');
+    expect(modalSrc).not.toContain('apkOptions.map');
+    expect(modalSrc).not.toContain('CHANNEL_OPTIONS');
 
     const ktSrc = fs.readFileSync(
       path.join(rootDir, 'android/app/src/main/java/com/awakened/liferpg/AwakenedAppUpdater.kt'),
       'utf8'
     );
     expect(ktSrc).toContain('fun getInstalledSigningInfo');
+
+    // Legacy saved state / backups containing updateBuildVariant: 'debug' or 'release' load without error
+    const baseProfile: UserProfile = {
+      id: 1,
+      displayName: 'Hunter',
+      totalXp: 500,
+      waterGoalMl: 2000,
+      weeklyGoalDays: 5,
+      weekStartDay: 1,
+      longestStreak: 3,
+      freezeTokens: 1,
+      lastFreezeGrantWeek: '2026-12-21',
+      availableMinutesPerDay: 30,
+      restModeToday: null,
+      dailyQuestSwapUsedDay: null,
+      dashboardCardsOrder: ['quests', 'streak', 'water', 'stats', 'adaptive'],
+      hiddenDashboardCards: [],
+      language: 'th',
+      theme: 'light',
+      updateBuildVariant: 'auto',
+      soundEnabled: true,
+      reduceEffects: false,
+      muteAchievementAlerts: false,
+      appLockPin: null,
+      createdAt: 1700000000000,
+    };
+    const baseState = {
+      profile: baseProfile,
+      activities: [],
+      xpEvents: [],
+      journals: [],
+      moods: [],
+      achievementsUnlocked: [],
+      customFoods: [],
+      personalQuestTemplates: [],
+      trainingPlan: [],
+    };
+    const migratedDebug = migrateAwakenedDatabaseState(
+      {
+        ...baseState,
+        profile: { ...baseProfile, displayName: 'LegacyHero', updateBuildVariant: 'debug' },
+      },
+      baseState,
+      baseProfile
+    );
+    expect(migratedDebug.state.profile.displayName).toBe('LegacyHero');
+    expect(migratedDebug.state.profile.updateBuildVariant).toBe('auto');
+
+    const backupJson = JSON.stringify({
+      version: 2,
+      exportedAt: Date.now(),
+      data: {
+        ...baseState,
+        profile: { ...baseProfile, displayName: 'BackupHero', updateBuildVariant: 'release' },
+      },
+    });
+    const importedRelease = validateAndNormalizeBackupJson(backupJson, baseState, baseProfile);
+    expect(importedRelease.ok).toBe(true);
+    if (importedRelease.ok) {
+      expect(importedRelease.state.profile.displayName).toBe('BackupHero');
+      expect(importedRelease.state.profile.updateBuildVariant).toBe('auto');
+    }
   });
 });

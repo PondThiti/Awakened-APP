@@ -1,6 +1,6 @@
 {
   "name": "awakened",
-  "version": "0.11.1",
+  "version": "0.11.2",
   "private": true,
   "main": "index.ts",
   "scripts": {
@@ -22,7 +22,6 @@
     "expo": "~52.0.37",
     "expo-file-system": "~18.0.11",
     "expo-haptics": "~14.0.1",
-    "expo-image-picker": "~16.0.6",
     "expo-keep-awake": "~14.0.3",
     "expo-sharing": "~13.0.1",
     "expo-sqlite": "~15.1.2",

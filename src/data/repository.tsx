@@ -72,10 +72,14 @@ import {
   XpActivityKey,
 } from '../core/engine/xpEngine';
 import {
+  applyManualDailyQuestCompletion,
+  applyPersonalQuestCompletion,
   clampPersonalQuestXp,
   DailyMetricsSnapshot,
   evaluateQuestProgress,
   generateDailyQuestsForDay,
+  getQuestLogDestination,
+  isManualQuest,
 } from '../core/engine/questEngine';
 import { evaluateStreakState, StreakEvaluationResult } from '../core/engine/streakEngine';
 import {
@@ -115,9 +119,11 @@ import {
 } from '../services/nativeBridge';
 import { scheduler } from '../services/scheduler';
 import { playSystemFeedback } from '../services/soundService';
-import { ThaiFoodItem } from '../services/foodScannerService';
+import { ThaiFoodItem } from '../services/thaiFoodService';
 
 const STORAGE_KEY = 'AWAKENED_LIFE_RPG_STATE_V1';
+const EMPTY_QUESTS: QuestInstance[] = [];
+const PERSIST_DEBOUNCE_MS = 300;
 
 export interface ActiveTimerState {
   isRunning: boolean;
@@ -382,7 +388,7 @@ export interface AwakenedContextValue {
   // Actions
   logWater: (amountMl: number) => void;
   logMeal: (title: string, detail: MealDetail, note?: string) => void;
-  addCustomFoodTemplate: (food: Omit<ThaiFoodItem, 'id'>) => void;
+  addCustomFoodTemplate: (food: Omit<ThaiFoodItem, 'id'> & { id?: string }) => void;
   logWorkout: (title: string, detail: WorkoutDetail, note?: string) => void;
   logPomodoro: (detail: FocusDetail, note?: string) => void;
   logCustomActivity: (
@@ -437,6 +443,7 @@ export interface AwakenedContextValue {
 }
 
 const AwakenedContext = createContext<AwakenedContextValue | null>(null);
+const AwakenedProfileContext = createContext<UserProfile | null>(null);
 
 export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [db, setDb] = useState<AwakenedDatabaseState>(() => createInitialState());
@@ -534,11 +541,47 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     };
   }, []);
 
-  // Persist state on change
+  const latestDbRef = useRef<AwakenedDatabaseState>(db);
+  const persistDirtyRef = useRef(false);
+  const persistTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  latestDbRef.current = db;
+
+  const flushPersistNow = () => {
+    if (!persistDirtyRef.current) return;
+    persistDirtyRef.current = false;
+    if (persistTimerRef.current) {
+      clearTimeout(persistTimerRef.current);
+      persistTimerRef.current = null;
+    }
+    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(latestDbRef.current)).catch(() => {});
+  };
+
+  // Debounced persistence (avoids synchronous JSON.stringify stalls during rapid interactions/scroll)
+  // with immediate flush on AppState background/inactive so user data is never lost.
   useEffect(() => {
     if (!isLoaded) return;
-    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(db)).catch(() => {});
+    persistDirtyRef.current = true;
+    if (persistTimerRef.current) {
+      clearTimeout(persistTimerRef.current);
+    }
+    persistTimerRef.current = setTimeout(() => {
+      flushPersistNow();
+    }, PERSIST_DEBOUNCE_MS);
   }, [db, isLoaded]);
+
+  useEffect(() => {
+    if (!isLoaded) return;
+    const sub = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'background' || nextState === 'inactive') {
+        flushPersistNow();
+      }
+    });
+    return () => {
+      sub.remove();
+      flushPersistNow();
+    };
+  }, [isLoaded]);
 
   // Ensure today's daily quests, weekly quests, ledger integrity, and inactivity settlement run on load/day change
   useEffect(() => {
@@ -1506,17 +1549,23 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     });
   };
 
-  const addCustomFoodTemplate = (food: Omit<ThaiFoodItem, 'id'>) => {
-    setDb((prev) => ({
-      ...prev,
-      customFoods: [
-        {
-          ...food,
-          id: `custom_food_${Date.now()}`,
-        },
-        ...prev.customFoods,
-      ],
-    }));
+  const addCustomFoodTemplate = (food: Omit<ThaiFoodItem, 'id'> & { id?: string }) => {
+    setDb((prev) => {
+      const nextId = food.id?.trim() || `custom_food_${Date.now()}`;
+      const nextItem: ThaiFoodItem = {
+        ...food,
+        id: nextId,
+      };
+      const filtered = prev.customFoods.filter(
+        (existing) =>
+          existing.id !== nextId &&
+          (!food.source_url || existing.source_url !== food.source_url)
+      );
+      return {
+        ...prev,
+        customFoods: [nextItem, ...filtered],
+      };
+    });
   };
 
   const logWorkout = (title: string, detail: WorkoutDetail, note?: string) => {
@@ -2430,53 +2479,10 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const completePersonalQuest = (templateId: string) => {
     executeTransaction((draft) => {
-      const doneToday = draft.personalQuestDoneByDay[todayKey] ?? [];
-      if (doneToday.includes(templateId)) {
-        return { nextState: draft, directXpGained: 0 };
-      }
-
-      const tpl = draft.personalQuestTemplates.find((t) => t.id === templateId);
-      if (!tpl) return { nextState: draft, directXpGained: 0 };
-
-      const personalXpToday = draft.xpEvents
-        .filter(
-          (e) =>
-            e.sourceType === 'quest' &&
-            e.reasonKey.startsWith('personal_') &&
-            getLocalDayKey(e.occurredAt) === todayKey
-        )
-        .reduce((s, e) => s + e.amount, 0);
-
-      const grantedXp = clampPersonalQuestXp(
-        (tpl.reward_xp as 10 | 25 | 50) || 10,
-        personalXpToday
-      );
-      const now = Date.now();
-
+      const res = applyPersonalQuestCompletion(draft, todayKey, templateId, Date.now());
       return {
-        nextState: {
-          ...draft,
-          personalQuestDoneByDay: {
-            ...draft.personalQuestDoneByDay,
-            [todayKey]: [...doneToday, templateId],
-          },
-          xpEvents:
-            grantedXp > 0
-              ? [
-                  ...draft.xpEvents,
-                  {
-                    id: now,
-                    amount: grantedXp,
-                    sourceType: 'quest',
-                    sourceId: templateId,
-                    reasonKey: `personal_${templateId}`,
-                    configVersion: xpConfigJson.version,
-                    occurredAt: now,
-                  },
-                ]
-              : draft.xpEvents,
-        },
-        directXpGained: grantedXp,
+        nextState: res.nextState,
+        directXpGained: res.directXpGained,
       };
     });
   };
@@ -2592,73 +2598,10 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const completeManualDailyQuest = (questInstanceId: number) => {
     executeTransaction((draft) => {
-      const list = draft.dailyQuestsByDay[todayKey] ?? [];
-      const targetQuest = list.find((q) => q.id === questInstanceId);
-      if (!targetQuest || targetQuest.status === 'completed') {
-        return { nextState: draft, directXpGained: 0 };
-      }
-
-      const doneList = draft.manualDailyQuestDoneByDay?.[todayKey] ?? [];
-      const nextDoneList = doneList.includes(targetQuest.templateId)
-        ? doneList
-        : [...doneList, targetQuest.templateId];
-
-      // Also mark non-manual micro quests completed directly if triggered from quick complete
-      const updatedList = list.map((q) =>
-        q.id === questInstanceId && q.template.condition.metric !== 'manual'
-          ? {
-              ...q,
-              progress: q.target,
-              status: 'completed' as const,
-              completedAt: Date.now(),
-            }
-          : q
-      );
-
-      let directBonus = 0;
-      let nextXpEvents = draft.xpEvents;
-      const nextStats: PlayerStats = { ...(draft.playerStats ?? { STR: 10, VIT: 10, INT: 10, WIL: 10 }) };
-
-      if (targetQuest.template.condition.metric !== 'manual') {
-        directBonus = targetQuest.template.reward_xp;
-        const now = Date.now();
-        nextXpEvents = [
-          ...draft.xpEvents,
-          {
-            id: now + Math.floor(Math.random() * 10000),
-            amount: directBonus,
-            sourceType: 'quest',
-            sourceId: targetQuest.templateId,
-            reasonKey: `quest_${targetQuest.templateId}`,
-            configVersion: xpConfigJson.version,
-            occurredAt: now,
-          },
-        ];
-        const statKeys: PlayerStatKey[] = Array.isArray(targetQuest.template.stat)
-          ? targetQuest.template.stat
-          : targetQuest.template.stat
-          ? [targetQuest.template.stat]
-          : ['STR'];
-        for (const sk of statKeys) {
-          nextStats[sk] = Math.min(100, (nextStats[sk] ?? 10) + 1);
-        }
-      }
-
+      const res = applyManualDailyQuestCompletion(draft, todayKey, questInstanceId);
       return {
-        nextState: {
-          ...draft,
-          playerStats: nextStats,
-          xpEvents: nextXpEvents,
-          manualDailyQuestDoneByDay: {
-            ...(draft.manualDailyQuestDoneByDay ?? {}),
-            [todayKey]: nextDoneList,
-          },
-          dailyQuestsByDay: {
-            ...draft.dailyQuestsByDay,
-            [todayKey]: updatedList,
-          },
-        },
-        directXpGained: directBonus,
+        nextState: res.nextState,
+        directXpGained: res.directXpGained,
       };
     });
   };
@@ -3269,9 +3212,26 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setDb((prev) => ({ ...prev, activeEmergencyQuest: null }));
   };
 
-  // Derived states
+  // Derived states (strict slice dependencies so unrelated UI/timer/tab updates do NOT trigger full scans)
   const { metrics: todayMetrics, streak: streakState, dailyRepeatableXp: dailyRepeatableXpToday } =
-    useMemo(() => computeMetricsForState(db), [db, todayKey]);
+    useMemo(
+      () => computeMetricsForState(db),
+      [
+        db.activities,
+        db.journals,
+        db.moods,
+        db.xpEvents,
+        db.streakLogs,
+        db.trainingPlan,
+        db.manualDailyQuestDoneByDay,
+        db.profile.freezeTokens,
+        db.profile.longestStreak,
+        db.profile.weeklyGoalDays,
+        db.profile.weekStartDay,
+        db.profile.waterGoalMl,
+        todayKey,
+      ]
+    );
 
   const levelState = useMemo(
     () => computeLevelState(db.profile.totalXp),
@@ -3315,8 +3275,14 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     [levelState.level, todayMetrics.total_active_days, unlockedCategoriesCount, unlockedTrophyCounts]
   );
 
-  const todayQuests = db.dailyQuestsByDay[todayKey] ?? [];
-  const thisWeekQuests = db.weeklyQuestsByWeek[weekKey] ?? [];
+  const todayQuests = useMemo(
+    () => db.dailyQuestsByDay[todayKey] ?? EMPTY_QUESTS,
+    [db.dailyQuestsByDay, todayKey]
+  );
+  const thisWeekQuests = useMemo(
+    () => db.weeklyQuestsByWeek[weekKey] ?? EMPTY_QUESTS,
+    [db.weeklyQuestsByWeek, weekKey]
+  );
 
   const adaptiveRecommendations = useMemo(
     () =>
@@ -3364,7 +3330,30 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         unlockedIds: db.achievementsUnlocked.map((u) => u.achievementId),
         existingCounters: db.metricCounters ?? {},
       }),
-    [db, streakState, todayMetrics.total_active_days]
+    [
+      db.activities,
+      db.journals,
+      db.moods,
+      db.dailyQuestsByDay,
+      db.weeklyQuestsByWeek,
+      db.milestoneQuests,
+      db.personalQuestDoneByDay,
+      streakState.updatedLogs,
+      streakState.longestStreak,
+      db.trainingPlan,
+      db.profile.waterGoalMl,
+      db.profile.weeklyGoalDays,
+      db.profile.weekStartDay,
+      todayMetrics.total_active_days,
+      db.profile.totalXp,
+      db.playerStats,
+      db.onboarding?.ageBand,
+      db.onboarding?.safetyFlags,
+      db.onboarding?.pledgedAt,
+      db.onboarding?.bosses,
+      db.achievementsUnlocked,
+      db.metricCounters,
+    ]
   );
 
   const dailyNutrition = useMemo(
@@ -3569,22 +3558,27 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       questsDone: doneQuests,
       questsTotal: todayQuests.length,
       xpEarnedToday,
-      questList: todayQuests.slice(0, 5).map((q, idx) => ({
-        id: q.id,
-        templateId: q.templateId,
-        rewardXp: q.template.reward_xp,
-        title: hideQuests
-          ? fmt(t(db.profile.language).engine.repository.hiddenWidgetQuest, {
-              num: idx + 1,
-            })
-          : db.profile.language === 'th'
-          ? q.template.title_th || q.template.title_en
-          : q.template.title_en,
-        status: q.status,
-        progress: q.progress,
-        target: q.target,
-        done: q.status === 'completed',
-      })),
+      questList: todayQuests.slice(0, 5).map((q, idx) => {
+        const dest = getQuestLogDestination(q.template.condition.metric);
+        return {
+          id: q.id,
+          templateId: q.templateId,
+          rewardXp: q.template.reward_xp,
+          title: hideQuests
+            ? fmt(t(db.profile.language).engine.repository.hiddenWidgetQuest, {
+                num: idx + 1,
+              })
+            : db.profile.language === 'th'
+            ? q.template.title_th || q.template.title_en
+            : q.template.title_en,
+          status: q.status,
+          progress: q.progress,
+          target: q.target,
+          done: q.status === 'completed',
+          isManual: isManualQuest(q.template),
+          logRoute: `${dest.tab}:${dest.subTab}`,
+        };
+      }),
       waterMl: todayMetrics.water_ml,
       waterGoal: db.profile.waterGoalMl,
       kcal: dailyNutrition.kcal,
@@ -3685,30 +3679,10 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     [systemEventHistory]
   );
 
-  const value: AwakenedContextValue = {
-    db,
-    isLoaded,
-    todayKey,
-    levelState,
-    currentRank,
-    nextRank,
-    monarchEligibility,
-    streakState,
-    todayMetrics,
-    achievementMetrics,
-    todayQuests,
-    thisWeekQuests,
-    dailyNutrition,
-    workoutPenalty,
-    inactivityStatus,
-    adaptiveRecommendations,
-    dailyRepeatableXpToday,
-    celebrationQueue,
+  // Stabilize all action references via ref so memoized child screens & effects
+  // never re-run just because action closures were recreated on state change.
+  const latestActionsRef = useRef({
     dismissCelebration,
-    systemModeConfig,
-    systemEventQueue,
-    systemEventHistory,
-    unreadSystemEventCount,
     setSystemModeEnabled,
     updateSystemModeConfig,
     enqueueSystemEvent,
@@ -3719,7 +3693,60 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     pruneSystemEvents,
     markSystemHistoryRead,
     clearSystemEventHistory,
-    activeEmergencyQuest: db.activeEmergencyQuest ?? null,
+    startEmergencyQuest,
+    completeEmergencyQuest,
+    cancelEmergencyQuest,
+    recordAppEvent,
+    recordTabVisited,
+    logWater,
+    logMeal,
+    addCustomFoodTemplate,
+    logWorkout,
+    logPomodoro,
+    logCustomActivity,
+    logRestDayCheckin,
+    previewDeleteActivity,
+    deleteActivity,
+    saveJournalEntry,
+    deleteJournalEntry,
+    logMoodEntry,
+    deleteMoodEntry,
+    claimComebackQuest,
+    dismissComebackQuest,
+    setVacationMode,
+    swapDailyQuest,
+    completeManualDailyQuest,
+    addPersonalQuest,
+    completePersonalQuest,
+    deletePersonalQuest,
+    toggleRestModeToday,
+    toggleLightModeToday,
+    updateTrainingPlanDay,
+    applyTrainingPreset,
+    updateOnboardingDraft,
+    completeOnboarding,
+    reopenOnboarding,
+    setPomodoroTimerState,
+    setWorkoutTimerState,
+    updateProfile,
+    exportBackupJson,
+    importBackupJson,
+    deleteCategoryData,
+    resetAllData,
+  });
+
+  latestActionsRef.current = {
+    dismissCelebration,
+    setSystemModeEnabled,
+    updateSystemModeConfig,
+    enqueueSystemEvent,
+    confirmSystemEvent,
+    dismissSystemEvent,
+    skipSystemEvent,
+    skipAllSystemEvents,
+    pruneSystemEvents,
+    markSystemHistoryRead,
+    clearSystemEventHistory,
     startEmergencyQuest,
     completeEmergencyQuest,
     cancelEmergencyQuest,
@@ -3762,8 +3789,169 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     resetAllData,
   };
 
-  return <AwakenedContext.Provider value={value}>{children}</AwakenedContext.Provider>;
+  const stableActions = useMemo(
+    () => ({
+      dismissCelebration: () => latestActionsRef.current.dismissCelebration(),
+      setSystemModeEnabled: (enabled: boolean) =>
+        latestActionsRef.current.setSystemModeEnabled(enabled),
+      updateSystemModeConfig: (patch: Partial<SystemModePreferences>) =>
+        latestActionsRef.current.updateSystemModeConfig(patch),
+      enqueueSystemEvent: (event: SystemOverlayEvent) =>
+        latestActionsRef.current.enqueueSystemEvent(event),
+      confirmSystemEvent: () => latestActionsRef.current.confirmSystemEvent(),
+      dismissSystemEvent: () => latestActionsRef.current.dismissSystemEvent(),
+      skipSystemEvent: () => latestActionsRef.current.skipSystemEvent(),
+      skipAllSystemEvents: () => latestActionsRef.current.skipAllSystemEvents(),
+      pruneSystemEvents: () => latestActionsRef.current.pruneSystemEvents(),
+      markSystemHistoryRead: (eventId?: string) =>
+        latestActionsRef.current.markSystemHistoryRead(eventId),
+      clearSystemEventHistory: () => latestActionsRef.current.clearSystemEventHistory(),
+      startEmergencyQuest: () => latestActionsRef.current.startEmergencyQuest(),
+      completeEmergencyQuest: () => latestActionsRef.current.completeEmergencyQuest(),
+      cancelEmergencyQuest: () => latestActionsRef.current.cancelEmergencyQuest(),
+      recordAppEvent: (metricKey: string, incrementBy?: number) =>
+        latestActionsRef.current.recordAppEvent(metricKey, incrementBy),
+      recordTabVisited: (tabId: string) => latestActionsRef.current.recordTabVisited(tabId),
+      logWater: (amountMl: number) => latestActionsRef.current.logWater(amountMl),
+      logMeal: (title: string, detail: MealDetail, note?: string) =>
+        latestActionsRef.current.logMeal(title, detail, note),
+      addCustomFoodTemplate: (food: Omit<ThaiFoodItem, 'id'> & { id?: string }) =>
+        latestActionsRef.current.addCustomFoodTemplate(food),
+      logWorkout: (title: string, detail: WorkoutDetail, note?: string) =>
+        latestActionsRef.current.logWorkout(title, detail, note),
+      logPomodoro: (detail: FocusDetail, note?: string) =>
+        latestActionsRef.current.logPomodoro(detail, note),
+      logCustomActivity: (
+        title: string,
+        value: number,
+        unit: string,
+        intensity: CustomIntensity,
+        note?: string,
+        occurredAtMs?: number
+      ) =>
+        latestActionsRef.current.logCustomActivity(title, value, unit, intensity, note, occurredAtMs),
+      logRestDayCheckin: (note?: string) => latestActionsRef.current.logRestDayCheckin(note),
+      previewDeleteActivity: (activityId: number) =>
+        latestActionsRef.current.previewDeleteActivity(activityId),
+      deleteActivity: (activityId: number) => latestActionsRef.current.deleteActivity(activityId),
+      saveJournalEntry: (entry: { id?: number; title: string; body: string; category: string }) =>
+        latestActionsRef.current.saveJournalEntry(entry),
+      deleteJournalEntry: (id: number) => latestActionsRef.current.deleteJournalEntry(id),
+      logMoodEntry: (moodLevel: number, note: string, tags: string[]) =>
+        latestActionsRef.current.logMoodEntry(moodLevel, note, tags),
+      deleteMoodEntry: (id: number) => latestActionsRef.current.deleteMoodEntry(id),
+      claimComebackQuest: () => latestActionsRef.current.claimComebackQuest(),
+      dismissComebackQuest: () => latestActionsRef.current.dismissComebackQuest(),
+      setVacationMode: (days: number | null) => latestActionsRef.current.setVacationMode(days),
+      swapDailyQuest: (questInstanceId: number) =>
+        latestActionsRef.current.swapDailyQuest(questInstanceId),
+      completeManualDailyQuest: (questInstanceId: number) =>
+        latestActionsRef.current.completeManualDailyQuest(questInstanceId),
+      addPersonalQuest: (
+        title: string,
+        rewardXp: 10 | 25 | 50,
+        category?: QuestTemplate['category']
+      ) => latestActionsRef.current.addPersonalQuest(title, rewardXp, category),
+      completePersonalQuest: (templateId: string) =>
+        latestActionsRef.current.completePersonalQuest(templateId),
+      deletePersonalQuest: (templateId: string) =>
+        latestActionsRef.current.deletePersonalQuest(templateId),
+      toggleRestModeToday: () => latestActionsRef.current.toggleRestModeToday(),
+      toggleLightModeToday: () => latestActionsRef.current.toggleLightModeToday(),
+      updateTrainingPlanDay: (weekday: number, dayType: TrainingDayType, note?: string) =>
+        latestActionsRef.current.updateTrainingPlanDay(weekday, dayType, note),
+      applyTrainingPreset: (preset: 'light' | 'balanced' | 'flexible') =>
+        latestActionsRef.current.applyTrainingPreset(preset),
+      updateOnboardingDraft: (patch: Partial<OnboardingProfile>) =>
+        latestActionsRef.current.updateOnboardingDraft(patch),
+      completeOnboarding: (finalDraft: OnboardingProfile, pledged: boolean) =>
+        latestActionsRef.current.completeOnboarding(finalDraft, pledged),
+      reopenOnboarding: () => latestActionsRef.current.reopenOnboarding(),
+      setPomodoroTimerState: (timer: ActiveTimerState | null) =>
+        latestActionsRef.current.setPomodoroTimerState(timer),
+      setWorkoutTimerState: (timer: ActiveTimerState | null) =>
+        latestActionsRef.current.setWorkoutTimerState(timer),
+      updateProfile: (patch: Partial<UserProfile>) => latestActionsRef.current.updateProfile(patch),
+      exportBackupJson: () => latestActionsRef.current.exportBackupJson(),
+      importBackupJson: (jsonStr: string) => latestActionsRef.current.importBackupJson(jsonStr),
+      deleteCategoryData: (category: 'meals' | 'journals' | 'moods') =>
+        latestActionsRef.current.deleteCategoryData(category),
+      resetAllData: () => latestActionsRef.current.resetAllData(),
+    }),
+    []
+  );
+
+  const activeEmergencyQuest = db.activeEmergencyQuest ?? null;
+
+  const value: AwakenedContextValue = useMemo(
+    () => ({
+      db,
+      isLoaded,
+      todayKey,
+      levelState,
+      currentRank,
+      nextRank,
+      monarchEligibility,
+      streakState,
+      todayMetrics,
+      achievementMetrics,
+      todayQuests,
+      thisWeekQuests,
+      dailyNutrition,
+      workoutPenalty,
+      inactivityStatus,
+      adaptiveRecommendations,
+      dailyRepeatableXpToday,
+      celebrationQueue,
+      systemModeConfig,
+      systemEventQueue,
+      systemEventHistory,
+      unreadSystemEventCount,
+      activeEmergencyQuest,
+      ...stableActions,
+    }),
+    [
+      db,
+      isLoaded,
+      todayKey,
+      levelState,
+      currentRank,
+      nextRank,
+      monarchEligibility,
+      streakState,
+      todayMetrics,
+      achievementMetrics,
+      todayQuests,
+      thisWeekQuests,
+      dailyNutrition,
+      workoutPenalty,
+      inactivityStatus,
+      adaptiveRecommendations,
+      dailyRepeatableXpToday,
+      celebrationQueue,
+      systemModeConfig,
+      systemEventQueue,
+      systemEventHistory,
+      unreadSystemEventCount,
+      activeEmergencyQuest,
+      stableActions,
+    ]
+  );
+
+  return (
+    <AwakenedProfileContext.Provider value={db.profile}>
+      <AwakenedContext.Provider value={value}>{children}</AwakenedContext.Provider>
+    </AwakenedProfileContext.Provider>
+  );
 };
+
+export function useAwakenedProfile(): UserProfile {
+  const ctx = useContext(AwakenedProfileContext);
+  if (!ctx) {
+    throw new Error('useAwakenedProfile must be used inside AwakenedProvider');
+  }
+  return ctx;
+}
 
 export function useAwakened(): AwakenedContextValue {
   const ctx = useContext(AwakenedContext);

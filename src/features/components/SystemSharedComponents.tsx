@@ -420,7 +420,7 @@ export const QuickAddFabModal: React.FC<{
   theme: AppTheme;
   lang: LanguageCode;
   onQuickWater: (ml: number) => void;
-  onNavigateTab: (tab: 'track' | 'train' | 'journey') => void;
+  onNavigateTab: (tab: 'track' | 'train' | 'journey', subTab?: string) => void;
   onQuickRestCheckin: () => void;
   reduceMotion?: boolean;
 }> = ({
@@ -515,7 +515,7 @@ export const QuickAddFabModal: React.FC<{
               ]}
               onPress={() => {
                 onClose();
-                onNavigateTab('track');
+                onNavigateTab('track', 'food');
               }}
             >
               <View
@@ -852,9 +852,9 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   closeCircleBtn: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
+    minWidth: 44,
+    minHeight: 44,
+    borderRadius: 22,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
@@ -873,12 +873,14 @@ const styles = StyleSheet.create({
   },
   quickWaterBtn: {
     flex: 1,
-    paddingVertical: 11,
+    minHeight: 48,
+    paddingVertical: 12,
     borderRadius: radius.chip,
     borderWidth: stroke,
     borderBottomWidth: stroke + 2,
     borderRightWidth: stroke + 2,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   quickGrid: {
     flexDirection: 'row',
@@ -887,6 +889,7 @@ const styles = StyleSheet.create({
   },
   quickActionTile: {
     width: 148,
+    minHeight: 108,
     flexGrow: 1,
     padding: 13,
     borderRadius: 16,
@@ -908,21 +911,24 @@ const styles = StyleSheet.create({
     fontWeight: '900',
   },
   screenHeaderBar: {
-    height: 56,
+    minHeight: 58,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 12,
+    paddingVertical: 4,
     borderBottomWidth: stroke,
   },
   screenHeaderSide: {
-    width: 96,
+    minWidth: 96,
     justifyContent: 'center',
   },
   screenHeaderBackBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 6,
-    paddingHorizontal: 10,
+    justifyContent: 'center',
+    minHeight: 48,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
     borderRadius: radius.chip,
     borderWidth: 2,
     alignSelf: 'flex-start',

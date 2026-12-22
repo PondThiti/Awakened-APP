@@ -18,7 +18,12 @@ export const CharacterBackdrop: React.FC<{ theme: AppTheme }> = React.memo(({ th
   const motif = theme.characterMotif;
 
   return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+    <View
+      pointerEvents="none"
+      renderToHardwareTextureAndroid
+      shouldRasterizeIOS
+      style={StyleSheet.absoluteFill}
+    >
       <Svg width="100%" height="100%" viewBox="0 0 360 720" preserveAspectRatio="xMidYMid slice">
         {motif === 'ink_drops' && (
           <>

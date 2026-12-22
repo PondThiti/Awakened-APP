@@ -5,7 +5,9 @@ import {
   QuestInstance,
   QuestSlot,
   QuestTemplate,
+  XpEventRecord,
 } from './types';
+import { getLocalDayKey } from '../utils/dateUtils';
 import { isMinorAgeBand } from './onboardingEngine';
 import { applyPenaltyToQuestInstance } from './penaltyEngine';
 
@@ -17,6 +19,52 @@ export const EXERCISE_FOCUS_EXCLUDED_QUEST_IDS: ReadonlySet<string> = new Set([
   'daily_journal_write',
   'daily_mood_check',
 ]);
+
+export type QuestLogDestination =
+  | { tab: 'track'; subTab: 'water' | 'food' | 'custom' | 'timeline' }
+  | { tab: 'train'; subTab: 'reps' | 'timer' | 'pomodoro' | 'plan' | 'history' }
+  | { tab: 'journey'; subTab: 'journal' | 'mood' | 'calendar' | 'recap' };
+
+/**
+ * Only quests whose metric is strictly `'manual'` can be completed with a manual "Done" tap.
+ * Any quest tracked from real logs (including micro quests) MUST complete only from records.
+ */
+export function isManualQuest(
+  template: Pick<QuestTemplate, 'condition'> | null | undefined
+): boolean {
+  return template?.condition?.metric === 'manual';
+}
+
+export function canManuallyCompleteQuest(quest: QuestInstance | null | undefined): boolean {
+  if (!quest) return false;
+  if (quest.status === 'completed' || quest.status === 'skipped') return false;
+  return isManualQuest(quest.template);
+}
+
+export function getQuestLogDestination(metric: string | null | undefined): QuestLogDestination {
+  switch (metric) {
+    case 'water_ml':
+    case 'water_count':
+      return { tab: 'track', subTab: 'water' };
+    case 'meal_count':
+      return { tab: 'track', subTab: 'food' };
+    case 'workout_count':
+      return { tab: 'train', subTab: 'reps' };
+    case 'workout_min':
+    case 'rest_or_stretch':
+      return { tab: 'train', subTab: 'timer' };
+    case 'pomodoro_count':
+    case 'weekly_focus_min':
+      return { tab: 'train', subTab: 'pomodoro' };
+    case 'journal_count':
+    case 'weekly_journal_days':
+      return { tab: 'journey', subTab: 'journal' };
+    case 'mood_count':
+      return { tab: 'journey', subTab: 'mood' };
+    default:
+      return { tab: 'track', subTab: 'water' };
+  }
+}
 
 export function isQuestAllowedForPath(
   templateId: string,
@@ -453,4 +501,119 @@ export function clampPersonalQuestXp(
   const cap = config.personal_quest_daily_cap ?? 50;
   const remaining = Math.max(0, cap - personalQuestXpEarnedToday);
   return Math.min(requestedXp, remaining);
+}
+
+export interface ManualDailyQuestStateSlice {
+  dailyQuestsByDay: Record<string, QuestInstance[]>;
+  manualDailyQuestDoneByDay: Record<string, string[]>;
+}
+
+/**
+ * Pure repository guard for manual daily quest completion.
+ * Strictly blocks any quest whose condition metric is not `'manual'`
+ * (including micro quests tracked from water, meal, workout, focus, journal, mood, or rest logs).
+ */
+export function applyManualDailyQuestCompletion<T extends ManualDailyQuestStateSlice>(
+  draft: T,
+  todayKey: string,
+  questInstanceId: number
+): { nextState: T; directXpGained: number; allowed: boolean } {
+  const list = draft.dailyQuestsByDay[todayKey] ?? [];
+  const targetQuest = list.find((q) => q.id === questInstanceId);
+  if (
+    !targetQuest ||
+    targetQuest.status === 'completed' ||
+    targetQuest.status === 'skipped' ||
+    !isManualQuest(targetQuest.template)
+  ) {
+    return { nextState: draft, directXpGained: 0, allowed: false };
+  }
+
+  const doneList = draft.manualDailyQuestDoneByDay?.[todayKey] ?? [];
+  if (doneList.includes(targetQuest.templateId)) {
+    return { nextState: draft, directXpGained: 0, allowed: false };
+  }
+
+  return {
+    nextState: {
+      ...draft,
+      manualDailyQuestDoneByDay: {
+        ...(draft.manualDailyQuestDoneByDay ?? {}),
+        [todayKey]: [...doneList, targetQuest.templateId],
+      },
+    },
+    directXpGained: 0,
+    allowed: true,
+  };
+}
+
+export interface PersonalQuestStateSlice {
+  personalQuestTemplates: QuestTemplate[];
+  personalQuestDoneByDay: Record<string, string[]>;
+  xpEvents: XpEventRecord[];
+}
+
+/**
+ * Pure repository guard for personal quest completion.
+ * Refuses completion if a personal quest template tracks a non-manual log metric.
+ */
+export function applyPersonalQuestCompletion<T extends PersonalQuestStateSlice>(
+  draft: T,
+  todayKey: string,
+  templateId: string,
+  nowMs: number = Date.now()
+): { nextState: T; directXpGained: number; allowed: boolean } {
+  const doneToday = draft.personalQuestDoneByDay[todayKey] ?? [];
+  if (doneToday.includes(templateId)) {
+    return { nextState: draft, directXpGained: 0, allowed: false };
+  }
+
+  const tpl = draft.personalQuestTemplates.find((item) => item.id === templateId);
+  if (!tpl) {
+    return { nextState: draft, directXpGained: 0, allowed: false };
+  }
+  if (tpl.condition && !isManualQuest(tpl)) {
+    return { nextState: draft, directXpGained: 0, allowed: false };
+  }
+
+  const personalXpToday = draft.xpEvents
+    .filter(
+      (e) =>
+        e.sourceType === 'quest' &&
+        e.reasonKey.startsWith('personal_') &&
+        getLocalDayKey(e.occurredAt) === todayKey
+    )
+    .reduce((s, e) => s + e.amount, 0);
+
+  const grantedXp = clampPersonalQuestXp(
+    (tpl.reward_xp as 10 | 25 | 50) || 10,
+    personalXpToday
+  );
+
+  return {
+    nextState: {
+      ...draft,
+      personalQuestDoneByDay: {
+        ...draft.personalQuestDoneByDay,
+        [todayKey]: [...doneToday, templateId],
+      },
+      xpEvents:
+        grantedXp > 0
+          ? [
+              ...draft.xpEvents,
+              {
+                id: nowMs,
+                amount: grantedXp,
+                sourceType: 'quest',
+                sourceId: templateId,
+                reasonKey: `personal_${templateId}`,
+                configVersion: xpConfigJson.version,
+                occurredAt: nowMs,
+              },
+            ]
+          : draft.xpEvents,
+    },
+    directXpGained: grantedXp,
+    allowed: true,
+  };
 }

@@ -53,6 +53,9 @@ export function migrateAwakenedDatabaseState<T extends MigratableDatabaseSlice>(
   const mergedProfile: UserProfile = {
     ...defaultProfile,
     ...(raw.profile ?? {}),
+    // Legacy updateBuildVariant ('debug' | 'release') is intentionally ignored;
+    // always auto-match the installed app's signing key.
+    updateBuildVariant: 'auto',
     systemModeConfig: resolveSystemModePreferences(
       raw.profile?.systemModeConfig ?? defaultProfile.systemModeConfig
     ),

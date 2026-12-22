@@ -19,14 +19,11 @@ import { fmt, t } from '../../l10n/translations';
 import {
   GITHUB_RELEASES_WEB_URL,
   ReleaseApkOption,
-  ReleaseApkVariant,
   ReleaseUpdateInfo,
-  UpdateBuildVariant,
   UpdateCheckResult,
   checkForGitHubUpdate,
   formatBytesMB,
   getAppUpdateSnapshot,
-  resolveApkSigningCompatibility,
   selectPreferredApkOption,
   setAppUpdateCheckResult,
   subscribeAppUpdateSnapshot,
@@ -62,8 +59,6 @@ type DownloadPhase =
   | 'cancelled'
   | 'error';
 
-const CHANNEL_OPTIONS: readonly UpdateBuildVariant[] = ['auto', 'debug', 'release'];
-
 function formatLocalClock(ms: number): string {
   const d = new Date(ms);
   const hh = String(d.getHours()).padStart(2, '0');
@@ -81,7 +76,6 @@ export const AppUpdateModal: React.FC<{
   const strings = t(lang);
   const st = strings.settings;
   const reduceMotion = db.profile.reduceEffects;
-  const preferredVariant: UpdateBuildVariant = db.profile.updateBuildVariant ?? 'auto';
 
   const [snapshot, setSnapshot] = useState(getAppUpdateSnapshot);
   const [checking, setChecking] = useState(false);
@@ -92,7 +86,6 @@ export const AppUpdateModal: React.FC<{
     subject: null,
     isDebuggable: false,
   });
-  const [selectedApkName, setSelectedApkName] = useState<string | null>(null);
   const [downloadPhase, setDownloadPhase] = useState<DownloadPhase>('idle');
   const [downloadErrorCode, setDownloadErrorCode] = useState<string>('');
   const [progress, setProgress] = useState<NativeUpdateProgressEvent>({
@@ -133,7 +126,6 @@ export const AppUpdateModal: React.FC<{
     setInstallNotice(null);
     const signing = await refreshSigningInfo();
     const res = await checkForGitHubUpdate(APP_VERSION, {
-      preferredVariant,
       installedSigning: signing.signingType,
     });
     const nowMs = Date.now();
@@ -142,14 +134,14 @@ export const AppUpdateModal: React.FC<{
       updateProfile({ lastUpdateCheckAtMs: nowMs });
     }
     setChecking(false);
-  }, [preferredVariant, refreshSigningInfo, updateProfile]);
+  }, [refreshSigningInfo, updateProfile]);
 
   useEffect(() => {
     if (!visible) return;
     void refreshInstallPermission();
     void refreshSigningInfo();
     const existing = getAppUpdateSnapshot().latestCheck;
-    if (!existing || (existing.status === 'up_to_date' && !existing.release)) {
+    if (!existing) {
       void runCheck();
     }
   }, [visible, refreshInstallPermission, refreshSigningInfo, runCheck]);
@@ -184,11 +176,7 @@ export const AppUpdateModal: React.FC<{
   const checkResult: UpdateCheckResult | null = snapshot.latestCheck;
   const isUpdateNewer = checkResult?.status === 'update_available';
   const activeRelease: ReleaseUpdateInfo | null =
-    checkResult?.status === 'update_available'
-      ? checkResult.release
-      : checkResult?.status === 'up_to_date'
-      ? checkResult.release ?? null
-      : null;
+    checkResult?.status === 'update_available' ? checkResult.release : null;
 
   const apkOptions: ReleaseApkOption[] = useMemo(() => {
     if (!activeRelease) return [];
@@ -213,62 +201,12 @@ export const AppUpdateModal: React.FC<{
 
   const activeApkOption: ReleaseApkOption | null = useMemo(() => {
     if (apkOptions.length === 0) return null;
-    if (selectedApkName) {
-      const explicit = apkOptions.find((o) => o.name === selectedApkName);
-      if (explicit) return explicit;
-    }
-    return selectPreferredApkOption(apkOptions, preferredVariant, installedSigning.signingType);
-  }, [apkOptions, selectedApkName, preferredVariant, installedSigning.signingType]);
+    return selectPreferredApkOption(apkOptions, 'auto', installedSigning.signingType);
+  }, [apkOptions, installedSigning.signingType]);
 
   const isDownloading = downloadPhase === 'downloading' || downloadPhase === 'verifying';
   const lastCheckedMs = snapshot.checkedAtMs ?? db.profile.lastUpdateCheckAtMs ?? null;
   const progressPct = Math.max(0, Math.min(100, progress.percent >= 0 ? progress.percent : 0));
-
-  const getChannelLabel = (channel: UpdateBuildVariant): string => {
-    if (channel === 'debug') return st.updateVariantDebug;
-    if (channel === 'release') return st.updateVariantRelease;
-    return st.updateVariantAuto;
-  };
-
-  const getVariantShortLabel = (variant: ReleaseApkVariant): string => {
-    if (variant === 'debug') return st.updateVariantDebug;
-    if (variant === 'release') return st.updateVariantRelease;
-    return st.updatePkgStandardTitle;
-  };
-
-  const getVariantCardTitle = (variant: ReleaseApkVariant): string => {
-    if (variant === 'debug') return st.updatePkgDebugTitle;
-    if (variant === 'release') return st.updatePkgReleaseTitle;
-    return st.updatePkgStandardTitle;
-  };
-
-  const signingLabel =
-    installedSigning.signingType === 'debug'
-      ? st.updateSigningDebug
-      : installedSigning.signingType === 'release'
-      ? st.updateSigningRelease
-      : st.updateSigningUnknown;
-
-  const handleSelectChannel = (nextChannel: UpdateBuildVariant) => {
-    if (isDownloading) return;
-    updateProfile({ updateBuildVariant: nextChannel });
-    setSelectedApkName(null);
-    setInstallNotice(null);
-    setVerifiedApk(null);
-    setDownloadPhase('idle');
-    setDownloadErrorCode('');
-  };
-
-  const handleSelectApkOption = (option: ReleaseApkOption) => {
-    if (isDownloading) return;
-    setSelectedApkName(option.name);
-    if (verifiedApk && verifiedApk.apkName !== option.name) {
-      setVerifiedApk(null);
-      setDownloadPhase('idle');
-      setInstallNotice(null);
-      setDownloadErrorCode('');
-    }
-  };
 
   const handleClose = () => {
     if (downloadPhase === 'downloading') {
@@ -383,11 +321,17 @@ export const AppUpdateModal: React.FC<{
           <View style={styles.headerRow}>
             <View style={styles.titleRow}>
               <AppIcon name="import" size={17} color={theme.primary} />
-              <Text style={[styles.title, { color: theme.text }]} numberOfLines={1}>
+              <Text style={[styles.title, { color: theme.text }]} numberOfLines={2}>
                 {st.modalUpdatesTitle}
               </Text>
             </View>
-            <Pressable onPress={handleClose} hitSlop={8}>
+            <Pressable
+              onPress={handleClose}
+              style={styles.closeBtn}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={strings.common.close}
+            >
               <Text style={{ color: theme.textMuted, fontSize: 16, fontWeight: '800' }}>
                 ✕
               </Text>
@@ -395,11 +339,11 @@ export const AppUpdateModal: React.FC<{
           </View>
 
           <ScrollView
-            style={{ maxHeight: 480 }}
+            style={{ maxHeight: 460 }}
             contentContainerStyle={{ gap: 10 }}
             showsVerticalScrollIndicator={false}
           >
-            {/* Current version, signing key & last check */}
+            {/* Current version & last check */}
             <View
               style={[
                 styles.metaBox,
@@ -409,60 +353,11 @@ export const AppUpdateModal: React.FC<{
               <Text style={{ color: theme.text, fontSize: 12.5, fontWeight: '800' }}>
                 {fmt(st.modalUpdatesBody, { version: APP_VERSION })}
               </Text>
-              {Platform.OS === 'android' && (
-                <Text style={{ color: theme.textSecondary, fontSize: 11.5, fontWeight: '700' }}>
-                  {fmt(st.updateInstalledSigningLabel, { signing: signingLabel })}
-                </Text>
-              )}
               {lastCheckedMs ? (
                 <Text style={{ color: theme.textMuted, fontSize: 11, fontWeight: '700' }}>
                   {fmt(st.updateLastCheckedLabel, { time: formatLocalClock(lastCheckedMs) })}
                 </Text>
               ) : null}
-            </View>
-
-            {/* Build Channel Preference Selector (Auto / Debug / Release Key) */}
-            <View
-              style={[
-                styles.metaBox,
-                { backgroundColor: theme.bgSecondary, borderColor: theme.border, gap: 6 },
-              ]}
-            >
-              <Text style={{ color: theme.textSecondary, fontSize: 11.5, fontWeight: '800' }}>
-                {st.updateChannelTitle}
-              </Text>
-              <View style={styles.channelRow}>
-                {CHANNEL_OPTIONS.map((channel) => {
-                  const selected = preferredVariant === channel;
-                  return (
-                    <AnimatedPressable
-                      key={channel}
-                      reduceMotion={reduceMotion}
-                      disabled={isDownloading}
-                      style={[
-                        styles.channelChip,
-                        {
-                          backgroundColor: selected ? theme.primary : theme.card,
-                          borderColor: selected ? theme.outline : theme.border,
-                          opacity: isDownloading ? 0.55 : 1,
-                        },
-                      ]}
-                      onPress={() => handleSelectChannel(channel)}
-                    >
-                      <Text
-                        style={{
-                          color: selected ? theme.onPrimary : theme.text,
-                          fontSize: 11,
-                          fontWeight: '900',
-                        }}
-                        numberOfLines={1}
-                      >
-                        {getChannelLabel(channel)}
-                      </Text>
-                    </AnimatedPressable>
-                  );
-                })}
-              </View>
             </View>
 
             {/* Checking spinner */}
@@ -552,193 +447,49 @@ export const AppUpdateModal: React.FC<{
               </View>
             )}
 
-            {/* Release / Package Picker Card (shown for newer updates AND for current release packages) */}
-            {!checking && activeRelease && (isUpdateNewer || apkOptions.length > 0) && (
+            {/* Newer Release Card (auto-matched to installed app signature) */}
+            {!checking && isUpdateNewer && activeRelease && (
               <View
                 style={[
                   styles.releaseCard,
                   { backgroundColor: theme.surfaceVariant, borderColor: theme.outline },
                 ]}
               >
-                {isUpdateNewer ? (
-                  <>
-                    <View style={styles.headerRow}>
-                      <View
-                        style={[
-                          styles.badge,
-                          { backgroundColor: theme.primary, borderColor: theme.outline },
-                        ]}
-                      >
-                        <Text style={{ color: theme.onPrimary, fontSize: 10.5, fontWeight: '900' }}>
-                          {st.updateFoundBadge}
-                        </Text>
-                      </View>
-                      <Text style={{ color: theme.text, fontSize: 12.5, fontWeight: '900' }}>
-                        {fmt(st.updateVersionTransition, {
-                          current: APP_VERSION,
-                          latest: activeRelease.version,
-                        })}
-                      </Text>
-                    </View>
-
-                    {/* Changelog */}
-                    <Text style={{ color: theme.textSecondary, fontSize: 11.5, fontWeight: '800' }}>
-                      {st.updateChangelogTitle}
+                <View style={styles.headerRow}>
+                  <View
+                    style={[
+                      styles.badge,
+                      { backgroundColor: theme.primary, borderColor: theme.outline },
+                    ]}
+                  >
+                    <Text style={{ color: theme.onPrimary, fontSize: 10.5, fontWeight: '900' }}>
+                      {st.updateFoundBadge}
                     </Text>
-                    <View
-                      style={[
-                        styles.changelogBox,
-                        { backgroundColor: theme.bgSecondary, borderColor: theme.border },
-                      ]}
-                    >
-                      <Text style={{ color: theme.text, fontSize: 11.5, lineHeight: 17 }}>
-                        {activeRelease.changelog || st.updateChangelogEmpty}
-                      </Text>
-                    </View>
-                  </>
-                ) : (
-                  <Text style={{ color: theme.text, fontSize: 12, fontWeight: '900' }}>
-                    {fmt(st.updateCurrentReleasePackagesTitle, { version: activeRelease.version })}
-                  </Text>
-                )}
-
-                {/* Selectable APK Variants */}
-                {apkOptions.length > 0 && (
-                  <View style={{ gap: 6 }}>
-                    <Text style={{ color: theme.textSecondary, fontSize: 11.5, fontWeight: '800' }}>
-                      {fmt(st.updatePackagesTitle, { count: apkOptions.length })}
-                    </Text>
-                    {apkOptions.map((option) => {
-                      const isSelected = activeApkOption?.name === option.name;
-                      const compat = resolveApkSigningCompatibility(
-                        option.variant,
-                        installedSigning.signingType
-                      );
-                      return (
-                        <AnimatedPressable
-                          key={option.name}
-                          reduceMotion={reduceMotion}
-                          disabled={isDownloading}
-                          style={[
-                            styles.apkOptionCard,
-                            {
-                              backgroundColor: isSelected
-                                ? theme.primaryContainer
-                                : theme.bgSecondary,
-                              borderColor: isSelected ? theme.primary : theme.border,
-                              opacity: isDownloading && !isSelected ? 0.55 : 1,
-                            },
-                          ]}
-                          onPress={() => handleSelectApkOption(option)}
-                        >
-                          <View style={styles.apkOptionHeader}>
-                            <View style={styles.apkRadioRow}>
-                              <View
-                                style={[
-                                  styles.radioOuter,
-                                  {
-                                    borderColor: isSelected ? theme.primary : theme.textMuted,
-                                  },
-                                ]}
-                              >
-                                {isSelected && (
-                                  <View
-                                    style={[
-                                      styles.radioInner,
-                                      { backgroundColor: theme.primary },
-                                    ]}
-                                  />
-                                )}
-                              </View>
-                              <Text
-                                style={{
-                                  color: isSelected ? theme.onPrimaryContainer : theme.text,
-                                  fontSize: 12,
-                                  fontWeight: '900',
-                                  flex: 1,
-                                }}
-                                numberOfLines={1}
-                              >
-                                {getVariantCardTitle(option.variant)}
-                              </Text>
-                            </View>
-                            {option.isPrimary && (
-                              <View
-                                style={[
-                                  styles.miniTag,
-                                  { backgroundColor: theme.primary, borderColor: theme.outline },
-                                ]}
-                              >
-                                <Text
-                                  style={{
-                                    color: theme.onPrimary,
-                                    fontSize: 9.5,
-                                    fontWeight: '900',
-                                  }}
-                                >
-                                  {st.updatePkgPrimaryTag}
-                                </Text>
-                              </View>
-                            )}
-                          </View>
-
-                          <Text
-                            style={{
-                              color: isSelected ? theme.onPrimaryContainer : theme.textSecondary,
-                              fontSize: 10.5,
-                              fontWeight: '700',
-                            }}
-                            numberOfLines={1}
-                          >
-                            {option.name}
-                            {option.sizeBytes > 0 ? ` · ${formatBytesMB(option.sizeBytes)}` : ''}
-                          </Text>
-
-                          <View style={styles.apkMetaRow}>
-                            <Text
-                              style={{
-                                color: option.canDirectInstall
-                                  ? isSelected
-                                    ? theme.onPrimaryContainer
-                                    : theme.success
-                                  : theme.warning,
-                                fontSize: 10.5,
-                                fontWeight: '800',
-                              }}
-                            >
-                              {option.canDirectInstall ? st.updatePkgShaOk : st.updatePkgShaMissing}
-                            </Text>
-                          </View>
-
-                          {Platform.OS === 'android' && compat === 'compatible' && (
-                            <Text
-                              style={{
-                                color: isSelected ? theme.onPrimaryContainer : theme.success,
-                                fontSize: 10.5,
-                                fontWeight: '800',
-                              }}
-                            >
-                              {st.updatePkgMatchDevice}
-                            </Text>
-                          )}
-                          {Platform.OS === 'android' && compat === 'mismatch' && (
-                            <Text
-                              style={{
-                                color: theme.warning,
-                                fontSize: 10.5,
-                                fontWeight: '800',
-                              }}
-                            >
-                              {st.updatePkgMismatchDevice}
-                            </Text>
-                          )}
-                        </AnimatedPressable>
-                      );
-                    })}
                   </View>
-                )}
+                  <Text style={{ color: theme.text, fontSize: 12.5, fontWeight: '900', flexShrink: 1 }}>
+                    {fmt(st.updateVersionTransition, {
+                      current: APP_VERSION,
+                      latest: activeRelease.version,
+                    })}
+                  </Text>
+                </View>
 
-                {/* SHA-256 status for active selection */}
+                {/* Changelog */}
+                <Text style={{ color: theme.textSecondary, fontSize: 11.5, fontWeight: '800' }}>
+                  {st.updateChangelogTitle}
+                </Text>
+                <View
+                  style={[
+                    styles.changelogBox,
+                    { backgroundColor: theme.bgSecondary, borderColor: theme.border },
+                  ]}
+                >
+                  <Text style={{ color: theme.text, fontSize: 11.5, lineHeight: 17 }}>
+                    {activeRelease.changelog || st.updateChangelogEmpty}
+                  </Text>
+                </View>
+
+                {/* SHA-256 status for auto-selected package */}
                 {activeApkOption?.canDirectInstall ? (
                   <View
                     style={[
@@ -754,6 +505,18 @@ export const AppUpdateModal: React.FC<{
                       }}
                     >
                       {st.updateShaVerifiedBadge}
+                    </Text>
+                    <Text
+                      style={{
+                        color: theme.onPrimaryContainer,
+                        fontSize: 10.5,
+                        fontWeight: '600',
+                      }}
+                    >
+                      {activeApkOption.name}
+                      {activeApkOption.sizeBytes > 0
+                        ? ` · ${formatBytesMB(activeApkOption.sizeBytes)}`
+                        : ''}
                     </Text>
                   </View>
                 ) : (
@@ -777,7 +540,7 @@ export const AppUpdateModal: React.FC<{
 
                 {/* Progress Bar during download / verification */}
                 {isDownloading && (
-                  <View style={{ gap: 6 }}>
+                  <View style={{ gap: 8 }}>
                     <View
                       style={[
                         styles.progressTrack,
@@ -818,7 +581,7 @@ export const AppUpdateModal: React.FC<{
                         setDownloadPhase('cancelled');
                       }}
                     >
-                      <Text style={{ color: theme.text, fontSize: 12, fontWeight: '800' }}>
+                      <Text style={{ color: theme.text, fontSize: 12.5, fontWeight: '800' }}>
                         {st.updateCancelDownloadBtn}
                       </Text>
                     </AnimatedPressable>
@@ -906,7 +669,7 @@ export const AppUpdateModal: React.FC<{
                             void openInstallUnknownAppsSettings();
                           }}
                         >
-                          <Text style={{ color: theme.onWarning, fontSize: 12, fontWeight: '900' }}>
+                          <Text style={{ color: theme.onWarning, fontSize: 12.5, fontWeight: '900' }}>
                             {st.updateOpenInstallPermBtn}
                           </Text>
                         </AnimatedPressable>
@@ -954,14 +717,9 @@ export const AppUpdateModal: React.FC<{
                     >
                       <Text style={{ color: theme.onPrimary, fontSize: 12.5, fontWeight: '900' }}>
                         {activeApkOption.sizeBytes > 0
-                          ? apkOptions.length > 1
-                            ? fmt(st.updateDownloadSelectedBtn, {
-                                variant: getVariantShortLabel(activeApkOption.variant),
-                                size: formatBytesMB(activeApkOption.sizeBytes),
-                              })
-                            : fmt(st.updateDownloadBtn, {
-                                size: formatBytesMB(activeApkOption.sizeBytes),
-                              })
+                          ? fmt(st.updateDownloadBtn, {
+                              size: formatBytesMB(activeApkOption.sizeBytes),
+                            })
                           : st.updateDownloadBtnNoSize}
                       </Text>
                     </AnimatedPressable>
@@ -995,8 +753,9 @@ export const AppUpdateModal: React.FC<{
                 style={{
                   color:
                     checking || isDownloading ? theme.onDisabled : theme.onPrimaryContainer,
-                  fontSize: 12,
+                  fontSize: 12.5,
                   fontWeight: '900',
+                  textAlign: 'center',
                 }}
               >
                 {st.updateCheckNowBtn}
@@ -1011,7 +770,14 @@ export const AppUpdateModal: React.FC<{
               ]}
               onPress={openGitHubReleases}
             >
-              <Text style={{ color: theme.text, fontSize: 12, fontWeight: '800' }}>
+              <Text
+                style={{
+                  color: theme.text,
+                  fontSize: 12.5,
+                  fontWeight: '800',
+                  textAlign: 'center',
+                }}
+              >
                 {st.updateOpenGitHubBtn}
               </Text>
             </AnimatedPressable>
@@ -1046,8 +812,15 @@ const styles = StyleSheet.create({
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
     flex: 1,
+  },
+  closeBtn: {
+    minWidth: 48,
+    minHeight: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: -10,
   },
   title: {
     fontSize: 15,
@@ -1059,62 +832,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1.5,
     gap: 3,
-  },
-  channelRow: {
-    flexDirection: 'row',
-    gap: 6,
-  },
-  channelChip: {
-    flex: 1,
-    paddingVertical: 7,
-    paddingHorizontal: 6,
-    borderRadius: 10,
-    borderWidth: 1.5,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  apkOptionCard: {
-    padding: 10,
-    borderRadius: 12,
-    borderWidth: 1.5,
-    gap: 4,
-  },
-  apkOptionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 6,
-  },
-  apkRadioRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    flex: 1,
-  },
-  radioOuter: {
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  radioInner: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
-  miniTag: {
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 999,
-    borderWidth: 1,
-  },
-  apkMetaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
   },
   statusCard: {
     flexDirection: 'row',
@@ -1159,12 +876,13 @@ const styles = StyleSheet.create({
   },
   btnRow: {
     flexDirection: 'row',
-    gap: 8,
+    gap: 10,
   },
   btn: {
     flex: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 10,
+    minHeight: 48,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
     borderRadius: radius.chip,
     borderWidth: stroke,
     alignItems: 'center',

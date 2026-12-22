@@ -230,9 +230,13 @@ export function resolveApkSigningCompatibility(
   return variant === 'release' || variant === 'standard' ? 'compatible' : 'mismatch';
 }
 
+/**
+ * Always selects the APK matching the installed app's signing key automatically.
+ * Any legacy `preferredVariant` ('debug' | 'release') saved from older versions is ignored.
+ */
 export function selectPreferredApkOption(
   options: readonly ReleaseApkOption[],
-  preferredVariant: UpdateBuildVariant = 'auto',
+  _legacyPreferredVariant: UpdateBuildVariant = 'auto',
   installedSigning: InstalledSigningType = 'unknown'
 ): ReleaseApkOption | null {
   if (options.length === 0) return null;
@@ -244,12 +248,6 @@ export function selectPreferredApkOption(
     return options.find((o) => o.variant === 'release') ?? options.find((o) => o.variant === 'standard');
   };
 
-  if (preferredVariant === 'debug') {
-    return findByVariant('debug') ?? options.find((o) => o.isPrimary) ?? options[0];
-  }
-  if (preferredVariant === 'release') {
-    return findByVariant('release') ?? options.find((o) => o.isPrimary) ?? options[0];
-  }
   if (installedSigning === 'debug') {
     return findByVariant('debug') ?? options.find((o) => o.isPrimary) ?? options[0];
   }
@@ -289,7 +287,7 @@ export function selectReleaseAssets(
     : [];
 
   let preferredApk: GitHubReleaseAsset | null = primaryApk;
-  if (orderedApks.length > 1 && (options?.preferredVariant || options?.installedSigning)) {
+  if (orderedApks.length > 1 && options?.installedSigning) {
     const names = orderedApks.map((a) => a.name);
     const pseudoOptions: ReleaseApkOption[] = orderedApks.map((a) => ({
       name: a.name,
@@ -302,7 +300,7 @@ export function selectReleaseAssets(
     }));
     const picked = selectPreferredApkOption(
       pseudoOptions,
-      options.preferredVariant ?? 'auto',
+      'auto',
       options.installedSigning ?? 'unknown'
     );
     if (picked) {
@@ -403,7 +401,6 @@ export async function checkForGitHubUpdate(
 ): Promise<UpdateCheckResult> {
   const fetchImpl = options?.fetchImpl ?? fetch;
   const timeoutMs = options?.timeoutMs ?? 12_000;
-  const preferredVariant = options?.preferredVariant ?? 'auto';
   const installedSigning = options?.installedSigning ?? 'unknown';
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
@@ -456,7 +453,6 @@ export async function checkForGitHubUpdate(
 
   const updateAvailable = isUpdateAvailable(currentVersion, tagName);
   const { checksumAsset, apkAssets, primaryApkName } = selectReleaseAssets(data.assets, {
-    preferredVariant,
     installedSigning,
   });
 
@@ -516,7 +512,7 @@ export async function checkForGitHubUpdate(
     };
   });
 
-  const activeOption = selectPreferredApkOption(apkVariants, preferredVariant, installedSigning);
+  const activeOption = selectPreferredApkOption(apkVariants, 'auto', installedSigning);
   const expectedSha256 = activeOption?.expectedSha256 ?? null;
   const checksumMissingReason: ReleaseUpdateInfo['checksumMissingReason'] = !activeOption
     ? 'no_apk'

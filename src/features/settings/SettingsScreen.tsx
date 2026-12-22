@@ -1394,27 +1394,6 @@ export const SettingsScreen: React.FC<{
             theme={theme}
           />
           <SettingsRow
-            icon="shield"
-            iconColor={theme.primary}
-            title={st.rowUpdateVariant}
-            valueText={
-              db.profile.updateBuildVariant === 'debug'
-                ? st.updateVariantDebug
-                : db.profile.updateBuildVariant === 'release'
-                ? st.updateVariantRelease
-                : st.updateVariantAuto
-            }
-            onPress={() => setUpdateModalOpen(true)}
-            onInfoPress={() =>
-              setInfoPopup({
-                title: st.infoUpdateVariantTitle,
-                body: st.infoUpdateVariantBody,
-              })
-            }
-            infoA11yTemplate={st.infoBtnA11y}
-            theme={theme}
-          />
-          <SettingsRow
             icon="clock"
             iconColor={theme.secondary}
             title={st.rowAutoCheckUpdates}
@@ -1778,10 +1757,13 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   alertBtn: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
+    minHeight: 48,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: radius.chip,
     borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   timeSwitchGroup: {
     flexDirection: 'row',
@@ -1789,10 +1771,13 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   timeBadge: {
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: 8,
+    minHeight: 44,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 10,
     borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   weekdayRow: {
     flexDirection: 'row',
@@ -1800,9 +1785,9 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   weekdayCircle: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
@@ -1816,9 +1801,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   soundBtn: {
+    minHeight: 48,
     borderWidth: 1.5,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
     borderRadius: radius.chip,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

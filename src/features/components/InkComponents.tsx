@@ -38,7 +38,7 @@ const DRIP_PATTERNS: ReadonlyArray<ReadonlyArray<number>> = [
   [0.5, 0.2, 0.9, 0.28, 0.58, 0.24, 0.78, 0.32, 0.94, 0.22, 0.62],
 ];
 
-export const DripEdge: React.FC<DripEdgeProps> = ({
+export const DripEdge: React.FC<DripEdgeProps> = React.memo(({
   seed = 1,
   color,
   bgColor,
@@ -205,7 +205,7 @@ export const DripEdge: React.FC<DripEdgeProps> = ({
       </View>
     </View>
   );
-};
+});
 
 // ============================================================================
 // 2. InkCard — Thick 2.5px Ink Border + Crisp Hard Offset Shadow
@@ -313,13 +313,15 @@ export const PillButton: React.FC<PillButtonProps> = ({
     ? activeTheme.onPrimaryContainer
     : activeTheme.onSurface;
   const borderColor = disabled ? activeTheme.outlineVariant : activeTheme.outline;
-  const padV = size === 'sm' ? 7 : size === 'lg' ? 13 : 10;
-  const padH = size === 'sm' ? 12 : size === 'lg' ? 22 : 16;
-  const fontSize = size === 'sm' ? 12 : size === 'lg' ? 15 : 13.5;
+  const minHeight = size === 'lg' ? 52 : 48;
+  const padV = size === 'sm' ? 10 : size === 'lg' ? 13 : 11;
+  const padH = size === 'sm' ? 14 : size === 'lg' ? 22 : 16;
+  const fontSize = size === 'sm' ? 13 : size === 'lg' ? 15 : 14;
 
   return (
     <Pressable
       disabled={disabled}
+      accessibilityRole="button"
       onPress={() => {
         triggerSelectionHaptic(soundEnabled);
         onPress();
@@ -329,7 +331,8 @@ export const PillButton: React.FC<PillButtonProps> = ({
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: 6,
+          gap: 7,
+          minHeight,
           backgroundColor: bg,
           borderColor,
           borderWidth: stroke,
@@ -343,13 +346,15 @@ export const PillButton: React.FC<PillButtonProps> = ({
         style,
       ]}
     >
-      {icon && <AppIcon name={icon} size={size === 'sm' ? 13 : 16} color={textColor} />}
+      {icon && <AppIcon name={icon} size={size === 'sm' ? 14 : 16} color={textColor} />}
       <Text
         style={{
           color: textColor,
           fontSize,
           fontWeight: '900',
           letterSpacing: 0.2,
+          textAlign: 'center',
+          flexShrink: 1,
         }}
       >
         {label}
@@ -515,11 +520,12 @@ export function SegmentedTabs<T extends string>({
             }}
             style={{
               flex: 1,
+              minHeight: 48,
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
               gap: 5,
-              paddingVertical: 8,
+              paddingVertical: 10,
               paddingHorizontal: 6,
               borderRadius: radius.chip,
               backgroundColor: selected ? activeBg : 'transparent',
@@ -533,11 +539,15 @@ export function SegmentedTabs<T extends string>({
               />
             )}
             <Text
-              numberOfLines={1}
+              numberOfLines={2}
+              adjustsFontSizeToFit
+              minimumFontScale={0.82}
               style={{
                 color: selected ? activeText : inactiveText,
                 fontSize: 12,
                 fontWeight: '900',
+                textAlign: 'center',
+                flexShrink: 1,
               }}
             >
               {tab.label}

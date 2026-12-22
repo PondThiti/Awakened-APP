@@ -9,7 +9,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.database.Cursor
 import android.hardware.biometrics.BiometricManager
 import android.hardware.biometrics.BiometricPrompt
 import android.media.AudioManager
@@ -22,7 +21,6 @@ import android.os.Looper
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
-import android.provider.OpenableColumns
 import android.provider.Settings
 import android.text.format.DateFormat
 import android.view.HapticFeedbackConstants
@@ -52,9 +50,7 @@ import java.util.concurrent.atomic.AtomicReference
 class AwakenedNativeModule(private val reactContext: ReactApplicationContext) :
   ReactContextBaseJavaModule(reactContext) {
 
-  private var pickImagePromise: Promise? = null
   private var pickProfileImagePromise: Promise? = null
-  private val PICK_IMAGE_REQUEST = 49102
   private val PICK_PROFILE_IMAGE_REQUEST = 49103
   private val POST_NOTIFICATIONS_REQUEST = 49104
   private val secureRandom = SecureRandom()
@@ -69,19 +65,7 @@ class AwakenedNativeModule(private val reactContext: ReactApplicationContext) :
         resultCode: Int,
         data: Intent?
       ) {
-        if (requestCode == PICK_IMAGE_REQUEST) {
-          val promise = pickImagePromise
-          pickImagePromise = null
-          if (promise == null) return
-
-          if (resultCode == Activity.RESULT_OK && data?.data != null) {
-            val uri: Uri = data.data!!
-            val name = resolveDisplayName(uri) ?: uri.lastPathSegment ?: "food_scan.jpg"
-            promise.resolve(name)
-          } else {
-            promise.resolve(null)
-          }
-        } else if (requestCode == PICK_PROFILE_IMAGE_REQUEST) {
+        if (requestCode == PICK_PROFILE_IMAGE_REQUEST) {
           val promise = pickProfileImagePromise
           pickProfileImagePromise = null
           if (promise == null) return
@@ -105,23 +89,6 @@ class AwakenedNativeModule(private val reactContext: ReactApplicationContext) :
         }
       }
     })
-  }
-
-  private fun resolveDisplayName(uri: Uri): String? {
-    var cursor: Cursor? = null
-    return try {
-      cursor = reactContext.contentResolver.query(uri, null, null, null, null)
-      if (cursor != null && cursor.moveToFirst()) {
-        val idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-        if (idx >= 0) cursor.getString(idx) else null
-      } else {
-        null
-      }
-    } catch (_: Throwable) {
-      null
-    } finally {
-      cursor?.close()
-    }
   }
 
   override fun getName(): String = "AwakenedNative"
@@ -162,26 +129,6 @@ class AwakenedNativeModule(private val reactContext: ReactApplicationContext) :
         }
       }, durationMs + 100L)
     } catch (_: Throwable) {
-    }
-  }
-
-  @ReactMethod
-  fun pickImage(promise: Promise) {
-    val activity = currentActivity
-    if (activity == null) {
-      promise.resolve(null)
-      return
-    }
-    pickImagePromise = promise
-    try {
-      val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-        addCategory(Intent.CATEGORY_OPENABLE)
-        type = "image/*"
-      }
-      activity.startActivityForResult(intent, PICK_IMAGE_REQUEST)
-    } catch (_: Throwable) {
-      pickImagePromise = null
-      promise.resolve(null)
     }
   }
 

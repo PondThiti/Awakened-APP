@@ -47,7 +47,7 @@ describe('Android Native Autolinking & Startup Crash Guard', () => {
       'SvgPackage'
     );
     expect(parsed.dependencies?.['@react-native-async-storage/async-storage']).toBeDefined();
-  });
+  }, 15_000);
 
   it('2. every third-party native package imported in app code is autolinked on Android', () => {
     const raw = execFileSync(process.execPath, [path.join(rootDir, 'android/autolink-config.js')], {
@@ -82,7 +82,7 @@ describe('Android Native Autolinking & Startup Crash Guard', () => {
     }
 
     expect(missingNative).toEqual([]);
-  });
+  }, 15_000);
 
   it('3. all Android VectorDrawable and adaptive icon XML resources are well-formed without NaN/undefined/empty paths', () => {
     const resDirs = [

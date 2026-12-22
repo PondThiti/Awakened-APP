@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -9,7 +9,11 @@ import {
 import { AppTheme, radius, stroke } from '../../app/theme';
 import { useAwakened } from '../../data/repository';
 import { fmt, t } from '../../l10n/translations';
-import { PlayerStatKey } from '../../core/engine/types';
+import { LanguageCode, PlayerStatKey, QuestInstance } from '../../core/engine/types';
+import {
+  getQuestLogDestination,
+  isManualQuest,
+} from '../../core/engine/questEngine';
 import { RankBadge, XpBar } from '../components/SystemSharedComponents';
 import { AppIcon, AppIconName } from '../components/AppIcons';
 import {
@@ -43,9 +47,231 @@ import { CharacterPickerModal } from '../characters/CharacterPickerModal';
 
 const HUMAN_TIP_IDS = ['rest', 'small'] as const;
 
+type NavigateTabFn = (tab: 'home' | 'track' | 'train' | 'journey' | 'profile', subTab?: string) => void;
+
+const QuestRowCard: React.FC<{
+  quest: QuestInstance;
+  isRecommended: boolean;
+  swapAlreadyUsed: boolean;
+  theme: AppTheme;
+  lang: LanguageCode;
+  reduceMotion: boolean;
+  onCompleteManual: (questId: number) => void;
+  onSwap: (questId: number) => void;
+  onNavigateTab: NavigateTabFn;
+}> = React.memo(
+  ({
+    quest: q,
+    isRecommended,
+    swapAlreadyUsed,
+    theme,
+    lang,
+    reduceMotion,
+    onCompleteManual,
+    onSwap,
+    onNavigateTab,
+  }) => {
+    const strings = t(lang);
+    const hs = strings.home;
+    const done = q.status === 'completed';
+    const manual = isManualQuest(q.template);
+    const pct = Math.min(100, Math.round((q.progress / Math.max(1, q.target)) * 100));
+    const diffLevel: 1 | 2 | 3 = q.template.micro
+      ? 1
+      : q.template.reward_xp >= 35
+      ? 3
+      : 2;
+
+    const rowBg = done
+      ? theme.surfaceVariant
+      : isRecommended
+      ? theme.primaryContainer
+      : theme.surface;
+
+    const textPrimaryCol = isRecommended && !done ? theme.onPrimaryContainer : theme.onSurface;
+    const textSubCol = isRecommended && !done ? theme.onPrimaryContainer : theme.textMuted;
+
+    const handleGoLog = () => {
+      const dest = getQuestLogDestination(q.template.condition.metric);
+      onNavigateTab(dest.tab, dest.subTab);
+    };
+
+    return (
+      <View
+        style={[
+          styles.questRow,
+          {
+            backgroundColor: rowBg,
+            borderColor: theme.outline,
+          },
+        ]}
+      >
+        {/* Top line: Status check + Title + XP reward badge */}
+        <View style={styles.questTopRow}>
+          <View style={styles.questTitleLine}>
+            <View
+              style={[
+                styles.checkCircle,
+                {
+                  borderColor: theme.outline,
+                  backgroundColor: done ? theme.primary : theme.surface,
+                },
+              ]}
+            >
+              {done && <AppIcon name="check" size={12} color={theme.onPrimary} />}
+            </View>
+            <Text
+              style={[
+                styles.questTitle,
+                {
+                  color: textPrimaryCol,
+                  textDecorationLine: done ? 'line-through' : 'none',
+                  flex: 1,
+                },
+              ]}
+            >
+              {lang === 'th' ? q.template.title_th : q.template.title_en}
+            </Text>
+          </View>
+
+          <View
+            style={[
+              styles.questXpPill,
+              {
+                backgroundColor: done ? theme.primary : theme.surface,
+                borderColor: theme.outline,
+              },
+            ]}
+          >
+            <Text
+              style={{
+                color: done ? theme.onPrimary : theme.onSurface,
+                fontWeight: '900',
+                fontSize: 12,
+              }}
+            >
+              +{q.template.reward_xp} XP
+            </Text>
+          </View>
+        </View>
+
+        {/* Meta row: Difficulty drops + Suggested badge + Real Progress */}
+        <View style={styles.questMetaRow}>
+          <InkDifficultyDrops level={diffLevel} lang={lang} />
+          {isRecommended && (
+            <View
+              style={{
+                backgroundColor: theme.primary,
+                borderColor: theme.outline,
+                borderWidth: 1.5,
+                borderRadius: 999,
+                paddingHorizontal: 8,
+                paddingVertical: 2,
+              }}
+            >
+              <Text style={{ color: theme.onPrimary, fontSize: 10, fontWeight: '900' }}>
+                {hs.suggestedBadge}
+              </Text>
+            </View>
+          )}
+          <Text style={{ color: textSubCol, fontSize: 12, fontWeight: '800' }}>
+            {q.progress}/{q.target} ({pct}%)
+          </Text>
+        </View>
+
+        {/* Slim progress bar for tracked (log-backed) quests */}
+        {!manual && !done && (
+          <View style={{ marginTop: 8 }}>
+            <AnimatedProgressBar
+              percent={pct}
+              fillColor={theme.primary}
+              trackColor={theme.surface}
+              borderColor={theme.outline}
+              height={8}
+              reduceMotion={reduceMotion}
+            />
+          </View>
+        )}
+
+        {/* Tidy full-width action row (>= 48dp touch targets, aligned spacing) */}
+        {!done && (
+          <View style={styles.questActionRow}>
+            {manual ? (
+              <AnimatedPressable
+                reduceMotion={reduceMotion}
+                accessibilityRole="button"
+                style={[
+                  styles.questPrimaryBtn,
+                  {
+                    backgroundColor: theme.primary,
+                    borderColor: theme.outline,
+                  },
+                ]}
+                onPress={() => onCompleteManual(q.id)}
+              >
+                <AppIcon name="check" size={15} color={theme.onPrimary} />
+                <Text
+                  style={[styles.questActionBtnText, { color: theme.onPrimary }]}
+                  numberOfLines={2}
+                >
+                  {strings.common.done}
+                </Text>
+              </AnimatedPressable>
+            ) : (
+              <AnimatedPressable
+                reduceMotion={reduceMotion}
+                accessibilityRole="button"
+                style={[
+                  styles.questPrimaryBtn,
+                  {
+                    backgroundColor: theme.primary,
+                    borderColor: theme.outline,
+                  },
+                ]}
+                onPress={handleGoLog}
+              >
+                <AppIcon name="plus" size={15} color={theme.onPrimary} />
+                <Text
+                  style={[styles.questActionBtnText, { color: theme.onPrimary }]}
+                  numberOfLines={2}
+                >
+                  {hs.logQuestBtn}
+                </Text>
+              </AnimatedPressable>
+            )}
+
+            {!swapAlreadyUsed && (
+              <AnimatedPressable
+                reduceMotion={reduceMotion}
+                accessibilityRole="button"
+                style={[
+                  styles.questSecondaryBtn,
+                  {
+                    backgroundColor: theme.surface,
+                    borderColor: theme.outline,
+                  },
+                ]}
+                onPress={() => onSwap(q.id)}
+              >
+                <AppIcon name="swap" size={14} color={theme.onSurface} />
+                <Text
+                  style={[styles.questActionBtnText, { color: theme.onSurface }]}
+                  numberOfLines={2}
+                >
+                  {strings.common.swap}
+                </Text>
+              </AnimatedPressable>
+            )}
+          </View>
+        )}
+      </View>
+    );
+  }
+);
+
 export const HomeScreen: React.FC<{
   theme: AppTheme;
-  onNavigateTab: (tab: 'home' | 'track' | 'train' | 'journey' | 'profile') => void;
+  onNavigateTab: NavigateTabFn;
 }> = ({ theme, onNavigateTab }) => {
   const {
     db,
@@ -92,7 +318,10 @@ export const HomeScreen: React.FC<{
     db.trainingPlan.find((d) => d.weekday === getWeekdayOneBased(todayKey))?.dayType === 'rest';
   const isLightToday = db.profile.lightModeToday === todayKey;
 
-  const weekDays = getDaysInWeekRange(todayKey, db.profile.weekStartDay);
+  const weekDays = useMemo(
+    () => getDaysInWeekRange(todayKey, db.profile.weekStartDay),
+    [todayKey, db.profile.weekStartDay]
+  );
   const dayNames = [
     strings.calendar.weekdaysShort.d1,
     strings.calendar.weekdaysShort.d2,
@@ -103,7 +332,10 @@ export const HomeScreen: React.FC<{
     strings.calendar.weekdaysShort.d7,
   ];
 
-  const hiddenCards = new Set(db.profile.hiddenDashboardCards ?? []);
+  const hiddenCards = useMemo(
+    () => new Set(db.profile.hiddenDashboardCards ?? []),
+    [db.profile.hiddenDashboardCards]
+  );
   const toggleCardVisibility = (cardKey: string) => {
     const next = new Set(hiddenCards);
     if (next.has(cardKey)) next.delete(cardKey);
@@ -117,43 +349,55 @@ export const HomeScreen: React.FC<{
   );
 
   // Filter today's quests by selected circular stat chip (STR / VIT / INT / WIL)
-  const filteredQuests = todayQuests.filter((q) => {
-    if (selectedStatFilter === 'ALL') return true;
-    const st = q.template.stat;
-    if (Array.isArray(st)) return st.includes(selectedStatFilter);
-    if (st) return st === selectedStatFilter;
-    // Fallback mapping by slot
-    if (selectedStatFilter === 'STR' && q.template.slot === 'body') return true;
-    if (selectedStatFilter === 'VIT' && q.template.slot === 'body') return true;
-    if (selectedStatFilter === 'INT' && q.template.slot === 'mind') return true;
-    if (selectedStatFilter === 'WIL' && (q.template.slot === 'mind' || q.template.slot === 'bonus')) return true;
-    return false;
-  });
+  const filteredQuests = useMemo(
+    () =>
+      todayQuests.filter((q) => {
+        if (selectedStatFilter === 'ALL') return true;
+        const st = q.template.stat;
+        if (Array.isArray(st)) return st.includes(selectedStatFilter);
+        if (st) return st === selectedStatFilter;
+        if (selectedStatFilter === 'STR' && q.template.slot === 'body') return true;
+        if (selectedStatFilter === 'VIT' && q.template.slot === 'body') return true;
+        if (selectedStatFilter === 'INT' && q.template.slot === 'mind') return true;
+        if (selectedStatFilter === 'WIL' && (q.template.slot === 'mind' || q.template.slot === 'bonus')) return true;
+        return false;
+      }),
+    [todayQuests, selectedStatFilter]
+  );
 
-  // Compute 7-day sparkline series for StatMiniCards
-  const last7DayKeys = Array.from({ length: 7 }, (_, i) =>
-    addDaysToDayKey(todayKey, -(6 - i))
+  const firstIncompleteQuestId = useMemo(
+    () => filteredQuests.find((item) => item.status !== 'completed')?.id ?? null,
+    [filteredQuests]
   );
-  const activeActs = db.activities.filter((a) => !a.deletedAt);
-  const water7Series = last7DayKeys.map((dk) =>
-    activeActs
-      .filter((a) => a.type === 'water' && getLocalDayKey(a.occurredAt, a.tzOffsetMin) === dk)
-      .reduce((s, a) => s + (a.value || 0), 0)
-  );
-  const focus7Series = last7DayKeys.map((dk) =>
-    activeActs
-      .filter((a) => a.type === 'focus' && getLocalDayKey(a.occurredAt, a.tzOffsetMin) === dk)
-      .reduce((s, a) => s + (a.value || 0), 0)
-  );
-  const workout7Series = last7DayKeys.map((dk) =>
-    activeActs
-      .filter((a) => a.type === 'workout' && getLocalDayKey(a.occurredAt, a.tzOffsetMin) === dk)
-      .reduce((s, a) => s + (a.value || 0), 0)
-  );
-  const meal7Series = last7DayKeys.map((dk) =>
-    activeActs.filter((a) => a.type === 'meal' && getLocalDayKey(a.occurredAt, a.tzOffsetMin) === dk)
-      .length
-  );
+
+  // Single O(N) memoized pass for all four 7-day sparkline series (replaces 28 nested .filter() scans)
+  const { water7Series, focus7Series, workout7Series, meal7Series } = useMemo(() => {
+    const keys = Array.from({ length: 7 }, (_, i) => addDaysToDayKey(todayKey, -(6 - i)));
+    const keyIdx = new Map<string, number>();
+    keys.forEach((k, idx) => keyIdx.set(k, idx));
+
+    const water = [0, 0, 0, 0, 0, 0, 0];
+    const focus = [0, 0, 0, 0, 0, 0, 0];
+    const workout = [0, 0, 0, 0, 0, 0, 0];
+    const meal = [0, 0, 0, 0, 0, 0, 0];
+
+    for (const a of db.activities) {
+      if (a.deletedAt) continue;
+      const idx = keyIdx.get(getLocalDayKey(a.occurredAt, a.tzOffsetMin));
+      if (idx === undefined) continue;
+      if (a.type === 'water') water[idx] += a.value || 0;
+      else if (a.type === 'focus') focus[idx] += a.value || 0;
+      else if (a.type === 'workout') workout[idx] += a.value || 0;
+      else if (a.type === 'meal') meal[idx] += 1;
+    }
+
+    return {
+      water7Series: water,
+      focus7Series: focus,
+      workout7Series: workout,
+      meal7Series: meal,
+    };
+  }, [db.activities, todayKey]);
 
   const activeTipKey = HUMAN_TIP_IDS[activeTipIdx % HUMAN_TIP_IDS.length];
   const currentTip =
@@ -686,167 +930,20 @@ export const HomeScreen: React.FC<{
               </Text>
             </View>
           ) : (
-            filteredQuests.map((q, idx) => {
-              const done = q.status === 'completed';
-              const pct = Math.min(100, Math.round((q.progress / Math.max(1, q.target)) * 100));
-              // First incomplete quest is highlighted in PeachSoft ("เควสต์ที่แนะนำ")
-              const isRecommended = !done && idx === filteredQuests.findIndex((item) => item.status !== 'completed');
-              const diffLevel: 1 | 2 | 3 = q.template.micro
-                ? 1
-                : q.template.reward_xp >= 35
-                ? 3
-                : 2;
-
-              const rowBg = done
-                ? theme.surfaceVariant
-                : isRecommended
-                ? theme.primaryContainer
-                : theme.surface;
-
-              const textPrimaryCol = isRecommended && !done ? theme.onPrimaryContainer : theme.onSurface;
-              const textSubCol = isRecommended && !done ? theme.onPrimaryContainer : theme.textMuted;
-
-              return (
-                <View
-                  key={q.id}
-                  style={[
-                    styles.questRow,
-                    {
-                      backgroundColor: rowBg,
-                      borderColor: theme.outline,
-                    },
-                  ]}
-                >
-                  <View style={{ flex: 1 }}>
-                    <View style={styles.questTitleLine}>
-                      <View
-                        style={[
-                          styles.checkCircle,
-                          {
-                            borderColor: theme.outline,
-                            backgroundColor: done ? theme.primary : theme.surface,
-                          },
-                        ]}
-                      >
-                        {done && <AppIcon name="check" size={12} color={theme.onPrimary} />}
-                      </View>
-                      <Text
-                        style={[
-                          styles.questTitle,
-                          {
-                            color: textPrimaryCol,
-                            textDecorationLine: done ? 'line-through' : 'none',
-                            flex: 1,
-                          },
-                        ]}
-                      >
-                        {lang === 'th' ? q.template.title_th : q.template.title_en}
-                      </Text>
-                    </View>
-
-                    {/* Ink Drops Difficulty + Recommended Tag (Section 4.5) */}
-                    <View
-                      style={{
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        flexWrap: 'wrap',
-                        gap: 6,
-                        marginTop: 6,
-                      }}
-                    >
-                      <InkDifficultyDrops level={diffLevel} lang={lang} />
-                      {isRecommended && (
-                        <View
-                          style={{
-                            backgroundColor: theme.primary,
-                            borderColor: theme.outline,
-                            borderWidth: 1.5,
-                            borderRadius: 999,
-                            paddingHorizontal: 7,
-                            paddingVertical: 1,
-                          }}
-                        >
-                          <Text style={{ color: theme.onPrimary, fontSize: 9.5, fontWeight: '900' }}>
-                            {hs.suggestedBadge}
-                          </Text>
-                        </View>
-                      )}
-                      <Text style={{ color: textSubCol, fontSize: 11.5, fontWeight: '800' }}>
-                        {q.progress}/{q.target} ({pct}%)
-                      </Text>
-                    </View>
-                  </View>
-
-                  <View style={styles.questRightCol}>
-                    <View
-                      style={{
-                        backgroundColor: done ? theme.primary : theme.surface,
-                        borderColor: theme.outline,
-                        borderWidth: 1.8,
-                        borderRadius: 999,
-                        paddingHorizontal: 8,
-                        paddingVertical: 2,
-                      }}
-                    >
-                      <Text
-                        style={{
-                          color: done ? theme.onPrimary : theme.onSurface,
-                          fontWeight: '900',
-                          fontSize: 12,
-                        }}
-                      >
-                        +{q.template.reward_xp} XP
-                      </Text>
-                    </View>
-
-                    {!done && (
-                      <View style={{ flexDirection: 'row', gap: 5, alignItems: 'center', marginTop: 2 }}>
-                        {(q.template.condition.metric === 'manual' || q.template.micro) && (
-                          <AnimatedPressable
-                            reduceMotion={reduceMotion}
-                            style={[
-                              styles.swapMiniBtn,
-                              {
-                                backgroundColor: theme.primary,
-                                borderColor: theme.outline,
-                              },
-                            ]}
-                            onPress={() => completeManualDailyQuest(q.id)}
-                          >
-                            <View style={styles.inlineIconRow}>
-                              <AppIcon name="check" size={11} color={theme.onPrimary} />
-                              <Text style={{ color: theme.onPrimary, fontSize: 10.5, fontWeight: '900' }}>
-                                {strings.common.done}
-                              </Text>
-                            </View>
-                          </AnimatedPressable>
-                        )}
-                        {!swapAlreadyUsed && (
-                          <AnimatedPressable
-                            reduceMotion={reduceMotion}
-                            style={[
-                              styles.swapMiniBtn,
-                              {
-                                backgroundColor: theme.surface,
-                                borderColor: theme.outline,
-                              },
-                            ]}
-                            onPress={() => swapDailyQuest(q.id)}
-                          >
-                            <View style={styles.inlineIconRow}>
-                              <AppIcon name="swap" size={11} color={theme.onSurface} />
-                              <Text style={{ color: theme.onSurface, fontSize: 10.5, fontWeight: '800' }}>
-                                {strings.common.swap}
-                              </Text>
-                            </View>
-                          </AnimatedPressable>
-                        )}
-                      </View>
-                    )}
-                  </View>
-                </View>
-              );
-            })
+            filteredQuests.map((q) => (
+              <QuestRowCard
+                key={q.id}
+                quest={q}
+                isRecommended={q.status !== 'completed' && q.id === firstIncompleteQuestId}
+                swapAlreadyUsed={swapAlreadyUsed}
+                theme={theme}
+                lang={lang}
+                reduceMotion={reduceMotion}
+                onCompleteManual={completeManualDailyQuest}
+                onSwap={swapDailyQuest}
+                onNavigateTab={onNavigateTab}
+              />
+            ))
           )}
 
           <View style={[styles.inlineIconRow, { marginTop: 4 }]}>
@@ -1163,10 +1260,13 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   customizeBtn: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    minHeight: 48,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
     borderRadius: radius.chip,
     borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   threeHeroStatsRow: {
     flexDirection: 'row',
@@ -1199,9 +1299,11 @@ const styles = StyleSheet.create({
   shieldPill: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 6,
-    paddingHorizontal: 11,
-    paddingVertical: 6,
+    minHeight: 48,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
     borderRadius: radius.chip,
     borderWidth: 2,
   },
@@ -1238,21 +1340,78 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   questRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: 12,
+    padding: 14,
     borderRadius: 16,
     borderWidth: stroke,
     borderBottomWidth: stroke + 2,
     borderRightWidth: stroke + 2,
-    marginBottom: 9,
+    marginBottom: 10,
+  },
+  questTopRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
     gap: 10,
   },
   questTitleLine: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    flex: 1,
+  },
+  questXpPill: {
+    borderWidth: 1.8,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    flexShrink: 0,
+  },
+  questMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 8,
+  },
+  questActionRow: {
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    gap: 10,
+    marginTop: 12,
+  },
+  questPrimaryBtn: {
+    flex: 1,
+    minHeight: 48,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: radius.chip,
+    borderWidth: stroke,
+    borderBottomWidth: stroke + 2,
+    borderRightWidth: stroke + 2,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+  },
+  questSecondaryBtn: {
+    minHeight: 48,
+    minWidth: 96,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: radius.chip,
+    borderWidth: stroke,
+    borderBottomWidth: stroke + 2,
+    borderRightWidth: stroke + 2,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  questActionBtnText: {
+    fontSize: 13.5,
+    fontWeight: '900',
+    textAlign: 'center',
+    flexShrink: 1,
   },
   checkCircle: {
     width: 22,
@@ -1261,20 +1420,11 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
   questTitle: {
-    fontSize: 14,
+    fontSize: 14.5,
     fontWeight: '900',
-  },
-  questRightCol: {
-    alignItems: 'flex-end',
-    gap: 4,
-  },
-  swapMiniBtn: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: radius.chip,
-    borderWidth: 1.8,
   },
   weekPillsRow: {
     flexDirection: 'row',
@@ -1292,9 +1442,11 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   filterChip: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    minHeight: 48,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
     borderRadius: radius.chip,
     borderWidth: 2,
+    justifyContent: 'center',
   },
 });

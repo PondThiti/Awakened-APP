@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   NativeModules,
   Pressable,
@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import { AppTheme, radius, stroke } from '../../app/theme';
+import type { SubTabRequest } from '../../app/AppShell';
 import { SegmentedTabs } from '../components/InkComponents';
 import { useAwakened } from '../../data/repository';
 import { fmt, t } from '../../l10n/translations';
@@ -63,7 +64,10 @@ function getExerciseDisplayName(
   return exerciseId;
 }
 
-export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
+export const TrainScreen: React.FC<{
+  theme: AppTheme;
+  subTabRequest?: SubTabRequest<'reps' | 'timer' | 'pomodoro' | 'plan' | 'history'> | null;
+}> = ({ theme, subTabRequest }) => {
   // Keep screen awake during workouts & timers (Section 6.5)
   useEffect(() => {
     try {
@@ -93,6 +97,11 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
   } = useAwakened();
 
   const [subTab, setSubTab] = useState<'reps' | 'timer' | 'pomodoro' | 'plan' | 'history'>('reps');
+  useEffect(() => {
+    if (subTabRequest?.subTab) {
+      setSubTab(subTabRequest.subTab);
+    }
+  }, [subTabRequest?.token, subTabRequest?.subTab]);
   const lang = db.profile.language;
   const strings = t(lang);
   const tr = strings.train;
@@ -120,12 +129,17 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
   const [distanceKmInput, setDistanceKmInput] = useState('');
   const [, setTick] = useState(0);
 
+  const wTimer = db.activeWorkoutTimer;
+  const pTimer = db.activePomodoroTimer;
+  const anyTimerRunning = Boolean(wTimer?.isRunning || pTimer?.isRunning);
+
+  // Only run the 1-second UI tick while a workout or Pomodoro timer is actively running
   useEffect(() => {
+    if (!anyTimerRunning) return;
     const id = setInterval(() => setTick((t) => t + 1), 1000);
     return () => clearInterval(id);
-  }, []);
+  }, [anyTimerRunning]);
 
-  const wTimer = db.activeWorkoutTimer;
   const workoutElapsedSec = wTimer
     ? wTimer.accumulatedSec +
       (wTimer.isRunning && wTimer.startedAtMs
@@ -136,7 +150,6 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
   // 3. Timestamp-based Pomodoro Timer (Section 6.6)
   const [pomoTaskName, setPomoTaskName] = useState('');
   const [pomoFocusMin, setPomoFocusMin] = useState(25);
-  const pTimer = db.activePomodoroTimer;
   const pomoElapsedSec = pTimer
     ? pTimer.accumulatedSec +
       (pTimer.isRunning && pTimer.startedAtMs
@@ -147,9 +160,31 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
     ? Math.max(0, pTimer.targetSec - pomoElapsedSec)
     : pomoFocusMin * 60;
 
-  const last7Days = Array.from({ length: 7 }, (_, i) =>
-    addDaysToDayKey(todayKey, -(6 - i))
-  );
+  // Single O(N) memoized 7-day workout & focus trend series
+  const history7Days = useMemo(() => {
+    const keys = Array.from({ length: 7 }, (_, i) => addDaysToDayKey(todayKey, -(6 - i)));
+    const wMap = new Map<string, number>();
+    const fMap = new Map<string, number>();
+    for (const k of keys) {
+      wMap.set(k, 0);
+      fMap.set(k, 0);
+    }
+    for (const a of db.activities) {
+      if (a.deletedAt) continue;
+      if (a.type !== 'workout' && a.type !== 'focus') continue;
+      const dk = getLocalDayKey(a.occurredAt, a.tzOffsetMin);
+      if (a.type === 'workout' && wMap.has(dk)) {
+        wMap.set(dk, (wMap.get(dk) ?? 0) + (a.value || 0));
+      } else if (a.type === 'focus' && fMap.has(dk)) {
+        fMap.set(dk, (fMap.get(dk) ?? 0) + (a.value || 0));
+      }
+    }
+    return keys.map((dk) => ({
+      dayKey: dk,
+      wMin: wMap.get(dk) ?? 0,
+      fMin: fMap.get(dk) ?? 0,
+    }));
+  }, [db.activities, todayKey]);
 
   const subTabs: ReadonlyArray<{
     id: 'reps' | 'timer' | 'pomodoro' | 'plan' | 'history';
@@ -925,23 +960,7 @@ export const TrainScreen: React.FC<{ theme: AppTheme }> = ({ theme }) => {
               </View>
 
               <View style={styles.chartRow}>
-                {last7Days.map((dk, idx) => {
-                  const wMin = db.activities
-                    .filter(
-                      (a) =>
-                        !a.deletedAt &&
-                        a.type === 'workout' &&
-                        getLocalDayKey(a.occurredAt, a.tzOffsetMin) === dk
-                    )
-                    .reduce((s, a) => s + a.value, 0);
-                  const fMin = db.activities
-                    .filter(
-                      (a) =>
-                        !a.deletedAt &&
-                        a.type === 'focus' &&
-                        getLocalDayKey(a.occurredAt, a.tzOffsetMin) === dk
-                    )
-                    .reduce((s, a) => s + a.value, 0);
+                {history7Days.map(({ dayKey: dk, wMin, fMin }, idx) => {
                   const total = wMin + fMin;
                   const hPct = Math.min(100, Math.max(8, Math.round((total / 60) * 100)));
 
@@ -1016,17 +1035,21 @@ const styles = StyleSheet.create({
   chipRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 6,
+    gap: 8,
   },
   chip: {
-    paddingHorizontal: 11,
-    paddingVertical: 6,
+    minHeight: 48,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
     borderRadius: radius.chip,
     borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   input: {
+    minHeight: 48,
     paddingHorizontal: 12,
-    paddingVertical: 9,
+    paddingVertical: 10,
     borderRadius: radius.input,
     borderWidth: stroke,
     fontSize: 14,
@@ -1052,19 +1075,23 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   repControlBtn: {
-    width: 82,
+    minWidth: 82,
+    minHeight: 48,
     paddingVertical: 12,
+    paddingHorizontal: 12,
     borderRadius: radius.chip,
     borderWidth: stroke,
     borderBottomWidth: stroke + 2,
     borderRightWidth: stroke + 2,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   repControlText: {
     fontSize: 18,
     fontWeight: '900',
   },
   primaryBtn: {
+    minHeight: 48,
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderRadius: radius.chip,
@@ -1076,9 +1103,11 @@ const styles = StyleSheet.create({
   },
   primaryBtnText: {
     fontWeight: '900',
-    fontSize: 13,
+    fontSize: 13.5,
+    textAlign: 'center',
   },
   secondaryBtn: {
+    minHeight: 48,
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderRadius: radius.chip,
@@ -1098,7 +1127,7 @@ const styles = StyleSheet.create({
   planRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 10,
+    padding: 12,
     borderRadius: 16,
     borderWidth: stroke,
     borderBottomWidth: stroke + 2,
@@ -1107,10 +1136,13 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   miniPlanChip: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    minHeight: 40,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
     borderRadius: radius.chip,
     borderWidth: 1.8,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   chartRow: {
     flexDirection: 'row',

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Awakened",
     "slug": "awakened",
-    "version": "0.11.1",
+    "version": "0.11.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -25,7 +25,6 @@
         "WAKE_LOCK",
         "RECEIVE_BOOT_COMPLETED",
         "REQUEST_INSTALL_PACKAGES",
-        "CAMERA",
         "VIBRATE"
       ]
     },
