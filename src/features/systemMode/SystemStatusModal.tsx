@@ -7,6 +7,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { AppTheme, getSystemHudTokens, withAlpha } from '../../app/theme';
 import {
   CharacterId,
@@ -28,6 +29,88 @@ import { fmt, t } from '../../l10n/translations';
 import { triggerSelectionHaptic } from '../../services/soundService';
 import { AppIcon, AppIconName } from '../components/AppIcons';
 import { SystemWindowFrame } from './SystemWindowFrame';
+
+/** Bold white `+` cross icon above HP (matches docs/ref/status.png). */
+const HpCrossSvg: React.FC<{ color: string; size?: number }> = ({ color, size = 18 }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24">
+    <Rect x={9} y={3} width={6} height={18} rx={1} fill={color} />
+    <Rect x={3} y={9} width={18} height={6} rx={1} fill={color} />
+  </Svg>
+);
+
+/** Crisp white mana potion flask icon above MP (matches docs/ref/status.png). */
+const MpFlaskSvg: React.FC<{ color: string; size?: number }> = ({ color, size = 18 }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24">
+    <Rect x={9.2} y={2.5} width={5.6} height={2.4} rx={0.8} fill={color} />
+    <Path
+      d="M10 5.5 H14 V8.4 L18.2 13.5 C19.1 14.6 19.3 16.1 18.8 17.5 C18.1 19.4 16.4 20.8 14.3 20.8 H9.7 C7.6 20.8 5.9 19.4 5.2 17.5 C4.7 16.1 4.9 14.6 5.8 13.5 L10 8.4 Z"
+      fill="none"
+      stroke={color}
+      strokeWidth={1.8}
+      strokeLinejoin="round"
+    />
+    <Path
+      d="M7.3 15.2 H16.7 C17.1 16.3 16.9 17.4 16.1 18.2 C15.4 18.9 14.5 19.2 13.6 19.2 H10.4 C9.5 19.2 8.6 18.9 7.9 18.2 C7.1 17.4 6.9 16.3 7.3 15.2 Z"
+      fill={color}
+      fillOpacity={0.88}
+    />
+  </Svg>
+);
+
+/** Segmented circular dial icon above FATIGUE (matches docs/ref/status.png). */
+const FatigueWheelSvg: React.FC<{ color: string; size?: number }> = ({ color, size = 22 }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24">
+    <Circle
+      cx={12}
+      cy={12}
+      r={8.5}
+      fill="none"
+      stroke={color}
+      strokeWidth={3.2}
+      strokeDasharray="3.3 2.04"
+      strokeLinecap="butt"
+    />
+    <Circle cx={12} cy={12} r={4.3} fill="none" stroke={color} strokeWidth={1.2} strokeOpacity={0.7} />
+  </Svg>
+);
+
+/**
+ * Hollow holographic pill-capsule bar: thin crisp white-blue rounded outline
+ * with a bright inner rounded fill bar inside.
+ */
+const SystemCapsuleBar: React.FC<{
+  pct: number;
+  borderColor: string;
+  fillColor: string;
+  trackBg: string;
+  height?: number;
+}> = ({ pct, borderColor, fillColor, trackBg, height = 10 }) => {
+  const clamped = Math.min(100, Math.max(pct > 0 ? 4 : 0, Math.round(pct)));
+  return (
+    <View
+      style={[
+        styles.capsuleTrack,
+        {
+          height,
+          borderColor,
+          backgroundColor: trackBg,
+        },
+      ]}
+    >
+      {clamped > 0 && (
+        <View
+          style={[
+            styles.capsuleFill,
+            {
+              width: `${clamped}%`,
+              backgroundColor: fillColor,
+            },
+          ]}
+        />
+      )}
+    </View>
+  );
+};
 
 export interface SystemStatusModalProps {
   visible: boolean;
@@ -200,22 +283,31 @@ export const SystemStatusModal: React.FC<SystemStatusModalProps> = ({
           maxHeight="88%"
         >
           <Pressable onPress={(e) => e.stopPropagation()} style={{ flexShrink: 1 }}>
-            {/* Holographic System Wide Letter-Spaced Boxed STATUS Header */}
+            {/* Centered Thin-Bordered STATUS Header Box + Right Close Button (matches docs/ref/status.png) */}
             <View style={styles.headerRow}>
+              <View style={{ width: theme.ui.controlHeight.sm }} />
+
               <View
                 style={[
                   styles.statusTitleBox,
                   {
-                    backgroundColor: withAlpha(hud.glowBorder, 0.08),
-                    borderColor: withAlpha(hud.borderThin, 0.85),
+                    backgroundColor: withAlpha(hud.glowBorder, 0.06),
+                    borderColor: withAlpha(hud.borderThin, 0.88),
                   },
                 ]}
               >
                 <Text
                   style={[
                     styles.statusHeaderTitle,
-                    { color: hud.text, fontSize: theme.ui.font.lg },
+                    {
+                      color: hud.text,
+                      fontSize: theme.ui.font.lg,
+                      textShadowColor: withAlpha(hud.glowBorder, 0.78),
+                    },
                   ]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.72}
                 >
                   {sm.statusHeader}
                 </Text>
@@ -231,7 +323,7 @@ export const SystemStatusModal: React.FC<SystemStatusModalProps> = ({
                     minWidth: theme.ui.controlHeight.sm,
                     minHeight: theme.ui.controlHeight.sm,
                     backgroundColor: hud.secondaryBtnBg,
-                    borderColor: withAlpha(hud.borderThin, 0.72),
+                    borderColor: withAlpha(hud.borderThin, 0.65),
                   },
                 ]}
               >
@@ -239,6 +331,7 @@ export const SystemStatusModal: React.FC<SystemStatusModalProps> = ({
               </Pressable>
             </View>
 
+            {/* Player Display Name + Rank Typewriter Readout (uses player's own name) */}
             <Text style={[styles.typedSubline, { color: hud.accent }]} numberOfLines={1}>
               {statusTagLine.slice(0, typedTagCount)}
               {typedTagCount < statusTagLine.length ? ' ▍' : ''}
@@ -246,73 +339,81 @@ export const SystemStatusModal: React.FC<SystemStatusModalProps> = ({
 
             <ScrollView
               showsVerticalScrollIndicator={false}
-              contentContainerStyle={{ gap: 10, paddingTop: 8, paddingBottom: 4 }}
+              contentContainerStyle={{ gap: 12, paddingTop: 6, paddingBottom: 4 }}
             >
-              {/* Box 1: Large Level Number + Job + Title + Rank + XP */}
-              <View
-                style={[
-                  styles.sectionBox,
-                  {
-                    backgroundColor: hud.panelInner,
-                    borderColor: withAlpha(hud.borderThin, 0.45),
-                  },
-                ]}
-              >
+              {/* Hero Section: Huge Level Number + LEVEL label beside JOB & TITLE (open layout, matches status.png) */}
+              <View style={styles.heroOpenSection}>
                 <View style={styles.levelIdentityRow}>
-                  {/* Large Level Number Column */}
-                  <View
-                    style={[
-                      styles.levelBox,
-                      {
-                        borderColor: withAlpha(hud.borderThin, 0.55),
-                        backgroundColor: hud.panelFlat,
-                      },
-                    ]}
-                  >
+                  <View style={styles.levelColumn}>
                     <Text
                       style={[
                         styles.bigLevelNumber,
-                        { color: hud.text, fontSize: theme.ui.fontSize(38) },
+                        {
+                          color: hud.text,
+                          fontSize: theme.ui.fontSize(46),
+                          lineHeight: theme.ui.fontSize(52),
+                          textShadowColor: withAlpha(hud.glowBorder, 0.65),
+                        },
                       ]}
                     >
                       {levelState.level}
                     </Text>
-                    <Text style={[styles.levelCaption, { color: hud.accent }]}>
+                    <Text style={[styles.levelCaption, { color: withAlpha(hud.text, 0.88) }]}>
                       {sm.levelLabel}
                     </Text>
                   </View>
 
-                  {/* Player Display Name, JOB, TITLE */}
                   <View style={styles.identityMetaCol}>
-                    <View style={styles.kvRow}>
+                    <View style={styles.kvInlineRow}>
                       <Text style={[styles.kvLabel, { color: hud.textMuted }]}>
-                        {sm.jobLabel}
+                        {sm.jobLabel}:
                       </Text>
                       <Text
-                        style={[styles.kvValue, { color: hud.text }]}
-                        numberOfLines={1}
+                        style={[
+                          styles.kvValue,
+                          {
+                            color: hud.text,
+                            fontSize: theme.ui.font.body,
+                            lineHeight: theme.ui.lineHeight.body,
+                          },
+                        ]}
+                        numberOfLines={2}
                       >
                         {resolvedJob}
                       </Text>
                     </View>
-                    <View style={styles.kvRow}>
+                    <View style={styles.kvInlineRow}>
                       <Text style={[styles.kvLabel, { color: hud.textMuted }]}>
-                        {sm.titleLabel}
+                        {sm.titleLabel}:
                       </Text>
                       <Text
-                        style={[styles.kvValue, { color: hud.accent }]}
-                        numberOfLines={1}
+                        style={[
+                          styles.kvValue,
+                          {
+                            color: hud.text,
+                            fontSize: theme.ui.font.body,
+                            lineHeight: theme.ui.lineHeight.body,
+                          },
+                        ]}
+                        numberOfLines={2}
                       >
                         {equippedTitle}
                       </Text>
                     </View>
-                    <View style={styles.kvRow}>
+                    <View style={styles.kvInlineRow}>
                       <Text style={[styles.kvLabel, { color: hud.textMuted }]}>
-                        RANK
+                        RANK:
                       </Text>
                       <Text
-                        style={[styles.kvValue, { color: hud.text }]}
-                        numberOfLines={1}
+                        style={[
+                          styles.kvValue,
+                          {
+                            color: hud.accent,
+                            fontSize: theme.ui.font.sm,
+                            lineHeight: theme.ui.lineHeight.sm,
+                          },
+                        ]}
+                        numberOfLines={2}
                       >
                         {currentRank.id} · {currentRank.name}
                       </Text>
@@ -320,55 +421,46 @@ export const SystemStatusModal: React.FC<SystemStatusModalProps> = ({
                   </View>
                 </View>
 
-                {/* EXP Bar */}
+                {/* Subtle Capsule EXP Bar */}
                 <View style={{ gap: 4, marginTop: 8 }}>
                   <View style={styles.barHeaderRow}>
-                    <Text style={{ color: hud.textMuted, fontSize: 11, fontWeight: '800', letterSpacing: 1 }}>
+                    <Text style={{ color: hud.textMuted, fontSize: 10.5, fontWeight: '800', letterSpacing: 1 }}>
                       EXP {levelState.xpInLevel.toLocaleString()} / {levelState.xpToNext.toLocaleString()}
                     </Text>
-                    <Text style={{ color: hud.accent, fontSize: 11, fontWeight: '900' }}>
+                    <Text style={{ color: hud.accent, fontSize: 10.5, fontWeight: '900' }}>
                       {xpPct}%
                     </Text>
                   </View>
-                  <View
-                    style={[
-                      styles.barTrack,
-                      {
-                        backgroundColor: hud.panelFlat,
-                        borderColor: withAlpha(hud.borderThin, 0.45),
-                      },
-                    ]}
-                  >
-                    <View
-                      style={[
-                        styles.barFill,
-                        { width: `${xpPct}%`, backgroundColor: hud.glowBorder },
-                      ]}
-                    />
-                  </View>
+                  <SystemCapsuleBar
+                    pct={xpPct}
+                    borderColor={withAlpha(hud.borderThin, 0.72)}
+                    fillColor={hud.glowCore}
+                    trackBg={withAlpha(hud.panelFlat, 0.65)}
+                    height={8}
+                  />
                 </View>
               </View>
 
-              {/* Box 2: Derived HP / MP / FATIGUE Vitals (Marked Beta with Formula Attribution) */}
+              {/* Box 1: Thin-Bordered Vitals Section — HP (+ cross + capsule bar), MP (flask + capsule bar), FATIGUE (wheel) */}
               {derivedVitals && (
                 <View
                   style={[
                     styles.sectionBox,
                     {
-                      backgroundColor: hud.panelInner,
-                      borderColor: withAlpha(hud.borderThin, 0.45),
+                      backgroundColor: withAlpha(hud.panelInner, 0.36),
+                      borderColor: withAlpha(hud.borderThin, 0.78),
                     },
                   ]}
                 >
                   <View style={styles.vitalsHeaderRow}>
-                    <Text style={[styles.sectionTitle, { color: hud.accent }]}>
+                    <Text style={[styles.sectionTitle, { color: hud.textMuted }]}>
                       {sm.vitalsTitle}
                     </Text>
                     <View
                       style={[
                         styles.betaPill,
                         {
-                          backgroundColor: withAlpha(hud.warning, 0.16),
+                          backgroundColor: withAlpha(hud.warning, 0.14),
                           borderColor: hud.warning,
                         },
                       ]}
@@ -379,72 +471,82 @@ export const SystemStatusModal: React.FC<SystemStatusModalProps> = ({
                     </View>
                   </View>
 
-                  {/* HP Bar */}
-                  <View style={{ gap: 3 }}>
-                    <View style={styles.barHeaderRow}>
-                      <View style={styles.inlineRow}>
-                        <AppIcon name="heart" size={13} color={hud.hpBar} />
-                        <Text style={[styles.vitalLabel, { color: hud.text }]}>{sm.hpLabel}</Text>
+                  {/* HP & MP side-by-side capsule blocks (wraps cleanly at XL / fontScale 1.3) */}
+                  <View style={styles.vitalsCapsulesRow}>
+                    {/* HP */}
+                    <View style={styles.vitalCapsuleItem}>
+                      <View style={styles.vitalIconCol}>
+                        <HpCrossSvg color={hud.text} size={17} />
+                        <Text style={[styles.vitalIconCaption, { color: hud.text }]}>
+                          {sm.hpLabel}
+                        </Text>
                       </View>
-                      <Text style={{ color: hud.text, fontSize: 12, fontWeight: '900' }}>
-                        {derivedVitals.hp} / {derivedVitals.maxHp}
-                      </Text>
+                      <View style={styles.vitalBarCol}>
+                        <SystemCapsuleBar
+                          pct={derivedVitals.hpPct}
+                          borderColor={withAlpha(hud.borderThin, 0.88)}
+                          fillColor={hud.glowCore}
+                          trackBg={withAlpha(hud.panelFlat, 0.65)}
+                          height={10}
+                        />
+                        <Text style={styles.vitalFractionText}>
+                          <Text style={{ color: hud.text, fontWeight: '900' }}>
+                            {derivedVitals.hp}
+                          </Text>
+                          <Text style={{ color: hud.textMuted, fontWeight: '700', fontSize: 10 }}>
+                            /{derivedVitals.maxHp}
+                          </Text>
+                        </Text>
+                      </View>
                     </View>
-                    <View
-                      style={[
-                        styles.barTrack,
-                        {
-                          backgroundColor: hud.panelFlat,
-                          borderColor: withAlpha(hud.borderThin, 0.4),
-                        },
-                      ]}
-                    >
-                      <View
-                        style={[
-                          styles.barFill,
-                          { width: `${derivedVitals.hpPct}%`, backgroundColor: hud.hpBar },
-                        ]}
-                      />
+
+                    {/* MP */}
+                    <View style={styles.vitalCapsuleItem}>
+                      <View style={styles.vitalIconCol}>
+                        <MpFlaskSvg color={hud.text} size={17} />
+                        <Text style={[styles.vitalIconCaption, { color: hud.text }]}>
+                          {sm.mpLabel}
+                        </Text>
+                      </View>
+                      <View style={styles.vitalBarCol}>
+                        <SystemCapsuleBar
+                          pct={derivedVitals.mpPct}
+                          borderColor={withAlpha(hud.borderThin, 0.88)}
+                          fillColor={hud.glowCore}
+                          trackBg={withAlpha(hud.panelFlat, 0.65)}
+                          height={10}
+                        />
+                        <Text style={styles.vitalFractionText}>
+                          <Text style={{ color: hud.text, fontWeight: '900' }}>
+                            {derivedVitals.mp}
+                          </Text>
+                          <Text style={{ color: hud.textMuted, fontWeight: '700', fontSize: 10 }}>
+                            /{derivedVitals.maxMp}
+                          </Text>
+                        </Text>
+                      </View>
                     </View>
                   </View>
 
-                  {/* MP Bar */}
-                  <View style={{ gap: 3 }}>
-                    <View style={styles.barHeaderRow}>
-                      <View style={styles.inlineRow}>
-                        <AppIcon name="bolt" size={13} color={hud.mpBar} />
-                        <Text style={[styles.vitalLabel, { color: hud.text }]}>{sm.mpLabel}</Text>
-                      </View>
-                      <Text style={{ color: hud.text, fontSize: 12, fontWeight: '900' }}>
-                        {derivedVitals.mp} / {derivedVitals.maxMp}
-                      </Text>
-                    </View>
-                    <View
-                      style={[
-                        styles.barTrack,
-                        {
-                          backgroundColor: hud.panelFlat,
-                          borderColor: withAlpha(hud.borderThin, 0.4),
-                        },
-                      ]}
-                    >
-                      <View
-                        style={[
-                          styles.barFill,
-                          { width: `${derivedVitals.mpPct}%`, backgroundColor: hud.mpBar },
-                        ]}
-                      />
-                    </View>
-                  </View>
-
-                  {/* Fatigue Meter + Protection Status */}
-                  <View style={styles.fatigueRow}>
+                  {/* Fatigue Dial + Protection Status */}
+                  <View
+                    style={[
+                      styles.fatigueRow,
+                      { borderTopColor: withAlpha(hud.borderThin, 0.28) },
+                    ]}
+                  >
                     <View style={styles.inlineRow}>
-                      <AppIcon name="fire" size={13} color={hud.fatigueBar} />
+                      <FatigueWheelSvg color={hud.text} size={20} />
                       <Text style={[styles.vitalLabel, { color: hud.textMuted }]}>
                         {sm.fatigueLabel}:
                       </Text>
-                      <Text style={{ color: hud.fatigueBar, fontSize: 12.5, fontWeight: '900' }}>
+                      <Text
+                        style={{
+                          color: derivedVitals.fatigue >= 60 ? hud.fatigueBar : hud.text,
+                          fontSize: 14,
+                          fontWeight: '900',
+                        }}
+                      >
                         {derivedVitals.fatigue}
                       </Text>
                     </View>
@@ -470,25 +572,28 @@ export const SystemStatusModal: React.FC<SystemStatusModalProps> = ({
                     </View>
                   </View>
 
-                  <Text style={{ color: hud.textMuted, fontSize: 10.5, lineHeight: 15 }}>
+                  <Text
+                    style={{
+                      color: hud.textMuted,
+                      fontSize: 10.5,
+                      lineHeight: 16,
+                    }}
+                  >
                     {sm.vitalsFormulaNote}
                   </Text>
                 </View>
               )}
 
-              {/* Box 3: Stats Grid with Icons (STR / VIT / INT / WIL) */}
+              {/* Box 2: Thin-Bordered Stats Grid with Crisp White Icons (STR / VIT / INT / WIL, matches status.png) */}
               <View
                 style={[
                   styles.sectionBox,
                   {
-                    backgroundColor: hud.panelInner,
-                    borderColor: withAlpha(hud.borderThin, 0.45),
+                    backgroundColor: withAlpha(hud.panelInner, 0.36),
+                    borderColor: withAlpha(hud.borderThin, 0.78),
                   },
                 ]}
               >
-                <Text style={[styles.sectionTitle, { color: hud.accent }]}>
-                  {sm.attributesLabel}
-                </Text>
                 <View style={styles.statsTwoColGrid}>
                   {statRows.map((stat) => {
                     const info = getStatRankProgress(stat.value);
@@ -497,81 +602,70 @@ export const SystemStatusModal: React.FC<SystemStatusModalProps> = ({
                       <View
                         key={stat.key}
                         style={[
-                          styles.statCellBox,
-                          {
-                            backgroundColor: hud.panelFlat,
-                            borderColor: withAlpha(hud.borderThin, 0.35),
-                          },
+                          styles.statCellOpen,
+                          { borderColor: withAlpha(hud.borderThin, 0.22) },
                         ]}
                       >
                         <View style={styles.statCellTop}>
                           <View style={styles.inlineRow}>
-                            <AppIcon name={STAT_ICON_MAP[stat.key]} size={15} color={hud.accent} />
-                            <Text style={[styles.statCode, { color: hud.accent }]}>
-                              {stat.key}
+                            <AppIcon name={STAT_ICON_MAP[stat.key]} size={16} color={hud.text} />
+                            <Text style={[styles.statCode, { color: withAlpha(hud.text, 0.9) }]}>
+                              {stat.key}:
                             </Text>
+                            <Text style={[styles.statVal, { color: hud.text }]}>{info.value}</Text>
                           </View>
                           <View
                             style={[
                               styles.statRankPill,
                               {
-                                backgroundColor: withAlpha(hud.glowBorder, 0.16),
-                                borderColor: hud.glowBorder,
+                                backgroundColor: withAlpha(hud.glowBorder, 0.14),
+                                borderColor: withAlpha(hud.borderThin, 0.72),
                               },
                             ]}
                           >
-                            <Text style={{ color: hud.text, fontSize: 10.5, fontWeight: '900' }}>
+                            <Text style={{ color: hud.text, fontSize: 10, fontWeight: '900' }}>
                               {info.rank}
                             </Text>
                           </View>
                         </View>
+
+                        <SystemCapsuleBar
+                          pct={pct}
+                          borderColor={withAlpha(hud.borderThin, 0.65)}
+                          fillColor={hud.glowCore}
+                          trackBg={withAlpha(hud.panelFlat, 0.6)}
+                          height={7}
+                        />
+
                         <View style={styles.barHeaderRow}>
-                          <Text style={[styles.statVal, { color: hud.text }]}>{info.value}</Text>
-                          <Text style={{ color: hud.textMuted, fontSize: 10.5, fontWeight: '800' }}>
+                          <Text
+                            style={{ color: hud.textMuted, fontSize: 10, fontWeight: '600', flex: 1 }}
+                            numberOfLines={1}
+                          >
+                            {stat.desc}
+                          </Text>
+                          <Text style={{ color: hud.textMuted, fontSize: 10, fontWeight: '800' }}>
                             {info.isCapped
                               ? strings.profile.statMaxBadge
-                              : `/ ${info.nextThreshold}`}
+                              : `${info.value}/${info.nextThreshold}`}
                           </Text>
                         </View>
-                        <View
-                          style={[
-                            styles.barTrack,
-                            {
-                              height: 6,
-                              backgroundColor: hud.panelInner,
-                              borderColor: withAlpha(hud.borderThin, 0.35),
-                            },
-                          ]}
-                        >
-                          <View
-                            style={[
-                              styles.barFill,
-                              { width: `${pct}%`, backgroundColor: hud.glowBorder },
-                            ]}
-                          />
-                        </View>
-                        <Text
-                          style={{ color: hud.textMuted, fontSize: 10, fontWeight: '600' }}
-                          numberOfLines={1}
-                        >
-                          {stat.desc}
-                        </Text>
                       </View>
                     );
                   })}
                 </View>
               </View>
 
-              {/* Box 4: Timed Emergency Quest Panel */}
+              {/* Box 3: Thin-Bordered Timed Emergency Quest Panel */}
               <View
                 style={[
                   styles.sectionBox,
                   {
-                    backgroundColor: hud.panelInner,
+                    backgroundColor: withAlpha(hud.panelInner, 0.36),
                     borderColor:
                       activeEmergencyQuest && !expired
                         ? hud.warning
-                        : withAlpha(hud.borderThin, 0.45),
+                        : withAlpha(hud.borderThin, 0.72),
                   },
                 ]}
               >
@@ -606,7 +700,7 @@ export const SystemStatusModal: React.FC<SystemStatusModalProps> = ({
                         style={[
                           styles.timerBadge,
                           {
-                            backgroundColor: withAlpha(hud.warning, 0.18),
+                            backgroundColor: withAlpha(hud.warning, 0.16),
                             borderColor: hud.warning,
                           },
                         ]}
@@ -619,7 +713,7 @@ export const SystemStatusModal: React.FC<SystemStatusModalProps> = ({
                       </View>
                     </View>
 
-                    <Text style={{ color: hud.textMuted, fontSize: 12, lineHeight: 18 }}>
+                    <Text style={{ color: hud.textMuted, fontSize: 12, lineHeight: 19 }}>
                       {isTh ? activeEmergencyQuest.captionTh : activeEmergencyQuest.captionEn}
                     </Text>
 
@@ -652,12 +746,12 @@ export const SystemStatusModal: React.FC<SystemStatusModalProps> = ({
                           styles.emgBtn,
                           {
                             minHeight: theme.ui.controlHeight.sm,
-                            backgroundColor: hud.success,
+                            backgroundColor: withAlpha(hud.success, 0.22),
                             borderColor: hud.success,
                           },
                         ]}
                       >
-                        <Text style={{ color: hud.onBtn, fontSize: 12.5, fontWeight: '900' }}>
+                        <Text style={{ color: hud.text, fontSize: 12.5, fontWeight: '900' }}>
                           {fmt(sm.emergencyCompleteBtn, { xp: activeEmergencyQuest.rewardXp })}
                         </Text>
                       </Pressable>
@@ -665,7 +759,7 @@ export const SystemStatusModal: React.FC<SystemStatusModalProps> = ({
                   </View>
                 ) : (
                   <View style={{ gap: 8 }}>
-                    <Text style={{ color: hud.textMuted, fontSize: 12, lineHeight: 17 }}>
+                    <Text style={{ color: hud.textMuted, fontSize: 12, lineHeight: 19 }}>
                       {activeEmergencyQuest && expired
                         ? sm.emergencyExpiredMsg
                         : sm.emergencyNoPenaltyNote}
@@ -679,12 +773,12 @@ export const SystemStatusModal: React.FC<SystemStatusModalProps> = ({
                         styles.emgBtn,
                         {
                           minHeight: theme.ui.controlHeight.sm,
-                          backgroundColor: hud.btnBg,
-                          borderColor: hud.glowCore,
+                          backgroundColor: withAlpha(hud.glowBorder, 0.18),
+                          borderColor: hud.glowBorder,
                         },
                       ]}
                     >
-                      <Text style={{ color: hud.onBtn, fontSize: 12.5, fontWeight: '900' }}>
+                      <Text style={{ color: hud.text, fontSize: 12.5, fontWeight: '900' }}>
                         {sm.emergencyStartBtn}
                       </Text>
                     </Pressable>
@@ -709,93 +803,98 @@ const styles = StyleSheet.create({
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    justifyContent: 'space-between',
+    gap: 8,
   },
   statusTitleBox: {
     flex: 1,
-    minHeight: 48,
-    borderWidth: 1.5,
-    borderRadius: 3,
+    minHeight: 46,
+    borderWidth: 1.2,
+    borderRadius: 2,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 14,
+    paddingHorizontal: 10,
   },
   statusHeaderTitle: {
     fontWeight: '900',
-    letterSpacing: 5,
+    letterSpacing: 4.5,
     textTransform: 'uppercase',
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 10,
   },
   closeBox: {
-    borderWidth: 1.5,
-    borderRadius: 3,
+    borderWidth: 1.2,
+    borderRadius: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
   typedSubline: {
-    fontSize: 11,
+    fontSize: 10.5,
     fontWeight: '800',
     letterSpacing: 1.6,
     textAlign: 'center',
     marginTop: 6,
     marginBottom: 2,
   },
-  sectionBox: {
-    borderWidth: 1,
-    borderRadius: 3,
-    padding: 11,
-    gap: 8,
-  },
-  sectionTitle: {
-    fontSize: 11,
-    fontWeight: '900',
-    letterSpacing: 2,
-    textTransform: 'uppercase',
+  heroOpenSection: {
+    paddingHorizontal: 6,
+    paddingTop: 2,
+    paddingBottom: 4,
   },
   levelIdentityRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    justifyContent: 'center',
+    gap: 18,
   },
-  levelBox: {
-    minWidth: 82,
-    paddingVertical: 8,
-    paddingHorizontal: 10,
-    borderWidth: 1.2,
-    borderRadius: 3,
+  levelColumn: {
+    minWidth: 74,
     alignItems: 'center',
     justifyContent: 'center',
   },
   bigLevelNumber: {
     fontWeight: '900',
     letterSpacing: 1,
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 12,
   },
   levelCaption: {
-    fontSize: 10,
-    fontWeight: '900',
-    letterSpacing: 2,
-    marginTop: 2,
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 3,
+    textTransform: 'uppercase',
+    marginTop: 1,
   },
   identityMetaCol: {
     flex: 1,
-    gap: 6,
+    gap: 5,
   },
-  kvRow: {
+  kvInlineRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
+    alignItems: 'baseline',
+    gap: 6,
   },
   kvLabel: {
     fontSize: 10.5,
     fontWeight: '800',
-    letterSpacing: 1.2,
+    letterSpacing: 1.1,
     textTransform: 'uppercase',
   },
   kvValue: {
-    fontSize: 12.5,
-    fontWeight: '900',
+    fontWeight: '800',
     flexShrink: 1,
-    textAlign: 'right',
+  },
+  sectionBox: {
+    borderWidth: 1,
+    borderRadius: 2,
+    padding: 12,
+    gap: 9,
+  },
+  sectionTitle: {
+    fontSize: 10.5,
+    fontWeight: '900',
+    letterSpacing: 2,
+    textTransform: 'uppercase',
   },
   vitalsHeaderRow: {
     flexDirection: 'row',
@@ -805,19 +904,63 @@ const styles = StyleSheet.create({
   },
   betaPill: {
     borderWidth: 1,
-    borderRadius: 3,
+    borderRadius: 2,
     paddingHorizontal: 7,
-    paddingVertical: 2,
+    paddingVertical: 1.5,
+  },
+  vitalsCapsulesRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+  },
+  vitalCapsuleItem: {
+    flex: 1,
+    minWidth: 124,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  vitalIconCol: {
+    width: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+  },
+  vitalIconCaption: {
+    fontSize: 9.5,
+    fontWeight: '900',
+    letterSpacing: 0.8,
+  },
+  vitalBarCol: {
+    flex: 1,
+    gap: 3,
+  },
+  vitalFractionText: {
+    fontSize: 11.5,
+    textAlign: 'right',
+    letterSpacing: 0.3,
+  },
+  capsuleTrack: {
+    borderRadius: 999,
+    borderWidth: 1.2,
+    padding: 1.8,
+    overflow: 'hidden',
+    justifyContent: 'center',
+  },
+  capsuleFill: {
+    height: '100%',
+    borderRadius: 999,
   },
   inlineRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: 6,
   },
   vitalLabel: {
-    fontSize: 11.5,
-    fontWeight: '900',
+    fontSize: 11,
+    fontWeight: '800',
     letterSpacing: 1.2,
+    textTransform: 'uppercase',
   },
   barHeaderRow: {
     flexDirection: 'row',
@@ -825,37 +968,27 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 8,
   },
-  barTrack: {
-    height: 8,
-    borderRadius: 2,
-    borderWidth: 1,
-    overflow: 'hidden',
-  },
-  barFill: {
-    height: '100%',
-    borderRadius: 1,
-  },
   fatigueRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     flexWrap: 'wrap',
     gap: 8,
-    marginTop: 2,
+    paddingTop: 8,
+    borderTopWidth: 1,
   },
   statsTwoColGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: 10,
   },
-  statCellBox: {
-    width: '48%',
+  statCellOpen: {
+    width: '47%',
+    minWidth: 124,
     flexGrow: 1,
-    borderWidth: 1,
-    borderRadius: 3,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    gap: 4,
+    borderBottomWidth: 1,
+    paddingVertical: 5,
+    gap: 5,
   },
   statCellTop: {
     flexDirection: 'row',
@@ -865,12 +998,12 @@ const styles = StyleSheet.create({
   },
   statCode: {
     fontSize: 12,
-    fontWeight: '900',
-    letterSpacing: 1.2,
+    fontWeight: '800',
+    letterSpacing: 1.1,
   },
   statRankPill: {
     borderWidth: 1,
-    borderRadius: 3,
+    borderRadius: 2,
     paddingHorizontal: 6,
     paddingVertical: 1,
   },
@@ -891,7 +1024,7 @@ const styles = StyleSheet.create({
   },
   timerBadge: {
     borderWidth: 1,
-    borderRadius: 3,
+    borderRadius: 2,
     paddingHorizontal: 8,
     paddingVertical: 3,
   },
@@ -901,8 +1034,8 @@ const styles = StyleSheet.create({
   },
   emgBtn: {
     flex: 1,
-    borderWidth: 1.5,
-    borderRadius: 3,
+    borderWidth: 1.2,
+    borderRadius: 2,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 12,

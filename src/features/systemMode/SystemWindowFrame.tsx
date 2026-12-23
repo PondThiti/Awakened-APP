@@ -7,7 +7,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, Line, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { SystemHudTokens, withAlpha } from '../../app/theme';
 
 export interface SystemWindowFrameProps {
@@ -25,34 +25,93 @@ export interface SystemWindowFrameProps {
   children: React.ReactNode;
 }
 
+/**
+ * Multi-layered electric cyan/blue neon energy bar for the holographic System
+ * top/bottom frame beams (wide outer bloom + geometric tech step rail + bright white-cyan core).
+ */
 const GlowBarSvg: React.FC<{
   glowColor: string;
   coreColor: string;
+  peakColor: string;
   gradId: string;
-}> = ({ glowColor, coreColor, gradId }) => (
-  <Svg width="100%" height={14} viewBox="0 0 360 14" preserveAspectRatio="none">
+  position: 'top' | 'bottom';
+}> = ({ glowColor, coreColor, peakColor, gradId, position }) => {
+  const stepY = position === 'top' ? 12 : 4;
+  return (
+    <Svg width="100%" height={20} viewBox="0 0 360 20" preserveAspectRatio="none">
+      <Defs>
+        <LinearGradient id={`${gradId}_bloom`} x1="0" y1="0" x2="1" y2="0">
+          <Stop offset="0%" stopColor={glowColor} stopOpacity="0" />
+          <Stop offset="8%" stopColor={glowColor} stopOpacity="0.65" />
+          <Stop offset="50%" stopColor={glowColor} stopOpacity="0.95" />
+          <Stop offset="92%" stopColor={glowColor} stopOpacity="0.65" />
+          <Stop offset="100%" stopColor={glowColor} stopOpacity="0" />
+        </LinearGradient>
+        <LinearGradient id={`${gradId}_mid`} x1="0" y1="0" x2="1" y2="0">
+          <Stop offset="0%" stopColor={glowColor} stopOpacity="0" />
+          <Stop offset="10%" stopColor={glowColor} stopOpacity="0.82" />
+          <Stop offset="50%" stopColor={glowColor} stopOpacity="1" />
+          <Stop offset="90%" stopColor={glowColor} stopOpacity="0.82" />
+          <Stop offset="100%" stopColor={glowColor} stopOpacity="0" />
+        </LinearGradient>
+        <LinearGradient id={`${gradId}_core`} x1="0" y1="0" x2="1" y2="0">
+          <Stop offset="0%" stopColor={coreColor} stopOpacity="0" />
+          <Stop offset="12%" stopColor={coreColor} stopOpacity="0.92" />
+          <Stop offset="50%" stopColor={peakColor} stopOpacity="1" />
+          <Stop offset="88%" stopColor={coreColor} stopOpacity="0.92" />
+          <Stop offset="100%" stopColor={coreColor} stopOpacity="0" />
+        </LinearGradient>
+      </Defs>
+      {/* Wide electric outer bloom */}
+      <Rect x={0} y={1} width={360} height={18} rx={9} fill={`url(#${gradId}_bloom)`} opacity={0.36} />
+      {/* Secondary technical rail accent */}
+      <Rect x={14} y={stepY} width={96} height={3.5} rx={1.5} fill={`url(#${gradId}_mid)`} opacity={0.62} />
+      <Rect x={250} y={stepY} width={96} height={3.5} rx={1.5} fill={`url(#${gradId}_mid)`} opacity={0.62} />
+      {/* Intense cyan mid beam */}
+      <Rect x={4} y={6.5} width={352} height={7} rx={3.5} fill={`url(#${gradId}_mid)`} opacity={0.86} />
+      {/* Razor-sharp white-cyan energy core */}
+      <Rect x={10} y={8.8} width={340} height={2.4} rx={1.2} fill={`url(#${gradId}_core)`} />
+      {/* Subtle bright center flare */}
+      <Rect x={118} y={8.2} width={124} height={3.6} rx={1.8} fill={`url(#${gradId}_core)`} opacity={0.55} />
+    </Svg>
+  );
+};
+
+/**
+ * Static subtle crystalline holographic sheen inside the dark navy panel (zero animation loops).
+ */
+const HologramSheenSvg: React.FC<{
+  accent: string;
+  midBg: string;
+  lineColor: string;
+  gradId: string;
+}> = ({ accent, midBg, lineColor, gradId }) => (
+  <Svg
+    pointerEvents="none"
+    style={StyleSheet.absoluteFill}
+    width="100%"
+    height="100%"
+    viewBox="0 0 320 400"
+    preserveAspectRatio="none"
+  >
     <Defs>
-      <LinearGradient id={`${gradId}_outer`} x1="0" y1="0" x2="1" y2="0">
-        <Stop offset="0%" stopColor={glowColor} stopOpacity="0" />
-        <Stop offset="15%" stopColor={glowColor} stopOpacity="0.65" />
-        <Stop offset="50%" stopColor={glowColor} stopOpacity="0.95" />
-        <Stop offset="85%" stopColor={glowColor} stopOpacity="0.65" />
-        <Stop offset="100%" stopColor={glowColor} stopOpacity="0" />
-      </LinearGradient>
-      <LinearGradient id={`${gradId}_core`} x1="0" y1="0" x2="1" y2="0">
-        <Stop offset="0%" stopColor={coreColor} stopOpacity="0" />
-        <Stop offset="20%" stopColor={coreColor} stopOpacity="0.95" />
-        <Stop offset="50%" stopColor={coreColor} stopOpacity="1" />
-        <Stop offset="80%" stopColor={coreColor} stopOpacity="0.95" />
-        <Stop offset="100%" stopColor={coreColor} stopOpacity="0" />
+      <LinearGradient id={`${gradId}_sheen`} x1="0" y1="0" x2="1" y2="1">
+        <Stop offset="0%" stopColor={accent} stopOpacity="0.12" />
+        <Stop offset="45%" stopColor={midBg} stopOpacity="0.06" />
+        <Stop offset="100%" stopColor={accent} stopOpacity="0.10" />
       </LinearGradient>
     </Defs>
-    {/* Soft outer bloom */}
-    <Rect x={0} y={1} width={360} height={12} rx={6} fill={`url(#${gradId}_outer)`} opacity={0.34} />
-    {/* Mid electric glow */}
-    <Rect x={8} y={4} width={344} height={6} rx={3} fill={`url(#${gradId}_outer)`} opacity={0.78} />
-    {/* Crisp bright white-cyan core line */}
-    <Rect x={16} y={6} width={328} height={2.2} rx={1.1} fill={`url(#${gradId}_core)`} />
+    <Rect x={0} y={0} width={320} height={400} fill={`url(#${gradId}_sheen)`} />
+    {/* Subtle geometric diagonal facet lines matching the holographic glass surface */}
+    <Path
+      d="M0 72 L135 0 M185 0 L320 96 M0 265 L190 400 M120 400 L320 245"
+      stroke={accent}
+      strokeWidth={0.9}
+      strokeOpacity={0.1}
+      fill="none"
+    />
+    <Line x1={0} y1={188} x2={320} y2={156} stroke={lineColor} strokeWidth={0.7} strokeOpacity={0.07} />
+    <Line x1={0} y1={318} x2={320} y2={292} stroke={lineColor} strokeWidth={0.7} strokeOpacity={0.06} />
   </Svg>
 );
 
@@ -197,16 +256,22 @@ export const SystemWindowFrame: React.FC<SystemWindowFrameProps> = ({
         pointerEvents="none"
         style={[styles.glowBarWrap, { transform: [{ scaleX: lineScaleX }] }]}
       >
-        <GlowBarSvg glowColor={accent} coreColor={hud.glowCore} gradId={`top_${reactId}`} />
+        <GlowBarSvg
+          glowColor={accent}
+          coreColor={hud.glowCore}
+          peakColor={hud.text}
+          gradId={`top_${reactId}`}
+          position="top"
+        />
       </Animated.View>
 
-      {/* Dark Navy Panel with Thin White-Blue Outer & Inner Borders */}
+      {/* Outer Holographic Frame with Side Energy Rails + Inner Thin White-Blue Bordered Panel */}
       <Animated.View
         style={[
           styles.panelOuter,
           {
             backgroundColor: hud.panelBg,
-            borderColor: withAlpha(hud.borderThin, 0.78),
+            borderColor: withAlpha(accent, 0.36),
             shadowColor: accent,
             opacity: panelOpacity,
             transform: [{ scaleY: panelScaleY }],
@@ -214,14 +279,45 @@ export const SystemWindowFrame: React.FC<SystemWindowFrameProps> = ({
           maxHeight ? { flexShrink: 1 } : null,
         ]}
       >
+        {/* Subtle holographic glass sheen & facet lines */}
+        <HologramSheenSvg
+          accent={accent}
+          midBg={hud.panelFlat}
+          lineColor={hud.borderThin}
+          gradId={`sheen_${reactId}`}
+        />
+
+        {/* Left & Right translucent electric-blue structural rails */}
+        <View
+          pointerEvents="none"
+          style={[
+            styles.sideRailLeft,
+            {
+              backgroundColor: withAlpha(accent, 0.14),
+              borderColor: withAlpha(accent, 0.52),
+            },
+          ]}
+        />
+        <View
+          pointerEvents="none"
+          style={[
+            styles.sideRailRight,
+            {
+              backgroundColor: withAlpha(accent, 0.14),
+              borderColor: withAlpha(accent, 0.52),
+            },
+          ]}
+        />
+
+        {/* Crisp thin white-blue inner window border */}
         <View
           style={[
             styles.panelInnerBorder,
-            { borderColor: withAlpha(accent, 0.42) },
+            { borderColor: withAlpha(hud.borderThin, 0.82) },
             maxHeight ? { flexShrink: 1 } : null,
           ]}
         >
-          {/* Crisp Corner Reticles */}
+          {/* Delicate luminous corner glint accents */}
           <View pointerEvents="none" style={[styles.cornerTL, { borderColor: hud.glowCore }]} />
           <View pointerEvents="none" style={[styles.cornerTR, { borderColor: hud.glowCore }]} />
           <View pointerEvents="none" style={[styles.cornerBL, { borderColor: hud.glowCore }]} />
@@ -238,7 +334,13 @@ export const SystemWindowFrame: React.FC<SystemWindowFrameProps> = ({
         pointerEvents="none"
         style={[styles.glowBarWrap, { transform: [{ scaleX: lineScaleX }] }]}
       >
-        <GlowBarSvg glowColor={accent} coreColor={hud.glowCore} gradId={`bot_${reactId}`} />
+        <GlowBarSvg
+          glowColor={accent}
+          coreColor={hud.glowCore}
+          peakColor={hud.text}
+          gradId={`bot_${reactId}`}
+          position="bottom"
+        />
       </Animated.View>
     </View>
   );
@@ -251,18 +353,38 @@ const styles = StyleSheet.create({
   },
   glowBarWrap: {
     width: '100%',
-    height: 14,
+    height: 20,
     zIndex: 4,
-    marginVertical: -5,
+    marginVertical: -9,
   },
   panelOuter: {
-    borderWidth: 1.4,
-    borderRadius: 4,
-    padding: 4,
+    borderWidth: 1,
+    borderRadius: 2,
+    paddingHorizontal: 10,
+    paddingVertical: 10,
+    overflow: 'hidden',
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.55,
-    shadowRadius: 18,
-    elevation: 16,
+    shadowOpacity: 0.65,
+    shadowRadius: 20,
+    elevation: 18,
+  },
+  sideRailLeft: {
+    position: 'absolute',
+    top: 10,
+    bottom: 10,
+    left: 2,
+    width: 4,
+    borderWidth: 0.8,
+    borderRadius: 1,
+  },
+  sideRailRight: {
+    position: 'absolute',
+    top: 10,
+    bottom: 10,
+    right: 2,
+    width: 4,
+    borderWidth: 0.8,
+    borderRadius: 1,
   },
   panelInnerBorder: {
     borderWidth: 1,
@@ -275,36 +397,36 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -1,
     left: -1,
-    width: 11,
-    height: 11,
-    borderTopWidth: 2,
-    borderLeftWidth: 2,
+    width: 7,
+    height: 7,
+    borderTopWidth: 1.8,
+    borderLeftWidth: 1.8,
   },
   cornerTR: {
     position: 'absolute',
     top: -1,
     right: -1,
-    width: 11,
-    height: 11,
-    borderTopWidth: 2,
-    borderRightWidth: 2,
+    width: 7,
+    height: 7,
+    borderTopWidth: 1.8,
+    borderRightWidth: 1.8,
   },
   cornerBL: {
     position: 'absolute',
     bottom: -1,
     left: -1,
-    width: 11,
-    height: 11,
-    borderBottomWidth: 2,
-    borderLeftWidth: 2,
+    width: 7,
+    height: 7,
+    borderBottomWidth: 1.8,
+    borderLeftWidth: 1.8,
   },
   cornerBR: {
     position: 'absolute',
     bottom: -1,
     right: -1,
-    width: 11,
-    height: 11,
-    borderBottomWidth: 2,
-    borderRightWidth: 2,
+    width: 7,
+    height: 7,
+    borderBottomWidth: 1.8,
+    borderRightWidth: 1.8,
   },
 });

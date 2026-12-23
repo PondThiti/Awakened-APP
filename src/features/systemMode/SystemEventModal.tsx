@@ -6,11 +6,32 @@ import {
   Text,
   View,
 } from 'react-native';
+import Svg, { Circle, Rect } from 'react-native-svg';
 import { AppTheme, getSystemHudTokens, withAlpha } from '../../app/theme';
 import { LanguageCode, SystemOverlayEvent } from '../../core/engine/types';
 import { fmt, t } from '../../l10n/translations';
 import { playSystemFeedback, triggerSelectionHaptic } from '../../services/soundService';
 import { SystemWindowFrame } from './SystemWindowFrame';
+
+/**
+ * Holographic circled exclamation icon `(!)` inside the NOTIFICATION square box.
+ */
+const NotifCircleBangSvg: React.FC<{ glowColor: string; coreColor: string; size?: number }> = ({
+  glowColor,
+  coreColor,
+  size = 28,
+}) => (
+  <Svg width={size} height={size} viewBox="0 0 32 32">
+    {/* Soft electric cyan halo */}
+    <Circle cx={16} cy={16} r={12} stroke={glowColor} strokeWidth={4} strokeOpacity={0.34} fill="none" />
+    {/* Crisp bright circle */}
+    <Circle cx={16} cy={16} r={12} stroke={coreColor} strokeWidth={2} fill="none" />
+    {/* Exclamation stem */}
+    <Rect x={14.6} y={8.2} width={2.8} height={10.4} rx={1.4} fill={coreColor} />
+    {/* Exclamation dot */}
+    <Circle cx={16} cy={22.4} r={1.65} fill={coreColor} />
+  </Svg>
+);
 
 export interface SystemEventModalProps {
   event: SystemOverlayEvent | null;
@@ -214,27 +235,27 @@ export const SystemEventModal: React.FC<SystemEventModalProps> = ({
           onOpenAnimationComplete={() => setPanelOpened(true)}
           onCloseAnimationComplete={handleCloseAnimationComplete}
         >
-          <Pressable onPress={(e) => e.stopPropagation()} style={{ gap: 12 }}>
-            {/* Holographic System NOTIFICATION Header: Boxed "!" Icon + Boxed Uppercase Title */}
+          <Pressable onPress={(e) => e.stopPropagation()} style={styles.innerContent}>
+            {/* Holographic System NOTIFICATION Header: Square Boxed "(!)" + Wide Boxed "NOTIFICATION" */}
             <View style={styles.notifHeaderRow}>
               <View
                 style={[
                   styles.bangBox,
                   {
-                    backgroundColor: withAlpha(toneColor, 0.14),
-                    borderColor: withAlpha(hud.borderThin, 0.9),
+                    backgroundColor: withAlpha(toneColor, 0.08),
+                    borderColor: withAlpha(hud.borderThin, 0.88),
                   },
                 ]}
               >
-                <Text style={[styles.bangText, { color: toneColor }]}>!</Text>
+                <NotifCircleBangSvg glowColor={toneColor} coreColor={hud.glowCore} />
               </View>
 
               <View
                 style={[
                   styles.titleBox,
                   {
-                    backgroundColor: withAlpha(toneColor, 0.08),
-                    borderColor: withAlpha(hud.borderThin, 0.85),
+                    backgroundColor: withAlpha(toneColor, 0.06),
+                    borderColor: withAlpha(hud.borderThin, 0.88),
                   },
                 ]}
               >
@@ -244,26 +265,37 @@ export const SystemEventModal: React.FC<SystemEventModalProps> = ({
                     {
                       color: hud.text,
                       fontSize: theme.ui.font.md,
+                      textShadowColor: withAlpha(toneColor, 0.85),
                     },
                   ]}
                   numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.72}
                 >
                   {sm.notificationHeader}
                 </Text>
               </View>
             </View>
 
-            {/* Sub-strip: Code Tag + Priority + Queue Counter */}
-            <View style={styles.metaStrip}>
-              <Text style={[styles.codeTag, { color: toneColor }]} numberOfLines={1}>
-                [ {event.codeTag} ]
-              </Text>
-              <View style={styles.badgeGroup}>
+            {/* Open Holographic Message Chamber (matches reference: centered glowing text on dark navy) */}
+            <Pressable
+              onPress={() => {
+                if (!isTypingDone) {
+                  setRevealedCount(fullText.length);
+                }
+              }}
+              style={styles.messageChamber}
+            >
+              {/* Subtle event code + priority/queue indicator */}
+              <View style={styles.metaStrip}>
+                <Text style={[styles.codeTag, { color: withAlpha(toneColor, 0.92) }]} numberOfLines={1}>
+                  [ {event.codeTag} ]
+                </Text>
                 {!isInitPopup && priorityLabel && (
                   <View
                     style={[
                       styles.queuePill,
-                      { backgroundColor: withAlpha(toneColor, 0.16), borderColor: toneColor },
+                      { backgroundColor: withAlpha(toneColor, 0.14), borderColor: toneColor },
                     ]}
                   >
                     <Text style={{ color: toneColor, fontSize: 10, fontWeight: '900' }}>
@@ -271,12 +303,11 @@ export const SystemEventModal: React.FC<SystemEventModalProps> = ({
                     </Text>
                   </View>
                 )}
-
                 {queueLength > 1 && (
                   <View
                     style={[
                       styles.queuePill,
-                      { backgroundColor: withAlpha(toneColor, 0.16), borderColor: toneColor },
+                      { backgroundColor: withAlpha(toneColor, 0.14), borderColor: toneColor },
                     ]}
                   >
                     <Text style={{ color: toneColor, fontSize: 10.5, fontWeight: '900' }}>
@@ -285,7 +316,68 @@ export const SystemEventModal: React.FC<SystemEventModalProps> = ({
                   </View>
                 )}
               </View>
-            </View>
+
+              {event.title ? (
+                <Text
+                  style={[
+                    styles.eventTitle,
+                    {
+                      color: hud.glowCore,
+                      fontSize: theme.ui.font.md,
+                      lineHeight: theme.ui.lineHeight.md,
+                      textShadowColor: withAlpha(toneColor, 0.72),
+                    },
+                  ]}
+                >
+                  {event.title}
+                </Text>
+              ) : null}
+
+              <Text
+                style={[
+                  styles.typewriterText,
+                  {
+                    color: hud.text,
+                    fontSize: theme.ui.font.body,
+                    lineHeight: theme.ui.lineHeight.body,
+                    textShadowColor: withAlpha(toneColor, 0.55),
+                  },
+                ]}
+              >
+                {displayedText}
+                {!isTypingDone ? ' ▍' : ''}
+              </Text>
+
+              {isTypingDone && event.detailLines && event.detailLines.length > 0 && (
+                <View
+                  style={[
+                    styles.detailList,
+                    {
+                      backgroundColor: withAlpha(hud.panelInner, 0.45),
+                      borderColor: withAlpha(hud.borderThin, 0.42),
+                    },
+                  ]}
+                >
+                  {event.detailLines.map((line, i) => (
+                    <Text
+                      key={i}
+                      style={[
+                        styles.detailLine,
+                        { color: toneColor, lineHeight: theme.ui.lineHeight.sm },
+                      ]}
+                    >
+                      ▸ {line}
+                    </Text>
+                  ))}
+                </View>
+              )}
+
+              {!isTypingDone && (
+                <Text style={[styles.tapHint, { color: hud.textMuted }]}>
+                  {sm.tapToRevealHint}
+                </Text>
+              )}
+            </Pressable>
 
             {/* System Activation Rank & Level Readout */}
             {isInitPopup && resolvedLevel !== undefined && resolvedRankId && (
@@ -293,8 +385,8 @@ export const SystemEventModal: React.FC<SystemEventModalProps> = ({
                 style={[
                   styles.initStatsStrip,
                   {
-                    backgroundColor: hud.panelInner,
-                    borderColor: withAlpha(hud.borderThin, 0.45),
+                    backgroundColor: withAlpha(hud.panelInner, 0.48),
+                    borderColor: withAlpha(hud.borderThin, 0.55),
                   },
                 ]}
               >
@@ -309,7 +401,7 @@ export const SystemEventModal: React.FC<SystemEventModalProps> = ({
                 <View
                   style={[
                     styles.initStatDivider,
-                    { backgroundColor: withAlpha(hud.borderThin, 0.35) },
+                    { backgroundColor: withAlpha(hud.borderThin, 0.4) },
                   ]}
                 />
                 <View style={[styles.initStatCell, { flex: 1.5 }]}>
@@ -335,65 +427,7 @@ export const SystemEventModal: React.FC<SystemEventModalProps> = ({
               </View>
             )}
 
-            {/* Boxed Message Section with Typewriter Reveal */}
-            <Pressable
-              onPress={() => {
-                if (!isTypingDone) {
-                  setRevealedCount(fullText.length);
-                }
-              }}
-              style={[
-                styles.messageBox,
-                {
-                  backgroundColor: hud.panelInner,
-                  borderColor: withAlpha(hud.borderThin, 0.45),
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.eventTitle,
-                  {
-                    color: hud.text,
-                    fontSize: theme.ui.font.md,
-                    lineHeight: theme.ui.lineHeight.md,
-                  },
-                ]}
-              >
-                {event.title}
-              </Text>
-              <Text
-                style={[
-                  styles.typewriterText,
-                  {
-                    color: hud.text,
-                    fontSize: theme.ui.font.body,
-                    lineHeight: theme.ui.lineHeight.body,
-                  },
-                ]}
-              >
-                {displayedText}
-                {!isTypingDone ? ' ▍' : ''}
-              </Text>
-
-              {isTypingDone && event.detailLines && event.detailLines.length > 0 && (
-                <View style={styles.detailList}>
-                  {event.detailLines.map((line, i) => (
-                    <Text key={i} style={[styles.detailLine, { color: toneColor }]}>
-                      ▸ {line}
-                    </Text>
-                  ))}
-                </View>
-              )}
-
-              {!isTypingDone && (
-                <Text style={[styles.tapHint, { color: hud.textMuted }]}>
-                  {sm.tapToRevealHint}
-                </Text>
-              )}
-            </Pressable>
-
-            {/* Boxed Accept / Decline Buttons (>= 48dp touch targets) */}
+            {/* Thin-Bordered Holographic Accept / Decline Buttons (>= 48dp touch targets) */}
             <View style={styles.actionRow}>
               <Pressable
                 accessibilityRole="button"
@@ -403,15 +437,19 @@ export const SystemEventModal: React.FC<SystemEventModalProps> = ({
                   styles.actionBtn,
                   {
                     minHeight: theme.ui.controlHeight.md,
-                    backgroundColor: toneColor,
-                    borderColor: hud.glowCore,
+                    backgroundColor: withAlpha(toneColor, 0.2),
+                    borderColor: toneColor,
                   },
                 ]}
               >
                 <Text
                   style={[
                     styles.actionBtnText,
-                    { color: hud.onBtn, fontSize: theme.ui.font.body },
+                    {
+                      color: hud.text,
+                      fontSize: theme.ui.font.body,
+                      textShadowColor: withAlpha(toneColor, 0.7),
+                    },
                   ]}
                 >
                   {sm.acceptBtn}
@@ -432,7 +470,7 @@ export const SystemEventModal: React.FC<SystemEventModalProps> = ({
                     {
                       minHeight: theme.ui.controlHeight.md,
                       backgroundColor: hud.secondaryBtnBg,
-                      borderColor: withAlpha(hud.borderThin, 0.72),
+                      borderColor: withAlpha(hud.borderThin, 0.65),
                     },
                   ]}
                 >
@@ -464,65 +502,106 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 18,
   },
+  innerContent: {
+    gap: 14,
+    paddingTop: 6,
+    paddingBottom: 2,
+  },
   notifHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    justifyContent: 'center',
+    gap: 8,
+    paddingHorizontal: 2,
   },
   bangBox: {
-    width: 44,
-    height: 44,
-    borderWidth: 1.5,
-    borderRadius: 3,
+    width: 48,
+    height: 48,
+    borderWidth: 1.2,
+    borderRadius: 2,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  bangText: {
-    fontSize: 24,
-    fontWeight: '900',
   },
   titleBox: {
     flex: 1,
-    minHeight: 44,
-    borderWidth: 1.5,
-    borderRadius: 3,
+    minHeight: 48,
+    borderWidth: 1.2,
+    borderRadius: 2,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 12,
+    paddingHorizontal: 10,
   },
   notifTitle: {
     fontWeight: '900',
-    letterSpacing: 4,
+    letterSpacing: 3.2,
     textTransform: 'uppercase',
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 10,
   },
   metaStrip: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
+    justifyContent: 'center',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginBottom: 4,
   },
   codeTag: {
-    fontSize: 11,
-    fontWeight: '900',
+    fontSize: 10.5,
+    fontWeight: '800',
     letterSpacing: 1.6,
-    flexShrink: 1,
-  },
-  badgeGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
   },
   queuePill: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 3,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 2,
     borderWidth: 1,
+  },
+  messageChamber: {
+    paddingVertical: 14,
+    paddingHorizontal: 8,
+    gap: 10,
+    minHeight: 112,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  eventTitle: {
+    fontWeight: '900',
+    letterSpacing: 0.6,
+    textAlign: 'center',
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 8,
+  },
+  typewriterText: {
+    fontWeight: '600',
+    textAlign: 'center',
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 6,
+  },
+  detailList: {
+    marginTop: 6,
+    width: '100%',
+    borderWidth: 1,
+    borderRadius: 2,
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    gap: 4,
+  },
+  detailLine: {
+    fontSize: 12.5,
+    fontWeight: '800',
+  },
+  tapHint: {
+    fontSize: 11,
+    fontWeight: '700',
+    marginTop: 4,
+    textAlign: 'center',
   },
   initStatsStrip: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderRadius: 3,
+    borderRadius: 2,
     paddingVertical: 9,
     paddingHorizontal: 10,
     gap: 10,
@@ -550,36 +629,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '800',
   },
-  messageBox: {
-    borderWidth: 1,
-    borderRadius: 3,
-    padding: 14,
-    gap: 8,
-    minHeight: 104,
-  },
-  eventTitle: {
-    fontWeight: '900',
-    letterSpacing: 0.4,
-    textAlign: 'center',
-  },
-  typewriterText: {
-    fontWeight: '600',
-    textAlign: 'center',
-  },
-  detailList: {
-    marginTop: 4,
-    gap: 4,
-  },
-  detailLine: {
-    fontSize: 12.5,
-    fontWeight: '800',
-  },
-  tapHint: {
-    fontSize: 11,
-    fontWeight: '700',
-    marginTop: 4,
-    textAlign: 'center',
-  },
   actionRow: {
     flexDirection: 'row',
     gap: 10,
@@ -588,15 +637,17 @@ const styles = StyleSheet.create({
   actionBtn: {
     flex: 1,
     minHeight: 48,
-    borderRadius: 3,
-    borderWidth: 1.5,
+    borderRadius: 2,
+    borderWidth: 1.2,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 12,
   },
   actionBtnText: {
     fontWeight: '900',
-    letterSpacing: 1.8,
+    letterSpacing: 2,
     textTransform: 'uppercase',
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 6,
   },
 });
