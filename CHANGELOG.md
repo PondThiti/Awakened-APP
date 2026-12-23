@@ -5,6 +5,33 @@ All notable changes to **Awakened** (Life RPG), following Semantic Versioning.
 
 ---
 
+## [v0.11.3] - 2026-12-23
+
+เทียบจากเวอร์ชันก่อนหน้า / Compare: [`v0.11.2...v0.11.3`](https://github.com/PondThiti/Awakened-APP/compare/v0.11.2...v0.11.3)
+
+### เพิ่มใหม่ / Added
+- **ปรับขนาดหน้าจอ UI (UI Size — Beta):** เพิ่มตัวเลือก **เล็ก / ปกติ / ใหญ่ / ใหญ่พิเศษ (`0.9 / 1.0 / 1.15 / 1.3`)** ใน **ตั้งค่า → หน้าตา** ผ่าน shared theme tokens (`theme.ui`) ที่ปรับค่าเริ่มต้นตามความกว้างหน้าจอ ป้องกันสระไทยถูกตัดที่ Android Font Scale 1.3 และบังคับขนาดปุ่มกด ≥ 48dp เสมอ พร้อมบันทึกข้ามการเปิดแอปและไฟล์สำรอง JSON (`test/uiScale.test.ts`)
+  - *EN:* Added **Small / Normal / Large / Extra Large (`0.9 / 1.0 / 1.15 / 1.3`)** UI sizing under **Settings → Appearance** (`Beta`) driven by shared `theme.ui` tokens with width-adaptive default, Thai vowel-safe line heights at Android font scale 1.3, guaranteed ≥ 48dp touch targets, and backup persistence (`test/uiScale.test.ts`).
+- **ธีมเต็มแอปสำหรับโหมดระบบ & หน้าต่าง NOTIFICATION / STATUS แบบโฮโลแกรม (System Mode — Beta):**
+  - เปิด **System Mode** แล้วสลับธีมทั้งแอปเป็นโหมด dark navy + แสงสีฟ้าไซแอน + ขอบขาว-ฟ้าบาง พร้อมบันทึกธีมและสีหลักเดิมไว้และคืนค่าตรงเดิมทันทีเมื่อปิด
+  - เพิ่มคอมโพเนนต์ `SystemWindowFrame.tsx` เล่นแอนิเมชัน 3 ขั้น (เส้นแสงวาดแนวนอน → ขยายหน้าต่างแนวตั้ง → แสดงข้อความแบบพิมพ์ทีละตัว และย้อนกลับตอนปิด) เล่นครั้งเดียวต่อการเปิด ไม่มี idle loop และเคารพ `reduceEffects`
+  - ปรับหน้าต่าง **NOTIFICATION** (กล่องไอคอน `(!)` + กล่องหัวข้อ + ข้อความกลางหน้าต่าง + ปุ่มตอบรับ/ปฏิเสธ) และหน้าต่าง **STATUS** (เลขเลเวลขนาดใหญ่, JOB, TITLE, แถบแคปซูล HP/MP, วงล้อ FATIGUE แบบ **Beta** ที่คำนวณจากข้อมูลจริงของผู้เล่น และกริดค่าสถานะพร้อมไอคอน + แรงค์รายค่าสถานะ)
+  - *EN:* Upgraded **System Mode** (`Beta`) into a full-app dark-navy + electric-cyan holographic theme that snapshots and restores the user's previous theme and custom accent on toggle-off; introduced `SystemWindowFrame.tsx` with a once-per-open 3-stage open/reverse-close animation (respecting `reduceEffects`, zero idle loops); redesigned **NOTIFICATION** and **STATUS** windows with boxed `(!)`/title headers, pill-capsule HP/MP bars, segmented Fatigue wheel (`Beta`, deterministically derived from real player logs), and icon-equipped stat rows.
+- **แรงค์และเพดานรายค่าสถานะ STR / VIT / INT / WIL:** เพิ่มตาราง `stat_cap: 999` และ `stat_ranks` (`E 0-150`, `D 151-300`, `C 301-450`, `B 451-600`, `A 601-750`, `S 751-899`, `S+ 900-999`) ใน `assets/config/xp_config.json` และ `src/core/engine/statRankEngine.ts` แสดงแรงค์ ค่า/เป้าหมายถัดไป และแถบความคืบหน้าใน Profile และ System Status พร้อมจำกัดเพดานที่ 999 ทุกจุดที่ปรับ `playerStats` โดยไม่ลดค่าเดิมที่ ≤ 999 และแยกอิสระจากระบบ Player Rank `E..SS` / `M` (`test/statRanks.test.ts`)
+  - *EN:* Added `stat_cap: 999` and `stat_ranks` (`E 0-150` through `S+ 900-999`) in `assets/config/xp_config.json` and `statRankEngine.ts`, clamped every `playerStats` mutation at 999 (never lowering existing values ≤ 999), displayed per-stat rank, progress bar, and next threshold in Profile and System Status, and verified boundaries `150/151`, `899/900`, `999/1000` in `test/statRanks.test.ts` (independent from Player Rank).
+
+### ปรับปรุงและแก้ไข / Changed & Fixed
+- **จัดระเบียบหน้าแรกและทุกหน้าจอให้โฟกัสชัดเจนขึ้น (Decluttered UI):**
+  - ปรับ `HomeScreen.tsx` และ `AppShell.tsx` ให้มีหัวกระชับเพียงจุดเดียว (ตัวละคร ชื่อ เลเวล แรงค์ แถบ XP แสดงแต่ละค่าครั้งเดียว), ย้ายปุ่มวันพัก/โหมดเบา/ลาพัก/โล่กันโทษ ตัวกรองค่าสถานะ และการปรับแต่งการ์ดเข้าชีต **เพิ่มเติม (More)**, ดัน **เควสต์วันนี้** พร้อมปุ่มหลักขึ้นมาเห็นทันทีบนหน้าจอ 360×800dp โดยไม่ต้องเลื่อน, และพับการ์ดรอง (น้ำดื่ม สถิติ ค่าสถานะ คำแนะนำ) ไว้ด้านล่าง
+  - ใช้หลักการเดียวกัน (จุดโฟกัสเดียว ปุ่มหลักชัดเจน รายละเอียดกดดูเพิ่มได้) กับหน้า Track, Train, Journey, Profile และ Settings โดยคงฟังก์ชันทั้งหมดครบถ้วน
+  - *EN:* Decluttered `HomeScreen.tsx`, `AppShell.tsx`, Track, Train, Journey, Profile, and Settings with a compact single-fact header, consolidated Rest/Light/Vacation/Shield + Stat Filter + Customize into a **More** sheet, surfaced **Today's Quests** above the fold on 360×800dp screens, and collapsed secondary cards below without removing any functionality.
+- **ค้นหาอาหารแสดงเฉพาะชื่ออาหาร (ไม่แสดงชื่อร้านหรือแบรนด์):** ถอดการแสดง `brand` ออกจากผลค้นหา ฟอร์มตรวจสอบ และชื่ออาหารที่บันทึกใน `TrackScreen.tsx` และ `onlineFoodService.ts`, ลบชื่อแบรนด์ออกจากชื่อแสดงผล 18 รายการใน `assets/config/thai_foods.json` (คง ID เดิมทั้ง 236 รายการ คงวงเล็บขนาด/ส่วนประกอบ เก็บชื่อแบรนด์ไว้เฉพาะใน `keywords` สำหรับค้นหา และคงแหล่งที่มาของข้อมูล)
+  - *EN:* Removed shop/brand names from food search results, review form, and saved entry names in `TrackScreen.tsx` and `onlineFoodService.ts`, and cleaned 18 brand display suffixes in `assets/config/thai_foods.json` while preserving all 236 IDs, descriptive parentheses, hidden search keywords, and data-source attribution.
+- **ทำความสะอาด Repository & เวอร์ชัน `0.11.3` (`versionCode 15`):** ถอดไฟล์ที่ไม่จำเป็นต่อการพัฒนาออกจาก Git ด้วย `git rm --cached` (`.brud/`, `Awakened.icon.zip`, `assets/Awakened.icon/`, `topic/achievements.json`, `assets/favicon.png`), อัปเดต `.gitignore` (รวม `docs/ref/`), แก้ลิงก์เสียใน `README.md`, ขยายชุดทดสอบเป็น **18 ไฟล์ (124 tests)** และคงการอัปเกรดทับจาก `0.11.2` (`applicationId`, signing keys, ชื่อไฟล์ APK, ข้อมูลผู้ใช้ และการนำเข้า JSON) ครบถ้วน
+  - *EN:* Untracked non-essential local files via `git rm --cached`, updated `.gitignore`, fixed broken README link, expanded Vitest coverage to **18 suites (124 tests)**, and bumped to `0.11.3` (`versionCode 15`) with full in-place upgrade compatibility from `0.11.2`.
+
+---
+
 ## [v0.11.2] - 2026-12-23
 
 เทียบจากเวอร์ชันก่อนหน้า / Compare: [`v0.11.1...v0.11.2`](https://github.com/PondThiti/Awakened-APP/compare/v0.11.1...v0.11.2)
