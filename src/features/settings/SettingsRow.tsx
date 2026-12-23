@@ -165,6 +165,7 @@ export interface SettingsRowProps {
   icon: AppIconName;
   iconColor?: string;
   title: string;
+  badge?: string;
   valueText?: string;
   valueSwatchColor?: string;
   switchValue?: boolean;
@@ -182,6 +183,7 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
   icon,
   iconColor,
   title,
+  badge,
   valueText,
   valueSwatchColor,
   switchValue,
@@ -234,7 +236,7 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
         onPress={onPress || hasSwitch ? handleRowPress : undefined}
         disabled={!onPress && !hasSwitch}
         accessibilityRole={hasSwitch ? 'switch' : onPress ? 'button' : 'none'}
-        accessibilityLabel={title}
+        accessibilityLabel={badge ? `${title} (${badge})` : title}
         accessibilityState={hasSwitch ? { checked: switchValue } : undefined}
       >
         <View
@@ -263,6 +265,24 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
           >
             {title}
           </Text>
+          {Boolean(badge) && (
+            <View
+              style={[
+                styles.rowBadge,
+                {
+                  backgroundColor: theme.warningContainer,
+                  borderColor: theme.warning,
+                },
+              ]}
+            >
+              <Text
+                style={[styles.rowBadgeText, { color: theme.onWarningContainer }]}
+                numberOfLines={1}
+              >
+                {badge}
+              </Text>
+            </View>
+          )}
           {onInfoPress && (
             <Pressable
               onPress={(e) => {
@@ -573,6 +593,7 @@ const styles = StyleSheet.create({
   titleSlot: {
     flex: 1,
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 6,
     minWidth: 0,
@@ -581,6 +602,19 @@ const styles = StyleSheet.create({
     fontSize: 13.5,
     fontWeight: '800',
     flexShrink: 1,
+  },
+  rowBadge: {
+    paddingHorizontal: 6,
+    paddingVertical: 1.5,
+    borderRadius: 999,
+    borderWidth: 1,
+    flexShrink: 0,
+  },
+  rowBadgeText: {
+    fontSize: 10,
+    fontWeight: '900',
+    letterSpacing: 0.4,
+    lineHeight: 13,
   },
   infoBtn: {
     width: 19,

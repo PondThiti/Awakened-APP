@@ -636,6 +636,7 @@ export const SettingsScreen: React.FC<{
             icon="settings"
             iconColor={theme.secondary}
             title={st.rowUiSize}
+            badge={strings.common.beta}
             valueText={
               db.profile.uiSize === 'small'
                 ? st.uiSizeSmall
@@ -661,6 +662,7 @@ export const SettingsScreen: React.FC<{
             icon="bolt"
             iconColor={db.profile.systemModeEnabled ? theme.primary : theme.secondary}
             title={st.rowSystemMode}
+            badge={strings.common.beta}
             switchValue={Boolean(db.profile.systemModeEnabled)}
             onToggleSwitch={() => {
               setSystemModeEnabled(!db.profile.systemModeEnabled);
