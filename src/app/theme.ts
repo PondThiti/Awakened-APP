@@ -18,6 +18,7 @@ export interface UiScaleOptions {
   uiSize?: UiSizePreset;
   screenWidth?: number;
   fontScale?: number;
+  systemMode?: boolean;
 }
 
 export interface ThemeUiTokens {
@@ -713,6 +714,7 @@ export interface AppTheme {
   patternColor: string;
   patternAccent: string;
   customAccent?: string | null;
+  isSystemTheme?: boolean;
   ui: ThemeUiTokens;
 
   // Base palette references (internal compatibility; UI should prefer semantic tokens below)
@@ -1646,8 +1648,171 @@ function buildCharacterBaseTheme(mode: ThemeMode, characterId: CharacterId): App
 }
 
 /**
+ * Full-app holographic System Mode Theme:
+ * Deep dark navy panels, electric cyan/blue glow accents, thin white-blue borders,
+ * high-contrast ice-white typography — all tokens contrast-audited to WCAG 2.1 AA.
+ */
+export function getSystemModeAppTheme(
+  characterId: CharacterId = 'inky',
+  uiOptions?: UiScaleOptions
+): AppTheme {
+  const safeCharId: CharacterId = isValidCharacterId(characterId) ? characterId : 'inky';
+  const ui = uiOptions ? buildUiTokens(uiOptions) : DEFAULT_UI_TOKENS;
+  const charSeed = CHARACTER_THEME_SEEDS[safeCharId] ?? CHARACTER_THEME_SEEDS.inky;
+
+  const bg = '#050C1B';
+  const surf = '#0B162D';
+  const surfVar = '#112142';
+  const headerSurf = '#071126';
+  const invSurf = '#EAF6FF';
+  const onInvSurf = '#061024';
+
+  const onBg = '#F0F8FF';
+  const onSurf = '#F0F8FF';
+  const onSurfVar = '#B8D4F4';
+  const textMuted = ensureContrast('#94B8DF', [bg, surf, surfVar], 4.6, onBg, '#050C1B');
+
+  const electricCyan = '#5CE1FF';
+  const primary = ensureContrast(electricCyan, [bg, surf, surfVar], 4.6, onBg, '#050C1B');
+  const onPrimary = onColorFor(primary, '#FFFFFF', '#04101F', surf);
+  const primaryContainer = '#102C4D';
+  const onPrimaryContainer = '#EAF8FF';
+  const accent = ensureContrast('#67E8F9', [bg, surf, surfVar, primaryContainer], 4.6, onBg, '#050C1B');
+  const onAccent = onColorFor(accent, '#FFFFFF', '#04101F', surf);
+  const headerAccent = ensureContrast('#5CE1FF', headerSurf, 4.6, onBg, '#050C1B');
+
+  const outline = ensureContrast('#93D5FF', [bg, surf, surfVar], 3.4, onBg, '#050C1B');
+  const outlineVariant = ensureContrast('#4D79A8', [bg, surf, surfVar], 3.1, onBg, '#050C1B');
+  const outlineFocus = '#7CE8FF';
+
+  const success = ensureContrast('#4ADE80', [surf, surfVar], 4.6, onBg, '#050C1B');
+  const onSuccess = onColorFor(success, '#FFFFFF', '#04101F', surf);
+  const successContainer = '#0E2D2A';
+  const onSuccessContainer = '#D1FAE5';
+
+  const warning = ensureContrast('#FBBF24', [surf, surfVar], 4.6, onBg, '#050C1B');
+  const onWarning = onColorFor(warning, '#FFFFFF', '#04101F', surf);
+  const warningContainer = '#332510';
+  const onWarningContainer = '#FEF3C7';
+
+  const error = ensureContrast('#FB7185', [surf, surfVar], 4.6, onBg, '#050C1B');
+  const onError = onColorFor(error, '#FFFFFF', '#04101F', surf);
+  const errorContainer = '#3A1422';
+  const onErrorContainer = '#FFE4E6';
+
+  const disabled = '#1B2D4D';
+  const onDisabled = ensureContrast('#8EA9CC', [disabled, surf], 3.2, onBg, '#050C1B');
+
+  return {
+    mode: 'dark',
+    characterId: safeCharId,
+    characterMotif: charSeed.motif,
+    patternColor: 'rgba(92, 225, 255, 0.055)',
+    patternAccent: 'rgba(92, 225, 255, 0.12)',
+    customAccent: primary,
+    isSystemTheme: true,
+    ui,
+
+    ink: '#050C1B',
+    cream: '#F0F8FF',
+    white: '#FFFFFF',
+    peach: primary,
+    peachSoft: primaryContainer,
+    line: outlineVariant,
+    stroke: 1.5,
+
+    background: bg,
+    onBackground: onBg,
+    surface: surf,
+    onSurface: onSurf,
+    surfaceVariant: surfVar,
+    onSurfaceVariant: onSurfVar,
+    inverseSurface: invSurf,
+    onInverseSurface: onInvSurf,
+
+    headerSurface: headerSurf,
+    onHeaderSurface: onBg,
+    headerAccent,
+    headerSubtle: '#A8C7EA',
+    headerAvatarBg: '#0E1F3F',
+    headerChipBg: primaryContainer,
+    onHeaderChip: onPrimaryContainer,
+
+    primary,
+    onPrimary,
+    primaryContainer,
+    onPrimaryContainer,
+    accent,
+    onAccent,
+    secondary: accent,
+    onSecondary: onAccent,
+    primaryGlow: 'rgba(92, 225, 255, 0.24)',
+
+    success,
+    onSuccess,
+    successContainer,
+    onSuccessContainer,
+    warning,
+    onWarning,
+    warningContainer,
+    onWarningContainer,
+    error,
+    onError,
+    errorContainer,
+    onErrorContainer,
+
+    outline,
+    outlineVariant,
+    outlineFocus,
+    stateHover: 'rgba(92, 225, 255, 0.10)',
+    statePressed: '#163058',
+    stateSelected: primaryContainer,
+    onStateSelected: onPrimaryContainer,
+    switchTrackOn: primary,
+    onSwitchOn: onPrimary,
+    switchTrackOff: '#1E345A',
+    onSwitchOff: '#F0F8FF',
+    disabled,
+    onDisabled,
+    placeholder: textMuted,
+    link: accent,
+    scrim: 'rgba(3, 8, 20, 0.84)',
+    onScrim: '#F0F8FF',
+    imageScrim: 'rgba(5, 12, 27, 0.78)',
+    onImageScrim: '#F0F8FF',
+    shadow: '#020612',
+
+    mascotBody: '#F0F8FF',
+    mascotAccent: primary,
+    mascotAccentSoft: primaryContainer,
+    mascotAura: 'rgba(92, 225, 255, 0.24)',
+    mascotBlush: '#7DD3FC',
+    mascotMouth: '#050C1B',
+    mascotHighlight: '#FFFFFF',
+    mascotBadgeBg: primaryContainer,
+    mascotBadgeText: onPrimaryContainer,
+
+    bg,
+    bgSecondary: surfVar,
+    card: surf,
+    cardElevated: surfVar,
+    border: outline,
+    danger: error,
+    text: onSurf,
+    textSecondary: onSurfVar,
+    textMuted,
+    water: accent,
+    meal: accent,
+    workout: accent,
+    focus: accent,
+    mind: accent,
+  };
+}
+
+/**
  * Resolves the active AppTheme for Light, Dark, any companion character, and any
- * user-selected custom accent color. All derived tokens are contrast-corrected against WCAG 2.1 AA.
+ * user-selected custom accent color. When `uiOptions.systemMode` is true, returns
+ * the full holographic System Mode theme.
  */
 export function getTheme(
   mode: ThemeMode,
@@ -1655,6 +1820,9 @@ export function getTheme(
   characterId: CharacterId = 'inky',
   uiOptions?: UiScaleOptions
 ): AppTheme {
+  if (uiOptions?.systemMode) {
+    return getSystemModeAppTheme(characterId, uiOptions);
+  }
   const safeCharId: CharacterId = isValidCharacterId(characterId) ? characterId : 'inky';
   const ui = uiOptions ? buildUiTokens(uiOptions) : DEFAULT_UI_TOKENS;
   const base = buildCharacterBaseTheme(mode, safeCharId);
@@ -1997,6 +2165,8 @@ export interface SystemHudTokens {
   panelInner: string;
   panelFlat: string;
   glowBorder: string;
+  glowCore: string;
+  borderThin: string;
   glowSoft: string;
   text: string;
   textMuted: string;
@@ -2004,6 +2174,9 @@ export interface SystemHudTokens {
   success: string;
   warning: string;
   danger: string;
+  hpBar: string;
+  mpBar: string;
+  fatigueBar: string;
   btnBg: string;
   onBtn: string;
   secondaryBtnBg: string;
@@ -2011,30 +2184,39 @@ export interface SystemHudTokens {
 }
 
 export function getSystemHudTokens(theme: AppTheme): SystemHudTokens {
-  const panelFlat = '#0B1222';
-  const panelInnerFlat = '#131E36';
-  const hudWhite = '#F4F8FF';
-  const hudMuted = '#B7C7E4';
-  const darkInk = '#090E1B';
+  const isSys = Boolean(theme.isSystemTheme);
+  const panelFlat = isSys ? '#061024' : '#0B1222';
+  const panelInnerFlat = isSys ? '#0D1E3B' : '#131E36';
+  const hudWhite = '#F2F9FF';
+  const hudMuted = '#B3CEE8';
+  const darkInk = '#040B1A';
 
+  const seedGlow = isSys ? '#5CE1FF' : theme.primary;
   const glowBorder = ensureContrast(
-    theme.primary,
+    seedGlow,
     [panelFlat, panelInnerFlat],
     4.6,
     hudWhite,
     darkInk
   );
+  const glowCore = '#E0F7FF';
+  const borderThin = ensureContrast('#9ED8FF', [panelFlat, panelInnerFlat], 3.4, hudWhite, darkInk);
   const success = ensureContrast('#4ADE80', [panelFlat, panelInnerFlat], 4.6, hudWhite, darkInk);
   const warning = ensureContrast('#FBBF24', [panelFlat, panelInnerFlat], 4.6, hudWhite, darkInk);
   const danger = ensureContrast('#FB7185', [panelFlat, panelInnerFlat], 4.6, hudWhite, darkInk);
+  const hpBar = ensureContrast('#38BDF8', [panelFlat, panelInnerFlat], 4.6, hudWhite, darkInk);
+  const mpBar = ensureContrast('#818CF8', [panelFlat, panelInnerFlat], 4.6, hudWhite, darkInk);
+  const fatigueBar = warning;
   const onBtn = onColorFor(glowBorder, hudWhite, darkInk, panelFlat);
 
   return {
-    backdrop: 'rgba(4, 8, 18, 0.78)',
-    panelBg: 'rgba(11, 18, 34, 0.92)',
-    panelInner: 'rgba(19, 30, 54, 0.88)',
+    backdrop: 'rgba(2, 7, 18, 0.84)',
+    panelBg: isSys ? 'rgba(6, 16, 36, 0.95)' : 'rgba(11, 18, 34, 0.92)',
+    panelInner: isSys ? 'rgba(13, 30, 59, 0.90)' : 'rgba(19, 30, 54, 0.88)',
     panelFlat,
     glowBorder,
+    glowCore,
+    borderThin,
     glowSoft: withAlpha(glowBorder, 0.22),
     text: hudWhite,
     textMuted: hudMuted,
@@ -2042,9 +2224,12 @@ export function getSystemHudTokens(theme: AppTheme): SystemHudTokens {
     success,
     warning,
     danger,
+    hpBar,
+    mpBar,
+    fatigueBar,
     btnBg: glowBorder,
     onBtn,
-    secondaryBtnBg: 'rgba(30, 44, 74, 0.85)',
+    secondaryBtnBg: 'rgba(18, 36, 68, 0.88)',
     onSecondaryBtn: hudWhite,
   };
 }

@@ -19,12 +19,14 @@ import { useAwakened } from '../data/repository';
 import { isAppLockEnabled } from '../core/utils/pinSecurity';
 import { getWeekdayOneBased } from '../core/utils/dateUtils';
 import {
+  computeDerivedSystemVitals,
   formatCountdownMMSS,
   getEmergencyRemainingSec,
   isEmergencyExpired,
   resolveEffectiveSystemDisplay,
   shouldDeferSystemOverlayForAlarm,
 } from '../core/engine/systemModeEngine';
+import { getStarterClassLabel } from '../core/engine/onboardingEngine';
 import { getAchievementCatalog } from '../core/engine/achievementEngine';
 import { consumePendingWidgetRoute, getInstalledSigningInfo } from '../services/nativeBridge';
 import { scheduler } from '../services/scheduler';
@@ -179,6 +181,9 @@ export const AppShell: React.FC = () => {
     todayKey,
     levelState,
     currentRank,
+    todayMetrics,
+    todayQuests,
+    dailyRepeatableXpToday,
     celebrationQueue,
     dismissCelebration,
     systemModeConfig,
@@ -432,6 +437,8 @@ export const AppShell: React.FC = () => {
 
   const windowDims = useWindowDimensions();
 
+  const systemModeEnabled = Boolean(db.profile.systemModeEnabled);
+
   const theme: AppTheme = useMemo(
     () =>
       getTheme(
@@ -442,6 +449,7 @@ export const AppShell: React.FC = () => {
           uiSize: db.profile.uiSize,
           screenWidth: windowDims.width,
           fontScale: windowDims.fontScale,
+          systemMode: systemModeEnabled,
         }
       ),
     [
@@ -451,18 +459,58 @@ export const AppShell: React.FC = () => {
       db.profile.uiSize,
       windowDims.width,
       windowDims.fontScale,
+      systemModeEnabled,
     ]
   );
   const lang = db.profile.language;
   const strings = t(lang);
   const reduceMotion = db.profile.reduceEffects;
-  const systemModeEnabled = Boolean(db.profile.systemModeEnabled);
   const hudTokens = useMemo(() => getSystemHudTokens(theme), [theme]);
 
   const isRestToday =
     db.profile.restModeToday === todayKey ||
     Boolean(db.profile.vacationUntilDayKey && todayKey <= db.profile.vacationUntilDayKey) ||
     db.trainingPlan.find((d) => d.weekday === getWeekdayOneBased(todayKey))?.dayType === 'rest';
+
+  const playerJobName = useMemo(() => {
+    if (!db.onboarding?.starterClass) return strings.systemMode.jobNone;
+    return getStarterClassLabel(db.onboarding.starterClass, lang).name;
+  }, [db.onboarding?.starterClass, lang, strings.systemMode.jobNone]);
+
+  const derivedSystemVitals = useMemo(() => {
+    const completedQuestsCount = todayQuests.filter((q) => q.status === 'completed').length;
+    const hasMoodOrJournalToday =
+      db.moods.some((m) => m.dayKey === todayKey) ||
+      db.journals.some((j) => j.entryDate === todayKey);
+    return computeDerivedSystemVitals({
+      level: levelState.level,
+      playerStats: db.playerStats ?? { STR: 5, VIT: 5, INT: 5, WIL: 5 },
+      waterMl: todayMetrics.water_ml,
+      waterGoalMl: db.profile.waterGoalMl,
+      completedQuestsCount,
+      totalQuestsCount: todayQuests.length,
+      workoutMinToday: todayMetrics.workout_min,
+      focusMinToday: todayMetrics.weekly_focus_min,
+      dailyRepeatableXp: dailyRepeatableXpToday,
+      isRestDay: Boolean(isRestToday),
+      penaltyShields: db.profile.penaltyShields ?? 0,
+      hasMoodOrJournalToday,
+    });
+  }, [
+    levelState.level,
+    db.playerStats,
+    db.profile.waterGoalMl,
+    db.profile.penaltyShields,
+    db.moods,
+    db.journals,
+    todayKey,
+    todayMetrics.water_ml,
+    todayMetrics.workout_min,
+    todayMetrics.weekly_focus_min,
+    todayQuests,
+    dailyRepeatableXpToday,
+    isRestToday,
+  ]);
 
   const equippedTitleDef = db.profile.selectedTitleId
     ? getAchievementCatalog().find((a) => a.id === db.profile.selectedTitleId)
@@ -659,36 +707,51 @@ export const AppShell: React.FC = () => {
             </Text>
           </AnimatedPressable>
 
-          <AnimatedPressable
-            reduceMotion={reduceMotion}
-            style={[
-              styles.headerChip,
-              {
-                backgroundColor:
-                  db.profile.theme === 'dark' ? theme.primary : theme.headerChipBg,
-                borderColor: theme.headerAccent,
-              },
-            ]}
-            onPress={() =>
-              updateProfile({ theme: db.profile.theme === 'dark' ? 'light' : 'dark' })
-            }
-          >
-            <AppIcon
-              name={db.profile.theme === 'dark' ? 'moon' : 'sun'}
-              size={15}
-              color={db.profile.theme === 'dark' ? theme.onPrimary : theme.onHeaderChip}
-            />
-          </AnimatedPressable>
+          {!systemModeEnabled && (
+            <AnimatedPressable
+              reduceMotion={reduceMotion}
+              style={[
+                styles.headerChip,
+                {
+                  backgroundColor:
+                    db.profile.theme === 'dark' ? theme.primary : theme.headerChipBg,
+                  borderColor: theme.headerAccent,
+                },
+              ]}
+              onPress={() =>
+                updateProfile({ theme: db.profile.theme === 'dark' ? 'light' : 'dark' })
+              }
+            >
+              <AppIcon
+                name={db.profile.theme === 'dark' ? 'moon' : 'sun'}
+                size={15}
+                color={db.profile.theme === 'dark' ? theme.onPrimary : theme.onHeaderChip}
+              />
+            </AnimatedPressable>
+          )}
         </View>
       </View>
 
-      {/* Slim Organic Ink Drip Edge separating header from screen canvas */}
-      <DripEdge
-        seed={tabSeedMap[activeTab]}
-        color={theme.headerSurface}
-        bgColor={theme.background}
-        height={10}
-      />
+      {/* Top Header Divider: Crisp Cyan Glow Line in System Mode, Slim DripEdge otherwise */}
+      {theme.isSystemTheme ? (
+        <View
+          style={{
+            height: 2,
+            backgroundColor: theme.primary,
+            shadowColor: theme.primary,
+            shadowOpacity: 0.7,
+            shadowRadius: 6,
+            elevation: 4,
+          }}
+        />
+      ) : (
+        <DripEdge
+          seed={tabSeedMap[activeTab]}
+          color={theme.headerSurface}
+          bgColor={theme.background}
+          height={10}
+        />
+      )}
 
       {/* Non-intrusive dismissible in-app update banner */}
       {availableUpdateVer &&
@@ -907,13 +970,18 @@ export const AppShell: React.FC = () => {
         levelState={levelState}
         currentRank={currentRank}
         equippedTitle={equippedTitleText}
+        jobName={playerJobName}
         playerStats={db.playerStats ?? { STR: 5, VIT: 5, INT: 5, WIL: 5 }}
+        derivedVitals={derivedSystemVitals}
         isRestDay={Boolean(isRestToday)}
         penaltyShields={db.profile.penaltyShields ?? 0}
         activeEmergencyQuest={activeEmergencyQuest}
         theme={theme}
         lang={lang}
-        soundEnabled={db.profile.soundEnabled}
+        soundEnabled={effectiveSystemDisplay.soundEnabled}
+        reduceMotion={reduceMotion}
+        animationEnabled={effectiveSystemDisplay.animationEnabled}
+        typewriterEnabled={effectiveSystemDisplay.typewriterEnabled}
         onStartEmergency={startEmergencyQuest}
         onCompleteEmergency={completeEmergencyQuest}
         onCancelEmergency={cancelEmergencyQuest}

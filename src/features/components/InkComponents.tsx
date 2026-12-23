@@ -240,15 +240,26 @@ export const InkCard: React.FC<InkCardProps> = ({
       : activeTheme.surface;
 
   const borderCol = activeTheme.outline;
-  const cardStyle: ViewStyle = {
-    backgroundColor: bg,
-    borderColor: borderCol,
-    borderWidth: stroke,
-    borderBottomWidth: noShadow ? stroke : stroke + 2.5,
-    borderRightWidth: noShadow ? stroke : stroke + 2.5,
-    borderRadius: radius.card,
-    padding: activeTheme.ui.spacing.md,
-  };
+  const isSys = Boolean(activeTheme.isSystemTheme);
+  const cardStyle: ViewStyle = isSys
+    ? {
+        backgroundColor: bg,
+        borderColor: borderCol,
+        borderWidth: 1.25,
+        borderTopWidth: 2,
+        borderTopColor: activeTheme.primary,
+        borderRadius: 6,
+        padding: activeTheme.ui.spacing.md,
+      }
+    : {
+        backgroundColor: bg,
+        borderColor: borderCol,
+        borderWidth: stroke,
+        borderBottomWidth: noShadow ? stroke : stroke + 2.5,
+        borderRightWidth: noShadow ? stroke : stroke + 2.5,
+        borderRadius: radius.card,
+        padding: activeTheme.ui.spacing.md,
+      };
 
   if (onPress) {
     return (
@@ -347,10 +358,18 @@ export const PillButton: React.FC<PillButtonProps> = ({
           minHeight,
           backgroundColor: bg,
           borderColor,
-          borderWidth: stroke,
-          borderBottomWidth: pressed && !disabled ? stroke : stroke + 2,
-          borderRightWidth: pressed && !disabled ? stroke : stroke + 2,
-          borderRadius: radius.chip,
+          borderWidth: activeTheme.isSystemTheme ? 1.5 : stroke,
+          borderBottomWidth: activeTheme.isSystemTheme
+            ? 1.5
+            : pressed && !disabled
+            ? stroke
+            : stroke + 2,
+          borderRightWidth: activeTheme.isSystemTheme
+            ? 1.5
+            : pressed && !disabled
+            ? stroke
+            : stroke + 2,
+          borderRadius: activeTheme.isSystemTheme ? 4 : radius.chip,
           paddingVertical: padV,
           paddingHorizontal: padH,
           transform: [{ translateY: pressed && !disabled ? 1.5 : 0 }],

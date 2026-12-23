@@ -39,6 +39,7 @@ import {
   ACTIVATION_DEDUPE_KEY,
   CURRENT_DB_SCHEMA_VERSION,
   DEFAULT_SYSTEM_MODE_PREFERENCES,
+  applySystemModeThemeTransition,
   createEmergencyQuest,
   createSystemActivationEvent,
   getDefaultPriorityForKind,
@@ -3024,6 +3025,7 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       const prevEnabled = Boolean(prev.profile.systemModeEnabled);
       const nowMs = Date.now();
       const prefs = resolveSystemModePreferences(prev.profile.systemModeConfig);
+      const themeTransition = applySystemModeThemeTransition(prev.profile, enabled);
 
       if (!enabled) {
         const cleanedQueue = (prev.systemEventQueue ?? []).filter(
@@ -3033,7 +3035,7 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           ...prev,
           profile: {
             ...prev.profile,
-            systemModeEnabled: false,
+            ...themeTransition,
             systemModeConfig: prefs,
           },
           systemEventQueue: cleanedQueue,
@@ -3048,7 +3050,7 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         ...prev,
         profile: {
           ...prev.profile,
-          systemModeEnabled: true,
+          ...themeTransition,
           systemModeConfig: prefs,
         },
       };

@@ -59,10 +59,18 @@ export function migrateAwakenedDatabaseState<T extends MigratableDatabaseSlice>(
       ? rawUiSize
       : undefined;
 
+  const rawPreSysTheme = raw.profile?.preSystemTheme;
+  const safePreSysTheme =
+    rawPreSysTheme === 'dark' || rawPreSysTheme === 'light' ? rawPreSysTheme : null;
+
   const mergedProfile: UserProfile = {
     ...defaultProfile,
     ...(raw.profile ?? {}),
     uiSize: safeUiSize,
+    preSystemTheme: raw.profile?.systemModeEnabled ? safePreSysTheme : null,
+    preSystemAccentColor: raw.profile?.systemModeEnabled
+      ? raw.profile?.preSystemAccentColor ?? null
+      : null,
     // Legacy updateBuildVariant ('debug' | 'release') is intentionally ignored;
     // always auto-match the installed app's signing key.
     updateBuildVariant: 'auto',

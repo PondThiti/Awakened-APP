@@ -2,6 +2,7 @@ import {
   EmergencyQuestState,
   LanguageCode,
   PlayerStatKey,
+  PlayerStats,
   RankDef,
   SystemEventHistoryEntry,
   SystemEventKind,
@@ -11,6 +12,8 @@ import {
   SystemOverlayEvent,
   SystemQuietHoursConfig,
   SystemSoundType,
+  ThemeMode,
+  UserProfile,
 } from './types';
 
 export const CURRENT_DB_SCHEMA_VERSION = 2;
@@ -767,4 +770,143 @@ export function dismissFirstSystemEvent(
 
 export function clearAllSystemEvents(): SystemOverlayEvent[] {
   return [];
+}
+
+/**
+ * Transitions System Mode ON/OFF while preserving the user's previous theme & custom accent:
+ * - Turning ON: snapshots current `theme` and `customAccentColor` into `preSystemTheme` /
+ *   `preSystemAccentColor` (only if not already enabled), then activates full System Mode dark theme.
+ * - Turning OFF: restores `preSystemTheme` and `preSystemAccentColor`, then clears the snapshot.
+ */
+export function applySystemModeThemeTransition(
+  profile: UserProfile,
+  nextEnabled: boolean
+): Pick<
+  UserProfile,
+  'systemModeEnabled' | 'theme' | 'customAccentColor' | 'preSystemTheme' | 'preSystemAccentColor'
+> {
+  const prevEnabled = Boolean(profile.systemModeEnabled);
+
+  if (nextEnabled) {
+    const savedTheme: ThemeMode = prevEnabled
+      ? profile.preSystemTheme ?? profile.theme
+      : profile.theme;
+    const savedAccent: string | null = prevEnabled
+      ? profile.preSystemAccentColor !== undefined
+        ? profile.preSystemAccentColor
+        : profile.customAccentColor ?? null
+      : profile.customAccentColor ?? null;
+
+    return {
+      systemModeEnabled: true,
+      theme: 'dark',
+      customAccentColor: profile.customAccentColor ?? null,
+      preSystemTheme: savedTheme,
+      preSystemAccentColor: savedAccent,
+    };
+  }
+
+  const restoredTheme: ThemeMode = profile.preSystemTheme ?? profile.theme;
+  const restoredAccent: string | null =
+    profile.preSystemAccentColor !== undefined
+      ? profile.preSystemAccentColor
+      : profile.customAccentColor ?? null;
+
+  return {
+    systemModeEnabled: false,
+    theme: restoredTheme,
+    customAccentColor: restoredAccent,
+    preSystemTheme: null,
+    preSystemAccentColor: null,
+  };
+}
+
+export interface DerivedSystemVitalsInput {
+  level: number;
+  playerStats: PlayerStats;
+  waterMl: number;
+  waterGoalMl: number;
+  completedQuestsCount: number;
+  totalQuestsCount: number;
+  workoutMinToday: number;
+  focusMinToday: number;
+  dailyRepeatableXp: number;
+  isRestDay: boolean;
+  penaltyShields: number;
+  hasMoodOrJournalToday: boolean;
+}
+
+export interface DerivedSystemVitals {
+  hp: number;
+  maxHp: number;
+  hpPct: number;
+  mp: number;
+  maxMp: number;
+  mpPct: number;
+  fatigue: number; // 0..100
+  isBetaDerived: true;
+}
+
+/**
+ * Beta derived vitals for the System Mode STATUS window.
+ * Computed deterministically from real logged app metrics (no fake/random numbers):
+ *
+ * - maxHp = 100 + level * 15 + VIT * 4
+ *   hpRatio = clamp(0.15..1.0, hydrationRatio * 0.55 + questOrRestCredit * 0.35 + shieldCredit * 0.10)
+ * - maxMp = 50 + level * 10 + INT * 4 + WIL * 2
+ *   mpRatio = clamp(0.15..1.0, focusRatio * 0.45 + reflectionCredit * 0.30 + questRatio * 0.25)
+ * - fatigue (0..100) = clamp(0..100, workoutMin * 0.8 + focusMin * 0.35 + overSoftCapXp * 0.15 - restCredit - hydrationCredit)
+ */
+export function computeDerivedSystemVitals(
+  input: DerivedSystemVitalsInput
+): DerivedSystemVitals {
+  const safeLevel = Math.max(1, Math.floor(input.level || 1));
+  const vit = Math.max(0, Math.floor(input.playerStats.VIT || 0));
+  const intStat = Math.max(0, Math.floor(input.playerStats.INT || 0));
+  const wil = Math.max(0, Math.floor(input.playerStats.WIL || 0));
+
+  const waterGoal = Math.max(1, input.waterGoalMl || 2000);
+  const hydrationRatio = Math.min(1, Math.max(0, (input.waterMl || 0) / waterGoal));
+  const questRatio =
+    input.totalQuestsCount > 0
+      ? Math.min(1, Math.max(0, input.completedQuestsCount / input.totalQuestsCount))
+      : 0;
+  const focusRatio = Math.min(1, Math.max(0, (input.focusMinToday || 0) / 50));
+
+  const maxHp = 100 + safeLevel * 15 + vit * 4;
+  const hpBodyCredit = input.isRestDay ? 0.35 : questRatio * 0.35;
+  const shieldCredit = input.penaltyShields > 0 ? 0.1 : 0;
+  const hpRatio = Math.min(1, Math.max(0.15, hydrationRatio * 0.55 + hpBodyCredit + shieldCredit));
+  const hp = Math.round(maxHp * hpRatio);
+  const hpPct = Math.round((hp / Math.max(1, maxHp)) * 100);
+
+  const maxMp = 50 + safeLevel * 10 + intStat * 4 + wil * 2;
+  const reflectionCredit = input.hasMoodOrJournalToday ? 0.3 : 0.12;
+  const mpRatio = Math.min(
+    1,
+    Math.max(0.15, focusRatio * 0.45 + reflectionCredit + questRatio * 0.25)
+  );
+  const mp = Math.round(maxMp * mpRatio);
+  const mpPct = Math.round((mp / Math.max(1, maxMp)) * 100);
+
+  const workoutLoad = Math.max(0, input.workoutMinToday || 0) * 0.8;
+  const focusLoad = Math.max(0, input.focusMinToday || 0) * 0.35;
+  const xpOverload = Math.max(0, (input.dailyRepeatableXp || 0) - 200) * 0.15;
+  const restRelief = input.isRestDay ? 35 : 0;
+  const hydrationRelief = hydrationRatio * 12;
+  const fatigue = Math.min(
+    100,
+    Math.max(0, Math.round(workoutLoad + focusLoad + xpOverload - restRelief - hydrationRelief))
+  );
+
+  return {
+    hp,
+    maxHp,
+    hpPct,
+    mp,
+    maxMp,
+    mpPct,
+    fatigue,
+    isBetaDerived: true,
+  };
 }

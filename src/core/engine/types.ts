@@ -192,6 +192,8 @@ export interface UserProfile {
   characterId?: CharacterId;
   customAccentColor?: string | null;
   systemModeEnabled?: boolean;
+  preSystemTheme?: ThemeMode | null;
+  preSystemAccentColor?: string | null;
   systemModeConfig?: Partial<SystemModePreferences>;
   autoCheckUpdates?: boolean;
   updateBuildVariant?: UpdateBuildVariant;

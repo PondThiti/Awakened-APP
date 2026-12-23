@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import {
   CHARACTER_IDS,
   auditSystemHudContrast,
+  auditThemeContrast,
+  getSystemModeAppTheme,
   getTheme,
 } from '../src/app/theme';
 import {
@@ -12,7 +14,9 @@ import {
   CURRENT_DB_SCHEMA_VERSION,
   DEFAULT_SYSTEM_MODE_PREFERENCES,
   MAX_SYSTEM_EVENT_HISTORY,
+  applySystemModeThemeTransition,
   clearAllSystemEvents,
+  computeDerivedSystemVitals,
   createEmergencyQuest,
   createSystemActivationEvent,
   dismissFirstSystemEvent,
@@ -722,5 +726,125 @@ describe('Phase 7: System Mode (RPG HUD Queue, Status Window & Timed Emergency Q
     const secondRun = migrateAwakenedDatabaseState(migrated.state, defaultState, defaultProfile, now);
     expect(secondRun.migrated).toBe(false);
     expect(secondRun.state.profile.totalXp).toBe(4250);
+  });
+
+  it('12. Full-app System Mode holographic theme passes 100% WCAG 2.1 AA contrast across all characters', () => {
+    for (const charId of CHARACTER_IDS) {
+      const sysTheme = getTheme('light', '#FF3366', charId, { systemMode: true });
+      expect(sysTheme.isSystemTheme).toBe(true);
+      expect(sysTheme.mode).toBe('dark');
+
+      const appAudit = auditThemeContrast(sysTheme);
+      for (const e of appAudit) {
+        expect(
+          e.pass,
+          `SystemMode AppTheme (${charId}) "${e.pair}" ${e.ratio}:1 < ${e.required}:1`
+        ).toBe(true);
+      }
+
+      const hudAudit = auditSystemHudContrast(sysTheme);
+      for (const e of hudAudit) {
+        expect(
+          e.pass,
+          `SystemMode HUD (${charId}) "${e.pair}" ${e.ratio}:1 < ${e.required}:1`
+        ).toBe(true);
+      }
+    }
+    expect(getSystemModeAppTheme('inky').isSystemTheme).toBe(true);
+  });
+
+  it('13. Snapshots previous theme & custom accent when System Mode turns ON and restores them exactly when turned OFF', () => {
+    const profile: UserProfile = {
+      id: 1,
+      displayName: 'Player',
+      totalXp: 500,
+      waterGoalMl: 2000,
+      weeklyGoalDays: 5,
+      weekStartDay: 1,
+      longestStreak: 3,
+      freezeTokens: 2,
+      lastFreezeGrantWeek: '2026-W50',
+      availableMinutesPerDay: 30,
+      restModeToday: null,
+      dailyQuestSwapUsedDay: null,
+      dashboardCardsOrder: ['quests'],
+      hiddenDashboardCards: [],
+      language: 'th',
+      theme: 'light',
+      customAccentColor: '#E11D48',
+      systemModeEnabled: false,
+      soundEnabled: true,
+      reduceEffects: false,
+      appLockPin: null,
+      createdAt: 1,
+    };
+
+    const turnedOn = {
+      ...profile,
+      ...applySystemModeThemeTransition(profile, true),
+    };
+    expect(turnedOn.systemModeEnabled).toBe(true);
+    expect(turnedOn.theme).toBe('dark');
+    expect(turnedOn.preSystemTheme).toBe('light');
+    expect(turnedOn.preSystemAccentColor).toBe('#E11D48');
+
+    // Idempotent second ON does not clobber the snapshot
+    const turnedOnAgain = {
+      ...turnedOn,
+      ...applySystemModeThemeTransition(turnedOn, true),
+    };
+    expect(turnedOnAgain.preSystemTheme).toBe('light');
+    expect(turnedOnAgain.preSystemAccentColor).toBe('#E11D48');
+
+    // Turning OFF restores exact previous theme and accent
+    const turnedOff = {
+      ...turnedOnAgain,
+      ...applySystemModeThemeTransition(turnedOnAgain, false),
+    };
+    expect(turnedOff.systemModeEnabled).toBe(false);
+    expect(turnedOff.theme).toBe('light');
+    expect(turnedOff.customAccentColor).toBe('#E11D48');
+    expect(turnedOff.preSystemTheme).toBeNull();
+    expect(turnedOff.preSystemAccentColor).toBeNull();
+  });
+
+  it('14. Computes deterministic Beta HP/MP/Fatigue vitals strictly from real player metrics', () => {
+    const rested = computeDerivedSystemVitals({
+      level: 10,
+      playerStats: { STR: 50, VIT: 60, INT: 40, WIL: 30 },
+      waterMl: 2000,
+      waterGoalMl: 2000,
+      completedQuestsCount: 3,
+      totalQuestsCount: 3,
+      workoutMinToday: 0,
+      focusMinToday: 50,
+      dailyRepeatableXp: 120,
+      isRestDay: true,
+      penaltyShields: 2,
+      hasMoodOrJournalToday: true,
+    });
+    expect(rested.isBetaDerived).toBe(true);
+    expect(rested.maxHp).toBe(100 + 10 * 15 + 60 * 4);
+    expect(rested.hp).toBe(rested.maxHp);
+    expect(rested.maxMp).toBe(50 + 10 * 10 + 40 * 4 + 30 * 2);
+    expect(rested.mp).toBe(rested.maxMp);
+    expect(rested.fatigue).toBe(0);
+
+    const intense = computeDerivedSystemVitals({
+      level: 10,
+      playerStats: { STR: 50, VIT: 60, INT: 40, WIL: 30 },
+      waterMl: 0,
+      waterGoalMl: 2000,
+      completedQuestsCount: 0,
+      totalQuestsCount: 3,
+      workoutMinToday: 90,
+      focusMinToday: 120,
+      dailyRepeatableXp: 350,
+      isRestDay: false,
+      penaltyShields: 0,
+      hasMoodOrJournalToday: false,
+    });
+    expect(intense.hpPct).toBe(15);
+    expect(intense.fatigue).toBe(100);
   });
 });

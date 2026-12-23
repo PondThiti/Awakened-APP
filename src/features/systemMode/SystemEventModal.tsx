@@ -1,6 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Animated,
   Modal,
   Pressable,
   StyleSheet,
@@ -11,7 +10,7 @@ import { AppTheme, getSystemHudTokens, withAlpha } from '../../app/theme';
 import { LanguageCode, SystemOverlayEvent } from '../../core/engine/types';
 import { fmt, t } from '../../l10n/translations';
 import { playSystemFeedback, triggerSelectionHaptic } from '../../services/soundService';
-import { AppIcon, AppIconName } from '../components/AppIcons';
+import { SystemWindowFrame } from './SystemWindowFrame';
 
 export interface SystemEventModalProps {
   event: SystemOverlayEvent | null;
@@ -33,16 +32,6 @@ export interface SystemEventModalProps {
   onDismiss: () => void;
   onSkipAll: () => void;
 }
-
-const EVENT_ICON_MAP: Record<SystemOverlayEvent['kind'], AppIconName> = {
-  system_init: 'bolt',
-  quest_new: 'quest',
-  quest_complete: 'check',
-  level_up: 'bolt',
-  rank_up: 'crown',
-  quest_deadline: 'clock',
-  penalty: 'shield',
-};
 
 export const SystemEventModal: React.FC<SystemEventModalProps> = ({
   event,
@@ -71,16 +60,22 @@ export const SystemEventModal: React.FC<SystemEventModalProps> = ({
   const effectiveAnimation = !reduceMotion && animationEnabled;
   const effectiveTypewriter = effectiveAnimation && typewriterEnabled;
 
+  const [panelOpened, setPanelOpened] = useState(false);
   const [revealedCount, setRevealedCount] = useState(0);
-  const scaleAnim = useRef(new Animated.Value(0.92)).current;
-  const opacityAnim = useRef(new Animated.Value(0)).current;
+  const [closing, setClosing] = useState(false);
+  const pendingActionRef = useRef<(() => void) | null>(null);
   const lastSoundIdRef = useRef<string | null>(null);
 
   const fullText = event?.message ?? '';
   const isTypingDone = revealedCount >= fullText.length;
 
+  // Reset state whenever a new event opens
   useEffect(() => {
+    setClosing(false);
+    pendingActionRef.current = null;
+
     if (!event) {
+      setPanelOpened(false);
       setRevealedCount(0);
       return;
     }
@@ -95,36 +90,25 @@ export const SystemEventModal: React.FC<SystemEventModalProps> = ({
     }
 
     if (!effectiveAnimation) {
-      scaleAnim.setValue(1);
-      opacityAnim.setValue(1);
+      setPanelOpened(true);
       setRevealedCount(event.message.length);
-      return;
+    } else {
+      setPanelOpened(false);
+      setRevealedCount(effectiveTypewriter ? 0 : event.message.length);
     }
+  }, [event, effectiveAnimation, effectiveTypewriter, soundEnabled, effectiveHaptics]);
 
-    scaleAnim.setValue(0.92);
-    opacityAnim.setValue(0);
-    Animated.parallel([
-      Animated.spring(scaleAnim, {
-        toValue: 1,
-        speed: 22,
-        bounciness: 6,
-        useNativeDriver: true,
-      }),
-      Animated.timing(opacityAnim, {
-        toValue: 1,
-        duration: 180,
-        useNativeDriver: true,
-      }),
-    ]).start();
-
+  // Typewriter runs once after panel expand animation finishes
+  useEffect(() => {
+    if (!event || !panelOpened) return;
     if (!effectiveTypewriter) {
       setRevealedCount(event.message.length);
       return;
     }
 
-    setRevealedCount(0);
     let idx = 0;
     const total = event.message.length;
+    setRevealedCount(0);
     const step = total > 90 ? 2 : 1;
     const timer = setInterval(() => {
       idx = Math.min(total, idx + step);
@@ -132,10 +116,31 @@ export const SystemEventModal: React.FC<SystemEventModalProps> = ({
       if (idx >= total) {
         clearInterval(timer);
       }
-    }, 22);
+    }, 20);
 
     return () => clearInterval(timer);
-  }, [event, effectiveAnimation, effectiveTypewriter, soundEnabled, effectiveHaptics]);
+  }, [event?.id, panelOpened, effectiveTypewriter, event?.message]);
+
+  const triggerCloseWithAction = useCallback(
+    (action: () => void) => {
+      if (closing) return;
+      triggerSelectionHaptic(effectiveHaptics);
+      if (!effectiveAnimation) {
+        action();
+        return;
+      }
+      pendingActionRef.current = action;
+      setClosing(true);
+    },
+    [closing, effectiveAnimation, effectiveHaptics]
+  );
+
+  const handleCloseAnimationComplete = useCallback(() => {
+    const fn = pendingActionRef.current;
+    pendingActionRef.current = null;
+    setClosing(false);
+    fn?.();
+  }, []);
 
   if (!event) return null;
 
@@ -162,22 +167,24 @@ export const SystemEventModal: React.FC<SystemEventModalProps> = ({
       ? sm.priorityHigh
       : null;
 
-  const handleConfirm = () => {
-    triggerSelectionHaptic(effectiveHaptics);
-    if (onConfirm) {
-      onConfirm();
-    } else {
-      onDismiss();
-    }
+  const handleAccept = () => {
+    triggerCloseWithAction(() => {
+      if (onConfirm) onConfirm();
+      else onDismiss();
+    });
   };
 
-  const handleSkip = () => {
-    triggerSelectionHaptic(effectiveHaptics);
-    if (onSkip) {
-      onSkip();
-    } else {
-      onDismiss();
-    }
+  const handleDecline = () => {
+    triggerCloseWithAction(() => {
+      if (onSkip) onSkip();
+      else onDismiss();
+    });
+  };
+
+  const handleSkipAll = () => {
+    triggerCloseWithAction(() => {
+      onSkipAll();
+    });
   };
 
   return (
@@ -185,7 +192,7 @@ export const SystemEventModal: React.FC<SystemEventModalProps> = ({
       visible={Boolean(event)}
       transparent
       animationType="none"
-      onRequestClose={onDismiss}
+      onRequestClose={() => triggerCloseWithAction(onDismiss)}
     >
       <Pressable
         style={[styles.backdrop, { backgroundColor: hud.backdrop }]}
@@ -193,56 +200,70 @@ export const SystemEventModal: React.FC<SystemEventModalProps> = ({
           if (!isTypingDone) {
             setRevealedCount(fullText.length);
           } else if (allowSkip) {
-            onDismiss();
+            triggerCloseWithAction(onDismiss);
           }
         }}
       >
-        <Animated.View
-          style={[
-            styles.hudFrame,
-            {
-              backgroundColor: hud.panelBg,
-              borderColor: toneColor,
-              shadowColor: toneColor,
-              opacity: opacityAnim,
-              transform: [{ scale: scaleAnim }],
-            },
-          ]}
+        <SystemWindowFrame
+          hud={hud}
+          toneColor={toneColor}
+          openKey={event.id}
+          closing={closing}
+          reduceMotion={reduceMotion}
+          animationEnabled={animationEnabled}
+          onOpenAnimationComplete={() => setPanelOpened(true)}
+          onCloseAnimationComplete={handleCloseAnimationComplete}
         >
           <Pressable onPress={(e) => e.stopPropagation()} style={{ gap: 12 }}>
-            {/* Glowing Corner Brackets */}
-            <View pointerEvents="none" style={[styles.cornerTL, { borderColor: toneColor }]} />
-            <View pointerEvents="none" style={[styles.cornerTR, { borderColor: toneColor }]} />
-            <View pointerEvents="none" style={[styles.cornerBL, { borderColor: toneColor }]} />
-            <View pointerEvents="none" style={[styles.cornerBR, { borderColor: toneColor }]} />
-
-            {/* Top HUD Header Strip */}
-            <View style={[styles.topStrip, { borderBottomColor: withAlpha(toneColor, 0.35) }]}>
-              <View style={styles.tagRow}>
-                <View
-                  style={[
-                    styles.iconHex,
-                    { backgroundColor: withAlpha(toneColor, 0.18), borderColor: toneColor },
-                  ]}
-                >
-                  <AppIcon name={EVENT_ICON_MAP[event.kind]} size={15} color={toneColor} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.sysHeader, { color: hud.textMuted }]} numberOfLines={1}>
-                    {sm.hudHeaderTag}
-                  </Text>
-                  <Text style={[styles.codeTag, { color: toneColor }]} numberOfLines={1}>
-                    [ {event.codeTag} ]
-                  </Text>
-                </View>
+            {/* Holographic System NOTIFICATION Header: Boxed "!" Icon + Boxed Uppercase Title */}
+            <View style={styles.notifHeaderRow}>
+              <View
+                style={[
+                  styles.bangBox,
+                  {
+                    backgroundColor: withAlpha(toneColor, 0.14),
+                    borderColor: withAlpha(hud.borderThin, 0.9),
+                  },
+                ]}
+              >
+                <Text style={[styles.bangText, { color: toneColor }]}>!</Text>
               </View>
 
+              <View
+                style={[
+                  styles.titleBox,
+                  {
+                    backgroundColor: withAlpha(toneColor, 0.08),
+                    borderColor: withAlpha(hud.borderThin, 0.85),
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.notifTitle,
+                    {
+                      color: hud.text,
+                      fontSize: theme.ui.font.md,
+                    },
+                  ]}
+                  numberOfLines={1}
+                >
+                  {sm.notificationHeader}
+                </Text>
+              </View>
+            </View>
+
+            {/* Sub-strip: Code Tag + Priority + Queue Counter */}
+            <View style={styles.metaStrip}>
+              <Text style={[styles.codeTag, { color: toneColor }]} numberOfLines={1}>
+                [ {event.codeTag} ]
+              </Text>
               <View style={styles.badgeGroup}>
                 {!isInitPopup && priorityLabel && (
                   <View
                     style={[
                       styles.queuePill,
-                      { backgroundColor: withAlpha(toneColor, 0.18), borderColor: toneColor },
+                      { backgroundColor: withAlpha(toneColor, 0.16), borderColor: toneColor },
                     ]}
                   >
                     <Text style={{ color: toneColor, fontSize: 10, fontWeight: '900' }}>
@@ -255,7 +276,7 @@ export const SystemEventModal: React.FC<SystemEventModalProps> = ({
                   <View
                     style={[
                       styles.queuePill,
-                      { backgroundColor: withAlpha(toneColor, 0.18), borderColor: toneColor },
+                      { backgroundColor: withAlpha(toneColor, 0.16), borderColor: toneColor },
                     ]}
                   >
                     <Text style={{ color: toneColor, fontSize: 10.5, fontWeight: '900' }}>
@@ -266,14 +287,14 @@ export const SystemEventModal: React.FC<SystemEventModalProps> = ({
               </View>
             </View>
 
-            {/* System Activation Rank & Level Readout (4.1) */}
+            {/* System Activation Rank & Level Readout */}
             {isInitPopup && resolvedLevel !== undefined && resolvedRankId && (
               <View
                 style={[
                   styles.initStatsStrip,
                   {
                     backgroundColor: hud.panelInner,
-                    borderColor: withAlpha(toneColor, 0.45),
+                    borderColor: withAlpha(hud.borderThin, 0.45),
                   },
                 ]}
               >
@@ -288,7 +309,7 @@ export const SystemEventModal: React.FC<SystemEventModalProps> = ({
                 <View
                   style={[
                     styles.initStatDivider,
-                    { backgroundColor: withAlpha(toneColor, 0.35) },
+                    { backgroundColor: withAlpha(hud.borderThin, 0.35) },
                   ]}
                 />
                 <View style={[styles.initStatCell, { flex: 1.5 }]}>
@@ -314,7 +335,7 @@ export const SystemEventModal: React.FC<SystemEventModalProps> = ({
               </View>
             )}
 
-            {/* Title + Typewriter Message Body */}
+            {/* Boxed Message Section with Typewriter Reveal */}
             <Pressable
               onPress={() => {
                 if (!isTypingDone) {
@@ -325,12 +346,32 @@ export const SystemEventModal: React.FC<SystemEventModalProps> = ({
                 styles.messageBox,
                 {
                   backgroundColor: hud.panelInner,
-                  borderColor: withAlpha(toneColor, 0.35),
+                  borderColor: withAlpha(hud.borderThin, 0.45),
                 },
               ]}
             >
-              <Text style={[styles.eventTitle, { color: hud.text }]}>{event.title}</Text>
-              <Text style={[styles.typewriterText, { color: hud.text }]}>
+              <Text
+                style={[
+                  styles.eventTitle,
+                  {
+                    color: hud.text,
+                    fontSize: theme.ui.font.md,
+                    lineHeight: theme.ui.lineHeight.md,
+                  },
+                ]}
+              >
+                {event.title}
+              </Text>
+              <Text
+                style={[
+                  styles.typewriterText,
+                  {
+                    color: hud.text,
+                    fontSize: theme.ui.font.body,
+                    lineHeight: theme.ui.lineHeight.body,
+                  },
+                ]}
+              >
                 {displayedText}
                 {!isTypingDone ? ' ▍' : ''}
               </Text>
@@ -352,89 +393,65 @@ export const SystemEventModal: React.FC<SystemEventModalProps> = ({
               )}
             </Pressable>
 
-            {/* Action Controls: Explicit Confirm + Skip for System Activation, Queue Controls for Standard Events */}
-            {isInitPopup ? (
-              <View style={styles.actionRow}>
-                {allowSkip && (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={sm.skipBtn}
-                    onPress={handleSkip}
-                    style={[
-                      styles.actionBtn,
-                      {
-                        backgroundColor: hud.secondaryBtnBg,
-                        borderColor: withAlpha(toneColor, 0.5),
-                      },
-                    ]}
-                  >
-                    <Text style={{ color: hud.onSecondaryBtn, fontSize: 12.5, fontWeight: '800' }}>
-                      {sm.skipBtn}
-                    </Text>
-                  </Pressable>
-                )}
+            {/* Boxed Accept / Decline Buttons (>= 48dp touch targets) */}
+            <View style={styles.actionRow}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={sm.acceptBtn}
+                onPress={handleAccept}
+                style={[
+                  styles.actionBtn,
+                  {
+                    minHeight: theme.ui.controlHeight.md,
+                    backgroundColor: toneColor,
+                    borderColor: hud.glowCore,
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.actionBtnText,
+                    { color: hud.onBtn, fontSize: theme.ui.font.body },
+                  ]}
+                >
+                  {sm.acceptBtn}
+                </Text>
+              </Pressable>
 
+              {allowSkip && (
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={sm.confirmBtn}
-                  onPress={handleConfirm}
+                  accessibilityLabel={
+                    !isInitPopup && queueLength > 1
+                      ? fmt(sm.skipAllBtn, { count: queueLength })
+                      : sm.declineBtn
+                  }
+                  onPress={!isInitPopup && queueLength > 1 ? handleSkipAll : handleDecline}
                   style={[
                     styles.actionBtn,
                     {
-                      backgroundColor: toneColor,
-                      borderColor: toneColor,
+                      minHeight: theme.ui.controlHeight.md,
+                      backgroundColor: hud.secondaryBtnBg,
+                      borderColor: withAlpha(hud.borderThin, 0.72),
                     },
                   ]}
                 >
-                  <Text style={{ color: hud.onBtn, fontSize: 13, fontWeight: '900' }}>
-                    {sm.confirmBtn}
-                  </Text>
-                </Pressable>
-              </View>
-            ) : (
-              <View style={styles.actionRow}>
-                {allowSkip && queueLength > 1 && (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={fmt(sm.skipAllBtn, { count: queueLength })}
-                    onPress={() => {
-                      triggerSelectionHaptic(effectiveHaptics);
-                      onSkipAll();
-                    }}
+                  <Text
                     style={[
-                      styles.actionBtn,
-                      {
-                        backgroundColor: hud.secondaryBtnBg,
-                        borderColor: withAlpha(toneColor, 0.5),
-                      },
+                      styles.actionBtnText,
+                      { color: hud.onSecondaryBtn, fontSize: theme.ui.font.body },
                     ]}
+                    numberOfLines={1}
                   >
-                    <Text style={{ color: hud.onSecondaryBtn, fontSize: 12, fontWeight: '800' }}>
-                      {fmt(sm.skipAllBtn, { count: queueLength })}
-                    </Text>
-                  </Pressable>
-                )}
-
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={queueLength > 1 ? sm.skipBtn : sm.ackBtn}
-                  onPress={handleConfirm}
-                  style={[
-                    styles.actionBtn,
-                    {
-                      backgroundColor: toneColor,
-                      borderColor: toneColor,
-                    },
-                  ]}
-                >
-                  <Text style={{ color: hud.onBtn, fontSize: 13, fontWeight: '900' }}>
-                    {queueLength > 1 ? sm.skipBtn : sm.ackBtn}
+                    {!isInitPopup && queueLength > 1
+                      ? fmt(sm.skipAllBtn, { count: queueLength })
+                      : sm.declineBtn}
                   </Text>
                 </Pressable>
-              </View>
-            )}
+              )}
+            </View>
           </Pressable>
-        </Animated.View>
+        </SystemWindowFrame>
       </Pressable>
     </Modal>
   );
@@ -443,114 +460,72 @@ export const SystemEventModal: React.FC<SystemEventModalProps> = ({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
+    alignItems: 'center',
     justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
+    padding: 18,
   },
-  hudFrame: {
-    width: '100%',
-    maxWidth: 400,
-    borderRadius: 16,
-    borderWidth: 2,
-    padding: 16,
-    elevation: 14,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.45,
-    shadowRadius: 16,
-    position: 'relative',
-  },
-  cornerTL: {
-    position: 'absolute',
-    top: -10,
-    left: -10,
-    width: 14,
-    height: 14,
-    borderTopWidth: 3,
-    borderLeftWidth: 3,
-    borderTopLeftRadius: 4,
-  },
-  cornerTR: {
-    position: 'absolute',
-    top: -10,
-    right: -10,
-    width: 14,
-    height: 14,
-    borderTopWidth: 3,
-    borderRightWidth: 3,
-    borderTopRightRadius: 4,
-  },
-  cornerBL: {
-    position: 'absolute',
-    bottom: -10,
-    left: -10,
-    width: 14,
-    height: 14,
-    borderBottomWidth: 3,
-    borderLeftWidth: 3,
-    borderBottomLeftRadius: 4,
-  },
-  cornerBR: {
-    position: 'absolute',
-    bottom: -10,
-    right: -10,
-    width: 14,
-    height: 14,
-    borderBottomWidth: 3,
-    borderRightWidth: 3,
-    borderBottomRightRadius: 4,
-  },
-  topStrip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingBottom: 10,
-    borderBottomWidth: 1,
-    gap: 8,
-  },
-  tagRow: {
+  notifHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
+  },
+  bangBox: {
+    width: 44,
+    height: 44,
+    borderWidth: 1.5,
+    borderRadius: 3,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bangText: {
+    fontSize: 24,
+    fontWeight: '900',
+  },
+  titleBox: {
     flex: 1,
+    minHeight: 44,
+    borderWidth: 1.5,
+    borderRadius: 3,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+  },
+  notifTitle: {
+    fontWeight: '900',
+    letterSpacing: 4,
+    textTransform: 'uppercase',
+  },
+  metaStrip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  codeTag: {
+    fontSize: 11,
+    fontWeight: '900',
+    letterSpacing: 1.6,
+    flexShrink: 1,
   },
   badgeGroup: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
-  iconHex: {
-    width: 32,
-    height: 32,
-    borderRadius: 9,
-    borderWidth: 1.5,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  sysHeader: {
-    fontSize: 9.5,
-    fontWeight: '800',
-    letterSpacing: 1.2,
-  },
-  codeTag: {
-    fontSize: 12,
-    fontWeight: '900',
-    letterSpacing: 0.8,
-    marginTop: 1,
-  },
   queuePill: {
-    borderRadius: 999,
-    borderWidth: 1.2,
     paddingHorizontal: 8,
     paddingVertical: 3,
+    borderRadius: 3,
+    borderWidth: 1,
   },
   initStatsStrip: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 12,
-    borderWidth: 1.2,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    gap: 12,
+    borderWidth: 1,
+    borderRadius: 3,
+    paddingVertical: 9,
+    paddingHorizontal: 10,
+    gap: 10,
   },
   initStatCell: {
     flex: 1,
@@ -558,62 +533,70 @@ const styles = StyleSheet.create({
   },
   initStatDivider: {
     width: 1,
-    height: 36,
+    alignSelf: 'stretch',
   },
   initStatLabel: {
     fontSize: 9.5,
     fontWeight: '800',
-    letterSpacing: 0.9,
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
   },
   initStatValue: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '900',
-    letterSpacing: 0.4,
+    letterSpacing: 0.5,
   },
   initRankSub: {
     fontSize: 11,
     fontWeight: '800',
   },
   messageBox: {
-    borderRadius: 12,
     borderWidth: 1,
-    padding: 13,
+    borderRadius: 3,
+    padding: 14,
     gap: 8,
+    minHeight: 104,
   },
   eventTitle: {
-    fontSize: 16,
     fontWeight: '900',
-    letterSpacing: 0.3,
+    letterSpacing: 0.4,
+    textAlign: 'center',
   },
   typewriterText: {
-    fontSize: 13.5,
-    fontWeight: '700',
-    lineHeight: 20,
-    minHeight: 42,
+    fontWeight: '600',
+    textAlign: 'center',
   },
   detailList: {
-    gap: 4,
     marginTop: 4,
+    gap: 4,
   },
   detailLine: {
-    fontSize: 12,
+    fontSize: 12.5,
     fontWeight: '800',
   },
   tapHint: {
-    fontSize: 10.5,
+    fontSize: 11,
     fontWeight: '700',
-    textAlign: 'right',
+    marginTop: 4,
+    textAlign: 'center',
   },
   actionRow: {
     flexDirection: 'row',
     gap: 10,
+    marginTop: 2,
   },
   actionBtn: {
     flex: 1,
-    borderRadius: 10,
+    minHeight: 48,
+    borderRadius: 3,
     borderWidth: 1.5,
-    paddingVertical: 11,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 12,
+  },
+  actionBtnText: {
+    fontWeight: '900',
+    letterSpacing: 1.8,
+    textTransform: 'uppercase',
   },
 });
