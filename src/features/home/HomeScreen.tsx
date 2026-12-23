@@ -166,6 +166,8 @@ const QuestRowCard: React.FC<{
                 styles.questTitle,
                 {
                   color: textPrimaryCol,
+                  fontSize: theme.ui.font.md,
+                  lineHeight: theme.ui.lineHeight.md,
                   flex: 1,
                 },
               ]}
@@ -242,15 +244,23 @@ const QuestRowCard: React.FC<{
               style={[
                 styles.questPrimaryBtn,
                 {
+                  minHeight: theme.ui.controlHeight.md,
                   backgroundColor: actionBg,
                   borderColor: theme.outline,
                 },
               ]}
               onPress={() => onCompleteManual(q.id)}
             >
-              <AppIcon name="check" size={15} color={actionTextCol} />
+              <AppIcon name="check" size={theme.ui.icon.sm} color={actionTextCol} />
               <Text
-                style={[styles.questActionBtnText, { color: actionTextCol }]}
+                style={[
+                  styles.questActionBtnText,
+                  {
+                    color: actionTextCol,
+                    fontSize: theme.ui.font.body,
+                    lineHeight: theme.ui.lineHeight.body,
+                  },
+                ]}
                 numberOfLines={2}
               >
                 {strings.common.done}
@@ -263,15 +273,23 @@ const QuestRowCard: React.FC<{
               style={[
                 styles.questPrimaryBtn,
                 {
+                  minHeight: theme.ui.controlHeight.md,
                   backgroundColor: actionBg,
                   borderColor: theme.outline,
                 },
               ]}
               onPress={handleGoLog}
             >
-              <AppIcon name="plus" size={15} color={actionTextCol} />
+              <AppIcon name="plus" size={theme.ui.icon.sm} color={actionTextCol} />
               <Text
-                style={[styles.questActionBtnText, { color: actionTextCol }]}
+                style={[
+                  styles.questActionBtnText,
+                  {
+                    color: actionTextCol,
+                    fontSize: theme.ui.font.body,
+                    lineHeight: theme.ui.lineHeight.body,
+                  },
+                ]}
                 numberOfLines={2}
               >
                 {hs.logQuestBtn}
@@ -286,15 +304,23 @@ const QuestRowCard: React.FC<{
               style={[
                 styles.questSecondaryBtn,
                 {
+                  minHeight: theme.ui.controlHeight.md,
                   backgroundColor: theme.surface,
                   borderColor: theme.outline,
                 },
               ]}
               onPress={() => onSwap(q.id)}
             >
-              <AppIcon name="swap" size={14} color={theme.onSurface} />
+              <AppIcon name="swap" size={theme.ui.icon.xs} color={theme.onSurface} />
               <Text
-                style={[styles.questActionBtnText, { color: theme.onSurface }]}
+                style={[
+                  styles.questActionBtnText,
+                  {
+                    color: theme.onSurface,
+                    fontSize: theme.ui.font.body,
+                    lineHeight: theme.ui.lineHeight.body,
+                  },
+                ]}
                 numberOfLines={2}
               >
                 {strings.common.swap}
@@ -450,7 +476,10 @@ export const HomeScreen: React.FC<{
   return (
     <ScrollView
       style={[styles.container, { backgroundColor: theme.bg }]}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[
+        styles.content,
+        { padding: theme.ui.spacing.sm, gap: theme.ui.spacing.sm },
+      ]}
     >
       {/* 1. Compact Header Card (Mascot, Name, Lv, Rank, One XP Bar + More Button) */}
       <InkCard theme={theme} style={styles.compactHeaderCard}>
@@ -485,14 +514,28 @@ export const HomeScreen: React.FC<{
 
           <View style={styles.compactIdentityCol}>
             <Text
-              style={[styles.compactPlayerName, { color: theme.text }]}
+              style={[
+                styles.compactPlayerName,
+                {
+                  color: theme.text,
+                  fontSize: theme.ui.font.title,
+                  lineHeight: theme.ui.lineHeight.title,
+                },
+              ]}
               numberOfLines={1}
               ellipsizeMode="tail"
             >
               {db.profile.displayName}
             </Text>
             <Text
-              style={[styles.compactPlayerMeta, { color: theme.textSecondary }]}
+              style={[
+                styles.compactPlayerMeta,
+                {
+                  color: theme.textSecondary,
+                  fontSize: theme.ui.font.sm,
+                  lineHeight: theme.ui.lineHeight.sm,
+                },
+              ]}
               numberOfLines={1}
               ellipsizeMode="tail"
             >

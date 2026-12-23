@@ -14,6 +14,9 @@ import {
   AppTheme,
   CUSTOM_ACCENT_PRESETS,
   HUE_SPECTRUM_STOPS,
+  UI_SIZE_MULTIPLIERS,
+  UI_SIZE_PRESETS,
+  buildUiTokens,
   getCharacterDefaultAccent,
   getContrastRatio,
   getTheme,
@@ -27,6 +30,7 @@ import {
   svToToneSlider,
   toneSliderToSv,
 } from '../../app/theme';
+import type { UiSizePreset } from '../../core/engine/types';
 import { useAwakened } from '../../data/repository';
 import { resolveInactivitySettings } from '../../core/engine/penaltyEngine';
 import { fmt, t } from '../../l10n/translations';
@@ -154,6 +158,133 @@ export const DisplayNameModal: React.FC<{
             {strings.common.save}
           </Text>
         </AnimatedPressable>
+      </View>
+    </ModalShell>
+  );
+};
+
+export const UiSizeModal: React.FC<{
+  visible: boolean;
+  theme: AppTheme;
+  onClose: () => void;
+}> = ({ visible, theme, onClose }) => {
+  const { db, updateProfile } = useAwakened();
+  const strings = t(db.profile.language);
+  const st = strings.settings;
+  const reduceMotion = db.profile.reduceEffects;
+  const activePreset: UiSizePreset = db.profile.uiSize ?? theme.ui.preset;
+
+  const labels: Record<UiSizePreset, string> = {
+    small: st.uiSizeSmall,
+    normal: st.uiSizeNormal,
+    large: st.uiSizeLarge,
+    xlarge: st.uiSizeXLarge,
+  };
+
+  const previewTokens = buildUiTokens({ uiSize: activePreset });
+
+  return (
+    <ModalShell
+      visible={visible}
+      title={st.uiSizeModalTitle}
+      icon="settings"
+      theme={theme}
+      onClose={onClose}
+    >
+      <Text
+        style={{
+          color: theme.textSecondary,
+          fontSize: theme.ui.font.sm,
+          lineHeight: theme.ui.lineHeight.sm,
+          marginBottom: 12,
+        }}
+      >
+        {st.uiSizeModalHint}
+      </Text>
+
+      {/* Live preview card */}
+      <View
+        style={{
+          backgroundColor: theme.primaryContainer,
+          borderColor: theme.outline,
+          borderWidth: 1.5,
+          borderRadius: 12,
+          padding: previewTokens.spacing.md,
+          marginBottom: 12,
+        }}
+      >
+        <Text
+          style={{
+            color: theme.onPrimaryContainer,
+            fontSize: previewTokens.font.title,
+            lineHeight: previewTokens.lineHeight.title,
+            fontWeight: '900',
+          }}
+        >
+          {st.uiSizePreviewTitle}
+        </Text>
+        <Text
+          style={{
+            color: theme.onPrimaryContainer,
+            fontSize: previewTokens.font.body,
+            lineHeight: previewTokens.lineHeight.body,
+            fontWeight: '700',
+            marginTop: 4,
+          }}
+        >
+          {st.uiSizePreviewBody}
+        </Text>
+      </View>
+
+      <View style={{ gap: 8 }}>
+        {UI_SIZE_PRESETS.map((preset) => {
+          const selected = activePreset === preset;
+          const mult = UI_SIZE_MULTIPLIERS[preset];
+          return (
+            <AnimatedPressable
+              key={preset}
+              reduceMotion={reduceMotion}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: selected }}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                minHeight: Math.max(48, theme.ui.controlHeight.md),
+                paddingHorizontal: 14,
+                paddingVertical: 10,
+                borderRadius: 12,
+                borderWidth: selected ? 2 : 1,
+                borderColor: selected ? theme.outline : theme.border,
+                backgroundColor: selected ? theme.stateSelected : theme.bgSecondary,
+              }}
+              onPress={() => {
+                updateProfile({ uiSize: preset });
+              }}
+            >
+              <Text
+                style={{
+                  color: selected ? theme.onStateSelected : theme.text,
+                  fontSize: theme.ui.font.body,
+                  lineHeight: theme.ui.lineHeight.body,
+                  fontWeight: selected ? '900' : '700',
+                }}
+              >
+                {labels[preset]}
+              </Text>
+              <Text
+                style={{
+                  color: selected ? theme.onStateSelected : theme.textMuted,
+                  fontSize: theme.ui.font.sm,
+                  fontWeight: '800',
+                }}
+              >
+                {selected ? '✓ ' : ''}
+                {mult}×
+              </Text>
+            </AnimatedPressable>
+          );
+        })}
       </View>
     </ModalShell>
   );

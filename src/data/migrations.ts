@@ -50,9 +50,19 @@ export function migrateAwakenedDatabaseState<T extends MigratableDatabaseSlice>(
       ? Math.max(1, Math.floor(raw.schemaVersion))
       : 1;
 
+  const rawUiSize = raw.profile?.uiSize;
+  const safeUiSize =
+    rawUiSize === 'small' ||
+    rawUiSize === 'normal' ||
+    rawUiSize === 'large' ||
+    rawUiSize === 'xlarge'
+      ? rawUiSize
+      : undefined;
+
   const mergedProfile: UserProfile = {
     ...defaultProfile,
     ...(raw.profile ?? {}),
+    uiSize: safeUiSize,
     // Legacy updateBuildVariant ('debug' | 'release') is intentionally ignored;
     // always auto-match the installed app's signing key.
     updateBuildVariant: 'auto',

@@ -49,6 +49,7 @@ import {
   DisplayNameModal,
   HomeWidgetsModal,
   PenaltyRulesModal,
+  UiSizeModal,
   VacationModeModal,
 } from './SettingsModals';
 import { AppUpdateModal } from './AppUpdateModal';
@@ -124,6 +125,7 @@ export const SettingsScreen: React.FC<{
   const [displayNameOpen, setDisplayNameOpen] = useState(false);
   const [characterModalOpen, setCharacterModalOpen] = useState(false);
   const [accentModalOpen, setAccentModalOpen] = useState(false);
+  const [uiSizeModalOpen, setUiSizeModalOpen] = useState(false);
   const [narratorModalOpen, setNarratorModalOpen] = useState(false);
   const [dailyTimeModalOpen, setDailyTimeModalOpen] = useState(false);
   const [autoLockModalOpen, setAutoLockModalOpen] = useState(false);
@@ -625,6 +627,31 @@ export const SettingsScreen: React.FC<{
               setInfoPopup({
                 title: st.infoAccentTitle,
                 body: st.infoAccentBody,
+              })
+            }
+            infoA11yTemplate={st.infoBtnA11y}
+            theme={theme}
+          />
+          <SettingsRow
+            icon="settings"
+            iconColor={theme.secondary}
+            title={st.rowUiSize}
+            valueText={
+              db.profile.uiSize === 'small'
+                ? st.uiSizeSmall
+                : db.profile.uiSize === 'large'
+                ? st.uiSizeLarge
+                : db.profile.uiSize === 'xlarge'
+                ? st.uiSizeXLarge
+                : db.profile.uiSize === 'normal'
+                ? st.uiSizeNormal
+                : `${st.uiSizeNormal} · ${st.uiSizeAutoSuffix}`
+            }
+            onPress={() => setUiSizeModalOpen(true)}
+            onInfoPress={() =>
+              setInfoPopup({
+                title: st.infoUiSizeTitle,
+                body: st.infoUiSizeBody,
               })
             }
             infoA11yTemplate={st.infoBtnA11y}
@@ -1500,6 +1527,12 @@ export const SettingsScreen: React.FC<{
         visible={accentModalOpen}
         theme={theme}
         onClose={() => setAccentModalOpen(false)}
+      />
+
+      <UiSizeModal
+        visible={uiSizeModalOpen}
+        theme={theme}
+        onClose={() => setUiSizeModalOpen(false)}
       />
 
       <ChoicePickerModal

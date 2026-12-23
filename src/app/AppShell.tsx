@@ -10,6 +10,7 @@ import {
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import { AppTheme, getSystemHudTokens, getTheme, radius, stroke } from './theme';
 import { APP_VERSION } from './appVersion';
@@ -429,14 +430,28 @@ export const AppShell: React.FC = () => {
     };
   }, [isLoaded]);
 
+  const windowDims = useWindowDimensions();
+
   const theme: AppTheme = useMemo(
     () =>
       getTheme(
         db.profile.theme,
         db.profile.customAccentColor,
-        db.profile.characterId ?? 'inky'
+        db.profile.characterId ?? 'inky',
+        {
+          uiSize: db.profile.uiSize,
+          screenWidth: windowDims.width,
+          fontScale: windowDims.fontScale,
+        }
       ),
-    [db.profile.theme, db.profile.customAccentColor, db.profile.characterId]
+    [
+      db.profile.theme,
+      db.profile.customAccentColor,
+      db.profile.characterId,
+      db.profile.uiSize,
+      windowDims.width,
+      windowDims.fontScale,
+    ]
   );
   const lang = db.profile.language;
   const strings = t(lang);
@@ -582,13 +597,33 @@ export const AppShell: React.FC = () => {
           )}
           <View style={{ flexShrink: 1 }}>
             <View style={styles.brandNameRow}>
-              <Text style={[styles.brandTitle, { color: theme.onHeaderSurface }]} numberOfLines={1}>
+              <Text
+                style={[
+                  styles.brandTitle,
+                  {
+                    color: theme.onHeaderSurface,
+                    fontSize: theme.ui.font.title,
+                    lineHeight: theme.ui.lineHeight.title,
+                  },
+                ]}
+                numberOfLines={1}
+              >
                 AWAKENED
               </Text>
               <View style={[styles.rankDot, { backgroundColor: theme.headerAccent }]} />
             </View>
             {activeTab !== 'home' && activeTab !== 'profile' && (
-              <Text style={[styles.brandSub, { color: theme.headerAccent }]} numberOfLines={1}>
+              <Text
+                style={[
+                  styles.brandSub,
+                  {
+                    color: theme.headerAccent,
+                    fontSize: theme.ui.font.xs,
+                    lineHeight: theme.ui.lineHeight.xs,
+                  },
+                ]}
+                numberOfLines={1}
+              >
                 {db.profile.displayName || 'HUNTER'} · Lv.{levelState.level}
               </Text>
             )}
@@ -751,6 +786,9 @@ export const AppShell: React.FC = () => {
             style={[
               styles.fab,
               {
+                width: theme.ui.controlHeight.fab,
+                height: theme.ui.controlHeight.fab,
+                borderRadius: Math.round(theme.ui.controlHeight.fab / 2),
                 backgroundColor: theme.primary,
                 borderColor: theme.outline,
               },
@@ -758,7 +796,7 @@ export const AppShell: React.FC = () => {
             onPress={() => setQuickAddOpen(true)}
           >
             <Animated.View style={{ transform: [{ rotate: fabSpin }] }}>
-              <AppIcon name="plus" size={24} color={theme.onPrimary} />
+              <AppIcon name="plus" size={theme.ui.icon.lg} color={theme.onPrimary} />
             </Animated.View>
           </AnimatedPressable>
         </View>
@@ -771,6 +809,7 @@ export const AppShell: React.FC = () => {
           {
             backgroundColor: theme.surface,
             borderTopColor: theme.outline,
+            minHeight: theme.ui.controlHeight.tabBar,
           },
         ]}
       >
@@ -779,7 +818,7 @@ export const AppShell: React.FC = () => {
           return (
             <Pressable
               key={item.id}
-              style={styles.navItem}
+              style={[styles.navItem, { minHeight: theme.ui.controlHeight.sm }]}
               onPress={() => handleSelectTab(item.id)}
             >
               <View
@@ -795,16 +834,19 @@ export const AppShell: React.FC = () => {
               >
                 <AppIcon
                   name={item.icon}
-                  size={19}
+                  size={theme.ui.icon.md}
                   color={selected ? theme.onPrimary : theme.onSurface}
                 />
               </View>
               <Text
+                numberOfLines={1}
                 style={[
                   styles.navLabel,
                   {
                     color: selected ? theme.accent : theme.textMuted,
                     fontWeight: selected ? '900' : '700',
+                    fontSize: theme.ui.font.xs,
+                    lineHeight: theme.ui.lineHeight.xs,
                   },
                 ]}
               >

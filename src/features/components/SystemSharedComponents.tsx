@@ -159,10 +159,28 @@ export const XpBar: React.FC<{
       {compact ? (
         <>
           <View style={[styles.xpHeaderRow, { marginBottom: 4 }]}>
-            <Text style={[styles.xpCapLabel, { color: theme.textMuted }]}>
+            <Text
+              style={[
+                styles.xpCapLabel,
+                {
+                  color: theme.textMuted,
+                  fontSize: theme.ui.font.xs,
+                  lineHeight: theme.ui.lineHeight.xs,
+                },
+              ]}
+            >
               {levelState.xpInLevel.toLocaleString()} / {levelState.xpToNext.toLocaleString()} XP
             </Text>
-            <Text style={[styles.xpFraction, { color: theme.textSecondary }]}>
+            <Text
+              style={[
+                styles.xpFraction,
+                {
+                  color: theme.textSecondary,
+                  fontSize: theme.ui.font.xs,
+                  lineHeight: theme.ui.lineHeight.xs,
+                },
+              ]}
+            >
               {pct}%
             </Text>
           </View>

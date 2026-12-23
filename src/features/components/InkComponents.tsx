@@ -247,7 +247,7 @@ export const InkCard: React.FC<InkCardProps> = ({
     borderBottomWidth: noShadow ? stroke : stroke + 2.5,
     borderRightWidth: noShadow ? stroke : stroke + 2.5,
     borderRadius: radius.card,
-    padding: 16,
+    padding: activeTheme.ui.spacing.md,
   };
 
   if (onPress) {
@@ -313,10 +313,22 @@ export const PillButton: React.FC<PillButtonProps> = ({
     ? activeTheme.onPrimaryContainer
     : activeTheme.onSurface;
   const borderColor = disabled ? activeTheme.outlineVariant : activeTheme.outline;
-  const minHeight = size === 'lg' ? 52 : 48;
-  const padV = size === 'sm' ? 10 : size === 'lg' ? 13 : 11;
-  const padH = size === 'sm' ? 14 : size === 'lg' ? 22 : 16;
-  const fontSize = size === 'sm' ? 13 : size === 'lg' ? 15 : 14;
+  const minHeight =
+    size === 'lg' ? activeTheme.ui.controlHeight.lg : activeTheme.ui.controlHeight.sm;
+  const padV = size === 'sm' ? activeTheme.ui.spacing.xs : size === 'lg' ? activeTheme.ui.spacing.sm : activeTheme.ui.spacing.xs + 2;
+  const padH = size === 'sm' ? activeTheme.ui.spacing.sm : size === 'lg' ? activeTheme.ui.spacing.lg : activeTheme.ui.spacing.md;
+  const fontSize =
+    size === 'sm'
+      ? activeTheme.ui.font.sm
+      : size === 'lg'
+      ? activeTheme.ui.font.md
+      : activeTheme.ui.font.body;
+  const lineHeight =
+    size === 'sm'
+      ? activeTheme.ui.lineHeight.sm
+      : size === 'lg'
+      ? activeTheme.ui.lineHeight.md
+      : activeTheme.ui.lineHeight.body;
 
   return (
     <Pressable
@@ -331,7 +343,7 @@ export const PillButton: React.FC<PillButtonProps> = ({
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: 7,
+          gap: activeTheme.ui.spacing.xs,
           minHeight,
           backgroundColor: bg,
           borderColor,
@@ -346,11 +358,18 @@ export const PillButton: React.FC<PillButtonProps> = ({
         style,
       ]}
     >
-      {icon && <AppIcon name={icon} size={size === 'sm' ? 14 : 16} color={textColor} />}
+      {icon && (
+        <AppIcon
+          name={icon}
+          size={size === 'sm' ? activeTheme.ui.icon.xs : activeTheme.ui.icon.sm}
+          color={textColor}
+        />
+      )}
       <Text
         style={{
           color: textColor,
           fontSize,
+          lineHeight,
           fontWeight: '900',
           letterSpacing: 0.2,
           textAlign: 'center',
@@ -520,12 +539,12 @@ export function SegmentedTabs<T extends string>({
             }}
             style={{
               flex: 1,
-              minHeight: 48,
+              minHeight: activeTheme.ui.controlHeight.sm,
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
               gap: 5,
-              paddingVertical: 10,
+              paddingVertical: activeTheme.ui.spacing.xs,
               paddingHorizontal: 6,
               borderRadius: radius.chip,
               backgroundColor: selected ? activeBg : 'transparent',
@@ -534,7 +553,7 @@ export function SegmentedTabs<T extends string>({
             {tab.icon && (
               <AppIcon
                 name={tab.icon}
-                size={13}
+                size={activeTheme.ui.icon.xs}
                 color={selected ? activeText : inactiveText}
               />
             )}
@@ -544,7 +563,8 @@ export function SegmentedTabs<T extends string>({
               minimumFontScale={0.82}
               style={{
                 color: selected ? activeText : inactiveText,
-                fontSize: 12,
+                fontSize: activeTheme.ui.font.sm,
+                lineHeight: activeTheme.ui.lineHeight.sm,
                 fontWeight: '900',
                 textAlign: 'center',
                 flexShrink: 1,

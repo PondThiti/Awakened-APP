@@ -1,5 +1,6 @@
 export type LanguageCode = 'th' | 'en';
 export type ThemeMode = 'dark' | 'light';
+export type UiSizePreset = 'small' | 'normal' | 'large' | 'xlarge';
 export type CharacterId = 'inky' | 'mochi' | 'sprout' | 'nyx' | 'volt' | 'ember';
 export type CharacterMotif =
   | 'ink_drops'
@@ -187,6 +188,7 @@ export interface UserProfile {
   hiddenDashboardCards: string[];
   language: LanguageCode;
   theme: ThemeMode;
+  uiSize?: UiSizePreset;
   characterId?: CharacterId;
   customAccentColor?: string | null;
   systemModeEnabled?: boolean;

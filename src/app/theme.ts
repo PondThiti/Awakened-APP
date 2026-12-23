@@ -1,4 +1,204 @@
-import type { CharacterId, CharacterMotif, ThemeMode } from '../core/engine/types';
+import type { CharacterId, CharacterMotif, ThemeMode, UiSizePreset } from '../core/engine/types';
+
+export const UI_SIZE_PRESETS: readonly UiSizePreset[] = [
+  'small',
+  'normal',
+  'large',
+  'xlarge',
+] as const;
+
+export const UI_SIZE_MULTIPLIERS: Record<UiSizePreset, number> = {
+  small: 0.9,
+  normal: 1.0,
+  large: 1.15,
+  xlarge: 1.3,
+};
+
+export interface UiScaleOptions {
+  uiSize?: UiSizePreset;
+  screenWidth?: number;
+  fontScale?: number;
+}
+
+export interface ThemeUiTokens {
+  preset: UiSizePreset;
+  scale: number;
+  fontScaleFactor: number;
+  font: {
+    xs: number;
+    sm: number;
+    body: number;
+    md: number;
+    title: number;
+    lg: number;
+    xl: number;
+    display: number;
+  };
+  lineHeight: {
+    xs: number;
+    sm: number;
+    body: number;
+    md: number;
+    title: number;
+    lg: number;
+    xl: number;
+  };
+  spacing: {
+    xxs: number;
+    xs: number;
+    sm: number;
+    md: number;
+    lg: number;
+    xl: number;
+  };
+  icon: {
+    xs: number;
+    sm: number;
+    md: number;
+    lg: number;
+    xl: number;
+  };
+  controlHeight: {
+    sm: number;
+    md: number;
+    lg: number;
+    fab: number;
+    tabBar: number;
+  };
+  fontSize: (base: number) => number;
+  space: (base: number) => number;
+  iconSize: (base: number) => number;
+  touchHeight: (base?: number) => number;
+}
+
+export function isValidUiSizePreset(value: unknown): value is UiSizePreset {
+  return (
+    value === 'small' ||
+    value === 'normal' ||
+    value === 'large' ||
+    value === 'xlarge'
+  );
+}
+
+/**
+ * Resolves the UI scale multiplier.
+ * - Explicit user choice maps directly to 0.9 / 1.0 / 1.15 / 1.3.
+ * - Unset default adapts gently to screen width (360dp baseline -> 1.0).
+ */
+export function resolveAdaptiveUiScale(
+  preset?: UiSizePreset,
+  screenWidth?: number
+): { preset: UiSizePreset; scale: number } {
+  if (isValidUiSizePreset(preset)) {
+    return { preset, scale: UI_SIZE_MULTIPLIERS[preset] };
+  }
+  const w =
+    typeof screenWidth === 'number' && Number.isFinite(screenWidth) && screenWidth > 0
+      ? screenWidth
+      : 390;
+  if (w < 340) return { preset: 'small', scale: 0.9 };
+  if (w < 360) return { preset: 'normal', scale: 0.95 };
+  if (w < 430) return { preset: 'normal', scale: 1.0 };
+  if (w < 600) return { preset: 'normal', scale: 1.05 };
+  return { preset: 'large', scale: 1.15 };
+}
+
+/**
+ * Builds shared UI tokens (font, Thai-safe lineHeight, spacing, icon, >=48dp controlHeight).
+ * Respects Android accessibility fontScale (e.g. 1.3) while preventing runaway clipping.
+ */
+export function buildUiTokens(options?: UiScaleOptions): ThemeUiTokens {
+  const { preset, scale } = resolveAdaptiveUiScale(options?.uiSize, options?.screenWidth);
+  const sysFontScale =
+    typeof options?.fontScale === 'number' &&
+    Number.isFinite(options.fontScale) &&
+    options.fontScale > 0
+      ? options.fontScale
+      : 1;
+
+  // Guard combined font magnification (scale * sysFontScale <= 1.55) so Thai vowels/tone marks never clip
+  const fontScaleFactor =
+    sysFontScale > 1.02
+      ? Math.max(0.85, Math.min(scale, 1.55 / sysFontScale))
+      : scale;
+
+  const narrowWidth =
+    typeof options?.screenWidth === 'number' &&
+    Number.isFinite(options.screenWidth) &&
+    options.screenWidth > 0 &&
+    options.screenWidth <= 360;
+  const spaceScale = narrowWidth ? Math.min(scale, 1.12) : scale;
+
+  const fontSize = (base: number): number =>
+    Math.max(10, Math.round(base * fontScaleFactor * 2) / 2);
+  const thaiLineHeight = (fs: number): number => Math.ceil(fs * 1.44);
+  const space = (base: number): number => Math.max(2, Math.round(base * spaceScale));
+  const iconSize = (base: number): number => Math.max(12, Math.round(base * scale));
+  const touchHeight = (base: number = 48): number =>
+    Math.max(48, Math.round(Math.max(48, base) * scale));
+
+  const fXs = fontSize(11);
+  const fSm = fontSize(12);
+  const fBody = fontSize(13.5);
+  const fMd = fontSize(15);
+  const fTitle = fontSize(16.5);
+  const fLg = fontSize(19);
+  const fXl = fontSize(22);
+  const fDisplay = fontSize(28);
+
+  return {
+    preset,
+    scale,
+    fontScaleFactor,
+    font: {
+      xs: fXs,
+      sm: fSm,
+      body: fBody,
+      md: fMd,
+      title: fTitle,
+      lg: fLg,
+      xl: fXl,
+      display: fDisplay,
+    },
+    lineHeight: {
+      xs: thaiLineHeight(fXs),
+      sm: thaiLineHeight(fSm),
+      body: thaiLineHeight(fBody),
+      md: thaiLineHeight(fMd),
+      title: thaiLineHeight(fTitle),
+      lg: thaiLineHeight(fLg),
+      xl: thaiLineHeight(fXl),
+    },
+    spacing: {
+      xxs: space(4),
+      xs: space(6),
+      sm: space(10),
+      md: space(14),
+      lg: space(18),
+      xl: space(24),
+    },
+    icon: {
+      xs: iconSize(13),
+      sm: iconSize(16),
+      md: iconSize(19),
+      lg: iconSize(23),
+      xl: iconSize(28),
+    },
+    controlHeight: {
+      sm: touchHeight(48),
+      md: touchHeight(48),
+      lg: touchHeight(52),
+      fab: Math.max(56, Math.round(56 * Math.min(scale, 1.15))),
+      tabBar: Math.max(56, Math.round(58 * Math.min(scale, 1.15))),
+    },
+    fontSize,
+    space,
+    iconSize,
+    touchHeight,
+  };
+}
+
+export const DEFAULT_UI_TOKENS: ThemeUiTokens = buildUiTokens({ uiSize: 'normal' });
 
 /**
  * Awakened Design System — Central Semantic Tokens & WCAG 2.1 Contrast Engine
@@ -513,6 +713,7 @@ export interface AppTheme {
   patternColor: string;
   patternAccent: string;
   customAccent?: string | null;
+  ui: ThemeUiTokens;
 
   // Base palette references (internal compatibility; UI should prefer semantic tokens below)
   ink: string;
@@ -1138,6 +1339,7 @@ export const DARK_THEME: AppTheme = {
   workout: '#FFB88A',
   focus: '#FFB88A',
   mind: '#FFB88A',
+  ui: DEFAULT_UI_TOKENS,
 };
 
 export const LIGHT_THEME: AppTheme = {
@@ -1241,6 +1443,7 @@ export const LIGHT_THEME: AppTheme = {
   workout: '#16142B',
   focus: '#16142B',
   mind: '#16142B',
+  ui: DEFAULT_UI_TOKENS,
 };
 
 function buildCharacterBaseTheme(mode: ThemeMode, characterId: CharacterId): AppTheme {
@@ -1438,6 +1641,7 @@ function buildCharacterBaseTheme(mode: ThemeMode, characterId: CharacterId): App
     workout: categoryColor,
     focus: categoryColor,
     mind: categoryColor,
+    ui: DEFAULT_UI_TOKENS,
   };
 }
 
@@ -1448,12 +1652,14 @@ function buildCharacterBaseTheme(mode: ThemeMode, characterId: CharacterId): App
 export function getTheme(
   mode: ThemeMode,
   customPrimary?: string | null,
-  characterId: CharacterId = 'inky'
+  characterId: CharacterId = 'inky',
+  uiOptions?: UiScaleOptions
 ): AppTheme {
   const safeCharId: CharacterId = isValidCharacterId(characterId) ? characterId : 'inky';
+  const ui = uiOptions ? buildUiTokens(uiOptions) : DEFAULT_UI_TOKENS;
   const base = buildCharacterBaseTheme(mode, safeCharId);
   if (!customPrimary || !isValidColor(customPrimary)) {
-    return base;
+    return ui === base.ui ? base : { ...base, ui };
   }
 
   const rawPrimary =
@@ -1533,6 +1739,7 @@ export function getTheme(
     workout: mode === 'dark' ? customAccent : base.workout,
     focus: mode === 'dark' ? customAccent : base.focus,
     mind: mode === 'dark' ? customAccent : base.mind,
+    ui,
   };
 }
 

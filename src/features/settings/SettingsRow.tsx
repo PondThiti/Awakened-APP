@@ -61,17 +61,28 @@ export const SettingsSection: React.FC<{
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'space-between',
-              minHeight: 52,
-              paddingHorizontal: 14,
-              paddingVertical: 10,
-              gap: 10,
+              minHeight: theme.ui.controlHeight.lg,
+              paddingHorizontal: theme.ui.spacing.md,
+              paddingVertical: theme.ui.spacing.sm,
+              gap: theme.ui.spacing.sm,
               borderBottomWidth: expanded ? 1 : 0,
               borderBottomColor: theme.outlineVariant,
             }}
           >
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
-              <AppIcon name={icon} size={16} color={accent} />
-              <Text style={[styles.sectionTitle, { color: theme.text, flexShrink: 1 }]} numberOfLines={1}>
+              <AppIcon name={icon} size={theme.ui.icon.sm} color={accent} />
+              <Text
+                style={[
+                  styles.sectionTitle,
+                  {
+                    color: theme.text,
+                    fontSize: theme.ui.font.body,
+                    lineHeight: theme.ui.lineHeight.body,
+                    flexShrink: 1,
+                  },
+                ]}
+                numberOfLines={1}
+              >
                 {title}
               </Text>
             </View>
@@ -211,6 +222,11 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
       <Pressable
         style={({ pressed }) => [
           styles.rowMain,
+          {
+            minHeight: theme.ui.controlHeight.md,
+            paddingHorizontal: theme.ui.spacing.md,
+            paddingVertical: theme.ui.spacing.sm,
+          },
           pressed && (onPress || hasSwitch)
             ? { backgroundColor: theme.bgSecondary }
             : null,
@@ -230,14 +246,18 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
             },
           ]}
         >
-          <AppIcon name={icon} size={16} color={iconSurf.accentText} />
+          <AppIcon name={icon} size={theme.ui.icon.sm} color={iconSurf.accentText} />
         </View>
 
         <View style={styles.titleSlot}>
           <Text
             style={[
               styles.rowTitle,
-              { color: destructive ? theme.danger : theme.text },
+              {
+                color: destructive ? theme.danger : theme.text,
+                fontSize: theme.ui.font.body,
+                lineHeight: theme.ui.lineHeight.body,
+              },
             ]}
             numberOfLines={2}
           >
