@@ -15,6 +15,7 @@ import {
   parseOpenFoodFactsHits,
   resetOnlineFoodRateLimitForTests,
   searchOpenFoodFactsOnline,
+  stripBrandFromFoodName,
 } from '../src/services/onlineFoodService';
 
 const rootDir = path.resolve(__dirname, '..');
@@ -208,5 +209,80 @@ describe('Items 4 & 7: Scanner removal & Offline-first Thai food database', () =
     });
     expect(offlineRes.status).toBe('offline');
     expect(offlineRes.items).toEqual([]);
+  });
+
+  it('5. Phase 5: food search shows food only (no brand/shop names in display, review, or saved entries) while keeping hidden keywords & attribution', () => {
+    const foods = getDefaultThaiFoods();
+    const forbiddenDisplayBrandRe =
+      /7-?eleven|7-?11|เซเว่น|โออิชิ|oishi|อิชิตัน|ichitan|เบอร์ดี้|birdy|เนสกาแฟ|nescafe|แลคตาซอย|lactasoy|ไวตามิ้ลค์|vitamilk|โทฟุซัง|tofusan|ดัชมิลล์|dutch ?mill|ดัชชี่|dutchie|ไมโล|milo|เถ้าแก่น้อย|taokaenoi|ทาโร่|โก๋แก่|koh-?kae|ฟาร์มเฮ้าส์|farmhouse|เลย์|lay'?s/i;
+
+    for (const f of foods) {
+      expect(
+        forbiddenDisplayBrandRe.test(f.name_th),
+        `Brand still in name_th of ${f.id}: ${f.name_th}`
+      ).toBe(false);
+      expect(
+        forbiddenDisplayBrandRe.test(f.name_en),
+        `Brand still in name_en of ${f.id}: ${f.name_en}`
+      ).toBe(false);
+    }
+
+    // Descriptive parentheses (size / no-sugar / bowl size) remain intact
+    const greenTea500 = foods.find((f) => f.id === 'off_oishi_no_sugar')!;
+    expect(greenTea500.name_th).toContain('(500 ml)');
+    expect(greenTea500.name_en).toContain('(500 ml)');
+    // Hidden brand keywords still match search
+    expect(searchThaiFoodDatabase('โออิชิ', []).some((f) => f.id === 'off_oishi_honey_lemon')).toBe(
+      true
+    );
+    expect(searchThaiFoodDatabase('lactasoy', []).some((f) => f.id === 'off_lactasoy_original')).toBe(
+      true
+    );
+
+    // Online parser strips brands from display names while keeping descriptive parentheses & ODbL attribution
+    expect(stripBrandFromFoodName('ชาเขียวน้ำผึ้งมะนาว (โออิชิ)', 'โออิชิ')).toBe(
+      'ชาเขียวน้ำผึ้งมะนาว'
+    );
+    expect(stripBrandFromFoodName('Unsweetened Green Tea (Oishi, 500 ml)', 'Oishi')).toBe(
+      'Unsweetened Green Tea (500 ml)'
+    );
+    expect(stripBrandFromFoodName('Lactasoy Original Soy Milk', ['Lactasoy'])).toBe(
+      'Original Soy Milk'
+    );
+
+    const parsed = parseOpenFoodFactsHits([
+      {
+        code: '8851234567890',
+        product_name: 'Oishi Green Tea Honey Lemon (380 ml)',
+        brands: ['Oishi'],
+        serving_size: '380 ml',
+        serving_quantity: 380,
+        serving_quantity_unit: 'ml',
+        nutriments: { 'energy-kcal_serving': 120 },
+      },
+    ]);
+    expect(parsed[0].name).toBe('Green Tea Honey Lemon (380 ml)');
+    expect(parsed[0].hiddenKeywords).toContain('oishi');
+    expect(parsed[0].source).toBe(OPEN_FOOD_FACTS_ATTRIBUTION.sourceName);
+
+    const saved = buildCachedThaiFoodFromOnline({
+      candidate: parsed[0],
+      reviewedName: 'Green Tea Honey Lemon (Oishi)',
+      reviewedServing: '380 ml',
+      caloriesEst: 120,
+      proteinG: 0,
+      carbsG: 30,
+      fatG: 0,
+    });
+    expect(saved.name_th).toBe('Green Tea Honey Lemon');
+    expect(saved.name_en).toBe('Green Tea Honey Lemon');
+    expect(saved.keywords).toContain('oishi');
+
+    // Static guard: TrackScreen.tsx never displays cand.brand
+    const trackSrc = fs.readFileSync(
+      path.join(rootDir, 'src/features/track/TrackScreen.tsx'),
+      'utf8'
+    );
+    expect(trackSrc).not.toContain('cand.brand');
   });
 });

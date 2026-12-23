@@ -401,7 +401,7 @@ export const TrackScreen: React.FC<{
 
   const handleOpenReviewOnline = (cand: OnlineFoodCandidate) => {
     setReviewCandidate(cand);
-    setReviewName(cand.brand ? `${cand.name} (${cand.brand})` : cand.name);
+    setReviewName(cand.name);
     setReviewServing(cand.serving);
     setReviewKcal(cand.caloriesEst !== null ? String(cand.caloriesEst) : '');
     setReviewProtein(cand.proteinG !== null ? String(cand.proteinG) : '');
@@ -1103,7 +1103,6 @@ export const TrackScreen: React.FC<{
                   >
                     <Text style={{ color: theme.text, fontWeight: '800', fontSize: 13.5 }}>
                       {cand.name}
-                      {cand.brand ? ` · ${cand.brand}` : ''}
                     </Text>
                     <Text style={{ color: theme.textSecondary, fontSize: 11.5, marginTop: 2 }}>
                       {fmt(tr.servingSizePrefix, { serving: cand.serving })}

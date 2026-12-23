@@ -16,7 +16,8 @@ export interface OnlineFoodCandidate {
   id: string;
   code: string;
   name: string;
-  brand: string;
+  /** Hidden search-only terms (e.g. brand/barcode aliases); NEVER displayed in UI or saved entry name. */
+  hiddenKeywords: string[];
   serving: string;
   servingBasis: 'serving' | '100g';
   /** Nullable: missing values MUST remain null so UI shows "ไม่มีข้อมูล / No data" instead of 0. */
@@ -86,15 +87,86 @@ function round1(n: number): number {
   return Math.round(n * 10) / 10;
 }
 
-function pickBrand(brands: unknown): string {
+function extractBrandTokens(brands: unknown): string[] {
+  const parts: string[] = [];
   if (Array.isArray(brands)) {
-    return brands
-      .filter((b): b is string => typeof b === 'string' && b.trim().length > 0)
-      .slice(0, 2)
-      .join(', ');
+    for (const item of brands) {
+      if (typeof item === 'string') {
+        parts.push(...item.split(/[,;/|]+/));
+      }
+    }
+  } else if (typeof brands === 'string') {
+    parts.push(...brands.split(/[,;/|]+/));
   }
-  if (typeof brands === 'string') return brands.trim();
-  return '';
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of parts) {
+    const cleaned = raw.trim();
+    if (cleaned.length < 2) continue;
+    const key = cleaned.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(cleaned);
+  }
+  // Sort longest first so multi-word brands strip before shorter sub-tokens
+  return out.sort((a, b) => b.length - a.length);
+}
+
+function escapeRegExp(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * Removes brand/shop names from a food display name while preserving descriptive
+ * parentheses (size, ingredients, sugar level, etc.).
+ */
+export function stripBrandFromFoodName(
+  rawName: string,
+  brands: string | readonly string[]
+): string {
+  const original = rawName.trim();
+  if (!original) return '';
+
+  const tokens = extractBrandTokens(brands);
+  if (tokens.length === 0) return original;
+
+  let cleaned = original;
+  for (const token of tokens) {
+    const escaped = escapeRegExp(token);
+    // 1. Remove parenthetical/bracketed brand mentions, e.g. "(Oishi)", "(Oishi, 500 ml)" -> "(500 ml)"
+    cleaned = cleaned.replace(
+      new RegExp(`\\(\\s*${escaped}\\s*,\\s*([^)]+)\\)`, 'gi'),
+      '($1)'
+    );
+    cleaned = cleaned.replace(
+      new RegExp(`\\(\\s*([^)]+?)\\s*,\\s*${escaped}\\s*\\)`, 'gi'),
+      '($1)'
+    );
+    cleaned = cleaned.replace(
+      new RegExp(`\\s*[(\\[]\\s*${escaped}\\s*[)\\]]`, 'gi'),
+      ''
+    );
+
+    // 2. Remove leading brand prefix with optional punctuation separator
+    cleaned = cleaned.replace(
+      new RegExp(`^${escaped}(?:\\s*[-–—:|·]\\s*|\\s+)(?=[\\p{L}\\p{N}])`, 'giu'),
+      ''
+    );
+
+    // 3. Remove trailing brand suffix separated by punctuation or whitespace
+    cleaned = cleaned.replace(
+      new RegExp(`(?:\\s*[-–—:|·]\\s*|\\s+)${escaped}$`, 'giu'),
+      ''
+    );
+  }
+
+  cleaned = cleaned
+    .replace(/\(\s*\)/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/^[-–—:|·,\s]+|[-–—:|·,\s]+$/g, '')
+    .trim();
+
+  return cleaned.length > 0 ? cleaned : original;
 }
 
 function pickName(hit: RawSearchHit): string {
@@ -107,7 +179,8 @@ function pickName(hit: RawSearchHit): string {
 
 /**
  * Pure parser for Open Food Facts Search-a-licious JSON hits.
- * Preserves missing nutrient fields as `null` (never substitutes 0).
+ * Preserves missing nutrient fields as `null` (never substitutes 0) and strips
+ * brand/shop names from visible display names (keeping them in hiddenKeywords only).
  */
 export function parseOpenFoodFactsHits(hits: unknown): OnlineFoodCandidate[] {
   if (!Array.isArray(hits)) return [];
@@ -119,11 +192,13 @@ export function parseOpenFoodFactsHits(hits: unknown): OnlineFoodCandidate[] {
     if (!raw || typeof raw !== 'object') continue;
     const hit = raw as RawSearchHit;
     const code = typeof hit.code === 'string' ? hit.code.trim() : '';
-    const name = pickName(hit);
-    if (!code || !name || seenCodes.has(code)) continue;
+    const rawName = pickName(hit);
+    if (!code || !rawName || seenCodes.has(code)) continue;
     seenCodes.add(code);
 
-    const brand = pickBrand(hit.brands);
+    const brandTokens = extractBrandTokens(hit.brands);
+    const name = stripBrandFromFoodName(rawName, brandTokens);
+    const hiddenKeywords = brandTokens.map((b) => b.toLowerCase());
     const n = hit.nutriments && typeof hit.nutriments === 'object' ? hit.nutriments : {};
 
     const servingQty = toFiniteNonNegative(hit.serving_quantity);
@@ -214,7 +289,7 @@ export function parseOpenFoodFactsHits(hits: unknown): OnlineFoodCandidate[] {
       id: `off_online_${code}`,
       code,
       name,
-      brand,
+      hiddenKeywords,
       serving,
       servingBasis,
       caloriesEst,
@@ -331,7 +406,9 @@ export function buildCachedThaiFoodFromOnline(params: {
   fatG: number;
   category?: string;
 }): ThaiFoodItem {
-  const cleanName = params.reviewedName.trim() || params.candidate.name;
+  const hiddenBrands = params.candidate.hiddenKeywords ?? [];
+  const rawDisplay = params.reviewedName.trim() || params.candidate.name;
+  const cleanName = stripBrandFromFoodName(rawDisplay, hiddenBrands);
   const cal = Math.max(0, Math.round(params.caloriesEst));
   const protein = Math.max(0, round1(params.proteinG));
   const carbs = Math.max(0, round1(params.carbsG));
@@ -340,7 +417,7 @@ export function buildCachedThaiFoodFromOnline(params: {
   const keywords = [
     cleanName.toLowerCase(),
     params.candidate.name.toLowerCase(),
-    params.candidate.brand.toLowerCase(),
+    ...hiddenBrands.map((b) => b.toLowerCase()),
     params.candidate.code,
   ].filter((k, idx, arr) => k.length > 0 && arr.indexOf(k) === idx);
 

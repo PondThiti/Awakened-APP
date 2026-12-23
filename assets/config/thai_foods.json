@@ -951,8 +951,8 @@
     },
     {
       "id": "off_oishi_honey_lemon",
-      "name_th": "ชาเขียวน้ำผึ้งมะนาว (โออิชิ)",
-      "name_en": "Green Tea Honey Lemon (Oishi)",
+      "name_th": "ชาเขียวน้ำผึ้งมะนาว",
+      "name_en": "Green Tea Honey Lemon",
       "category": "drink",
       "serving": "1 แก้ว, 250 ml",
       "calories_est": 80,
@@ -965,15 +965,16 @@
         "ชาเขียว",
         "โออิชิ",
         "น้ำผึ้งมะนาว",
-        "green tea"
+        "green tea",
+        "oishi"
       ],
       "source": "Open Food Facts (ODbL)",
       "source_url": "https://world.openfoodfacts.org/product/8854698005043"
     },
     {
       "id": "off_oishi_no_sugar",
-      "name_th": "ชาเขียวญี่ปุ่นไม่หวาน (โออิชิ)",
-      "name_en": "Unsweetened Green Tea (Oishi, 500 ml)",
+      "name_th": "ชาเขียวญี่ปุ่นไม่หวาน (500 ml)",
+      "name_en": "Unsweetened Green Tea (500 ml)",
       "category": "drink",
       "serving": "1 ขวด, 500 ml",
       "calories_est": 0,
@@ -986,15 +987,16 @@
         "ชาเขียว",
         "ไม่หวาน",
         "โออิชิ",
-        "green tea"
+        "green tea",
+        "oishi"
       ],
       "source": "Open Food Facts (ODbL)",
       "source_url": "https://world.openfoodfacts.org/product/8854698012041"
     },
     {
       "id": "off_ichitan_oolong",
-      "name_th": "ชาอู่หลงไม่หวาน (อิชิตัน)",
-      "name_en": "Unsweetened Oolong Tea (Ichitan)",
+      "name_th": "ชาอู่หลงไม่หวาน",
+      "name_en": "Unsweetened Oolong Tea",
       "category": "drink",
       "serving": "1 หน่วยบริโภค, 210 ml",
       "calories_est": 0,
@@ -1007,15 +1009,16 @@
         "ชาอู่หลง",
         "อิชิตัน",
         "oolong",
-        "ไม่หวาน"
+        "ไม่หวาน",
+        "ichitan"
       ],
       "source": "Open Food Facts (ODbL)",
       "source_url": "https://world.openfoodfacts.org/product/8858891308345"
     },
     {
       "id": "off_birdy_black_zero",
-      "name_th": "กาแฟดำกระป๋องไม่มีน้ำตาล (เบอร์ดี้)",
-      "name_en": "Black Coffee Zero Sugar Can (Birdy)",
+      "name_th": "กาแฟดำกระป๋องไม่มีน้ำตาล",
+      "name_en": "Black Coffee Zero Sugar Can",
       "category": "drink",
       "serving": "1 กระป๋อง, 180 ml",
       "calories_est": 10,
@@ -1028,15 +1031,16 @@
         "กาแฟกระป๋อง",
         "เบอร์ดี้",
         "กาแฟดำ",
-        "coffee"
+        "coffee",
+        "birdy"
       ],
       "source": "Open Food Facts (ODbL)",
       "source_url": "https://world.openfoodfacts.org/product/8850250012672"
     },
     {
       "id": "off_nescafe_latte_can",
-      "name_th": "กาแฟลาเต้กระป๋อง (เนสกาแฟ)",
-      "name_en": "Canned Latte Coffee (Nescafe)",
+      "name_th": "กาแฟลาเต้กระป๋อง",
+      "name_en": "Canned Latte Coffee",
       "category": "drink",
       "serving": "1 กระป๋อง, 180 ml",
       "calories_est": 80,
@@ -1049,15 +1053,16 @@
         "ลาเต้",
         "กาแฟกระป๋อง",
         "เนสกาแฟ",
-        "latte"
+        "latte",
+        "nescafe"
       ],
       "source": "Open Food Facts (ODbL)",
       "source_url": "https://world.openfoodfacts.org/product/8850124025258"
     },
     {
       "id": "off_lactasoy_original",
-      "name_th": "นมถั่วเหลือง แลคตาซอย ออริจินัล",
-      "name_en": "Lactasoy Original Soy Milk",
+      "name_th": "นมถั่วเหลืองรสออริจินัล (กล่อง 250 ml)",
+      "name_en": "Original Soy Milk (250 ml Carton)",
       "category": "drink",
       "serving": "1 กล่อง, 250 ml",
       "calories_est": 180,
@@ -1077,8 +1082,8 @@
     },
     {
       "id": "off_lactasoy_choco",
-      "name_th": "นมถั่วเหลือง แลคตาซอย ช็อกโกแลต",
-      "name_en": "Lactasoy Chocolate Soy Milk",
+      "name_th": "นมถั่วเหลืองรสช็อกโกแลต",
+      "name_en": "Chocolate Soy Milk",
       "category": "drink",
       "serving": "1 กล่อง, 250 ml",
       "calories_est": 200,
@@ -1098,8 +1103,8 @@
     },
     {
       "id": "off_vitamilk",
-      "name_th": "นมถั่วเหลือง ไวตามิ้ลค์",
-      "name_en": "Vitamilk Soy Milk",
+      "name_th": "นมถั่วเหลืองพร้อมดื่ม (300 ml)",
+      "name_en": "Bottled Soy Milk (300 ml)",
       "category": "drink",
       "serving": "1 ขวด/กล่อง, 300 ml",
       "calories_est": 220,
@@ -1119,8 +1124,8 @@
     },
     {
       "id": "off_tofusan_original",
-      "name_th": "น้ำเต้าหู้ โทฟุซัง",
-      "name_en": "Tofusan Soy Milk",
+      "name_th": "น้ำเต้าหู้พร้อมดื่ม (180 ml)",
+      "name_en": "Fresh Soy Milk (180 ml)",
       "category": "drink",
       "serving": "1 ขวด, 180 ml",
       "calories_est": 90,
@@ -1140,8 +1145,8 @@
     },
     {
       "id": "off_tofusan_high_protein",
-      "name_th": "นมถั่วเหลืองโปรตีนสูง โทฟุซัง",
-      "name_en": "Tofusan High Protein Soy Milk",
+      "name_th": "นมถั่วเหลืองโปรตีนสูง (350 ml)",
+      "name_en": "High-Protein Soy Milk (350 ml)",
       "category": "drink",
       "serving": "1 ขวด, 350 ml",
       "calories_est": 210,
@@ -1154,15 +1159,16 @@
         "โปรตีนสูง",
         "โทฟุซัง",
         "น้ำเต้าหู้",
-        "high protein"
+        "high protein",
+        "tofusan"
       ],
       "source": "Open Food Facts (ODbL)",
       "source_url": "https://world.openfoodfacts.org/product/8859473100555"
     },
     {
       "id": "off_dutchmill_delight",
-      "name_th": "นมเปรี้ยว ดัชมิลล์ ดีไลท์",
-      "name_en": "Dutch Mill Delight Cultured Milk",
+      "name_th": "นมเปรี้ยวพร้อมดื่ม",
+      "name_en": "Cultured Milk Drink",
       "category": "drink",
       "serving": "1 ขวด, 160 ml",
       "calories_est": 120,
@@ -1174,15 +1180,17 @@
       "keywords": [
         "นมเปรี้ยว",
         "ดัชมิลล์",
-        "dutch mill"
+        "dutch mill",
+        "ดีไลท์",
+        "delight"
       ],
       "source": "Open Food Facts (ODbL)",
       "source_url": "https://world.openfoodfacts.org/product/8851717901782"
     },
     {
       "id": "off_dutchie_greek_yogurt",
-      "name_th": "กรีกโยเกิร์ตไม่เติมน้ำตาล (ดัชชี่)",
-      "name_en": "Dutchie Greek Style Yogurt (No Sugar Added)",
+      "name_th": "กรีกโยเกิร์ตไม่เติมน้ำตาล (120 g)",
+      "name_en": "Greek Style Yogurt (No Sugar Added, 120 g)",
       "category": "healthy",
       "serving": "1 ถ้วย, 120 g",
       "calories_est": 90,
@@ -1195,15 +1203,16 @@
         "โยเกิร์ต",
         "กรีกโยเกิร์ต",
         "ดัชชี่",
-        "yogurt"
+        "yogurt",
+        "dutchie"
       ],
       "source": "Open Food Facts (ODbL)",
       "source_url": "https://world.openfoodfacts.org/product/8851717910760"
     },
     {
       "id": "off_milo_uht",
-      "name_th": "ไมโล ยูเอชที ช็อกโกแลตมอลต์",
-      "name_en": "Milo UHT Chocolate Malt Drink",
+      "name_th": "นมช็อกโกแลตมอลต์ ยูเอชที (170 ml)",
+      "name_en": "UHT Chocolate Malt Drink (170 ml)",
       "category": "drink",
       "serving": "1 กล่อง, 170 ml",
       "calories_est": 110,
@@ -1262,8 +1271,8 @@
     },
     {
       "id": "off_taokaenoi_seaweed",
-      "name_th": "สาหร่ายทอด เถ้าแก่น้อย",
-      "name_en": "Taokaenoi Crispy Seaweed Snack",
+      "name_th": "สาหร่ายทอดกรอบ (ซอง 10 g)",
+      "name_en": "Crispy Fried Seaweed Snack (10 g)",
       "category": "snack",
       "serving": "1 ซอง, 10 g",
       "calories_est": 70,
@@ -1283,8 +1292,8 @@
     },
     {
       "id": "off_taro_fish_snack",
-      "name_th": "ทาโร่ ปลาเส้น รสออริจินัล",
-      "name_en": "Taro Fish Snack (Original)",
+      "name_th": "ปลาเส้นปรุงรส รสออริจินัล",
+      "name_en": "Seasoned Fish Strips Snack (Original)",
       "category": "snack",
       "serving": "1 ซอง, 25 g",
       "calories_est": 80,
@@ -1304,8 +1313,8 @@
     },
     {
       "id": "off_koh_kae_coconut",
-      "name_th": "โก๋แก่ ถั่วลิสงอบกรอบรสกะทิ",
-      "name_en": "Koh-Kae Coconut Cream Coated Peanuts",
+      "name_th": "ถั่วลิสงอบกรอบรสกะทิ",
+      "name_en": "Coconut Cream Coated Peanuts",
       "category": "snack",
       "serving": "1 หน่วยบริโภค, 30 g",
       "calories_est": 167,
@@ -1318,7 +1327,9 @@
         "โก๋แก่",
         "ถั่ว",
         "ถั่วลิสง",
-        "peanuts"
+        "peanuts",
+        "koh-kae",
+        "koh kae"
       ],
       "source": "Open Food Facts (ODbL)",
       "source_url": "https://world.openfoodfacts.org/product/8852023664224"
@@ -1387,8 +1398,8 @@
     },
     {
       "id": "off_farmhouse_royal_bread",
-      "name_th": "ขนมปังแผ่นหนา (ฟาร์มเฮ้าส์ รอยัล)",
-      "name_en": "Thick Sliced White Bread (Farmhouse Royal)",
+      "name_th": "ขนมปังขาวแผ่นหนา (55 g)",
+      "name_en": "Thick Sliced White Bread (55 g)",
       "category": "breakfast",
       "serving": "1 แผ่นหนา, 55 g",
       "calories_est": 150,
@@ -1400,15 +1411,18 @@
       "keywords": [
         "ขนมปัง",
         "ฟาร์มเฮ้าส์",
-        "bread"
+        "bread",
+        "รอยัล",
+        "farmhouse",
+        "royal"
       ],
       "source": "Open Food Facts (ODbL)",
       "source_url": "https://world.openfoodfacts.org/product/8850123111006"
     },
     {
       "id": "off_lays_chips",
-      "name_th": "มันฝรั่งทอดกรอบ เลย์",
-      "name_en": "Lay's Potato Chips (Small Bag)",
+      "name_th": "มันฝรั่งทอดกรอบ (ซองเล็ก 34 g)",
+      "name_en": "Potato Chips (Small Bag, 34 g)",
       "category": "snack",
       "serving": "1 ซองเล็ก, 34 g",
       "calories_est": 180,
@@ -1421,7 +1435,8 @@
         "เลย์",
         "มันฝรั่งทอด",
         "lays",
-        "chips"
+        "chips",
+        "lay's"
       ],
       "source": "Open Food Facts (ODbL)",
       "source_url": "https://world.openfoodfacts.org/product/8850718817108"
