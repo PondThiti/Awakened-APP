@@ -15,6 +15,7 @@ import {
   getQuestLogDestination,
   isManualQuest,
 } from '../../core/engine/questEngine';
+import { getStatRankProgress } from '../../core/engine/statRankEngine';
 import { XpBar } from '../components/SystemSharedComponents';
 import { AppIcon, AppIconName } from '../components/AppIcons';
 import {
@@ -1330,7 +1331,7 @@ export const HomeScreen: React.FC<{
                   />
                   <AvatarChip
                     label="STR"
-                    value={db.playerStats?.STR ?? 12}
+                    value={`${getStatRankProgress(db.playerStats?.STR ?? 12).rank}·${getStatRankProgress(db.playerStats?.STR ?? 12).value}`}
                     icon="dumbbell"
                     selected={selectedStatFilter === 'STR'}
                     onPress={() =>
@@ -1340,7 +1341,7 @@ export const HomeScreen: React.FC<{
                   />
                   <AvatarChip
                     label="VIT"
-                    value={db.playerStats?.VIT ?? 12}
+                    value={`${getStatRankProgress(db.playerStats?.VIT ?? 12).rank}·${getStatRankProgress(db.playerStats?.VIT ?? 12).value}`}
                     icon="water"
                     selected={selectedStatFilter === 'VIT'}
                     onPress={() =>
@@ -1350,7 +1351,7 @@ export const HomeScreen: React.FC<{
                   />
                   <AvatarChip
                     label="INT"
-                    value={db.playerStats?.INT ?? 12}
+                    value={`${getStatRankProgress(db.playerStats?.INT ?? 12).rank}·${getStatRankProgress(db.playerStats?.INT ?? 12).value}`}
                     icon="clock"
                     selected={selectedStatFilter === 'INT'}
                     onPress={() =>
@@ -1360,7 +1361,7 @@ export const HomeScreen: React.FC<{
                   />
                   <AvatarChip
                     label="WIL"
-                    value={db.playerStats?.WIL ?? 12}
+                    value={`${getStatRankProgress(db.playerStats?.WIL ?? 12).rank}·${getStatRankProgress(db.playerStats?.WIL ?? 12).value}`}
                     icon="journal"
                     selected={selectedStatFilter === 'WIL'}
                     onPress={() =>

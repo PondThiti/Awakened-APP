@@ -63,6 +63,11 @@ import {
 } from '../core/engine/onboardingEngine';
 import { computeLevelState } from '../core/engine/levelEngine';
 import { getRankForLevel, MonarchEligibility } from '../core/engine/rankEngine';
+import {
+  clampPlayerStats,
+  clampStatValue,
+  incrementStatValue,
+} from '../core/engine/statRankEngine';
 import { getTheme, getWidgetThemeTokens } from '../app/theme';
 import { fmt, t } from '../l10n/translations';
 import {
@@ -502,8 +507,10 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             return {
               ...migrated,
               onboarding: mergedOnboarding,
-              playerStats:
-                parsed.playerStats ?? calculateInitialStats(mergedOnboarding),
+              playerStats: clampPlayerStats(
+                parsed.playerStats,
+                calculateInitialStats(mergedOnboarding)
+              ),
               activities: Array.isArray(parsed.activities) ? parsed.activities : prev.activities,
               xpEvents: Array.isArray(parsed.xpEvents) ? parsed.xpEvents : prev.xpEvents,
               dailyQuestsByDay: parsed.dailyQuestsByDay ?? prev.dailyQuestsByDay,
@@ -961,7 +968,7 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             ? ['WIL']
             : ['VIT'];
           for (const sk of statKeys) {
-            nextStats[sk] = Math.min(100, (nextStats[sk] ?? 10) + 1);
+            nextStats[sk] = incrementStatValue(nextStats[sk] ?? 10, 1);
           }
           working.xpEvents = [
             ...working.xpEvents,
@@ -1916,7 +1923,7 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           ? ['WIL']
           : ['VIT'];
         for (const sk of statKeys) {
-          nextStats[sk] = Math.max(10, (nextStats[sk] ?? 10) - 1);
+          nextStats[sk] = clampStatValue(Math.max(10, (nextStats[sk] ?? 10) - 1));
         }
       }
       return reEval.updated;
@@ -2685,13 +2692,13 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       const finalized = finalizeOnboardingProfile(finalDraft, pledged, now);
       const calculatedStats = calculateInitialStats(finalized);
 
-      // Keep higher of existing stats or newly calculated base stats (never decrease per Section 5.3)
-      const mergedStats: PlayerStats = {
+      // Keep higher of existing stats or newly calculated base stats (clamped at 999, never lower below cap)
+      const mergedStats: PlayerStats = clampPlayerStats({
         STR: Math.max(draft.playerStats?.STR ?? 0, calculatedStats.STR),
         VIT: Math.max(draft.playerStats?.VIT ?? 0, calculatedStats.VIT),
         INT: Math.max(draft.playerStats?.INT ?? 0, calculatedStats.INT),
         WIL: Math.max(draft.playerStats?.WIL ?? 0, calculatedStats.WIL),
-      };
+      });
 
       // Award +50 XP Awakening Bonus once when user pledges for the first time (Section 3 Q21 & 4.6)
       const alreadyGotPledgeBonus = draft.xpEvents.some(
@@ -3157,10 +3164,10 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const title = isTh ? active.titleTh : active.titleEn;
 
     executeTransaction((draft) => {
-      const nextStats: PlayerStats = {
+      const nextStats: PlayerStats = clampPlayerStats({
         ...(draft.playerStats ?? { STR: 5, VIT: 5, INT: 5, WIL: 5 }),
-        [active.statKey]: (draft.playerStats?.[active.statKey] ?? 5) + 1,
-      };
+        [active.statKey]: incrementStatValue(draft.playerStats?.[active.statKey] ?? 5, 1),
+      });
       const ev: XpEventRecord = {
         id: now,
         amount: active.rewardXp,

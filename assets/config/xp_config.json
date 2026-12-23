@@ -44,6 +44,16 @@
     "rest_day_counts_as_kept": true,
     "comeback_refund_percent": 50
   },
+  "stat_cap": 999,
+  "stat_ranks": [
+    { "id": "E", "min": 0, "max": 150, "next_threshold": 151 },
+    { "id": "D", "min": 151, "max": 300, "next_threshold": 301 },
+    { "id": "C", "min": 301, "max": 450, "next_threshold": 451 },
+    { "id": "B", "min": 451, "max": 600, "next_threshold": 601 },
+    { "id": "A", "min": 601, "max": 750, "next_threshold": 751 },
+    { "id": "S", "min": 751, "max": 899, "next_threshold": 900 },
+    { "id": "S+", "min": 900, "max": 999, "next_threshold": 999 }
+  ],
   "ranks": [
     {
       "id": "E",

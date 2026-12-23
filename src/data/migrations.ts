@@ -1,4 +1,5 @@
 import {
+  PlayerStats,
   SystemEventHistoryEntry,
   SystemEventMeta,
   SystemOverlayEvent,
@@ -12,10 +13,12 @@ import {
   resolveSystemModePreferences,
   toSystemEventHistoryEntry,
 } from '../core/engine/systemModeEngine';
+import { clampPlayerStats } from '../core/engine/statRankEngine';
 
 export interface MigratableDatabaseSlice {
   schemaVersion?: number;
   profile: UserProfile;
+  playerStats?: PlayerStats;
   systemEventQueue?: SystemOverlayEvent[];
   systemEventHistory?: SystemEventHistoryEntry[];
   systemEventMeta?: SystemEventMeta;
@@ -114,11 +117,17 @@ export function migrateAwakenedDatabaseState<T extends MigratableDatabaseSlice>(
         : null,
   };
 
+  const clampedStats =
+    raw.playerStats || defaultState.playerStats
+      ? clampPlayerStats(raw.playerStats, defaultState.playerStats)
+      : undefined;
+
   const nextState: T = {
     ...defaultState,
     ...raw,
     schemaVersion: CURRENT_DB_SCHEMA_VERSION,
     profile: mergedProfile,
+    ...(clampedStats ? { playerStats: clampedStats } : {}),
     systemEventQueue: pruned.active,
     systemEventHistory: nextHistory,
     systemEventMeta: mergedMeta,

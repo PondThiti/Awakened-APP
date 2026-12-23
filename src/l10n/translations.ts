@@ -627,6 +627,9 @@ const TH = {
 
   profile: {
     rankProgress: 'เส้นทางสู่แรงค์ถัดไป',
+    coreAttributesTitle: 'ค่าสถานะและแรงค์รายด้าน',
+    statMaxBadge: 'MAX',
+    statNextLabel: 'ถัดไป {rank}',
     monarchTrials: 'บททดสอบปลดล็อกแรงค์ลับ',
     personalQuests: 'เควสต์ส่วนตัว',
     achievements: 'เหรียญตราความสำเร็จ',
@@ -2194,6 +2197,9 @@ const EN: DeepString<typeof TH> = {
 
   profile: {
     rankProgress: 'Rank Progression',
+    coreAttributesTitle: 'Attributes & Stat Ranks',
+    statMaxBadge: 'MAX',
+    statNextLabel: 'Next {rank}',
     monarchTrials: 'Mysterious Rank Unlock Trials',
     personalQuests: 'Personal Quests',
     achievements: 'Achievements & Badges',

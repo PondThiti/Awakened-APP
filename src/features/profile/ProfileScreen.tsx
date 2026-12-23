@@ -42,6 +42,7 @@ import {
   AchievementTier,
   BossId,
   LanguageCode,
+  PlayerStatKey,
   RankDef,
 } from '../../core/engine/types';
 import { isManualQuest } from '../../core/engine/questEngine';
@@ -62,8 +63,9 @@ import {
   getRankDescriptions,
   visibleRanks,
 } from '../../core/engine/rankEngine';
+import { getStatRankProgress } from '../../core/engine/statRankEngine';
 import { RankBadge, ScreenHeader, XpBar } from '../components/SystemSharedComponents';
-import { AppIcon } from '../components/AppIcons';
+import { AppIcon, AppIconName } from '../components/AppIcons';
 import {
   AnimatedCard,
   AnimatedPressable,
@@ -1198,6 +1200,98 @@ export const ProfileScreen: React.FC<{
             })}
           </View>
         )}
+
+        {/* Core Attributes & Independent Stat Ranks (E..S+, hard cap 999) */}
+        <View style={{ marginTop: 10 }}>
+          <Text
+            style={{
+              color: theme.textSecondary,
+              fontSize: theme.ui.font.xs,
+              fontWeight: '900',
+              marginBottom: 6,
+            }}
+          >
+            {pr.coreAttributesTitle}
+          </Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {(
+              [
+                { key: 'STR' as PlayerStatKey, icon: 'dumbbell' as AppIconName },
+                { key: 'VIT' as PlayerStatKey, icon: 'heart' as AppIconName },
+                { key: 'INT' as PlayerStatKey, icon: 'brain' as AppIconName },
+                { key: 'WIL' as PlayerStatKey, icon: 'shield' as AppIconName },
+              ] as const
+            ).map((item) => {
+              const info = getStatRankProgress(db.playerStats?.[item.key] ?? 10);
+              const pct = Math.min(100, Math.max(4, Math.round(info.progress * 100)));
+              return (
+                <View
+                  key={item.key}
+                  style={{
+                    width: '48%',
+                    flexGrow: 1,
+                    backgroundColor: theme.bgSecondary,
+                    borderColor: theme.outlineVariant,
+                    borderWidth: 1,
+                    borderRadius: 10,
+                    paddingHorizontal: 10,
+                    paddingVertical: 7,
+                    gap: 4,
+                  }}
+                >
+                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <View style={styles.inlineIconRow}>
+                      <AppIcon name={item.icon} size={13} color={theme.accent} />
+                      <Text style={{ color: theme.text, fontSize: 12, fontWeight: '900' }}>
+                        {item.key}
+                      </Text>
+                    </View>
+                    <View
+                      style={{
+                        backgroundColor: theme.primaryContainer,
+                        borderColor: theme.outline,
+                        borderWidth: 1,
+                        borderRadius: 6,
+                        paddingHorizontal: 6,
+                        paddingVertical: 1,
+                      }}
+                    >
+                      <Text style={{ color: theme.onPrimaryContainer, fontSize: 10.5, fontWeight: '900' }}>
+                        {info.rank}
+                      </Text>
+                    </View>
+                  </View>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                    <Text style={{ color: theme.text, fontSize: 13.5, fontWeight: '900' }}>
+                      {info.value}
+                    </Text>
+                    <Text style={{ color: theme.textMuted, fontSize: 10.5, fontWeight: '800' }}>
+                      {info.isCapped ? pr.statMaxBadge : `/ ${info.nextThreshold}`}
+                    </Text>
+                  </View>
+                  <View
+                    style={{
+                      height: 6,
+                      borderRadius: 3,
+                      backgroundColor: theme.surface,
+                      borderWidth: 1,
+                      borderColor: theme.outlineVariant,
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <View
+                      style={{
+                        width: `${pct}%`,
+                        height: '100%',
+                        backgroundColor: theme.primary,
+                      }}
+                    />
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        </View>
 
         {/* Collapsible Details Toggle: Avatar Actions, Vow, Weekly Cards & Monarch Trials */}
         <Pressable

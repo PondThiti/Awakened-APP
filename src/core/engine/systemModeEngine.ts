@@ -16,7 +16,7 @@ import {
   UserProfile,
 } from './types';
 
-export const CURRENT_DB_SCHEMA_VERSION = 2;
+export const CURRENT_DB_SCHEMA_VERSION = 3;
 export const MAX_SYSTEM_EVENT_HISTORY = 100;
 export const ACTIVATION_DEDUPE_KEY = 'system:activation';
 export const ACTIVATION_DEDUPE_WINDOW_MS = 2500;

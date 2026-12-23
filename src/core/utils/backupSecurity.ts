@@ -1,5 +1,6 @@
-import { CharacterId, UserProfile } from '../engine/types';
+import { CharacterId, PlayerStats, UserProfile } from '../engine/types';
 import { resolveSystemModePreferences } from '../engine/systemModeEngine';
+import { clampPlayerStats } from '../engine/statRankEngine';
 
 const VALID_CHARACTER_IDS: ReadonlySet<string> = new Set<CharacterId>([
   'inky',
@@ -299,7 +300,12 @@ export function validateAndNormalizeBackupJson<T extends { profile: UserProfile 
         ? { onboarding: { ...defaultRecord.onboarding, ...rawData.onboarding } }
         : {}),
       ...(isPlainObject(defaultRecord.playerStats) && isPlainObject(rawData.playerStats)
-        ? { playerStats: { ...defaultRecord.playerStats, ...rawData.playerStats } }
+        ? {
+            playerStats: clampPlayerStats(
+              rawData.playerStats as Partial<PlayerStats>,
+              defaultRecord.playerStats as unknown as PlayerStats
+            ),
+          }
         : {}),
       ...(isPlainObject(defaultRecord.systemEventMeta) && isPlainObject(rawData.systemEventMeta)
         ? { systemEventMeta: { ...defaultRecord.systemEventMeta, ...rawData.systemEventMeta } }

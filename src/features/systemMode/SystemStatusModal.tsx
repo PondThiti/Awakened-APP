@@ -23,6 +23,7 @@ import {
   getEmergencyRemainingSec,
   isEmergencyExpired,
 } from '../../core/engine/systemModeEngine';
+import { getStatRankProgress } from '../../core/engine/statRankEngine';
 import { fmt, t } from '../../l10n/translations';
 import { triggerSelectionHaptic } from '../../services/soundService';
 import { AppIcon, AppIconName } from '../components/AppIcons';
@@ -489,34 +490,75 @@ export const SystemStatusModal: React.FC<SystemStatusModalProps> = ({
                   {sm.attributesLabel}
                 </Text>
                 <View style={styles.statsTwoColGrid}>
-                  {statRows.map((stat) => (
-                    <View
-                      key={stat.key}
-                      style={[
-                        styles.statCellBox,
-                        {
-                          backgroundColor: hud.panelFlat,
-                          borderColor: withAlpha(hud.borderThin, 0.35),
-                        },
-                      ]}
-                    >
-                      <View style={styles.statCellTop}>
-                        <View style={styles.inlineRow}>
-                          <AppIcon name={STAT_ICON_MAP[stat.key]} size={15} color={hud.accent} />
-                          <Text style={[styles.statCode, { color: hud.accent }]}>
-                            {stat.key}
+                  {statRows.map((stat) => {
+                    const info = getStatRankProgress(stat.value);
+                    const pct = Math.min(100, Math.max(4, Math.round(info.progress * 100)));
+                    return (
+                      <View
+                        key={stat.key}
+                        style={[
+                          styles.statCellBox,
+                          {
+                            backgroundColor: hud.panelFlat,
+                            borderColor: withAlpha(hud.borderThin, 0.35),
+                          },
+                        ]}
+                      >
+                        <View style={styles.statCellTop}>
+                          <View style={styles.inlineRow}>
+                            <AppIcon name={STAT_ICON_MAP[stat.key]} size={15} color={hud.accent} />
+                            <Text style={[styles.statCode, { color: hud.accent }]}>
+                              {stat.key}
+                            </Text>
+                          </View>
+                          <View
+                            style={[
+                              styles.statRankPill,
+                              {
+                                backgroundColor: withAlpha(hud.glowBorder, 0.16),
+                                borderColor: hud.glowBorder,
+                              },
+                            ]}
+                          >
+                            <Text style={{ color: hud.text, fontSize: 10.5, fontWeight: '900' }}>
+                              {info.rank}
+                            </Text>
+                          </View>
+                        </View>
+                        <View style={styles.barHeaderRow}>
+                          <Text style={[styles.statVal, { color: hud.text }]}>{info.value}</Text>
+                          <Text style={{ color: hud.textMuted, fontSize: 10.5, fontWeight: '800' }}>
+                            {info.isCapped
+                              ? strings.profile.statMaxBadge
+                              : `/ ${info.nextThreshold}`}
                           </Text>
                         </View>
-                        <Text style={[styles.statVal, { color: hud.text }]}>{stat.value}</Text>
+                        <View
+                          style={[
+                            styles.barTrack,
+                            {
+                              height: 6,
+                              backgroundColor: hud.panelInner,
+                              borderColor: withAlpha(hud.borderThin, 0.35),
+                            },
+                          ]}
+                        >
+                          <View
+                            style={[
+                              styles.barFill,
+                              { width: `${pct}%`, backgroundColor: hud.glowBorder },
+                            ]}
+                          />
+                        </View>
+                        <Text
+                          style={{ color: hud.textMuted, fontSize: 10, fontWeight: '600' }}
+                          numberOfLines={1}
+                        >
+                          {stat.desc}
+                        </Text>
                       </View>
-                      <Text
-                        style={{ color: hud.textMuted, fontSize: 10.5, fontWeight: '600' }}
-                        numberOfLines={1}
-                      >
-                        {stat.desc}
-                      </Text>
-                    </View>
-                  ))}
+                    );
+                  })}
                 </View>
               </View>
 
@@ -825,6 +867,12 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '900',
     letterSpacing: 1.2,
+  },
+  statRankPill: {
+    borderWidth: 1,
+    borderRadius: 3,
+    paddingHorizontal: 6,
+    paddingVertical: 1,
   },
   statVal: {
     fontSize: 16,
