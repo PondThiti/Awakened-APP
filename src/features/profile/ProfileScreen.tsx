@@ -251,6 +251,7 @@ export const ProfileScreen: React.FC<{
   const [characterPickerOpen, setCharacterPickerOpen] = useState(false);
   const [copiedDonation, setCopiedDonation] = useState(false);
   const [shortcutFeedback, setShortcutFeedback] = useState<string | null>(null);
+  const [profileDetailsOpen, setProfileDetailsOpen] = useState(false);
 
   // Sub-Window Navigation for Profile
   type ProfileWindow =
@@ -1068,20 +1069,8 @@ export const ProfileScreen: React.FC<{
           },
         ]}
       >
-        {/* Top Ink Header with DripEdge & Mascot Companion */}
-        <View style={{ backgroundColor: theme.headerSurface, paddingHorizontal: 15, paddingTop: 12, paddingBottom: 8 }}>
-          <View style={styles.headerRowBetween}>
-            <Text style={{ color: theme.headerAccent, fontSize: 11, fontWeight: '900', letterSpacing: 0.8 }}>
-              {pr.hunterCardTag}
-            </Text>
-            <Text style={{ color: theme.onHeaderSurface, fontSize: 11, fontWeight: '800' }}>
-              Lv.{levelState.level} · Rank {currentRank.id}
-            </Text>
-          </View>
-        </View>
-        <DripEdge color={theme.headerSurface} bgColor={theme.card} height={18} seed={42} />
-
-        <View style={{ paddingHorizontal: 15, paddingTop: 8 }}>
+        {/* Compact Player Identity Card */}
+        <View style={{ paddingHorizontal: 15, paddingTop: 12 }}>
         <View style={styles.profileHeaderRow}>
           <Pressable
             style={[
@@ -1124,14 +1113,16 @@ export const ProfileScreen: React.FC<{
             </View>
           </Pressable>
           <View style={{ flex: 1 }}>
-            <RankBadge rank={currentRank} lang={lang} size="md" reduceMotion={reduceMotion} />
-            <Text style={[styles.playerTitle, { color: theme.text }]}>
+            <Text style={[styles.playerTitle, { color: theme.text }]} numberOfLines={1}>
               {db.profile.displayName}
+            </Text>
+            <Text style={{ color: theme.textSecondary, fontSize: 12.5, fontWeight: '800', marginTop: 2 }}>
+              Lv.{levelState.level} · Rank {currentRank.id}-{currentRank.name}
             </Text>
             {equippedTitleDef && (
               <View style={[styles.inlineIconRow, { marginTop: 4 }]}>
                 <AppIcon name="crown" size={13} color={theme.warning} />
-                <Text style={{ color: theme.warning, fontSize: 12, fontWeight: '900' }}>
+                <Text style={{ color: theme.warning, fontSize: 12, fontWeight: '900' }} numberOfLines={1}>
                   « {isTh ? equippedTitleDef.title_th : equippedTitleDef.title_en} »
                 </Text>
               </View>
@@ -1141,71 +1132,49 @@ export const ProfileScreen: React.FC<{
             onPress={() => setCharacterPickerOpen(true)}
             accessibilityRole="button"
             accessibilityLabel={strings.characters.changeCompanionBtn}
+            style={{ minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}
           >
             <AwakenMascot
               characterId={resolveCharacterId(db.profile.characterId)}
               rankId={currentRank.id}
               level={levelState.level}
               mood={db.profile.restModeToday === todayKey ? 'sleep' : 'proud'}
-              size={64}
+              size={54}
               reduceMotion={reduceMotion}
             />
           </Pressable>
         </View>
 
-        {/* Profile Avatar Actions */}
-        <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
-          <AnimatedPressable
+        <View style={{ marginTop: 10 }}>
+          <XpBar
+            levelState={levelState}
+            theme={theme}
+            dailyRepeatableXp={dailyRepeatableXpToday}
+            lang={lang}
             reduceMotion={reduceMotion}
-            style={[
-              styles.avatarActionBtn,
-              { backgroundColor: theme.bgSecondary, borderColor: theme.border },
-            ]}
-            onPress={() => setAvatarModalOpen(true)}
-          >
-            <View style={styles.inlineIconRow}>
-              <AppIcon name="edit" size={13} color={theme.secondary} />
-              <Text style={{ color: theme.secondary, fontSize: 11, fontWeight: '800' }}>
-                {pr.changeAvatarBtn}
-              </Text>
-            </View>
-          </AnimatedPressable>
-
-          <AnimatedPressable
-            reduceMotion={reduceMotion}
-            style={[
-              styles.avatarActionBtn,
-              { backgroundColor: theme.bgSecondary, borderColor: theme.border },
-            ]}
-            onPress={async () => {
-              const success = await requestPinShortcut(
-                db.profile.displayName,
-                db.profile.avatarUri ?? null
-              );
-              setShortcutFeedback(
-                success ? pr.pinShortcutSuccess : pr.pinShortcutUnsupported
-              );
-              setTimeout(() => setShortcutFeedback(null), 3500);
-            }}
-          >
-            <View style={styles.inlineIconRow}>
-              <AppIcon name="bolt" size={13} color={theme.warning} />
-              <Text style={{ color: theme.warning, fontSize: 11, fontWeight: '800' }}>
-                {pr.pinAppIconBtn}
-              </Text>
-            </View>
-          </AnimatedPressable>
+            compact
+          />
         </View>
 
-        {shortcutFeedback && (
-          <Text style={{ color: theme.success, fontSize: 11, fontWeight: '700', marginTop: 6 }}>
-            {shortcutFeedback}
-          </Text>
+        {nextRank ? (
+          <View style={[styles.inlineIconRow, { marginTop: 8 }]}>
+            <AppIcon name="quest" size={14} color={theme.secondary} />
+            <Text style={{ color: theme.textSecondary, fontSize: 12, flex: 1 }} numberOfLines={1}>
+              {`${pr.rankProgress}: Rank ${nextRank.id} – ${nextRank.name} (Lv.${nextRank.min_level})`}
+            </Text>
+          </View>
+        ) : (
+          <View style={[styles.inlineIconRow, { marginTop: 8 }]}>
+            <AppIcon name="crown" size={14} color={theme.secondary} />
+            <Text style={{ color: theme.secondary, fontSize: 12, fontWeight: '800' }}>
+              {fmt(pr.maxRankLabel, { id: currentRank.id, name: currentRank.name })}
+            </Text>
+          </View>
         )}
 
         {/* Featured Badges Showcase (up to 3 pinned badges) */}
         {featuredBadges.length > 0 && (
-          <View style={[styles.chipRow, { marginTop: 10 }]}>
+          <View style={[styles.chipRow, { marginTop: 8 }]}>
             {featuredBadges.map((fb) => {
               const tMeta = TIER_METADATA[fb.tier];
               const tierSurf = getTierSurface(fb.tier, theme);
@@ -1228,6 +1197,82 @@ export const ProfileScreen: React.FC<{
               );
             })}
           </View>
+        )}
+
+        {/* Collapsible Details Toggle: Avatar Actions, Vow, Weekly Cards & Monarch Trials */}
+        <Pressable
+          onPress={() => setProfileDetailsOpen((v) => !v)}
+          accessibilityRole="button"
+          accessibilityLabel={strings.common.profileDetailsToggle}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            minHeight: 48,
+            marginTop: 10,
+            paddingTop: 8,
+            borderTopWidth: 1,
+            borderTopColor: theme.outlineVariant,
+          }}
+        >
+          <Text style={{ color: theme.secondary, fontSize: 12.5, fontWeight: '800', flex: 1 }}>
+            {strings.common.profileDetailsToggle}
+          </Text>
+          <Text style={{ color: theme.textSecondary, fontWeight: '900', fontSize: 13 }}>
+            {profileDetailsOpen ? '▴' : '▾'}
+          </Text>
+        </Pressable>
+
+        {profileDetailsOpen && (
+          <View style={{ paddingBottom: 4 }}>
+        {/* Profile Avatar Actions */}
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
+          <AnimatedPressable
+            reduceMotion={reduceMotion}
+            style={[
+              styles.avatarActionBtn,
+              { backgroundColor: theme.bgSecondary, borderColor: theme.border, minHeight: 48 },
+            ]}
+            onPress={() => setAvatarModalOpen(true)}
+          >
+            <View style={styles.inlineIconRow}>
+              <AppIcon name="edit" size={13} color={theme.secondary} />
+              <Text style={{ color: theme.secondary, fontSize: 11.5, fontWeight: '800' }}>
+                {pr.changeAvatarBtn}
+              </Text>
+            </View>
+          </AnimatedPressable>
+
+          <AnimatedPressable
+            reduceMotion={reduceMotion}
+            style={[
+              styles.avatarActionBtn,
+              { backgroundColor: theme.bgSecondary, borderColor: theme.border, minHeight: 48 },
+            ]}
+            onPress={async () => {
+              const success = await requestPinShortcut(
+                db.profile.displayName,
+                db.profile.avatarUri ?? null
+              );
+              setShortcutFeedback(
+                success ? pr.pinShortcutSuccess : pr.pinShortcutUnsupported
+              );
+              setTimeout(() => setShortcutFeedback(null), 3500);
+            }}
+          >
+            <View style={styles.inlineIconRow}>
+              <AppIcon name="bolt" size={13} color={theme.warning} />
+              <Text style={{ color: theme.warning, fontSize: 11.5, fontWeight: '800' }}>
+                {pr.pinAppIconBtn}
+              </Text>
+            </View>
+          </AnimatedPressable>
+        </View>
+
+        {shortcutFeedback && (
+          <Text style={{ color: theme.success, fontSize: 11, fontWeight: '700', marginTop: 6 }}>
+            {shortcutFeedback}
+          </Text>
         )}
 
         {/* Personal Vow & Vow Review Trigger (onb_vow / vow_review) */}
@@ -1269,30 +1314,6 @@ export const ProfileScreen: React.FC<{
               }}
             >
               “{db.onboarding?.vow}”
-            </Text>
-          </View>
-        )}
-
-        <XpBar
-          levelState={levelState}
-          theme={theme}
-          dailyRepeatableXp={dailyRepeatableXpToday}
-          lang={lang}
-          reduceMotion={reduceMotion}
-        />
-
-        {nextRank ? (
-          <View style={[styles.inlineIconRow, { marginTop: 10 }]}>
-            <AppIcon name="quest" size={14} color={theme.secondary} />
-            <Text style={{ color: theme.textSecondary, fontSize: 12 }}>
-              {`${pr.rankProgress}: Rank ${nextRank.id} – ${nextRank.name} (Lv. ${nextRank.min_level} / ${nextRank.min_total_xp.toLocaleString()} XP)`}
-            </Text>
-          </View>
-        ) : (
-          <View style={[styles.inlineIconRow, { marginTop: 10 }]}>
-            <AppIcon name="crown" size={14} color={theme.secondary} />
-            <Text style={{ color: theme.secondary, fontSize: 12, fontWeight: '800' }}>
-              {fmt(pr.maxRankLabel, { id: currentRank.id, name: currentRank.name })}
             </Text>
           </View>
         )}
@@ -1358,17 +1379,21 @@ export const ProfileScreen: React.FC<{
             </Text>
           </View>
         )}
+          </View>
+        )}
         </View>
       </AnimatedCard>
 
-      {/* Collectible Weekly Ink Card Book */}
-      <WeeklyInkCardShowcase
-        cards={weeklyCollectibleCards}
-        rankId={currentRank.id}
-        level={levelState.level}
-        lang={lang}
-        theme={theme}
-      />
+      {/* Collectible Weekly Ink Card Book (shown when details expanded) */}
+      {profileDetailsOpen && (
+        <WeeklyInkCardShowcase
+          cards={weeklyCollectibleCards}
+          rankId={currentRank.id}
+          level={levelState.level}
+          lang={lang}
+          theme={theme}
+        />
+      )}
 
       {/* 2. Vertical Menu List ("เป็นชื่อไล่เรียงลงมา ให้เข้าหน้าต่างใหม่") */}
       <View style={styles.menuListContainer}>

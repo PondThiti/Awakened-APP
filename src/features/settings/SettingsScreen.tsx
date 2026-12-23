@@ -106,6 +106,16 @@ export const SettingsScreen: React.FC<{
   const scrollViewRef = useRef<ScrollView | null>(null);
   const sectionYRef = useRef<Partial<Record<GroupKey, number>>>({});
   const [highlightedGroup, setHighlightedGroup] = useState<GroupKey | null>(null);
+  const [expandedGroups, setExpandedGroups] = useState<Record<GroupKey, boolean>>({
+    appearance: true,
+    notifications: false,
+    security: false,
+    data: false,
+    about: false,
+  });
+  const toggleGroup = (key: GroupKey) => {
+    setExpandedGroups((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
 
   // Modals
   const [infoPopup, setInfoPopup] = useState<{ title: string; body: string } | null>(
@@ -221,6 +231,7 @@ export const SettingsScreen: React.FC<{
       personal_data: 'data',
     };
     const targetGroup = groupMap[focusRequest.section];
+    setExpandedGroups((prev) => ({ ...prev, [targetGroup]: true }));
     setHighlightedGroup(targetGroup);
 
     const scrollTimer = setTimeout(() => {
@@ -564,6 +575,9 @@ export const SettingsScreen: React.FC<{
           iconColor={theme.secondary}
           theme={theme}
           highlighted={highlightedGroup === 'appearance'}
+          collapsible
+          expanded={expandedGroups.appearance}
+          onToggleExpand={() => toggleGroup('appearance')}
           onLayout={(e) => {
             sectionYRef.current.appearance = e.nativeEvent.layout.y;
           }}
@@ -703,6 +717,9 @@ export const SettingsScreen: React.FC<{
           iconColor={theme.secondary}
           theme={theme}
           highlighted={highlightedGroup === 'notifications'}
+          collapsible
+          expanded={expandedGroups.notifications}
+          onToggleExpand={() => toggleGroup('notifications')}
           onLayout={(e) => {
             sectionYRef.current.notifications = e.nativeEvent.layout.y;
           }}
@@ -1160,6 +1177,9 @@ export const SettingsScreen: React.FC<{
           iconColor={theme.secondary}
           theme={theme}
           highlighted={highlightedGroup === 'security'}
+          collapsible
+          expanded={expandedGroups.security}
+          onToggleExpand={() => toggleGroup('security')}
           onLayout={(e) => {
             sectionYRef.current.security = e.nativeEvent.layout.y;
           }}
@@ -1257,6 +1277,9 @@ export const SettingsScreen: React.FC<{
           iconColor={theme.secondary}
           theme={theme}
           highlighted={highlightedGroup === 'data'}
+          collapsible
+          expanded={expandedGroups.data}
+          onToggleExpand={() => toggleGroup('data')}
           onLayout={(e) => {
             sectionYRef.current.data = e.nativeEvent.layout.y;
           }}
@@ -1362,6 +1385,9 @@ export const SettingsScreen: React.FC<{
           iconColor={theme.secondary}
           theme={theme}
           highlighted={highlightedGroup === 'about'}
+          collapsible
+          expanded={expandedGroups.about}
+          onToggleExpand={() => toggleGroup('about')}
           onLayout={(e) => {
             sectionYRef.current.about = e.nativeEvent.layout.y;
           }}

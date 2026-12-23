@@ -543,7 +543,7 @@ export const AppShell: React.FC = () => {
         backgroundColor={theme.headerSurface}
       />
 
-      {/* Top Ink Header Bar + Asymmetric DripEdge (Section 2.2 & 4.2) */}
+      {/* Top Compact App Header Bar */}
       <View style={[styles.topBar, { backgroundColor: theme.headerSurface }]}>
         <Pressable
           style={styles.brandRow}
@@ -551,43 +551,47 @@ export const AppShell: React.FC = () => {
           accessibilityRole="button"
           accessibilityLabel="Profile"
         >
-          <View
-            style={[
-              styles.avatarRing,
-              { borderColor: theme.headerAccent, backgroundColor: theme.headerAvatarBg },
-            ]}
-          >
-            {db.profile.avatarUri ? (
-              <Image
-                source={{ uri: db.profile.avatarUri }}
-                style={{
-                  width: 34,
-                  height: 34,
-                  borderRadius: 17,
-                }}
-              />
-            ) : (
-              <CharacterSvg
-                characterId={theme.characterId}
-                mood="idle"
-                rankId={currentRank.id}
-                level={levelState.level}
-                size={34}
-                includeParticles={false}
-                includeShadow={false}
-              />
-            )}
-          </View>
-          <View>
+          {activeTab !== 'home' && (
+            <View
+              style={[
+                styles.avatarRing,
+                { borderColor: theme.headerAccent, backgroundColor: theme.headerAvatarBg },
+              ]}
+            >
+              {db.profile.avatarUri ? (
+                <Image
+                  source={{ uri: db.profile.avatarUri }}
+                  style={{
+                    width: 32,
+                    height: 32,
+                    borderRadius: 16,
+                  }}
+                />
+              ) : (
+                <CharacterSvg
+                  characterId={theme.characterId}
+                  mood="idle"
+                  rankId={currentRank.id}
+                  level={levelState.level}
+                  size={32}
+                  includeParticles={false}
+                  includeShadow={false}
+                />
+              )}
+            </View>
+          )}
+          <View style={{ flexShrink: 1 }}>
             <View style={styles.brandNameRow}>
               <Text style={[styles.brandTitle, { color: theme.onHeaderSurface }]} numberOfLines={1}>
-                {db.profile.displayName?.toUpperCase() || 'HUNTER'}
+                AWAKENED
               </Text>
               <View style={[styles.rankDot, { backgroundColor: theme.headerAccent }]} />
             </View>
-            <Text style={[styles.brandSub, { color: theme.headerAccent }]}>
-              Lv.{levelState.level} · {currentRank.id}-{currentRank.name}
-            </Text>
+            {activeTab !== 'home' && activeTab !== 'profile' && (
+              <Text style={[styles.brandSub, { color: theme.headerAccent }]} numberOfLines={1}>
+                {db.profile.displayName || 'HUNTER'} · Lv.{levelState.level}
+              </Text>
+            )}
           </View>
         </Pressable>
 
@@ -643,12 +647,12 @@ export const AppShell: React.FC = () => {
         </View>
       </View>
 
-      {/* Organic Ink Drip Edge separating dark Ink header from screen canvas */}
+      {/* Slim Organic Ink Drip Edge separating header from screen canvas */}
       <DripEdge
         seed={tabSeedMap[activeTab]}
         color={theme.headerSurface}
         bgColor={theme.background}
-        height={22}
+        height={10}
       />
 
       {/* Non-intrusive dismissible in-app update banner */}
@@ -910,19 +914,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingTop: 10,
-    paddingBottom: 6,
+    paddingHorizontal: 14,
+    paddingTop: 6,
+    paddingBottom: 4,
+    minHeight: 54,
   },
   brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
+    minHeight: 48,
+    flexShrink: 1,
+    paddingRight: 8,
   },
   avatarRing: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     borderWidth: stroke,
     alignItems: 'center',
     justifyContent: 'center',
@@ -954,7 +962,7 @@ const styles = StyleSheet.create({
   },
   headerChip: {
     minWidth: 48,
-    minHeight: 40,
+    minHeight: 48,
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: radius.chip,

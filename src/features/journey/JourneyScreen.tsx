@@ -115,6 +115,10 @@ export const JourneyScreen: React.FC<{
   const [selectedMood, setSelectedMood] = useState(4);
   const [selectedTags, setSelectedTags] = useState<string[]>(['rest']);
   const [moodNote, setMoodNote] = useState('');
+  const [moodGridOpen, setMoodGridOpen] = useState(false);
+  const [moodContextOpen, setMoodContextOpen] = useState(false);
+  const [moodInsightsOpen, setMoodInsightsOpen] = useState(false);
+  const [journalHistoryOpen, setJournalHistoryOpen] = useState(false);
 
   // Calendar state based on user's device local time
   const todayKeyParsed = parseDayKey(todayKey);
@@ -428,31 +432,56 @@ export const JourneyScreen: React.FC<{
                 </AnimatedPressable>
               </AnimatedCard>
 
-              {/* Search & Past Entries */}
+              {/* Search & Past Entries (details on demand) */}
               <AnimatedCard
                 index={1}
                 reduceMotion={reduceMotion}
                 style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}
               >
-                <TextInput
-                  value={searchText}
-                  onChangeText={setSearchText}
-                  placeholder={jr.searchJournalPlaceholder}
-                  placeholderTextColor={theme.placeholder}
-                  selectionColor={theme.outlineFocus}
-                  cursorColor={theme.outlineFocus}
-                  style={[
-                    styles.input,
-                    {
-                      backgroundColor: theme.bgSecondary,
-                      color: theme.text,
-                      borderColor: theme.border,
-                      marginBottom: 10,
-                    },
-                  ]}
-                />
+                <Pressable
+                  onPress={() => setJournalHistoryOpen((v) => !v)}
+                  accessibilityRole="button"
+                  accessibilityLabel={strings.common.pastEntriesToggle}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    minHeight: 48,
+                    gap: 8,
+                  }}
+                >
+                  <View style={[styles.inlineIconRow, { flex: 1 }]}>
+                    <AppIcon name="journal" size={16} color={theme.mind} />
+                    <Text style={[styles.cardTitle, { color: theme.text }]}>
+                      {strings.common.pastEntriesToggle} ({db.journals.length})
+                    </Text>
+                  </View>
+                  <Text style={{ color: theme.textSecondary, fontWeight: '900', fontSize: 14 }}>
+                    {journalHistoryOpen ? '▴' : '▾'}
+                  </Text>
+                </Pressable>
 
-                {filteredJournals.map((j) => (
+                {journalHistoryOpen && (
+                  <View style={{ marginTop: 10 }}>
+                    <TextInput
+                      value={searchText}
+                      onChangeText={setSearchText}
+                      placeholder={jr.searchJournalPlaceholder}
+                      placeholderTextColor={theme.placeholder}
+                      selectionColor={theme.outlineFocus}
+                      cursorColor={theme.outlineFocus}
+                      style={[
+                        styles.input,
+                        {
+                          backgroundColor: theme.bgSecondary,
+                          color: theme.text,
+                          borderColor: theme.border,
+                          marginBottom: 10,
+                        },
+                      ]}
+                    />
+
+                    {filteredJournals.map((j) => (
                   <View
                     key={j.id}
                     style={[
@@ -500,6 +529,8 @@ export const JourneyScreen: React.FC<{
                     </View>
                   </View>
                 ))}
+                  </View>
+                )}
               </AnimatedCard>
             </>
           )}
@@ -701,6 +732,57 @@ export const JourneyScreen: React.FC<{
                   })}
                 </View>
 
+                {/* Primary CTA directly below active mood & spectrum strip */}
+                <AnimatedPressable
+                  reduceMotion={reduceMotion}
+                  style={[
+                    styles.primaryBtn,
+                    { backgroundColor: theme.primary, borderColor: theme.outline, marginTop: 12, minHeight: 48 },
+                  ]}
+                  onPress={() => {
+                    logMoodEntry(selectedMood, moodNote, selectedTags);
+                    setMoodNote('');
+                  }}
+                >
+                  <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>
+                    {fmt(jr.logMoodBtn, {
+                      label: activeMoodCopy.label,
+                      suffix:
+                        todayMoodLogs.length < 2
+                          ? jr.logMoodSuffixXp
+                          : jr.logMoodSuffixSave,
+                    })}
+                  </Text>
+                </AnimatedPressable>
+
+                {/* Collapsible Details: All 7 Mood Cards */}
+                <Pressable
+                  onPress={() => setMoodGridOpen((v) => !v)}
+                  accessibilityRole="button"
+                  accessibilityLabel={strings.common.moodAllLevelsToggle}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    minHeight: 48,
+                    paddingHorizontal: 12,
+                    marginTop: 10,
+                    borderRadius: 10,
+                    borderWidth: 1,
+                    borderColor: theme.border,
+                    backgroundColor: theme.bgSecondary,
+                  }}
+                >
+                  <Text style={{ color: theme.text, fontSize: 12.5, fontWeight: '800', flex: 1 }}>
+                    {strings.common.moodAllLevelsToggle}
+                  </Text>
+                  <Text style={{ color: theme.textSecondary, fontWeight: '900', fontSize: 13 }}>
+                    {moodGridOpen ? '▴' : '▾'}
+                  </Text>
+                </Pressable>
+
+                {moodGridOpen && (
+                  <>
                 {/* Symmetrical 3x2 Grid for Levels 1-6 + Featured Apex Card for Level 7 */}
                 <View style={styles.moodGrid}>
                   {MOOD_LEVELS.slice(0, 6).map((m) => {
@@ -825,7 +907,38 @@ export const JourneyScreen: React.FC<{
                       </AnimatedPressable>
                   );
                 })()}
+                  </>
+                )}
 
+                {/* Collapsible Details: Context Tags & Note */}
+                <Pressable
+                  onPress={() => setMoodContextOpen((v) => !v)}
+                  accessibilityRole="button"
+                  accessibilityLabel={strings.common.moodContextToggle}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    minHeight: 48,
+                    paddingHorizontal: 12,
+                    marginTop: 10,
+                    borderRadius: 10,
+                    borderWidth: 1,
+                    borderColor: theme.border,
+                    backgroundColor: theme.bgSecondary,
+                  }}
+                >
+                  <Text style={{ color: theme.text, fontSize: 12.5, fontWeight: '800', flex: 1 }}>
+                    {strings.common.moodContextToggle}
+                    {selectedTags.length > 0 ? ` (${selectedTags.length})` : ''}
+                  </Text>
+                  <Text style={{ color: theme.textSecondary, fontWeight: '900', fontSize: 13 }}>
+                    {moodContextOpen ? '▴' : '▾'}
+                  </Text>
+                </Pressable>
+
+                {moodContextOpen && (
+                  <>
                 {/* Context Tags with Icons */}
                 <Text
                   style={{
@@ -939,30 +1052,42 @@ export const JourneyScreen: React.FC<{
                     },
                   ]}
                 />
-
-                <AnimatedPressable
-                  reduceMotion={reduceMotion}
-                  style={[
-                    styles.primaryBtn,
-                    { backgroundColor: theme.primary, borderColor: theme.outline, marginTop: 14 },
-                  ]}
-                  onPress={() => {
-                    logMoodEntry(selectedMood, moodNote, selectedTags);
-                    setMoodNote('');
-                  }}
-                >
-                  <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>
-                    {fmt(jr.logMoodBtn, {
-                      label: activeMoodCopy.label,
-                      suffix:
-                        todayMoodLogs.length < 2
-                          ? jr.logMoodSuffixXp
-                          : jr.logMoodSuffixSave,
-                    })}
-                  </Text>
-                </AnimatedPressable>
+                  </>
+                )}
               </AnimatedCard>
 
+              {/* Collapsible Mood Insights & History Toggle */}
+              <AnimatedCard
+                index={1}
+                reduceMotion={reduceMotion}
+                style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}
+              >
+                <Pressable
+                  onPress={() => setMoodInsightsOpen((v) => !v)}
+                  accessibilityRole="button"
+                  accessibilityLabel={strings.common.moodInsightsToggle}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    minHeight: 48,
+                    gap: 8,
+                  }}
+                >
+                  <View style={[styles.inlineIconRow, { flex: 1 }]}>
+                    <AppIcon name="activity" size={18} color={theme.mind} />
+                    <Text style={[styles.cardTitle, { color: theme.text, flexShrink: 1 }]}>
+                      {strings.common.moodInsightsToggle} ({db.moods.length})
+                    </Text>
+                  </View>
+                  <Text style={{ color: theme.textSecondary, fontWeight: '900', fontSize: 14 }}>
+                    {moodInsightsOpen ? '▴' : '▾'}
+                  </Text>
+                </Pressable>
+              </AnimatedCard>
+
+              {moodInsightsOpen && (
+                <>
               {/* 2B. 7-Day Mood Rhythm Wave Card */}
               <AnimatedCard
                 index={1}
@@ -1175,6 +1300,8 @@ export const JourneyScreen: React.FC<{
                   })
                 )}
               </AnimatedCard>
+                </>
+              )}
             </>
           )}
 

@@ -900,24 +900,17 @@ export const AwakenMascot: React.FC<AwakenMascotProps> = ({
   const floatAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    if (reduceMotion) return;
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(floatAnim, {
-          toValue: -4,
-          duration: mood === 'sleep' ? 1800 : 1100,
-          useNativeDriver: true,
-        }),
-        Animated.timing(floatAnim, {
-          toValue: 0,
-          duration: mood === 'sleep' ? 1800 : 1100,
-          useNativeDriver: true,
-        }),
-      ])
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [mood, reduceMotion]);
+    if (reduceMotion) {
+      floatAnim.setValue(0);
+      return;
+    }
+    floatAnim.setValue(-4);
+    Animated.timing(floatAnim, {
+      toValue: 0,
+      duration: 280,
+      useNativeDriver: true,
+    }).start();
+  }, [mood, reduceMotion, floatAnim]);
 
   const svgSize = Math.round(size * 1.18);
 

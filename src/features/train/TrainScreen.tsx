@@ -114,6 +114,9 @@ export const TrainScreen: React.FC<{
   const [loggedSets, setLoggedSets] = useState<WorkoutSetItem[]>([]);
   const [restCountdownSec, setRestCountdownSec] = useState(0);
   const [feelingRating, setFeelingRating] = useState(4);
+  const [exercisePickerOpen, setExercisePickerOpen] = useState(false);
+  const [workoutTypePickerOpen, setWorkoutTypePickerOpen] = useState(false);
+  const [pomoOptionsOpen, setPomoOptionsOpen] = useState(false);
 
   // Rest countdown effect
   useEffect(() => {
@@ -232,56 +235,88 @@ export const TrainScreen: React.FC<{
                 </View>
               </View>
 
-              <View style={[styles.chipRow, { marginTop: 10 }]}>
-                {EXERCISES.map((ex) => {
-                  const active = selectedExercise === ex.id;
-                  return (
-                    <AnimatedPressable
-                      key={ex.id}
-                      reduceMotion={reduceMotion}
-                      style={[
-                        styles.chip,
-                        {
-                          backgroundColor: active ? theme.stateSelected : theme.bgSecondary,
-                          borderColor: active ? theme.outline : theme.border,
-                        },
-                      ]}
-                      onPress={() => setSelectedExercise(ex.id)}
-                    >
-                      <Text
-                        style={{
-                          color: active ? theme.onStateSelected : theme.textSecondary,
-                          fontWeight: '800',
-                          fontSize: 12,
-                        }}
-                      >
-                        {tr.exercises[ex.key]}
-                      </Text>
-                    </AnimatedPressable>
-                  );
-                })}
-              </View>
-
-              <TextInput
-                value={customExercise}
-                onChangeText={(txt) => {
-                  setCustomExercise(txt);
-                  if (txt.trim()) setSelectedExercise(txt.trim());
+              <Pressable
+                onPress={() => setExercisePickerOpen((v) => !v)}
+                accessibilityRole="button"
+                accessibilityLabel={strings.common.change}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  minHeight: 48,
+                  paddingHorizontal: 12,
+                  marginTop: 10,
+                  borderRadius: 10,
+                  borderWidth: 1,
+                  borderColor: theme.border,
+                  backgroundColor: theme.bgSecondary,
                 }}
-                placeholder={tr.customExercisePlaceholder}
-                placeholderTextColor={theme.placeholder}
-                selectionColor={theme.outlineFocus}
-                cursorColor={theme.outlineFocus}
-                style={[
-                  styles.input,
-                  {
-                    backgroundColor: theme.bgSecondary,
-                    color: theme.text,
-                    borderColor: theme.border,
-                    marginTop: 10,
-                  },
-                ]}
-              />
+              >
+                <Text style={{ color: theme.text, fontWeight: '800', fontSize: 13.5, flex: 1 }} numberOfLines={1}>
+                  {getExerciseDisplayName(selectedExercise, tr.exercises)}
+                </Text>
+                <Text style={{ color: theme.secondary, fontWeight: '800', fontSize: 12.5 }}>
+                  {exercisePickerOpen ? `${strings.common.hideDetails} ▴` : `${strings.common.change} ▾`}
+                </Text>
+              </Pressable>
+
+              {exercisePickerOpen && (
+                <View style={{ marginTop: 10 }}>
+                  <View style={styles.chipRow}>
+                    {EXERCISES.map((ex) => {
+                      const active = selectedExercise === ex.id;
+                      return (
+                        <AnimatedPressable
+                          key={ex.id}
+                          reduceMotion={reduceMotion}
+                          style={[
+                            styles.chip,
+                            {
+                              backgroundColor: active ? theme.stateSelected : theme.bgSecondary,
+                              borderColor: active ? theme.outline : theme.border,
+                            },
+                          ]}
+                          onPress={() => {
+                            setSelectedExercise(ex.id);
+                            setExercisePickerOpen(false);
+                          }}
+                        >
+                          <Text
+                            style={{
+                              color: active ? theme.onStateSelected : theme.textSecondary,
+                              fontWeight: '800',
+                              fontSize: 12,
+                            }}
+                          >
+                            {tr.exercises[ex.key]}
+                          </Text>
+                        </AnimatedPressable>
+                      );
+                    })}
+                  </View>
+
+                  <TextInput
+                    value={customExercise}
+                    onChangeText={(txt) => {
+                      setCustomExercise(txt);
+                      if (txt.trim()) setSelectedExercise(txt.trim());
+                    }}
+                    placeholder={tr.customExercisePlaceholder}
+                    placeholderTextColor={theme.placeholder}
+                    selectionColor={theme.outlineFocus}
+                    cursorColor={theme.outlineFocus}
+                    style={[
+                      styles.input,
+                      {
+                        backgroundColor: theme.bgSecondary,
+                        color: theme.text,
+                        borderColor: theme.border,
+                        marginTop: 10,
+                      },
+                    ]}
+                  />
+                </View>
+              )}
 
               {/* Big Animated Rep Counter Display */}
               <View
@@ -327,7 +362,7 @@ export const TrainScreen: React.FC<{
 
                 <AnimatedPressable
                   reduceMotion={reduceMotion}
-                  style={[styles.primaryBtn, { backgroundColor: theme.primary, borderColor: theme.outline, width: 260, marginTop: 12 }]}
+                  style={[styles.primaryBtn, { backgroundColor: theme.primary, borderColor: theme.outline, width: '100%', minHeight: 48, marginTop: 12 }]}
                   onPress={() => {
                     setLoggedSets((prev) => [
                       ...prev,
@@ -468,61 +503,91 @@ export const TrainScreen: React.FC<{
                 {tr.workoutTimerDesc}
               </Text>
 
-              <View style={[styles.chipRow, { marginTop: 10 }]}>
-                {(['walk', 'run', 'bike', 'stretch', 'cardio', 'strength'] as WorkoutType[]).map(
-                  (wt) => {
-                    const active = workoutType === wt;
-                    return (
-                      <AnimatedPressable
-                        key={wt}
-                        reduceMotion={reduceMotion}
+              <Pressable
+                onPress={() => setWorkoutTypePickerOpen((v) => !v)}
+                accessibilityRole="button"
+                accessibilityLabel={strings.common.change}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  minHeight: 48,
+                  paddingHorizontal: 12,
+                  marginTop: 10,
+                  borderRadius: 10,
+                  borderWidth: 1,
+                  borderColor: theme.border,
+                  backgroundColor: theme.bgSecondary,
+                }}
+              >
+                <Text style={{ color: theme.text, fontWeight: '800', fontSize: 13.5, flex: 1 }} numberOfLines={1}>
+                  {tr.workoutTypes[workoutType]}
+                  {distanceKmInput.trim() ? ` · ${distanceKmInput} km` : ''}
+                </Text>
+                <Text style={{ color: theme.secondary, fontWeight: '800', fontSize: 12.5 }}>
+                  {workoutTypePickerOpen ? `${strings.common.hideDetails} ▴` : `${strings.common.change} ▾`}
+                </Text>
+              </Pressable>
+
+              {workoutTypePickerOpen && (
+                <View style={{ marginTop: 10 }}>
+                  <View style={styles.chipRow}>
+                    {(['walk', 'run', 'bike', 'stretch', 'cardio', 'strength'] as WorkoutType[]).map(
+                      (wt) => {
+                        const active = workoutType === wt;
+                        return (
+                          <AnimatedPressable
+                            key={wt}
+                            reduceMotion={reduceMotion}
+                            style={[
+                              styles.chip,
+                              {
+                                backgroundColor: active ? theme.stateSelected : theme.bgSecondary,
+                                borderColor: active ? theme.outline : theme.border,
+                              },
+                            ]}
+                            onPress={() => setWorkoutType(wt)}
+                          >
+                            <Text
+                              style={{
+                                color: active ? theme.onStateSelected : theme.textSecondary,
+                                fontWeight: '800',
+                                fontSize: 12,
+                              }}
+                            >
+                              {tr.workoutTypes[wt]}
+                            </Text>
+                          </AnimatedPressable>
+                        );
+                      }
+                    )}
+                  </View>
+
+                  {(workoutType === 'walk' || workoutType === 'run' || workoutType === 'bike') && (
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10 }}>
+                      <Text style={{ color: theme.textSecondary, fontSize: 12 }}>
+                        {tr.distanceOptionalLabel}
+                      </Text>
+                      <TextInput
+                        value={distanceKmInput}
+                        onChangeText={setDistanceKmInput}
+                        keyboardType="numeric"
+                        placeholder="2.5"
+                        placeholderTextColor={theme.placeholder}
+                        selectionColor={theme.outlineFocus}
+                        cursorColor={theme.outlineFocus}
                         style={[
-                          styles.chip,
+                          styles.input,
                           {
-                            backgroundColor: active ? theme.stateSelected : theme.bgSecondary,
-                            borderColor: active ? theme.outline : theme.border,
+                            width: 90,
+                            backgroundColor: theme.bgSecondary,
+                            color: theme.text,
+                            borderColor: theme.border,
                           },
                         ]}
-                        onPress={() => setWorkoutType(wt)}
-                      >
-                        <Text
-                          style={{
-                            color: active ? theme.onStateSelected : theme.textSecondary,
-                            fontWeight: '800',
-                            fontSize: 12,
-                          }}
-                        >
-                          {tr.workoutTypes[wt]}
-                        </Text>
-                      </AnimatedPressable>
-                    );
-                  }
-                )}
-              </View>
-
-              {(workoutType === 'walk' || workoutType === 'run' || workoutType === 'bike') && (
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10 }}>
-                  <Text style={{ color: theme.textSecondary, fontSize: 12 }}>
-                    {tr.distanceOptionalLabel}
-                  </Text>
-                  <TextInput
-                    value={distanceKmInput}
-                    onChangeText={setDistanceKmInput}
-                    keyboardType="numeric"
-                    placeholder="2.5"
-                    placeholderTextColor={theme.placeholder}
-                    selectionColor={theme.outlineFocus}
-                    cursorColor={theme.outlineFocus}
-                    style={[
-                      styles.input,
-                      {
-                        width: 90,
-                        backgroundColor: theme.bgSecondary,
-                        color: theme.text,
-                        borderColor: theme.border,
-                      },
-                    ]}
-                  />
+                      />
+                    </View>
+                  )}
                 </View>
               )}
 
@@ -636,61 +701,89 @@ export const TrainScreen: React.FC<{
                 {tr.pomodoroNote}
               </Text>
 
-              <TextInput
-                value={pomoTaskName}
-                onChangeText={setPomoTaskName}
-                placeholder={tr.pomodoroTaskPlaceholder}
-                placeholderTextColor={theme.placeholder}
-                selectionColor={theme.outlineFocus}
-                cursorColor={theme.outlineFocus}
-                style={[
-                  styles.input,
-                  {
-                    backgroundColor: theme.bgSecondary,
-                    color: theme.text,
-                    borderColor: theme.border,
-                    marginTop: 12,
-                  },
-                ]}
-              />
+              <Pressable
+                onPress={() => setPomoOptionsOpen((v) => !v)}
+                accessibilityRole="button"
+                accessibilityLabel={strings.common.sessionOptionsToggle}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  minHeight: 48,
+                  paddingHorizontal: 12,
+                  marginTop: 10,
+                  borderRadius: 10,
+                  borderWidth: 1,
+                  borderColor: theme.border,
+                  backgroundColor: theme.bgSecondary,
+                }}
+              >
+                <Text style={{ color: theme.text, fontWeight: '800', fontSize: 13, flex: 1 }} numberOfLines={1}>
+                  {pomoFocusMin} {strings.common.minutesShort} · {pomoTaskName.trim() || tr.pomoDefaultSession}
+                </Text>
+                <Text style={{ color: theme.secondary, fontWeight: '800', fontSize: 12.5 }}>
+                  {pomoOptionsOpen ? `${strings.common.hideDetails} ▴` : `${strings.common.options} ▾`}
+                </Text>
+              </Pressable>
 
-              {/* Duration Presets */}
-              <View style={[styles.chipRow, { marginTop: 10 }]}>
-                {[
-                  { min: 25, label: tr.pomoPreset25 },
-                  { min: 15, label: tr.pomoPreset15 },
-                  { min: 45, label: tr.pomoPreset45 },
-                ].map((p) => {
-                  const active = pomoFocusMin === p.min && !pTimer;
-                  return (
-                    <AnimatedPressable
-                      key={p.min}
-                      reduceMotion={reduceMotion}
-                      style={[
-                        styles.chip,
-                        {
-                          backgroundColor: active ? theme.stateSelected : theme.bgSecondary,
-                          borderColor: active ? theme.outline : theme.border,
-                        },
-                      ]}
-                      onPress={() => {
-                        setPomoFocusMin(p.min);
-                        setPomodoroTimerState(null);
-                      }}
-                    >
-                      <Text
-                        style={{
-                          color: active ? theme.onStateSelected : theme.textSecondary,
-                          fontWeight: '800',
-                          fontSize: 12,
-                        }}
-                      >
-                        {p.label}
-                      </Text>
-                    </AnimatedPressable>
-                  );
-                })}
-              </View>
+              {pomoOptionsOpen && (
+                <View style={{ marginTop: 10 }}>
+                  <TextInput
+                    value={pomoTaskName}
+                    onChangeText={setPomoTaskName}
+                    placeholder={tr.pomodoroTaskPlaceholder}
+                    placeholderTextColor={theme.placeholder}
+                    selectionColor={theme.outlineFocus}
+                    cursorColor={theme.outlineFocus}
+                    style={[
+                      styles.input,
+                      {
+                        backgroundColor: theme.bgSecondary,
+                        color: theme.text,
+                        borderColor: theme.border,
+                      },
+                    ]}
+                  />
+
+                  {/* Duration Presets */}
+                  <View style={[styles.chipRow, { marginTop: 10 }]}>
+                    {[
+                      { min: 25, label: tr.pomoPreset25 },
+                      { min: 15, label: tr.pomoPreset15 },
+                      { min: 45, label: tr.pomoPreset45 },
+                    ].map((p) => {
+                      const active = pomoFocusMin === p.min && !pTimer;
+                      return (
+                        <AnimatedPressable
+                          key={p.min}
+                          reduceMotion={reduceMotion}
+                          style={[
+                            styles.chip,
+                            {
+                              backgroundColor: active ? theme.stateSelected : theme.bgSecondary,
+                              borderColor: active ? theme.outline : theme.border,
+                            },
+                          ]}
+                          onPress={() => {
+                            setPomoFocusMin(p.min);
+                            setPomodoroTimerState(null);
+                          }}
+                        >
+                          <Text
+                            style={{
+                              color: active ? theme.onStateSelected : theme.textSecondary,
+                              fontWeight: '800',
+                              fontSize: 12,
+                            }}
+                          >
+                            {p.label}
+                          </Text>
+                        </AnimatedPressable>
+                      );
+                    })}
+                  </View>
+                </View>
+              )}
 
               <View
                 style={[

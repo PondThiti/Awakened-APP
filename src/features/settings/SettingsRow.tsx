@@ -18,10 +18,79 @@ export const SettingsSection: React.FC<{
   iconColor?: string;
   theme: AppTheme;
   highlighted?: boolean;
+  collapsible?: boolean;
+  expanded?: boolean;
+  summaryText?: string;
+  onToggleExpand?: () => void;
   onLayout?: (e: LayoutChangeEvent) => void;
   children: React.ReactNode;
-}> = ({ title, icon, iconColor, theme, highlighted, onLayout, children }) => {
+}> = ({
+  title,
+  icon,
+  iconColor,
+  theme,
+  highlighted,
+  collapsible = false,
+  expanded = true,
+  summaryText,
+  onToggleExpand,
+  onLayout,
+  children,
+}) => {
   const accent = iconColor ?? theme.secondary;
+  if (collapsible) {
+    return (
+      <View style={styles.sectionWrap} onLayout={onLayout}>
+        <View
+          style={[
+            styles.sectionCard,
+            {
+              backgroundColor: theme.card,
+              borderColor: highlighted ? theme.primary : theme.border,
+              borderWidth: highlighted ? stroke + 0.5 : stroke,
+              shadowColor: theme.shadow,
+            },
+          ]}
+        >
+          <Pressable
+            onPress={onToggleExpand}
+            accessibilityRole="button"
+            accessibilityLabel={title}
+            accessibilityState={{ expanded }}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              minHeight: 52,
+              paddingHorizontal: 14,
+              paddingVertical: 10,
+              gap: 10,
+              borderBottomWidth: expanded ? 1 : 0,
+              borderBottomColor: theme.outlineVariant,
+            }}
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
+              <AppIcon name={icon} size={16} color={accent} />
+              <Text style={[styles.sectionTitle, { color: theme.text, flexShrink: 1 }]} numberOfLines={1}>
+                {title}
+              </Text>
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              {Boolean(summaryText) && (
+                <Text style={{ color: theme.textMuted, fontSize: 12, fontWeight: '700' }} numberOfLines={1}>
+                  {summaryText}
+                </Text>
+              )}
+              <Text style={{ color: theme.textSecondary, fontWeight: '900', fontSize: 14 }}>
+                {expanded ? '▴' : '▾'}
+              </Text>
+            </View>
+          </Pressable>
+          {expanded && children}
+        </View>
+      </View>
+    );
+  }
   return (
     <View style={styles.sectionWrap} onLayout={onLayout}>
       <View style={styles.sectionHeader}>

@@ -88,7 +88,8 @@ export const XpBar: React.FC<{
   dailyRepeatableXp: number;
   lang: LanguageCode;
   reduceMotion?: boolean;
-}> = ({ levelState, theme, dailyRepeatableXp, lang, reduceMotion = false }) => {
+  compact?: boolean;
+}> = ({ levelState, theme, dailyRepeatableXp, lang, reduceMotion = false, compact = false }) => {
   const pct = Math.min(100, Math.max(4, Math.round(levelState.progress * 100)));
   const softCapHit = dailyRepeatableXp >= 300;
   const cel = t(lang).celebration;
@@ -155,57 +156,88 @@ export const XpBar: React.FC<{
         />
       </Animated.View>
 
-      <View style={styles.xpHeaderRow}>
-        <View style={styles.levelPill}>
-          <AnimatedNumberText
-            value={levelState.level}
-            reduceMotion={reduceMotion}
-            style={[styles.levelNumber, { color: theme.text }]}
-          >
-            Lv.{levelState.level}
-          </AnimatedNumberText>
-          <Text style={[styles.totalXpText, { color: theme.textMuted }]}>
-            {cel.xpTotal}: {levelState.totalXp.toLocaleString()} XP
-          </Text>
-        </View>
-        <View
-          style={{
-            backgroundColor: theme.primaryContainer,
-            borderColor: theme.outline,
-            borderWidth: 1.5,
-            borderRadius: 999,
-            paddingHorizontal: 8,
-            paddingVertical: 2,
-          }}
-        >
-          <Text style={[styles.xpFraction, { color: theme.onPrimaryContainer }]}>
-            {levelState.xpInLevel.toLocaleString()} / {levelState.xpToNext.toLocaleString()} XP ({pct}%)
-          </Text>
-        </View>
-      </View>
-
-      <AnimatedProgressBar
-        percent={pct}
-        fillColor={theme.accent}
-        trackColor={theme.surfaceVariant}
-        borderColor={theme.outline}
-        height={14}
-        reduceMotion={reduceMotion}
-      />
-
-      <View style={styles.xpFooterRow}>
-        <Text style={[styles.xpCapLabel, { color: theme.textMuted }]}>
-          {fmt(cel.dailyActivityXp, { xp: dailyRepeatableXp })}
-        </Text>
-        {softCapHit && (
-          <View style={styles.inlineIconRow}>
-            <AppIcon name="leaf" size={12} color={theme.textSecondary} />
-            <Text style={[styles.softCapWarning, { color: theme.textSecondary }]}>
-              {cel.softCapActive}
+      {compact ? (
+        <>
+          <View style={[styles.xpHeaderRow, { marginBottom: 4 }]}>
+            <Text style={[styles.xpCapLabel, { color: theme.textMuted }]}>
+              {levelState.xpInLevel.toLocaleString()} / {levelState.xpToNext.toLocaleString()} XP
+            </Text>
+            <Text style={[styles.xpFraction, { color: theme.textSecondary }]}>
+              {pct}%
             </Text>
           </View>
-        )}
-      </View>
+          <AnimatedProgressBar
+            percent={pct}
+            fillColor={theme.accent}
+            trackColor={theme.surfaceVariant}
+            borderColor={theme.outline}
+            height={10}
+            reduceMotion={reduceMotion}
+          />
+          {softCapHit && (
+            <View style={[styles.inlineIconRow, { marginTop: 4 }]}>
+              <AppIcon name="leaf" size={12} color={theme.textSecondary} />
+              <Text style={[styles.softCapWarning, { color: theme.textSecondary }]}>
+                {cel.softCapActive}
+              </Text>
+            </View>
+          )}
+        </>
+      ) : (
+        <>
+          <View style={styles.xpHeaderRow}>
+            <View style={styles.levelPill}>
+              <AnimatedNumberText
+                value={levelState.level}
+                reduceMotion={reduceMotion}
+                style={[styles.levelNumber, { color: theme.text }]}
+              >
+                Lv.{levelState.level}
+              </AnimatedNumberText>
+              <Text style={[styles.totalXpText, { color: theme.textMuted }]}>
+                {cel.xpTotal}: {levelState.totalXp.toLocaleString()} XP
+              </Text>
+            </View>
+            <View
+              style={{
+                backgroundColor: theme.primaryContainer,
+                borderColor: theme.outline,
+                borderWidth: 1.5,
+                borderRadius: 999,
+                paddingHorizontal: 8,
+                paddingVertical: 2,
+              }}
+            >
+              <Text style={[styles.xpFraction, { color: theme.onPrimaryContainer }]}>
+                {levelState.xpInLevel.toLocaleString()} / {levelState.xpToNext.toLocaleString()} XP ({pct}%)
+              </Text>
+            </View>
+          </View>
+
+          <AnimatedProgressBar
+            percent={pct}
+            fillColor={theme.accent}
+            trackColor={theme.surfaceVariant}
+            borderColor={theme.outline}
+            height={14}
+            reduceMotion={reduceMotion}
+          />
+
+          <View style={styles.xpFooterRow}>
+            <Text style={[styles.xpCapLabel, { color: theme.textMuted }]}>
+              {fmt(cel.dailyActivityXp, { xp: dailyRepeatableXp })}
+            </Text>
+            {softCapHit && (
+              <View style={styles.inlineIconRow}>
+                <AppIcon name="leaf" size={12} color={theme.textSecondary} />
+                <Text style={[styles.softCapWarning, { color: theme.textSecondary }]}>
+                  {cel.softCapActive}
+                </Text>
+              </View>
+            )}
+          </View>
+        </>
+      )}
     </View>
   );
 };
