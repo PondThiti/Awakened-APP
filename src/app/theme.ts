@@ -1,4 +1,20 @@
-import type { CharacterId, CharacterMotif, ThemeMode, UiSizePreset } from '../core/engine/types';
+import type {
+  CharacterId,
+  CharacterMotif,
+  ThemeMode,
+  UiLayoutMode,
+  UiSizePreset,
+} from '../core/engine/types';
+
+export const UI_LAYOUT_MODES: readonly UiLayoutMode[] = ['new', 'classic'] as const;
+
+export function isValidUiLayoutMode(value: unknown): value is UiLayoutMode {
+  return value === 'new' || value === 'classic';
+}
+
+export function resolveUiLayoutMode(value: unknown): UiLayoutMode {
+  return value === 'classic' ? 'classic' : 'new';
+}
 
 export const UI_SIZE_PRESETS: readonly UiSizePreset[] = [
   'small',
@@ -16,6 +32,7 @@ export const UI_SIZE_MULTIPLIERS: Record<UiSizePreset, number> = {
 
 export interface UiScaleOptions {
   uiSize?: UiSizePreset;
+  uiLayout?: UiLayoutMode;
   screenWidth?: number;
   fontScale?: number;
   systemMode?: boolean;
@@ -715,6 +732,7 @@ export interface AppTheme {
   patternAccent: string;
   customAccent?: string | null;
   isSystemTheme?: boolean;
+  uiLayout: UiLayoutMode;
   ui: ThemeUiTokens;
 
   // Base palette references (internal compatibility; UI should prefer semantic tokens below)
@@ -1341,6 +1359,7 @@ export const DARK_THEME: AppTheme = {
   workout: '#FFB88A',
   focus: '#FFB88A',
   mind: '#FFB88A',
+  uiLayout: 'new',
   ui: DEFAULT_UI_TOKENS,
 };
 
@@ -1445,6 +1464,7 @@ export const LIGHT_THEME: AppTheme = {
   workout: '#16142B',
   focus: '#16142B',
   mind: '#16142B',
+  uiLayout: 'new',
   ui: DEFAULT_UI_TOKENS,
 };
 
@@ -1643,6 +1663,7 @@ function buildCharacterBaseTheme(mode: ThemeMode, characterId: CharacterId): App
     workout: categoryColor,
     focus: categoryColor,
     mind: categoryColor,
+    uiLayout: 'new',
     ui: DEFAULT_UI_TOKENS,
   };
 }
@@ -1711,6 +1732,7 @@ export function getSystemModeAppTheme(
     patternAccent: 'rgba(92, 225, 255, 0.12)',
     customAccent: primary,
     isSystemTheme: true,
+    uiLayout: resolveUiLayoutMode(uiOptions?.uiLayout),
     ui,
 
     ink: '#050C1B',
@@ -1825,9 +1847,10 @@ export function getTheme(
   }
   const safeCharId: CharacterId = isValidCharacterId(characterId) ? characterId : 'inky';
   const ui = uiOptions ? buildUiTokens(uiOptions) : DEFAULT_UI_TOKENS;
+  const uiLayout = resolveUiLayoutMode(uiOptions?.uiLayout);
   const base = buildCharacterBaseTheme(mode, safeCharId);
   if (!customPrimary || !isValidColor(customPrimary)) {
-    return ui === base.ui ? base : { ...base, ui };
+    return ui === base.ui && uiLayout === base.uiLayout ? base : { ...base, ui, uiLayout };
   }
 
   const rawPrimary =
@@ -1907,6 +1930,7 @@ export function getTheme(
     workout: mode === 'dark' ? customAccent : base.workout,
     focus: mode === 'dark' ? customAccent : base.focus,
     mind: mode === 'dark' ? customAccent : base.mind,
+    uiLayout,
     ui,
   };
 }

@@ -252,6 +252,11 @@ export function validateAndNormalizeBackupJson<T extends { profile: UserProfile 
         rawProfile.theme === 'light' || rawProfile.theme === 'dark'
           ? rawProfile.theme
           : defaultProfile.theme,
+      uiLayout:
+        rawProfile.uiLayout === 'classic' || rawProfile.uiLayout === 'new'
+          ? rawProfile.uiLayout
+          : defaultProfile.uiLayout ?? 'new',
+      uiLayoutChooserSeen: true,
       characterId:
         typeof rawProfile.characterId === 'string' &&
         VALID_CHARACTER_IDS.has(rawProfile.characterId)

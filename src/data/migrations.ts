@@ -3,6 +3,7 @@ import {
   SystemEventHistoryEntry,
   SystemEventMeta,
   SystemOverlayEvent,
+  UiLayoutMode,
   UserProfile,
 } from '../core/engine/types';
 import {
@@ -30,6 +31,15 @@ export interface MigrationResult<T extends MigratableDatabaseSlice> {
   toVersion: number;
   migrated: boolean;
   prunedExpiredCount: number;
+}
+
+export function shouldPromptUiLayoutChooser(
+  rawProfile: Partial<UserProfile> | undefined,
+  onboardingCompleted?: boolean
+): boolean {
+  if (!rawProfile) return false;
+  if (onboardingCompleted === false) return false;
+  return rawProfile.uiLayoutChooserSeen === undefined && rawProfile.uiLayout === undefined;
 }
 
 /**
@@ -62,6 +72,17 @@ export function migrateAwakenedDatabaseState<T extends MigratableDatabaseSlice>(
       ? rawUiSize
       : undefined;
 
+  const rawUiLayout = raw.profile?.uiLayout;
+  const safeUiLayout: UiLayoutMode =
+    rawUiLayout === 'classic' || rawUiLayout === 'new' ? rawUiLayout : 'new';
+
+  const safeUiLayoutChooserSeen: boolean =
+    typeof raw.profile?.uiLayoutChooserSeen === 'boolean'
+      ? raw.profile.uiLayoutChooserSeen
+      : rawUiLayout === 'classic' || rawUiLayout === 'new'
+      ? true
+      : defaultProfile.uiLayoutChooserSeen ?? true;
+
   const rawPreSysTheme = raw.profile?.preSystemTheme;
   const safePreSysTheme =
     rawPreSysTheme === 'dark' || rawPreSysTheme === 'light' ? rawPreSysTheme : null;
@@ -70,6 +91,8 @@ export function migrateAwakenedDatabaseState<T extends MigratableDatabaseSlice>(
     ...defaultProfile,
     ...(raw.profile ?? {}),
     uiSize: safeUiSize,
+    uiLayout: safeUiLayout,
+    uiLayoutChooserSeen: safeUiLayoutChooserSeen,
     preSystemTheme: raw.profile?.systemModeEnabled ? safePreSysTheme : null,
     preSystemAccentColor: raw.profile?.systemModeEnabled
       ? raw.profile?.preSystemAccentColor ?? null

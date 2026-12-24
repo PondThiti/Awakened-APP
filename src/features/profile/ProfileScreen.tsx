@@ -254,6 +254,7 @@ export const ProfileScreen: React.FC<{
   const [copiedDonation, setCopiedDonation] = useState(false);
   const [shortcutFeedback, setShortcutFeedback] = useState<string | null>(null);
   const [profileDetailsOpen, setProfileDetailsOpen] = useState(false);
+  const isClassic = theme.uiLayout === 'classic';
 
   // Sub-Window Navigation for Profile
   type ProfileWindow =
@@ -1071,8 +1072,49 @@ export const ProfileScreen: React.FC<{
           },
         ]}
       >
-        {/* Compact Player Identity Card */}
-        <View style={{ paddingHorizontal: 15, paddingTop: 12 }}>
+        {/* Classic: Top Ink Header with DripEdge */}
+        {isClassic && (
+          <>
+            <View
+              style={{
+                backgroundColor: theme.headerSurface,
+                paddingHorizontal: 15,
+                paddingTop: 12,
+                paddingBottom: 8,
+              }}
+            >
+              <View style={styles.headerRowBetween}>
+                <Text
+                  style={{
+                    color: theme.headerAccent,
+                    fontSize: 11,
+                    fontWeight: '900',
+                    letterSpacing: 0.8,
+                  }}
+                >
+                  {pr.hunterCardTag}
+                </Text>
+                <Text
+                  style={{
+                    color: theme.onHeaderSurface,
+                    fontSize: 11,
+                    fontWeight: '800',
+                  }}
+                >
+                  Lv.{levelState.level} · Rank {currentRank.id}
+                </Text>
+              </View>
+            </View>
+            {theme.isSystemTheme ? (
+              <View style={{ height: 2, backgroundColor: theme.primary }} />
+            ) : (
+              <DripEdge color={theme.headerSurface} bgColor={theme.card} height={18} seed={42} />
+            )}
+          </>
+        )}
+
+        {/* Player Identity Card */}
+        <View style={{ paddingHorizontal: 15, paddingTop: isClassic ? 8 : 12 }}>
         <View style={styles.profileHeaderRow}>
           <Pressable
             style={[
@@ -1115,12 +1157,17 @@ export const ProfileScreen: React.FC<{
             </View>
           </Pressable>
           <View style={{ flex: 1 }}>
+            {isClassic && (
+              <RankBadge rank={currentRank} lang={lang} size="md" reduceMotion={reduceMotion} />
+            )}
             <Text style={[styles.playerTitle, { color: theme.text }]} numberOfLines={1}>
               {db.profile.displayName}
             </Text>
-            <Text style={{ color: theme.textSecondary, fontSize: 12.5, fontWeight: '800', marginTop: 2 }}>
-              Lv.{levelState.level} · Rank {currentRank.id}-{currentRank.name}
-            </Text>
+            {!isClassic && (
+              <Text style={{ color: theme.textSecondary, fontSize: 12.5, fontWeight: '800', marginTop: 2 }}>
+                Lv.{levelState.level} · Rank {currentRank.id}-{currentRank.name}
+              </Text>
+            )}
             {equippedTitleDef && (
               <View style={[styles.inlineIconRow, { marginTop: 4 }]}>
                 <AppIcon name="crown" size={13} color={theme.warning} />
@@ -1141,7 +1188,7 @@ export const ProfileScreen: React.FC<{
               rankId={currentRank.id}
               level={levelState.level}
               mood={db.profile.restModeToday === todayKey ? 'sleep' : 'proud'}
-              size={54}
+              size={isClassic ? 64 : 54}
               reduceMotion={reduceMotion}
             />
           </Pressable>
@@ -1154,15 +1201,17 @@ export const ProfileScreen: React.FC<{
             dailyRepeatableXp={dailyRepeatableXpToday}
             lang={lang}
             reduceMotion={reduceMotion}
-            compact
+            compact={!isClassic}
           />
         </View>
 
         {nextRank ? (
           <View style={[styles.inlineIconRow, { marginTop: 8 }]}>
             <AppIcon name="quest" size={14} color={theme.secondary} />
-            <Text style={{ color: theme.textSecondary, fontSize: 12, flex: 1 }} numberOfLines={1}>
-              {`${pr.rankProgress}: Rank ${nextRank.id} – ${nextRank.name} (Lv.${nextRank.min_level})`}
+            <Text style={{ color: theme.textSecondary, fontSize: 12, flex: 1 }} numberOfLines={isClassic ? undefined : 1}>
+              {isClassic
+                ? `${pr.rankProgress}: Rank ${nextRank.id} – ${nextRank.name} (Lv. ${nextRank.min_level} / ${nextRank.min_total_xp.toLocaleString()} XP)`
+                : `${pr.rankProgress}: Rank ${nextRank.id} – ${nextRank.name} (Lv.${nextRank.min_level})`}
             </Text>
           </View>
         ) : (
@@ -1293,31 +1342,33 @@ export const ProfileScreen: React.FC<{
           </View>
         </View>
 
-        {/* Collapsible Details Toggle: Avatar Actions, Vow, Weekly Cards & Monarch Trials */}
-        <Pressable
-          onPress={() => setProfileDetailsOpen((v) => !v)}
-          accessibilityRole="button"
-          accessibilityLabel={strings.common.profileDetailsToggle}
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            minHeight: 48,
-            marginTop: 10,
-            paddingTop: 8,
-            borderTopWidth: 1,
-            borderTopColor: theme.outlineVariant,
-          }}
-        >
-          <Text style={{ color: theme.secondary, fontSize: 12.5, fontWeight: '800', flex: 1 }}>
-            {strings.common.profileDetailsToggle}
-          </Text>
-          <Text style={{ color: theme.textSecondary, fontWeight: '900', fontSize: 13 }}>
-            {profileDetailsOpen ? '▴' : '▾'}
-          </Text>
-        </Pressable>
+        {/* Collapsible Details Toggle (New layout only) */}
+        {!isClassic && (
+          <Pressable
+            onPress={() => setProfileDetailsOpen((v) => !v)}
+            accessibilityRole="button"
+            accessibilityLabel={strings.common.profileDetailsToggle}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              minHeight: 48,
+              marginTop: 10,
+              paddingTop: 8,
+              borderTopWidth: 1,
+              borderTopColor: theme.outlineVariant,
+            }}
+          >
+            <Text style={{ color: theme.secondary, fontSize: 12.5, fontWeight: '800', flex: 1 }}>
+              {strings.common.profileDetailsToggle}
+            </Text>
+            <Text style={{ color: theme.textSecondary, fontWeight: '900', fontSize: 13 }}>
+              {profileDetailsOpen ? '▴' : '▾'}
+            </Text>
+          </Pressable>
+        )}
 
-        {profileDetailsOpen && (
+        {(isClassic || profileDetailsOpen) && (
           <View style={{ paddingBottom: 4 }}>
         {/* Profile Avatar Actions */}
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
@@ -1478,8 +1529,8 @@ export const ProfileScreen: React.FC<{
         </View>
       </AnimatedCard>
 
-      {/* Collectible Weekly Ink Card Book (shown when details expanded) */}
-      {profileDetailsOpen && (
+      {/* Collectible Weekly Ink Card Book (always visible in Classic; expandable in New) */}
+      {(isClassic || profileDetailsOpen) && (
         <WeeklyInkCardShowcase
           cards={weeklyCollectibleCards}
           rankId={currentRank.id}

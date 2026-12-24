@@ -16,17 +16,21 @@ import {
   isManualQuest,
 } from '../../core/engine/questEngine';
 import { getStatRankProgress } from '../../core/engine/statRankEngine';
-import { XpBar } from '../components/SystemSharedComponents';
+import { getPathLabel, getStarterClassLabel } from '../../core/engine/onboardingEngine';
+import { RankBadge, XpBar } from '../components/SystemSharedComponents';
 import { AppIcon, AppIconName } from '../components/AppIcons';
 import {
   AvatarChip,
+  AwakenMascot,
   DateDot,
+  DripEdge,
   InkCard,
   InkDifficultyDrops,
   PillButton,
   StatMiniCard,
 } from '../components/InkComponents';
 import {
+  AnimatedCard,
   AnimatedNumberText,
   AnimatedPressable,
   AnimatedProgressBar,
@@ -37,7 +41,7 @@ import {
   getLocalDayKey,
   getWeekdayOneBased,
 } from '../../core/utils/dateUtils';
-import { resolveCharacterId } from '../characters/characterDialogue';
+import { getCharacterSpeech, resolveCharacterId } from '../characters/characterDialogue';
 import { CharacterSvg } from '../characters/CharacterSvg';
 import { CharacterPickerModal } from '../characters/CharacterPickerModal';
 
@@ -92,7 +96,9 @@ const QuestRowCard: React.FC<{
       onNavigateTab(dest.tab, dest.subTab);
     };
 
-    if (done) {
+    const isClassic = theme.uiLayout === 'classic';
+
+    if (done && !isClassic) {
       return (
         <View
           style={[
@@ -136,7 +142,7 @@ const QuestRowCard: React.FC<{
       );
     }
 
-    const usePrimaryFill = isRecommended;
+    const usePrimaryFill = isClassic || isRecommended;
     const actionBg = usePrimaryFill ? theme.primary : theme.surface;
     const actionTextCol = usePrimaryFill ? theme.onPrimary : theme.onSurface;
 
@@ -158,15 +164,18 @@ const QuestRowCard: React.FC<{
                 styles.checkCircle,
                 {
                   borderColor: theme.outline,
-                  backgroundColor: theme.surface,
+                  backgroundColor: done ? theme.primary : theme.surface,
                 },
               ]}
-            />
+            >
+              {done && <AppIcon name="check" size={12} color={theme.onPrimary} />}
+            </View>
             <Text
               style={[
                 styles.questTitle,
                 {
                   color: textPrimaryCol,
+                  textDecorationLine: done ? 'line-through' : 'none',
                   fontSize: theme.ui.font.md,
                   lineHeight: theme.ui.lineHeight.md,
                   flex: 1,
@@ -181,14 +190,14 @@ const QuestRowCard: React.FC<{
             style={[
               styles.questXpPill,
               {
-                backgroundColor: theme.surface,
+                backgroundColor: done ? theme.primary : theme.surface,
                 borderColor: theme.outline,
               },
             ]}
           >
             <Text
               style={{
-                color: theme.onSurface,
+                color: done ? theme.onPrimary : theme.onSurface,
                 fontWeight: '900',
                 fontSize: 12,
               }}
@@ -223,7 +232,7 @@ const QuestRowCard: React.FC<{
         </View>
 
         {/* Slim progress bar for tracked (log-backed) quests */}
-        {!manual && (
+        {!manual && !done && (
           <View style={{ marginTop: 8 }}>
             <AnimatedProgressBar
               percent={pct}
@@ -237,7 +246,8 @@ const QuestRowCard: React.FC<{
         )}
 
         {/* Tidy full-width action row (>= 48dp touch targets, one primary CTA) */}
-        <View style={styles.questActionRow}>
+        {!done && (
+          <View style={styles.questActionRow}>
           {manual ? (
             <AnimatedPressable
               reduceMotion={reduceMotion}
@@ -329,6 +339,7 @@ const QuestRowCard: React.FC<{
             </AnimatedPressable>
           )}
         </View>
+        )}
       </View>
     );
   }
@@ -365,6 +376,7 @@ export const HomeScreen: React.FC<{
   } = useAwakened();
 
   const [moreSheetOpen, setMoreSheetOpen] = useState(false);
+  const [showCustomize, setShowCustomize] = useState(false);
   const [characterPickerOpen, setCharacterPickerOpen] = useState(false);
   const [showVacationPicker, setShowVacationPicker] = useState(false);
   const [selectedStatFilter, setSelectedStatFilter] = useState<'ALL' | PlayerStatKey>('ALL');
@@ -379,6 +391,7 @@ export const HomeScreen: React.FC<{
   const hs = strings.home;
   const reduceMotion = db.profile.reduceEffects;
   const isDark = theme.mode === 'dark';
+  const isClassic = theme.uiLayout === 'classic';
 
   const completedQuestsCount = todayQuests.filter((q) => q.status === 'completed').length;
   const swapAlreadyUsed = db.profile.dailyQuestSwapUsedDay === todayKey;
@@ -474,169 +487,686 @@ export const HomeScreen: React.FC<{
       ? { tag: hs.tips.restTag, title: hs.tips.restTitle, body: hs.tips.restBody }
       : { tag: hs.tips.smallTag, title: hs.tips.smallTitle, body: hs.tips.smallBody };
 
+  const mascotMood = isRestToday
+    ? 'sleep'
+    : completedQuestsCount > 0 && completedQuestsCount === todayQuests.length
+    ? 'proud'
+    : isLightToday
+    ? 'calm'
+    : 'idle';
+
+  const statFilterChipsNode = (
+    <View>
+      <View style={styles.sectionHeaderRow}>
+        <Text style={[styles.sectionHeaderTitle, { color: theme.text }]}>
+          {hs.statsFilterTitle}
+        </Text>
+        <Text style={{ color: theme.textMuted, fontSize: 11.5, fontWeight: '800' }}>
+          {hs.statsFilterHint}
+        </Text>
+      </View>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.avatarChipsRow}
+      >
+        <AvatarChip
+          label={strings.common.all}
+          value={`${completedQuestsCount}/${todayQuests.length}`}
+          icon="quest"
+          selected={selectedStatFilter === 'ALL'}
+          onPress={() => setSelectedStatFilter('ALL')}
+          theme={theme}
+        />
+        <AvatarChip
+          label="STR"
+          value={`${getStatRankProgress(db.playerStats?.STR ?? 12).rank}·${getStatRankProgress(db.playerStats?.STR ?? 12).value}`}
+          icon="dumbbell"
+          selected={selectedStatFilter === 'STR'}
+          onPress={() =>
+            setSelectedStatFilter(selectedStatFilter === 'STR' ? 'ALL' : 'STR')
+          }
+          theme={theme}
+        />
+        <AvatarChip
+          label="VIT"
+          value={`${getStatRankProgress(db.playerStats?.VIT ?? 12).rank}·${getStatRankProgress(db.playerStats?.VIT ?? 12).value}`}
+          icon="water"
+          selected={selectedStatFilter === 'VIT'}
+          onPress={() =>
+            setSelectedStatFilter(selectedStatFilter === 'VIT' ? 'ALL' : 'VIT')
+          }
+          theme={theme}
+        />
+        <AvatarChip
+          label="INT"
+          value={`${getStatRankProgress(db.playerStats?.INT ?? 12).rank}·${getStatRankProgress(db.playerStats?.INT ?? 12).value}`}
+          icon="clock"
+          selected={selectedStatFilter === 'INT'}
+          onPress={() =>
+            setSelectedStatFilter(selectedStatFilter === 'INT' ? 'ALL' : 'INT')
+          }
+          theme={theme}
+        />
+        <AvatarChip
+          label="WIL"
+          value={`${getStatRankProgress(db.playerStats?.WIL ?? 12).rank}·${getStatRankProgress(db.playerStats?.WIL ?? 12).value}`}
+          icon="journal"
+          selected={selectedStatFilter === 'WIL'}
+          onPress={() =>
+            setSelectedStatFilter(selectedStatFilter === 'WIL' ? 'ALL' : 'WIL')
+          }
+          theme={theme}
+        />
+      </ScrollView>
+    </View>
+  );
+
+  const cardVisibilityChipsNode = (
+    <View style={styles.chipRow}>
+      {(
+        [
+          { key: 'quests', icon: 'quest' as AppIconName, label: hs.cardOptionQuests },
+          { key: 'water', icon: 'water' as AppIconName, label: hs.cardOptionWater },
+          { key: 'streak', icon: 'fire' as AppIconName, label: hs.cardOptionStreak },
+          { key: 'stats', icon: 'chart' as AppIconName, label: hs.cardOptionStats },
+          { key: 'adaptive', icon: 'brain' as AppIconName, label: hs.cardOptionAdaptive },
+        ]
+      ).map((item) => {
+        const active = !hiddenCards.has(item.key);
+        return (
+          <AnimatedPressable
+            key={item.key}
+            reduceMotion={reduceMotion}
+            style={[
+              styles.filterChip,
+              {
+                backgroundColor: active ? theme.primary : theme.surface,
+                borderColor: theme.outline,
+              },
+            ]}
+            onPress={() => toggleCardVisibility(item.key)}
+          >
+            <View style={styles.inlineIconRow}>
+              <AppIcon
+                name={item.icon}
+                size={13}
+                color={active ? theme.onPrimary : theme.onSurface}
+              />
+              <Text
+                style={{
+                  color: active ? theme.onPrimary : theme.onSurface,
+                  fontWeight: '900',
+                  fontSize: 12,
+                }}
+              >
+                {item.label}
+              </Text>
+            </View>
+          </AnimatedPressable>
+        );
+      })}
+    </View>
+  );
+
+  const statsGridNode = (
+    <View style={[styles.statsGrid, !isClassic && { marginTop: 12 }]}>
+      <StatMiniCard
+        title={hs.statWaterTitle}
+        value={`${todayMetrics.water_ml.toLocaleString()} ml`}
+        subtitle={fmt(hs.statWaterSub, { goal: db.profile.waterGoalMl })}
+        icon="water"
+        trendValues={water7Series}
+        theme={theme}
+        onPress={() => onNavigateTab('track')}
+      />
+
+      <StatMiniCard
+        title={hs.statFocusTitle}
+        value={`${todayMetrics.weekly_focus_min} ${strings.common.minutesShort}`}
+        subtitle={fmt(hs.statFocusSub, { rounds: todayMetrics.pomodoro_count })}
+        icon="clock"
+        trendValues={focus7Series}
+        theme={theme}
+        onPress={() => onNavigateTab('train')}
+      />
+
+      <StatMiniCard
+        title={hs.statWorkoutTitle}
+        value={`${todayMetrics.workout_min} ${strings.common.minutesShort}`}
+        subtitle={fmt(hs.statWorkoutSub, { sessions: todayMetrics.workout_count })}
+        icon="dumbbell"
+        trendValues={workout7Series}
+        theme={theme}
+        onPress={() => onNavigateTab('train')}
+      />
+
+      <StatMiniCard
+        title={hs.statMealsTitle}
+        value={`${dailyNutrition.kcal.toLocaleString()} kcal`}
+        subtitle={`P:${dailyNutrition.proteinG}g · C:${dailyNutrition.carbsG}g · F:${dailyNutrition.fatG}g`}
+        icon="meal"
+        trendValues={meal7Series}
+        theme={theme}
+        onPress={() => onNavigateTab('track')}
+      />
+    </View>
+  );
+
+  const tipsCardBodyNode = (
+    <View style={!isClassic ? { marginTop: 10 } : undefined}>
+      <View style={styles.cardHeaderRow}>
+        <View
+          style={{
+            backgroundColor: theme.inverseSurface,
+            borderRadius: 999,
+            paddingHorizontal: 10,
+            paddingVertical: 3,
+          }}
+        >
+          <Text style={{ color: theme.onInverseSurface, fontSize: 10.5, fontWeight: '900' }}>
+            {currentTip.tag}
+          </Text>
+        </View>
+        <Pressable
+          onPress={() => setActiveTipIdx((i) => i + 1)}
+          style={[
+            styles.nextTipChip,
+            {
+              backgroundColor: theme.surface,
+              borderColor: theme.outline,
+            },
+          ]}
+        >
+          <Text style={{ color: theme.onSurface, fontSize: 11.5, fontWeight: '900' }}>
+            {hs.nextTipBtn}
+          </Text>
+        </Pressable>
+      </View>
+
+      <Text
+        style={{
+          color: theme.onPrimaryContainer,
+          fontSize: theme.ui.font.md,
+          lineHeight: theme.ui.lineHeight.md,
+          fontWeight: '900',
+          marginTop: 2,
+        }}
+      >
+        {currentTip.title}
+      </Text>
+      <Text
+        style={{
+          color: theme.onPrimaryContainer,
+          fontSize: theme.ui.font.sm,
+          lineHeight: theme.ui.lineHeight.sm,
+          fontWeight: '700',
+          marginTop: 5,
+        }}
+      >
+        {currentTip.body}
+      </Text>
+
+      {adaptiveRecommendations.slice(0, 1).map((rec) => (
+        <View
+          key={rec.id}
+          style={{
+            marginTop: 10,
+            paddingTop: 10,
+            borderTopWidth: 1.5,
+            borderTopColor: theme.onPrimaryContainer,
+          }}
+        >
+          <Text style={{ color: theme.onPrimaryContainer, fontWeight: '900', fontSize: 12.5 }}>
+            ✦ {rec.title}
+          </Text>
+          <Text style={{ color: theme.onPrimaryContainer, fontSize: 12, fontWeight: '700', marginTop: 2 }}>
+            {rec.description}
+          </Text>
+        </View>
+      ))}
+    </View>
+  );
+
   return (
     <ScrollView
       style={[styles.container, { backgroundColor: theme.bg }]}
       contentContainerStyle={[
         styles.content,
-        { padding: theme.ui.spacing.sm, gap: theme.ui.spacing.sm },
+        { padding: isClassic ? theme.ui.spacing.md : theme.ui.spacing.sm, gap: isClassic ? theme.ui.spacing.md : theme.ui.spacing.sm },
       ]}
     >
-      {/* 1. Compact Header Card (Mascot, Name, Lv, Rank, One XP Bar + More Button) */}
-      <InkCard theme={theme} style={styles.compactHeaderCard}>
-        <View style={styles.compactHeaderRow}>
-          <Pressable
-            onPress={() => setCharacterPickerOpen(true)}
-            accessibilityRole="button"
-            accessibilityLabel={strings.characters.changeCompanionBtn}
-            style={[
-              styles.compactMascotRing,
-              { backgroundColor: theme.headerSurface, borderColor: theme.outline },
-            ]}
-          >
-            <CharacterSvg
-              characterId={resolveCharacterId(db.profile.characterId)}
-              rankId={currentRank.id}
-              level={levelState.level}
-              mood={
-                isRestToday
-                  ? 'sleep'
-                  : completedQuestsCount > 0 && completedQuestsCount === todayQuests.length
-                  ? 'proud'
-                  : isLightToday
-                  ? 'calm'
-                  : 'idle'
-              }
-              size={44}
-              includeParticles={false}
-              includeShadow={false}
-            />
-          </Pressable>
+      {isClassic ? (
+        <>
+          {/* 0. Classic: Circular Avatar Chips Row (STR / VIT / INT / WIL Filter) */}
+          {statFilterChipsNode}
 
-          <View style={styles.compactIdentityCol}>
-            <Text
-              style={[
-                styles.compactPlayerName,
-                {
-                  color: theme.text,
-                  fontSize: theme.ui.font.title,
-                  lineHeight: theme.ui.lineHeight.title,
-                },
-              ]}
-              numberOfLines={1}
-              ellipsizeMode="tail"
-            >
-              {db.profile.displayName}
-            </Text>
-            <Text
-              style={[
-                styles.compactPlayerMeta,
-                {
-                  color: theme.textSecondary,
-                  fontSize: theme.ui.font.sm,
-                  lineHeight: theme.ui.lineHeight.sm,
-                },
-              ]}
-              numberOfLines={1}
-              ellipsizeMode="tail"
-            >
-              Lv.{levelState.level} · Rank {currentRank.id}-{currentRank.name}
-            </Text>
-            {(isRestToday ||
-              isLightToday ||
-              (db.profile.vacationUntilDayKey && db.profile.vacationUntilDayKey >= todayKey)) && (
-              <View style={styles.activeModeTagRow}>
-                {isRestToday && (
+          {/* 1. Classic: Character & Mascot Hero Card */}
+          <AnimatedCard
+            index={0}
+            reduceMotion={reduceMotion}
+            style={[styles.heroCardOuter, { borderColor: theme.outline }]}
+          >
+            <View style={[styles.heroInkBanner, { backgroundColor: theme.headerSurface }]}>
+              <View style={styles.systemTopRow}>
+                <View style={{ flex: 1, marginRight: 8 }}>
+                  <RankBadge
+                    rank={currentRank}
+                    lang={lang}
+                    size="sm"
+                    reduceMotion={reduceMotion}
+                  />
+                  <Text
+                    style={[
+                      styles.playerNameInk,
+                      {
+                        color: theme.onHeaderSurface,
+                        fontSize: theme.ui.font.xl,
+                        lineHeight: theme.ui.lineHeight.xl,
+                      },
+                    ]}
+                    numberOfLines={1}
+                    ellipsizeMode="tail"
+                  >
+                    {db.profile.displayName}
+                  </Text>
+                  {db.onboarding && (
+                    <Text
+                      style={{
+                        color: theme.headerAccent,
+                        fontSize: theme.ui.font.xs,
+                        lineHeight: theme.ui.lineHeight.xs,
+                        fontWeight: '800',
+                        marginTop: 2,
+                      }}
+                    >
+                      {getStarterClassLabel(db.onboarding.starterClass, lang).name} ·{' '}
+                      {getPathLabel(db.onboarding.path, lang)}
+                    </Text>
+                  )}
+                </View>
+
+                <AnimatedPressable
+                  reduceMotion={reduceMotion}
+                  style={[
+                    styles.customizeBtn,
+                    { backgroundColor: theme.headerChipBg, borderColor: theme.headerAccent },
+                  ]}
+                  onPress={() => setShowCustomize(!showCustomize)}
+                >
+                  <View style={styles.inlineIconRow}>
+                    <AppIcon name="settings" size={13} color={theme.onHeaderChip} />
+                    <Text style={{ color: theme.onHeaderChip, fontSize: 11.5, fontWeight: '900' }}>
+                      {strings.home.customizeCards}
+                    </Text>
+                  </View>
+                </AnimatedPressable>
+              </View>
+
+              <Pressable
+                style={{ marginVertical: 6 }}
+                onPress={() => setCharacterPickerOpen(true)}
+                accessibilityRole="button"
+                accessibilityLabel={strings.characters.changeCompanionBtn}
+              >
+                <AwakenMascot
+                  characterId={resolveCharacterId(db.profile.characterId)}
+                  rankId={currentRank.id}
+                  level={levelState.level}
+                  mood={mascotMood}
+                  size={82}
+                  caption={getCharacterSpeech(lang, db.profile.characterId, mascotMood)}
+                  reduceMotion={reduceMotion}
+                />
+              </Pressable>
+            </View>
+
+            {theme.isSystemTheme ? (
+              <View style={{ height: 2, backgroundColor: theme.primary }} />
+            ) : (
+              <DripEdge
+                seed={11}
+                color={theme.headerSurface}
+                bgColor={theme.card}
+                height={20}
+              />
+            )}
+
+            <View style={[styles.heroCardBody, { backgroundColor: theme.card }]}>
+              {/* 3 Thick-Bordered Character Stat Pills (Level · XP · Rank) */}
+              <View style={styles.threeHeroStatsRow}>
+                <View
+                  style={[
+                    styles.heroMiniStatBox,
+                    {
+                      backgroundColor: isDark ? theme.surfaceVariant : theme.background,
+                      borderColor: theme.outline,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.heroMiniStatLabel, { color: theme.textMuted }]}>
+                    LEVEL
+                  </Text>
+                  <Text style={[styles.heroMiniStatValue, { color: theme.text }]}>
+                    Lv.{levelState.level}
+                  </Text>
+                </View>
+                <View
+                  style={[
+                    styles.heroMiniStatBox,
+                    { backgroundColor: theme.primaryContainer, borderColor: theme.outline },
+                  ]}
+                >
+                  <Text style={[styles.heroMiniStatLabel, { color: theme.onPrimaryContainer }]}>
+                    TOTAL XP
+                  </Text>
+                  <Text style={[styles.heroMiniStatValue, { color: theme.onPrimaryContainer }]}>
+                    {levelState.totalXp.toLocaleString()}
+                  </Text>
+                </View>
+                <View
+                  style={[
+                    styles.heroMiniStatBox,
+                    {
+                      backgroundColor: isDark ? theme.surfaceVariant : theme.background,
+                      borderColor: theme.outline,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.heroMiniStatLabel, { color: theme.textMuted }]}>
+                    RANK
+                  </Text>
+                  <Text style={[styles.heroMiniStatValue, { color: theme.text }]}>
+                    {currentRank.id}-{currentRank.name}
+                  </Text>
+                </View>
+              </View>
+
+              <XpBar
+                levelState={levelState}
+                theme={theme}
+                dailyRepeatableXp={dailyRepeatableXpToday}
+                lang={lang}
+                reduceMotion={reduceMotion}
+              />
+
+              {/* Rest Day & Light Day Action Row */}
+              <View style={[styles.recoveryBar, { marginTop: 12 }]}>
+                <PillButton
+                  label={isRestToday ? hs.restToggleActive : hs.restToggleIdle}
+                  icon="leaf"
+                  variant={isRestToday ? 'primary' : 'soft'}
+                  size="sm"
+                  style={{ flex: 1 }}
+                  onPress={toggleRestModeToday}
+                />
+                <PillButton
+                  label={isLightToday ? hs.lightToggleActive : hs.lightToggleIdle}
+                  icon="heart"
+                  variant={isLightToday ? 'dark' : 'outline'}
+                  size="sm"
+                  style={{ flex: 1 }}
+                  onPress={toggleLightModeToday}
+                />
+              </View>
+
+              {isRestToday && (
+                <View style={{ marginTop: 8 }}>
+                  <PillButton
+                    label={hs.restCheckinBtn}
+                    icon="check"
+                    variant="primary"
+                    size="sm"
+                    onPress={() => logRestDayCheckin(hs.restCheckinLog)}
+                  />
+                </View>
+              )}
+
+              {/* Penalty Shield & Vacation / Sick Mode Bar */}
+              <View
+                style={{
+                  marginTop: 10,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: 8,
+                }}
+              >
+                <View
+                  style={[
+                    styles.shieldPill,
+                    { backgroundColor: theme.primaryContainer, borderColor: theme.outline },
+                  ]}
+                >
+                  <AppIcon name="shield" size={13} color={theme.onPrimaryContainer} />
+                  <Text style={{ color: theme.onPrimaryContainer, fontSize: 11.5, fontWeight: '900' }}>
+                    {fmt(hs.shieldsPill, { count: db.profile.penaltyShields ?? 0 })}
+                  </Text>
+                </View>
+
+                {db.profile.vacationUntilDayKey && db.profile.vacationUntilDayKey >= todayKey ? (
+                  <AnimatedPressable
+                    reduceMotion={reduceMotion}
+                    onPress={() => setVacationMode(null)}
+                    style={[
+                      styles.shieldPill,
+                      { backgroundColor: theme.primary, borderColor: theme.outline, minHeight: 48 },
+                    ]}
+                  >
+                    <AppIcon name="leaf" size={13} color={theme.onPrimary} />
+                    <Text style={{ color: theme.onPrimary, fontSize: 11.5, fontWeight: '900' }}>
+                      {fmt(hs.vacationActivePill, { date: db.profile.vacationUntilDayKey })}
+                    </Text>
+                  </AnimatedPressable>
+                ) : (
+                  <AnimatedPressable
+                    reduceMotion={reduceMotion}
+                    onPress={() => setShowVacationPicker((v) => !v)}
+                    style={[
+                      styles.shieldPill,
+                      { backgroundColor: theme.surface, borderColor: theme.outline, minHeight: 48 },
+                    ]}
+                  >
+                    <AppIcon name="calendar" size={13} color={theme.onSurface} />
+                    <Text style={{ color: theme.onSurface, fontSize: 11.5, fontWeight: '800' }}>
+                      {hs.vacationModeBtn}
+                    </Text>
+                  </AnimatedPressable>
+                )}
+              </View>
+
+              {showVacationPicker &&
+                !(db.profile.vacationUntilDayKey && db.profile.vacationUntilDayKey >= todayKey) && (
                   <View
                     style={[
-                      styles.miniStatusPill,
+                      styles.vacationDrawer,
                       { backgroundColor: theme.primaryContainer, borderColor: theme.outline },
                     ]}
                   >
-                    <Text style={{ color: theme.onPrimaryContainer, fontSize: 10.5, fontWeight: '800' }}>
-                      {hs.restToggleIdle}
+                    <Text style={{ color: theme.onPrimaryContainer, fontSize: 11.5, fontWeight: '800' }}>
+                      {hs.vacationDrawerHint}
                     </Text>
+                    <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
+                      {[1, 3, 7].map((days) => (
+                        <PillButton
+                          key={days}
+                          label={fmt(hs.vacationDaysBtn, { days })}
+                          variant="primary"
+                          size="sm"
+                          style={{ flex: 1 }}
+                          onPress={() => {
+                            setVacationMode(days);
+                            setShowVacationPicker(false);
+                          }}
+                        />
+                      ))}
+                    </View>
                   </View>
                 )}
-                {isLightToday && (
-                  <View
-                    style={[
-                      styles.miniStatusPill,
-                      { backgroundColor: theme.surfaceVariant, borderColor: theme.outline },
-                    ]}
-                  >
-                    <Text style={{ color: theme.onSurfaceVariant, fontSize: 10.5, fontWeight: '800' }}>
-                      {hs.lightToggleIdle}
-                    </Text>
-                  </View>
-                )}
-                {db.profile.vacationUntilDayKey && db.profile.vacationUntilDayKey >= todayKey && (
-                  <View
-                    style={[
-                      styles.miniStatusPill,
-                      { backgroundColor: theme.primary, borderColor: theme.outline },
-                    ]}
-                  >
-                    <Text style={{ color: theme.onPrimary, fontSize: 10.5, fontWeight: '800' }}>
-                      {hs.vacationModeBtn}
-                    </Text>
-                  </View>
-                )}
-              </View>
-            )}
+
+              {db.onboarding && !db.onboarding.pledgedAt && (
+                <View style={{ marginTop: 10 }}>
+                  <PillButton
+                    label={hs.completePledgeBtn}
+                    variant="soft"
+                    size="sm"
+                    onPress={reopenOnboarding}
+                  />
+                </View>
+              )}
+            </View>
+          </AnimatedCard>
+        </>
+      ) : (
+        /* 1. New: Compact Header Card (Mascot, Name, Lv, Rank, One XP Bar + More Button) */
+        <InkCard theme={theme} style={styles.compactHeaderCard}>
+          <View style={styles.compactHeaderRow}>
+            <Pressable
+              onPress={() => setCharacterPickerOpen(true)}
+              accessibilityRole="button"
+              accessibilityLabel={strings.characters.changeCompanionBtn}
+              style={[
+                styles.compactMascotRing,
+                { backgroundColor: theme.headerSurface, borderColor: theme.outline },
+              ]}
+            >
+              <CharacterSvg
+                characterId={resolveCharacterId(db.profile.characterId)}
+                rankId={currentRank.id}
+                level={levelState.level}
+                mood={mascotMood}
+                size={44}
+                includeParticles={false}
+                includeShadow={false}
+              />
+            </Pressable>
+
+            <View style={styles.compactIdentityCol}>
+              <Text
+                style={[
+                  styles.compactPlayerName,
+                  {
+                    color: theme.text,
+                    fontSize: theme.ui.font.title,
+                    lineHeight: theme.ui.lineHeight.title,
+                  },
+                ]}
+                numberOfLines={1}
+                ellipsizeMode="tail"
+              >
+                {db.profile.displayName}
+              </Text>
+              <Text
+                style={[
+                  styles.compactPlayerMeta,
+                  {
+                    color: theme.textSecondary,
+                    fontSize: theme.ui.font.sm,
+                    lineHeight: theme.ui.lineHeight.sm,
+                  },
+                ]}
+                numberOfLines={1}
+                ellipsizeMode="tail"
+              >
+                Lv.{levelState.level} · Rank {currentRank.id}-{currentRank.name}
+              </Text>
+              {(isRestToday ||
+                isLightToday ||
+                (db.profile.vacationUntilDayKey && db.profile.vacationUntilDayKey >= todayKey)) && (
+                <View style={styles.activeModeTagRow}>
+                  {isRestToday && (
+                    <View
+                      style={[
+                        styles.miniStatusPill,
+                        { backgroundColor: theme.primaryContainer, borderColor: theme.outline },
+                      ]}
+                    >
+                      <Text style={{ color: theme.onPrimaryContainer, fontSize: 10.5, fontWeight: '800' }}>
+                        {hs.restToggleIdle}
+                      </Text>
+                    </View>
+                  )}
+                  {isLightToday && (
+                    <View
+                      style={[
+                        styles.miniStatusPill,
+                        { backgroundColor: theme.surfaceVariant, borderColor: theme.outline },
+                      ]}
+                    >
+                      <Text style={{ color: theme.onSurfaceVariant, fontSize: 10.5, fontWeight: '800' }}>
+                        {hs.lightToggleIdle}
+                      </Text>
+                    </View>
+                  )}
+                  {db.profile.vacationUntilDayKey && db.profile.vacationUntilDayKey >= todayKey && (
+                    <View
+                      style={[
+                        styles.miniStatusPill,
+                        { backgroundColor: theme.primary, borderColor: theme.outline },
+                      ]}
+                    >
+                      <Text style={{ color: theme.onPrimary, fontSize: 10.5, fontWeight: '800' }}>
+                        {hs.vacationModeBtn}
+                      </Text>
+                    </View>
+                  )}
+                </View>
+              )}
+            </View>
+
+            <AnimatedPressable
+              reduceMotion={reduceMotion}
+              accessibilityRole="button"
+              accessibilityLabel={strings.common.more}
+              style={[
+                styles.moreBtn,
+                { backgroundColor: theme.surface, borderColor: theme.outline },
+              ]}
+              onPress={() => setMoreSheetOpen(true)}
+            >
+              <AppIcon name="settings" size={16} color={theme.onSurface} />
+              <Text style={{ color: theme.onSurface, fontSize: 12, fontWeight: '900' }}>
+                {strings.common.more}
+              </Text>
+            </AnimatedPressable>
           </View>
 
-          <AnimatedPressable
-            reduceMotion={reduceMotion}
-            accessibilityRole="button"
-            accessibilityLabel={strings.common.more}
-            style={[
-              styles.moreBtn,
-              { backgroundColor: theme.surface, borderColor: theme.outline },
-            ]}
-            onPress={() => setMoreSheetOpen(true)}
-          >
-            <AppIcon name="settings" size={16} color={theme.onSurface} />
-            <Text style={{ color: theme.onSurface, fontSize: 12, fontWeight: '900' }}>
-              {strings.common.more}
-            </Text>
-          </AnimatedPressable>
-        </View>
-
-        <View style={{ marginTop: 8 }}>
-          <XpBar
-            levelState={levelState}
-            theme={theme}
-            dailyRepeatableXp={dailyRepeatableXpToday}
-            lang={lang}
-            reduceMotion={reduceMotion}
-            compact
-          />
-        </View>
-
-        {isRestToday && (
           <View style={{ marginTop: 8 }}>
-            <PillButton
-              label={hs.restCheckinBtn}
-              icon="check"
-              variant="primary"
-              size="sm"
-              onPress={() => logRestDayCheckin(hs.restCheckinLog)}
+            <XpBar
+              levelState={levelState}
+              theme={theme}
+              dailyRepeatableXp={dailyRepeatableXpToday}
+              lang={lang}
+              reduceMotion={reduceMotion}
+              compact
             />
           </View>
-        )}
 
-        {db.onboarding && !db.onboarding.pledgedAt && (
-          <View style={{ marginTop: 8 }}>
-            <PillButton
-              label={hs.completePledgeBtn}
-              variant="soft"
-              size="sm"
-              onPress={reopenOnboarding}
-            />
-          </View>
-        )}
-      </InkCard>
+          {isRestToday && (
+            <View style={{ marginTop: 8 }}>
+              <PillButton
+                label={hs.restCheckinBtn}
+                icon="check"
+                variant="primary"
+                size="sm"
+                onPress={() => logRestDayCheckin(hs.restCheckinLog)}
+              />
+            </View>
+          )}
+
+          {db.onboarding && !db.onboarding.pledgedAt && (
+            <View style={{ marginTop: 8 }}>
+              <PillButton
+                label={hs.completePledgeBtn}
+                variant="soft"
+                size="sm"
+                onPress={reopenOnboarding}
+              />
+            </View>
+          )}
+        </InkCard>
+      )}
 
       {/* Day-2 Inactivity Warning Banner */}
       {inactivityStatus.warningActive && (
@@ -719,6 +1249,16 @@ export const HomeScreen: React.FC<{
             </View>
           </InkCard>
         )}
+
+      {/* Classic: Inline Dashboard Card Customizer Drawer */}
+      {isClassic && showCustomize && (
+        <InkCard theme={theme}>
+          <Text style={[styles.cardTitle, { color: theme.text, marginBottom: 8 }]}>
+            {hs.customizeCardsTitle}
+          </Text>
+          {cardVisibilityChipsNode}
+        </InkCard>
+      )}
 
       {/* 2. FOCAL POINT: Today's Daily Quests Card */}
       {!hiddenCards.has('quests') && (
@@ -814,127 +1354,193 @@ export const HomeScreen: React.FC<{
         </InkCard>
       )}
 
-      {/* 3. Secondary Card: Compact Water Bar (expandable for other amounts) */}
+      {/* 3. Secondary Card: Water */}
       {!hiddenCards.has('water') && (
         <InkCard theme={theme}>
-          <View style={styles.secondarySummaryRow}>
-            <Pressable
-              style={styles.secondaryToggleArea}
-              onPress={() => setWaterExpanded((v) => !v)}
-              accessibilityRole="button"
-              accessibilityLabel={hs.waterCardPrompt}
-            >
-              <AppIcon name="water" size={17} color={theme.text} />
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.secondaryTitle, { color: theme.text }]} numberOfLines={1}>
-                  {hs.waterCardPrompt}
-                </Text>
+          {isClassic ? (
+            <>
+              <View style={styles.cardHeaderRow}>
+                <View style={[styles.inlineIconRow, { flex: 1, marginRight: 8 }]}>
+                  <AppIcon name="water" size={18} color={theme.text} />
+                  <Text style={[styles.cardTitle, { color: theme.text, flexShrink: 1 }]}>
+                    {hs.waterCardPrompt}
+                  </Text>
+                </View>
                 <AnimatedNumberText
                   value={todayMetrics.water_ml}
                   reduceMotion={reduceMotion}
-                  style={{ color: theme.textSecondary, fontWeight: '800', fontSize: 12 }}
+                  style={{ color: theme.text, fontWeight: '900', fontSize: 14, flexShrink: 0 }}
                 >
-                  {todayMetrics.water_ml.toLocaleString()} / {db.profile.waterGoalMl.toLocaleString()} ml ({waterPct}%)
+                  {todayMetrics.water_ml.toLocaleString()} / {db.profile.waterGoalMl.toLocaleString()} ml
                 </AnimatedNumberText>
               </View>
-            </Pressable>
 
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <AnimatedPressable
+              <AnimatedProgressBar
+                percent={waterPct}
+                fillColor={theme.accent}
+                trackColor={isDark ? theme.surfaceVariant : theme.background}
+                borderColor={theme.outline}
+                height={12}
                 reduceMotion={reduceMotion}
-                accessibilityRole="button"
-                onPress={() => logWater(250)}
-                style={[
-                  styles.compactWaterBtn,
-                  { backgroundColor: theme.primaryContainer, borderColor: theme.outline },
-                ]}
-              >
-                <Text style={{ color: theme.onPrimaryContainer, fontWeight: '900', fontSize: 12 }}>
-                  +250ml
-                </Text>
-              </AnimatedPressable>
-              <Pressable
-                onPress={() => setWaterExpanded((v) => !v)}
-                accessibilityRole="button"
-                accessibilityLabel={waterExpanded ? strings.common.hideDetails : strings.common.details}
-                style={styles.chevronTouchBtn}
-              >
-                <Text style={{ color: theme.textSecondary, fontWeight: '900', fontSize: 14 }}>
-                  {waterExpanded ? '▴' : '▾'}
-                </Text>
-              </Pressable>
-            </View>
-          </View>
+                style={{ marginBottom: 12 }}
+              />
 
-          <AnimatedProgressBar
-            percent={waterPct}
-            fillColor={theme.accent}
-            trackColor={isDark ? theme.surfaceVariant : theme.background}
-            borderColor={theme.outline}
-            height={8}
-            reduceMotion={reduceMotion}
-            style={{ marginTop: 8 }}
-          />
+              <View style={styles.waterQuickRow}>
+                {[100, 150, 250, 500].map((ml) => (
+                  <PillButton
+                    key={ml}
+                    label={`+${ml}ml`}
+                    variant={ml === 250 ? 'primary' : 'soft'}
+                    size="sm"
+                    style={{ flex: 1, paddingHorizontal: 4 }}
+                    onPress={() => logWater(ml)}
+                  />
+                ))}
+              </View>
+            </>
+          ) : (
+            <>
+              <View style={styles.secondarySummaryRow}>
+                <Pressable
+                  style={styles.secondaryToggleArea}
+                  onPress={() => setWaterExpanded((v) => !v)}
+                  accessibilityRole="button"
+                  accessibilityLabel={hs.waterCardPrompt}
+                >
+                  <AppIcon name="water" size={17} color={theme.text} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.secondaryTitle, { color: theme.text }]} numberOfLines={1}>
+                      {hs.waterCardPrompt}
+                    </Text>
+                    <AnimatedNumberText
+                      value={todayMetrics.water_ml}
+                      reduceMotion={reduceMotion}
+                      style={{ color: theme.textSecondary, fontWeight: '800', fontSize: 12 }}
+                    >
+                      {todayMetrics.water_ml.toLocaleString()} / {db.profile.waterGoalMl.toLocaleString()} ml ({waterPct}%)
+                    </AnimatedNumberText>
+                  </View>
+                </Pressable>
 
-          {waterExpanded && (
-            <View style={[styles.waterQuickRow, { marginTop: 10 }]}>
-              {[100, 150, 250, 500].map((ml) => (
-                <PillButton
-                  key={ml}
-                  label={`+${ml}ml`}
-                  variant={ml === 250 ? 'primary' : 'soft'}
-                  size="sm"
-                  style={{ flex: 1, paddingHorizontal: 4 }}
-                  onPress={() => logWater(ml)}
-                />
-              ))}
-            </View>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <AnimatedPressable
+                    reduceMotion={reduceMotion}
+                    accessibilityRole="button"
+                    onPress={() => logWater(250)}
+                    style={[
+                      styles.compactWaterBtn,
+                      { backgroundColor: theme.primaryContainer, borderColor: theme.outline },
+                    ]}
+                  >
+                    <Text style={{ color: theme.onPrimaryContainer, fontWeight: '900', fontSize: 12 }}>
+                      +250ml
+                    </Text>
+                  </AnimatedPressable>
+                  <Pressable
+                    onPress={() => setWaterExpanded((v) => !v)}
+                    accessibilityRole="button"
+                    accessibilityLabel={waterExpanded ? strings.common.hideDetails : strings.common.details}
+                    style={styles.chevronTouchBtn}
+                  >
+                    <Text style={{ color: theme.textSecondary, fontWeight: '900', fontSize: 14 }}>
+                      {waterExpanded ? '▴' : '▾'}
+                    </Text>
+                  </Pressable>
+                </View>
+              </View>
+
+              <AnimatedProgressBar
+                percent={waterPct}
+                fillColor={theme.accent}
+                trackColor={isDark ? theme.surfaceVariant : theme.background}
+                borderColor={theme.outline}
+                height={8}
+                reduceMotion={reduceMotion}
+                style={{ marginTop: 8 }}
+              />
+
+              {waterExpanded && (
+                <View style={[styles.waterQuickRow, { marginTop: 10 }]}>
+                  {[100, 150, 250, 500].map((ml) => (
+                    <PillButton
+                      key={ml}
+                      label={`+${ml}ml`}
+                      variant={ml === 250 ? 'primary' : 'soft'}
+                      size="sm"
+                      style={{ flex: 1, paddingHorizontal: 4 }}
+                      onPress={() => logWater(ml)}
+                    />
+                  ))}
+                </View>
+              )}
+            </>
           )}
         </InkCard>
       )}
 
-      {/* 4. Secondary Card: 7-Day Streak (collapsed by default) */}
+      {/* 4. Secondary Card: 7-Day Streak */}
       {!hiddenCards.has('streak') && (
         <InkCard theme={theme}>
-          <Pressable
-            style={styles.secondarySummaryRow}
-            onPress={() => setStreakExpanded((v) => !v)}
-            accessibilityRole="button"
-            accessibilityLabel={hs.streakCardTitle}
-          >
-            <View style={[styles.inlineIconRow, { flex: 1 }]}>
-              <AppIcon name="fire" size={17} color={theme.text} />
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.secondaryTitle, { color: theme.text }]} numberOfLines={1}>
+          {isClassic ? (
+            <View style={styles.cardHeaderRow}>
+              <View style={styles.inlineIconRow}>
+                <AppIcon name="fire" size={18} color={theme.text} />
+                <Text style={[styles.cardTitle, { color: theme.text }]}>
                   {hs.streakCardTitle}
                 </Text>
-                <Text style={{ color: theme.textSecondary, fontSize: 12, fontWeight: '700' }}>
-                  {fmt(hs.weeklyGoalProgress, {
-                    done: streakState.weeklyActiveDays,
-                    goal: streakState.weeklyGoalDays,
-                  })}
-                </Text>
               </View>
-            </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <View
                 style={[
                   styles.questCountBadge,
-                  { backgroundColor: theme.primaryContainer, borderColor: theme.outline },
+                  { backgroundColor: theme.primary, borderColor: theme.outline },
                 ]}
               >
-                <Text style={{ color: theme.onPrimaryContainer, fontWeight: '900', fontSize: 12 }}>
+                <Text style={{ color: theme.onPrimary, fontWeight: '900', fontSize: 12.5 }}>
                   {fmt(hs.streakDaysBadge, { count: streakState.currentStreak })}
                 </Text>
               </View>
-              <Text style={{ color: theme.textSecondary, fontWeight: '900', fontSize: 14 }}>
-                {streakExpanded ? '▴' : '▾'}
-              </Text>
             </View>
-          </Pressable>
+          ) : (
+            <Pressable
+              style={styles.secondarySummaryRow}
+              onPress={() => setStreakExpanded((v) => !v)}
+              accessibilityRole="button"
+              accessibilityLabel={hs.streakCardTitle}
+            >
+              <View style={[styles.inlineIconRow, { flex: 1 }]}>
+                <AppIcon name="fire" size={17} color={theme.text} />
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.secondaryTitle, { color: theme.text }]} numberOfLines={1}>
+                    {hs.streakCardTitle}
+                  </Text>
+                  <Text style={{ color: theme.textSecondary, fontSize: 12, fontWeight: '700' }}>
+                    {fmt(hs.weeklyGoalProgress, {
+                      done: streakState.weeklyActiveDays,
+                      goal: streakState.weeklyGoalDays,
+                    })}
+                  </Text>
+                </View>
+              </View>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <View
+                  style={[
+                    styles.questCountBadge,
+                    { backgroundColor: theme.primaryContainer, borderColor: theme.outline },
+                  ]}
+                >
+                  <Text style={{ color: theme.onPrimaryContainer, fontWeight: '900', fontSize: 12 }}>
+                    {fmt(hs.streakDaysBadge, { count: streakState.currentStreak })}
+                  </Text>
+                </View>
+                <Text style={{ color: theme.textSecondary, fontWeight: '900', fontSize: 14 }}>
+                  {streakExpanded ? '▴' : '▾'}
+                </Text>
+              </View>
+            </Pressable>
+          )}
 
-          {streakExpanded && (
-            <View style={{ marginTop: 12 }}>
+          {(isClassic || streakExpanded) && (
+            <View style={!isClassic ? { marginTop: 12 } : undefined}>
               <View style={styles.weekPillsRow}>
                 {weekDays.map((dk, idx) => {
                   const st = streakState.updatedLogs[dk];
@@ -989,168 +1595,66 @@ export const HomeScreen: React.FC<{
         </InkCard>
       )}
 
-      {/* 5. Secondary Card: 7-Day Activity Stats (collapsed by default) */}
-      {!hiddenCards.has('stats') && (
-        <InkCard theme={theme}>
-          <Pressable
-            style={styles.secondarySummaryRow}
-            onPress={() => setStatsExpanded((v) => !v)}
-            accessibilityRole="button"
-            accessibilityLabel={hs.activityStatsTitle}
-          >
-            <View style={[styles.inlineIconRow, { flex: 1 }]}>
-              <AppIcon name="chart" size={17} color={theme.text} />
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.secondaryTitle, { color: theme.text }]} numberOfLines={1}>
-                  {hs.activityStatsTitle}
-                </Text>
-                <Text style={{ color: theme.textSecondary, fontSize: 12, fontWeight: '700' }} numberOfLines={1}>
-                  {dailyNutrition.kcal.toLocaleString()} kcal · {todayMetrics.workout_min} {strings.common.minutesShort}
-                </Text>
+      {/* 5. Secondary Card: 7-Day Activity Stats */}
+      {!hiddenCards.has('stats') &&
+        (isClassic ? (
+          statsGridNode
+        ) : (
+          <InkCard theme={theme}>
+            <Pressable
+              style={styles.secondarySummaryRow}
+              onPress={() => setStatsExpanded((v) => !v)}
+              accessibilityRole="button"
+              accessibilityLabel={hs.activityStatsTitle}
+            >
+              <View style={[styles.inlineIconRow, { flex: 1 }]}>
+                <AppIcon name="chart" size={17} color={theme.text} />
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.secondaryTitle, { color: theme.text }]} numberOfLines={1}>
+                    {hs.activityStatsTitle}
+                  </Text>
+                  <Text style={{ color: theme.textSecondary, fontSize: 12, fontWeight: '700' }} numberOfLines={1}>
+                    {dailyNutrition.kcal.toLocaleString()} kcal · {todayMetrics.workout_min} {strings.common.minutesShort}
+                  </Text>
+                </View>
               </View>
-            </View>
-            <Text style={{ color: theme.textSecondary, fontWeight: '900', fontSize: 14 }}>
-              {statsExpanded ? '▴' : '▾'}
-            </Text>
-          </Pressable>
+              <Text style={{ color: theme.textSecondary, fontWeight: '900', fontSize: 14 }}>
+                {statsExpanded ? '▴' : '▾'}
+              </Text>
+            </Pressable>
 
-          {statsExpanded && (
-            <View style={[styles.statsGrid, { marginTop: 12 }]}>
-              <StatMiniCard
-                title={hs.statWaterTitle}
-                value={`${todayMetrics.water_ml.toLocaleString()} ml`}
-                subtitle={fmt(hs.statWaterSub, { goal: db.profile.waterGoalMl })}
-                icon="water"
-                trendValues={water7Series}
-                theme={theme}
-                onPress={() => onNavigateTab('track')}
-              />
+            {statsExpanded && statsGridNode}
+          </InkCard>
+        ))}
 
-              <StatMiniCard
-                title={hs.statFocusTitle}
-                value={`${todayMetrics.weekly_focus_min} ${strings.common.minutesShort}`}
-                subtitle={fmt(hs.statFocusSub, { rounds: todayMetrics.pomodoro_count })}
-                icon="clock"
-                trendValues={focus7Series}
-                theme={theme}
-                onPress={() => onNavigateTab('train')}
-              />
-
-              <StatMiniCard
-                title={hs.statWorkoutTitle}
-                value={`${todayMetrics.workout_min} ${strings.common.minutesShort}`}
-                subtitle={fmt(hs.statWorkoutSub, { sessions: todayMetrics.workout_count })}
-                icon="dumbbell"
-                trendValues={workout7Series}
-                theme={theme}
-                onPress={() => onNavigateTab('train')}
-              />
-
-              <StatMiniCard
-                title={hs.statMealsTitle}
-                value={`${dailyNutrition.kcal.toLocaleString()} kcal`}
-                subtitle={`P:${dailyNutrition.proteinG}g · C:${dailyNutrition.carbsG}g · F:${dailyNutrition.fatG}g`}
-                icon="meal"
-                trendValues={meal7Series}
-                theme={theme}
-                onPress={() => onNavigateTab('track')}
-              />
-            </View>
-          )}
-        </InkCard>
-      )}
-
-      {/* 6. Secondary Card: Daily Tip & Adaptive Plan (collapsed by default) */}
+      {/* 6. Secondary Card: Daily Article, Plan & Adaptive Recommendation */}
       {!hiddenCards.has('adaptive') && (
         <InkCard theme={theme} variant="soft">
-          <Pressable
-            style={styles.secondarySummaryRow}
-            onPress={() => setTipsExpanded((v) => !v)}
-            accessibilityRole="button"
-            accessibilityLabel={hs.tipsAndPlanTitle}
-          >
-            <View style={[styles.inlineIconRow, { flex: 1 }]}>
-              <AppIcon name="brain" size={17} color={theme.onPrimaryContainer} />
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.secondaryTitle, { color: theme.onPrimaryContainer }]} numberOfLines={1}>
-                  {hs.tipsAndPlanTitle}
-                </Text>
-                <Text style={{ color: theme.onPrimaryContainer, fontSize: 12, fontWeight: '700' }} numberOfLines={1}>
-                  {currentTip.title}
-                </Text>
-              </View>
-            </View>
-            <Text style={{ color: theme.onPrimaryContainer, fontWeight: '900', fontSize: 14 }}>
-              {tipsExpanded ? '▴' : '▾'}
-            </Text>
-          </Pressable>
-
-          {tipsExpanded && (
-            <View style={{ marginTop: 10 }}>
-              <View style={styles.cardHeaderRow}>
-                <View
-                  style={{
-                    backgroundColor: theme.inverseSurface,
-                    borderRadius: 999,
-                    paddingHorizontal: 10,
-                    paddingVertical: 3,
-                  }}
-                >
-                  <Text style={{ color: theme.onInverseSurface, fontSize: 10.5, fontWeight: '900' }}>
-                    {currentTip.tag}
+          {!isClassic && (
+            <Pressable
+              style={styles.secondarySummaryRow}
+              onPress={() => setTipsExpanded((v) => !v)}
+              accessibilityRole="button"
+              accessibilityLabel={hs.tipsAndPlanTitle}
+            >
+              <View style={[styles.inlineIconRow, { flex: 1 }]}>
+                <AppIcon name="brain" size={17} color={theme.onPrimaryContainer} />
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.secondaryTitle, { color: theme.onPrimaryContainer }]} numberOfLines={1}>
+                    {hs.tipsAndPlanTitle}
+                  </Text>
+                  <Text style={{ color: theme.onPrimaryContainer, fontSize: 12, fontWeight: '700' }} numberOfLines={1}>
+                    {currentTip.title}
                   </Text>
                 </View>
-                <Pressable
-                  onPress={() => setActiveTipIdx((i) => i + 1)}
-                  style={[
-                    styles.nextTipChip,
-                    {
-                      backgroundColor: theme.surface,
-                      borderColor: theme.outline,
-                    },
-                  ]}
-                >
-                  <Text style={{ color: theme.onSurface, fontSize: 11.5, fontWeight: '900' }}>
-                    {hs.nextTipBtn}
-                  </Text>
-                </Pressable>
               </View>
-
-              <Text style={{ color: theme.onPrimaryContainer, fontSize: 15, fontWeight: '900', marginTop: 2 }}>
-                {currentTip.title}
+              <Text style={{ color: theme.onPrimaryContainer, fontWeight: '900', fontSize: 14 }}>
+                {tipsExpanded ? '▴' : '▾'}
               </Text>
-              <Text
-                style={{
-                  color: theme.onPrimaryContainer,
-                  fontSize: 12.5,
-                  fontWeight: '700',
-                  marginTop: 5,
-                  lineHeight: 18,
-                }}
-              >
-                {currentTip.body}
-              </Text>
-
-              {adaptiveRecommendations.slice(0, 1).map((rec) => (
-                <View
-                  key={rec.id}
-                  style={{
-                    marginTop: 10,
-                    paddingTop: 10,
-                    borderTopWidth: 1.5,
-                    borderTopColor: theme.onPrimaryContainer,
-                  }}
-                >
-                  <Text style={{ color: theme.onPrimaryContainer, fontWeight: '900', fontSize: 12.5 }}>
-                    ✦ {rec.title}
-                  </Text>
-                  <Text style={{ color: theme.onPrimaryContainer, fontSize: 12, fontWeight: '700', marginTop: 2 }}>
-                    {rec.description}
-                  </Text>
-                </View>
-              ))}
-            </View>
+            </Pressable>
           )}
+
+          {(isClassic || tipsExpanded) && tipsCardBodyNode}
         </InkCard>
       )}
 
@@ -1307,120 +1811,14 @@ export const HomeScreen: React.FC<{
               </View>
 
               {/* Stat Filter */}
-              <View>
-                <View style={styles.sectionHeaderRow}>
-                  <Text style={[styles.sectionHeaderTitle, { color: theme.text }]}>
-                    {hs.statsFilterTitle}
-                  </Text>
-                  <Text style={{ color: theme.textMuted, fontSize: 11.5, fontWeight: '800' }}>
-                    {hs.statsFilterHint}
-                  </Text>
-                </View>
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={styles.avatarChipsRow}
-                >
-                  <AvatarChip
-                    label={strings.common.all}
-                    value={`${completedQuestsCount}/${todayQuests.length}`}
-                    icon="quest"
-                    selected={selectedStatFilter === 'ALL'}
-                    onPress={() => setSelectedStatFilter('ALL')}
-                    theme={theme}
-                  />
-                  <AvatarChip
-                    label="STR"
-                    value={`${getStatRankProgress(db.playerStats?.STR ?? 12).rank}·${getStatRankProgress(db.playerStats?.STR ?? 12).value}`}
-                    icon="dumbbell"
-                    selected={selectedStatFilter === 'STR'}
-                    onPress={() =>
-                      setSelectedStatFilter(selectedStatFilter === 'STR' ? 'ALL' : 'STR')
-                    }
-                    theme={theme}
-                  />
-                  <AvatarChip
-                    label="VIT"
-                    value={`${getStatRankProgress(db.playerStats?.VIT ?? 12).rank}·${getStatRankProgress(db.playerStats?.VIT ?? 12).value}`}
-                    icon="water"
-                    selected={selectedStatFilter === 'VIT'}
-                    onPress={() =>
-                      setSelectedStatFilter(selectedStatFilter === 'VIT' ? 'ALL' : 'VIT')
-                    }
-                    theme={theme}
-                  />
-                  <AvatarChip
-                    label="INT"
-                    value={`${getStatRankProgress(db.playerStats?.INT ?? 12).rank}·${getStatRankProgress(db.playerStats?.INT ?? 12).value}`}
-                    icon="clock"
-                    selected={selectedStatFilter === 'INT'}
-                    onPress={() =>
-                      setSelectedStatFilter(selectedStatFilter === 'INT' ? 'ALL' : 'INT')
-                    }
-                    theme={theme}
-                  />
-                  <AvatarChip
-                    label="WIL"
-                    value={`${getStatRankProgress(db.playerStats?.WIL ?? 12).rank}·${getStatRankProgress(db.playerStats?.WIL ?? 12).value}`}
-                    icon="journal"
-                    selected={selectedStatFilter === 'WIL'}
-                    onPress={() =>
-                      setSelectedStatFilter(selectedStatFilter === 'WIL' ? 'ALL' : 'WIL')
-                    }
-                    theme={theme}
-                  />
-                </ScrollView>
-              </View>
+              {statFilterChipsNode}
 
               {/* Card Visibility Customization */}
               <View>
                 <Text style={[styles.sectionHeaderTitle, { color: theme.text, marginBottom: 8 }]}>
                   {hs.customizeCardsTitle}
                 </Text>
-                <View style={styles.chipRow}>
-                  {(
-                    [
-                      { key: 'quests', icon: 'quest' as AppIconName, label: hs.cardOptionQuests },
-                      { key: 'water', icon: 'water' as AppIconName, label: hs.cardOptionWater },
-                      { key: 'streak', icon: 'fire' as AppIconName, label: hs.cardOptionStreak },
-                      { key: 'stats', icon: 'chart' as AppIconName, label: hs.cardOptionStats },
-                      { key: 'adaptive', icon: 'brain' as AppIconName, label: hs.cardOptionAdaptive },
-                    ]
-                  ).map((item) => {
-                    const active = !hiddenCards.has(item.key);
-                    return (
-                      <AnimatedPressable
-                        key={item.key}
-                        reduceMotion={reduceMotion}
-                        style={[
-                          styles.filterChip,
-                          {
-                            backgroundColor: active ? theme.primary : theme.surface,
-                            borderColor: theme.outline,
-                          },
-                        ]}
-                        onPress={() => toggleCardVisibility(item.key)}
-                      >
-                        <View style={styles.inlineIconRow}>
-                          <AppIcon
-                            name={item.icon}
-                            size={14}
-                            color={active ? theme.onPrimary : theme.onSurface}
-                          />
-                          <Text
-                            style={{
-                              color: active ? theme.onPrimary : theme.onSurface,
-                              fontWeight: '900',
-                              fontSize: 12.5,
-                            }}
-                          >
-                            {item.label}
-                          </Text>
-                        </View>
-                      </AnimatedPressable>
-                    );
-                  })}
-                </View>
+                {cardVisibilityChipsNode}
               </View>
             </ScrollView>
           </View>
@@ -1451,6 +1849,65 @@ const styles = StyleSheet.create({
     padding: 12,
     paddingBottom: 105,
     gap: 12,
+  },
+  heroCardOuter: {
+    borderRadius: radius.card,
+    borderWidth: stroke,
+    borderBottomWidth: stroke + 3,
+    borderRightWidth: stroke + 3,
+    overflow: 'hidden',
+  },
+  heroInkBanner: {
+    paddingHorizontal: 16,
+    paddingTop: 14,
+    paddingBottom: 6,
+  },
+  heroCardBody: {
+    paddingHorizontal: 16,
+    paddingBottom: 16,
+    paddingTop: 6,
+  },
+  systemTopRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+  },
+  playerNameInk: {
+    fontSize: 21,
+    fontWeight: '900',
+    marginTop: 6,
+  },
+  customizeBtn: {
+    minHeight: 48,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: radius.chip,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  threeHeroStatsRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 4,
+  },
+  heroMiniStatBox: {
+    flex: 1,
+    paddingVertical: 8,
+    paddingHorizontal: 8,
+    borderRadius: 14,
+    borderWidth: stroke,
+    alignItems: 'center',
+  },
+  heroMiniStatLabel: {
+    fontSize: 9.5,
+    fontWeight: '900',
+    letterSpacing: 0.6,
+  },
+  heroMiniStatValue: {
+    fontSize: 14,
+    fontWeight: '900',
+    marginTop: 2,
   },
   compactHeaderCard: {
     paddingVertical: 12,

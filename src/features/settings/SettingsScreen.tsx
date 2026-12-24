@@ -49,6 +49,7 @@ import {
   DisplayNameModal,
   HomeWidgetsModal,
   PenaltyRulesModal,
+  UiLayoutModal,
   UiSizeModal,
   VacationModeModal,
 } from './SettingsModals';
@@ -126,6 +127,8 @@ export const SettingsScreen: React.FC<{
   const [characterModalOpen, setCharacterModalOpen] = useState(false);
   const [accentModalOpen, setAccentModalOpen] = useState(false);
   const [uiSizeModalOpen, setUiSizeModalOpen] = useState(false);
+  const [uiLayoutModalOpen, setUiLayoutModalOpen] = useState(false);
+  const isClassic = theme.uiLayout === 'classic';
   const [narratorModalOpen, setNarratorModalOpen] = useState(false);
   const [dailyTimeModalOpen, setDailyTimeModalOpen] = useState(false);
   const [autoLockModalOpen, setAutoLockModalOpen] = useState(false);
@@ -577,8 +580,8 @@ export const SettingsScreen: React.FC<{
           iconColor={theme.secondary}
           theme={theme}
           highlighted={highlightedGroup === 'appearance'}
-          collapsible
-          expanded={expandedGroups.appearance}
+          collapsible={!isClassic}
+          expanded={isClassic || expandedGroups.appearance}
           onToggleExpand={() => toggleGroup('appearance')}
           onLayout={(e) => {
             sectionYRef.current.appearance = e.nativeEvent.layout.y;
@@ -653,6 +656,22 @@ export const SettingsScreen: React.FC<{
               setInfoPopup({
                 title: st.infoUiSizeTitle,
                 body: st.infoUiSizeBody,
+              })
+            }
+            infoA11yTemplate={st.infoBtnA11y}
+            theme={theme}
+          />
+          <SettingsRow
+            icon="home"
+            iconColor={theme.primary}
+            title={st.rowLayout}
+            badge={strings.common.beta}
+            valueText={isClassic ? st.layoutClassic : st.layoutNew}
+            onPress={() => setUiLayoutModalOpen(true)}
+            onInfoPress={() =>
+              setInfoPopup({
+                title: st.infoLayoutTitle,
+                body: st.infoLayoutBody,
               })
             }
             infoA11yTemplate={st.infoBtnA11y}
@@ -746,8 +765,8 @@ export const SettingsScreen: React.FC<{
           iconColor={theme.secondary}
           theme={theme}
           highlighted={highlightedGroup === 'notifications'}
-          collapsible
-          expanded={expandedGroups.notifications}
+          collapsible={!isClassic}
+          expanded={isClassic || expandedGroups.notifications}
           onToggleExpand={() => toggleGroup('notifications')}
           onLayout={(e) => {
             sectionYRef.current.notifications = e.nativeEvent.layout.y;
@@ -1206,8 +1225,8 @@ export const SettingsScreen: React.FC<{
           iconColor={theme.secondary}
           theme={theme}
           highlighted={highlightedGroup === 'security'}
-          collapsible
-          expanded={expandedGroups.security}
+          collapsible={!isClassic}
+          expanded={isClassic || expandedGroups.security}
           onToggleExpand={() => toggleGroup('security')}
           onLayout={(e) => {
             sectionYRef.current.security = e.nativeEvent.layout.y;
@@ -1306,8 +1325,8 @@ export const SettingsScreen: React.FC<{
           iconColor={theme.secondary}
           theme={theme}
           highlighted={highlightedGroup === 'data'}
-          collapsible
-          expanded={expandedGroups.data}
+          collapsible={!isClassic}
+          expanded={isClassic || expandedGroups.data}
           onToggleExpand={() => toggleGroup('data')}
           onLayout={(e) => {
             sectionYRef.current.data = e.nativeEvent.layout.y;
@@ -1414,8 +1433,8 @@ export const SettingsScreen: React.FC<{
           iconColor={theme.secondary}
           theme={theme}
           highlighted={highlightedGroup === 'about'}
-          collapsible
-          expanded={expandedGroups.about}
+          collapsible={!isClassic}
+          expanded={isClassic || expandedGroups.about}
           onToggleExpand={() => toggleGroup('about')}
           onLayout={(e) => {
             sectionYRef.current.about = e.nativeEvent.layout.y;
@@ -1535,6 +1554,12 @@ export const SettingsScreen: React.FC<{
         visible={uiSizeModalOpen}
         theme={theme}
         onClose={() => setUiSizeModalOpen(false)}
+      />
+
+      <UiLayoutModal
+        visible={uiLayoutModalOpen}
+        theme={theme}
+        onClose={() => setUiLayoutModalOpen(false)}
       />
 
       <ChoicePickerModal

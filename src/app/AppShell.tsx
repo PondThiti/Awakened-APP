@@ -44,6 +44,7 @@ import { TrainScreen } from '../features/train/TrainScreen';
 import { JourneyScreen } from '../features/journey/JourneyScreen';
 import { ProfileScreen } from '../features/profile/ProfileScreen';
 import { AppUpdateModal } from '../features/settings/AppUpdateModal';
+import { UiLayoutChooserModal } from '../features/settings/SettingsModals';
 import { OnboardingQuestionnaireScreen } from '../features/onboarding/OnboardingQuestionnaireScreen';
 import {
   CelebrationOverlay,
@@ -447,6 +448,7 @@ export const AppShell: React.FC = () => {
         db.profile.characterId ?? 'inky',
         {
           uiSize: db.profile.uiSize,
+          uiLayout: db.profile.uiLayout,
           screenWidth: windowDims.width,
           fontScale: windowDims.fontScale,
           systemMode: systemModeEnabled,
@@ -457,11 +459,13 @@ export const AppShell: React.FC = () => {
       db.profile.customAccentColor,
       db.profile.characterId,
       db.profile.uiSize,
+      db.profile.uiLayout,
       windowDims.width,
       windowDims.fontScale,
       systemModeEnabled,
     ]
   );
+  const isClassic = theme.uiLayout === 'classic';
   const lang = db.profile.language;
   const strings = t(lang);
   const reduceMotion = db.profile.reduceEffects;
@@ -614,7 +618,7 @@ export const AppShell: React.FC = () => {
           accessibilityRole="button"
           accessibilityLabel="Profile"
         >
-          {activeTab !== 'home' && (
+          {(isClassic || activeTab !== 'home') && (
             <View
               style={[
                 styles.avatarRing,
@@ -625,9 +629,9 @@ export const AppShell: React.FC = () => {
                 <Image
                   source={{ uri: db.profile.avatarUri }}
                   style={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: 16,
+                    width: isClassic ? 34 : 32,
+                    height: isClassic ? 34 : 32,
+                    borderRadius: isClassic ? 17 : 16,
                   }}
                 />
               ) : (
@@ -636,7 +640,7 @@ export const AppShell: React.FC = () => {
                   mood="idle"
                   rankId={currentRank.id}
                   level={levelState.level}
-                  size={32}
+                  size={isClassic ? 34 : 32}
                   includeParticles={false}
                   includeShadow={false}
                 />
@@ -656,11 +660,11 @@ export const AppShell: React.FC = () => {
                 ]}
                 numberOfLines={1}
               >
-                AWAKENED
+                {isClassic ? (db.profile.displayName?.toUpperCase() || 'HUNTER') : 'AWAKENED'}
               </Text>
               <View style={[styles.rankDot, { backgroundColor: theme.headerAccent }]} />
             </View>
-            {activeTab !== 'home' && activeTab !== 'profile' && (
+            {(isClassic || (activeTab !== 'home' && activeTab !== 'profile')) && (
               <Text
                 style={[
                   styles.brandSub,
@@ -672,7 +676,9 @@ export const AppShell: React.FC = () => {
                 ]}
                 numberOfLines={1}
               >
-                {db.profile.displayName || 'HUNTER'} · Lv.{levelState.level}
+                {isClassic
+                  ? `Lv.${levelState.level} · ${currentRank.id}-${currentRank.name}`
+                  : `${db.profile.displayName || 'HUNTER'} · Lv.${levelState.level}`}
               </Text>
             )}
           </View>
@@ -749,7 +755,7 @@ export const AppShell: React.FC = () => {
           seed={tabSeedMap[activeTab]}
           color={theme.headerSurface}
           bgColor={theme.background}
-          height={10}
+          height={isClassic ? 22 : 10}
         />
       )}
 
@@ -992,6 +998,22 @@ export const AppShell: React.FC = () => {
         visible={updateModalOpen}
         theme={theme}
         onClose={() => setUpdateModalOpen(false)}
+      />
+
+      <UiLayoutChooserModal
+        visible={
+          isLoaded &&
+          !isAppLocked &&
+          Boolean(db.onboarding?.completed) &&
+          db.profile.uiLayoutChooserSeen === false
+        }
+        theme={theme}
+        onChoose={(mode) => {
+          updateProfile({ uiLayout: mode, uiLayoutChooserSeen: true });
+        }}
+        onDismiss={() => {
+          updateProfile({ uiLayout: 'new', uiLayoutChooserSeen: true });
+        }}
       />
 
       {/* Full-screen PIN Lock (Section 1.1 & 4.8) */}

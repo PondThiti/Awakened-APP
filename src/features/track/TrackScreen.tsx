@@ -311,6 +311,7 @@ export const TrackScreen: React.FC<{
   const [macroSummaryExpanded, setMacroSummaryExpanded] = useState(false);
   const [foodFilterExpanded, setFoodFilterExpanded] = useState(false);
   const [waterDetailsExpanded, setWaterDetailsExpanded] = useState(false);
+  const isClassic = theme.uiLayout === 'classic';
 
   const totalOfflineFoodCount = useMemo(
     () => getDefaultThaiFoods().length + db.customFoods.length,
@@ -484,7 +485,7 @@ export const TrackScreen: React.FC<{
         {tr.noCaloriePenaltyNote}
       </Text>
 
-      {/* Compact Daily Calorie & Macro Summary Bar (tap for macro & slot breakdown) */}
+      {/* Daily Calorie & Macro Summary */}
       <View
         style={{
           backgroundColor: theme.bgSecondary,
@@ -492,36 +493,50 @@ export const TrackScreen: React.FC<{
           borderWidth: 1,
           borderRadius: 12,
           paddingHorizontal: 12,
-          paddingVertical: 8,
-          marginTop: 8,
+          paddingVertical: isClassic ? 12 : 8,
+          marginTop: isClassic ? 10 : 8,
         }}
       >
-        <Pressable
-          onPress={() => setMacroSummaryExpanded((v) => !v)}
-          accessibilityRole="button"
-          accessibilityLabel={tr.calorieSummaryTitle}
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            minHeight: 48,
-            gap: 8,
-          }}
-        >
-          <View style={{ flex: 1 }}>
+        {isClassic ? (
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <View style={styles.inlineIconRow}>
+              <AppIcon name="meal" size={15} color={theme.meal} />
+              <Text style={{ color: theme.text, fontSize: 13, fontWeight: '800' }}>
+                {tr.calorieSummaryTitle}
+              </Text>
+            </View>
             <Text style={{ color: theme.meal, fontSize: 15, fontWeight: '900' }}>
               {dailyNutrition.kcal.toLocaleString()} kcal
             </Text>
-            <Text style={{ color: theme.textSecondary, fontSize: 11.5, fontWeight: '700', marginTop: 1 }}>
-              P {dailyNutrition.proteinG}g · C {dailyNutrition.carbsG}g · F {dailyNutrition.fatG}g
-            </Text>
           </View>
-          <Text style={{ color: theme.textSecondary, fontSize: 12, fontWeight: '800' }}>
-            {macroSummaryExpanded ? `${strings.common.hideDetails} ▴` : `${strings.common.details} ▾`}
-          </Text>
-        </Pressable>
+        ) : (
+          <Pressable
+            onPress={() => setMacroSummaryExpanded((v) => !v)}
+            accessibilityRole="button"
+            accessibilityLabel={tr.calorieSummaryTitle}
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              minHeight: 48,
+              gap: 8,
+            }}
+          >
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: theme.meal, fontSize: 15, fontWeight: '900' }}>
+                {dailyNutrition.kcal.toLocaleString()} kcal
+              </Text>
+              <Text style={{ color: theme.textSecondary, fontSize: 11.5, fontWeight: '700', marginTop: 1 }}>
+                P {dailyNutrition.proteinG}g · C {dailyNutrition.carbsG}g · F {dailyNutrition.fatG}g
+              </Text>
+            </View>
+            <Text style={{ color: theme.textSecondary, fontSize: 12, fontWeight: '800' }}>
+              {macroSummaryExpanded ? `${strings.common.hideDetails} ▴` : `${strings.common.details} ▾`}
+            </Text>
+          </Pressable>
+        )}
 
-        {macroSummaryExpanded && (
+        {(isClassic || macroSummaryExpanded) && (
           <>
             <View style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}>
               <View
@@ -729,32 +744,34 @@ export const TrackScreen: React.FC<{
           ]}
         />
 
-        {/* Compact Filter & Portion Disclosure Toggle */}
-        <Pressable
-          onPress={() => setFoodFilterExpanded((v) => !v)}
-          accessibilityRole="button"
-          accessibilityLabel={strings.common.filterAndPortion}
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            minHeight: 48,
-            paddingHorizontal: 12,
-            borderRadius: 10,
-            borderWidth: 1,
-            borderColor: theme.border,
-            backgroundColor: theme.bgSecondary,
-          }}
-        >
-          <Text style={{ color: theme.text, fontSize: 12.5, fontWeight: '800', flex: 1 }} numberOfLines={1}>
-            {strings.common.filterAndPortion}: {tr.foodCategoryLabels[selectedCategory]} · {servings}×
-          </Text>
-          <Text style={{ color: theme.textSecondary, fontSize: 12, fontWeight: '900' }}>
-            {foodFilterExpanded ? '▴' : '▾'}
-          </Text>
-        </Pressable>
+        {/* Compact Filter & Portion Disclosure Toggle (New layout only) */}
+        {!isClassic && (
+          <Pressable
+            onPress={() => setFoodFilterExpanded((v) => !v)}
+            accessibilityRole="button"
+            accessibilityLabel={strings.common.filterAndPortion}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              minHeight: 48,
+              paddingHorizontal: 12,
+              borderRadius: 10,
+              borderWidth: 1,
+              borderColor: theme.border,
+              backgroundColor: theme.bgSecondary,
+            }}
+          >
+            <Text style={{ color: theme.text, fontSize: 12.5, fontWeight: '800', flex: 1 }} numberOfLines={1}>
+              {strings.common.filterAndPortion}: {tr.foodCategoryLabels[selectedCategory]} · {servings}×
+            </Text>
+            <Text style={{ color: theme.textSecondary, fontSize: 12, fontWeight: '900' }}>
+              {foodFilterExpanded ? '▴' : '▾'}
+            </Text>
+          </Pressable>
+        )}
 
-        {foodFilterExpanded && (
+        {(isClassic || foodFilterExpanded) && (
           <View style={{ gap: 10 }}>
             <Text style={{ color: theme.textSecondary, fontSize: 12, fontWeight: '800' }}>
               {fmt(tr.offlineDbCount, { count: totalOfflineFoodCount })}
@@ -1379,87 +1396,30 @@ export const TrackScreen: React.FC<{
                     style={{ marginVertical: 12 }}
                   />
 
-                  {/* Primary Action: +250 ml */}
-                  <AnimatedPressable
-                    reduceMotion={reduceMotion}
-                    accessibilityRole="button"
-                    style={[
-                      styles.primaryBtn,
-                      {
-                        backgroundColor: theme.primary,
-                        borderColor: theme.outline,
-                        minHeight: 52,
-                        marginBottom: 10,
-                      },
-                    ]}
-                    onPress={() => logWater(250)}
-                  >
-                    <View style={styles.inlineIconRow}>
-                      <AppIcon name="water" size={18} color={theme.onPrimary} />
-                      <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>
-                        +250 ml (+2 XP)
-                      </Text>
-                    </View>
-                  </AnimatedPressable>
+                  {isClassic ? (
+                    <>
+                      <View style={styles.waterGrid}>
+                        {[100, 150, 250, 500].map((ml) => (
+                          <AnimatedPressable
+                            key={ml}
+                            reduceMotion={reduceMotion}
+                            style={[
+                              styles.waterBigBtn,
+                              { backgroundColor: theme.primaryContainer, borderColor: theme.outline, minHeight: 52 },
+                            ]}
+                            onPress={() => logWater(ml)}
+                          >
+                            <AppIcon name="water" size={20} color={theme.onPrimaryContainer} />
+                            <Text style={{ color: theme.onPrimaryContainer, fontWeight: '900', fontSize: 16 }}>
+                              +{ml} ml
+                            </Text>
+                            <Text style={{ color: theme.onPrimaryContainer, fontSize: 11.5, fontWeight: '700' }}>
+                              +2 XP
+                            </Text>
+                          </AnimatedPressable>
+                        ))}
+                      </View>
 
-                  {/* Quick secondary water presets */}
-                  <View style={styles.chipRow}>
-                    {[100, 150, 500].map((ml) => (
-                      <AnimatedPressable
-                        key={ml}
-                        reduceMotion={reduceMotion}
-                        style={[
-                          styles.chip,
-                          {
-                            flex: 1,
-                            minHeight: 48,
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            backgroundColor: theme.primaryContainer,
-                            borderColor: theme.outline,
-                          },
-                        ]}
-                        onPress={() => logWater(ml)}
-                      >
-                        <Text style={{ color: theme.onPrimaryContainer, fontWeight: '900', fontSize: 13.5 }}>
-                          +{ml} ml
-                        </Text>
-                      </AnimatedPressable>
-                    ))}
-                  </View>
-                </AnimatedCard>
-
-                {/* Collapsible Custom Amount, Daily Goal & 7-Day Chart */}
-                <AnimatedCard
-                  index={1}
-                  reduceMotion={reduceMotion}
-                  style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}
-                >
-                  <Pressable
-                    onPress={() => setWaterDetailsExpanded((v) => !v)}
-                    accessibilityRole="button"
-                    accessibilityLabel={strings.common.customAmountAndChart}
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      minHeight: 48,
-                      gap: 8,
-                    }}
-                  >
-                    <View style={[styles.inlineIconRow, { flex: 1 }]}>
-                      <AppIcon name="chart" size={18} color={theme.water} />
-                      <Text style={[styles.cardTitle, { color: theme.text, flexShrink: 1 }]}>
-                        {strings.common.customAmountAndChart}
-                      </Text>
-                    </View>
-                    <Text style={{ color: theme.textSecondary, fontWeight: '900', fontSize: 14 }}>
-                      {waterDetailsExpanded ? '▴' : '▾'}
-                    </Text>
-                  </Pressable>
-
-                  {waterDetailsExpanded && (
-                    <View style={{ marginTop: 10 }}>
                       {/* Custom water amount */}
                       <View style={styles.inlineInputRow}>
                         <TextInput
@@ -1483,16 +1443,144 @@ export const TrackScreen: React.FC<{
                         <AnimatedPressable
                           reduceMotion={reduceMotion}
                           style={[
-                            styles.secondaryBtn,
-                            { backgroundColor: theme.primaryContainer, borderColor: theme.outline, minHeight: 48 },
+                            styles.primaryBtn,
+                            { backgroundColor: theme.primary, borderColor: theme.outline, minHeight: 48 },
                           ]}
                           onPress={() => logWater(Number(customWaterMl) || 200)}
                         >
-                          <Text style={{ color: theme.onPrimaryContainer, fontWeight: '900', fontSize: 13 }}>
+                          <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>
                             {tr.logCustomWaterBtn}
                           </Text>
                         </AnimatedPressable>
                       </View>
+                    </>
+                  ) : (
+                    <>
+                      {/* Primary Action: +250 ml */}
+                      <AnimatedPressable
+                        reduceMotion={reduceMotion}
+                        accessibilityRole="button"
+                        style={[
+                          styles.primaryBtn,
+                          {
+                            backgroundColor: theme.primary,
+                            borderColor: theme.outline,
+                            minHeight: 52,
+                            marginBottom: 10,
+                          },
+                        ]}
+                        onPress={() => logWater(250)}
+                      >
+                        <View style={styles.inlineIconRow}>
+                          <AppIcon name="water" size={18} color={theme.onPrimary} />
+                          <Text style={[styles.primaryBtnText, { color: theme.onPrimary }]}>
+                            +250 ml (+2 XP)
+                          </Text>
+                        </View>
+                      </AnimatedPressable>
+
+                      {/* Quick secondary water presets */}
+                      <View style={styles.chipRow}>
+                        {[100, 150, 500].map((ml) => (
+                          <AnimatedPressable
+                            key={ml}
+                            reduceMotion={reduceMotion}
+                            style={[
+                              styles.chip,
+                              {
+                                flex: 1,
+                                minHeight: 48,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                backgroundColor: theme.primaryContainer,
+                                borderColor: theme.outline,
+                              },
+                            ]}
+                            onPress={() => logWater(ml)}
+                          >
+                            <Text style={{ color: theme.onPrimaryContainer, fontWeight: '900', fontSize: 13.5 }}>
+                              +{ml} ml
+                            </Text>
+                          </AnimatedPressable>
+                        ))}
+                      </View>
+                    </>
+                  )}
+                </AnimatedCard>
+
+                {/* Daily Goal & 7-Day Chart (always expanded in Classic, collapsible in New) */}
+                <AnimatedCard
+                  index={1}
+                  reduceMotion={reduceMotion}
+                  style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}
+                >
+                  {isClassic ? (
+                    <View style={styles.inlineIconRow}>
+                      <AppIcon name="chart" size={18} color={theme.water} />
+                      <Text style={[styles.cardTitle, { color: theme.text }]}>{tr.waterHistory7d}</Text>
+                    </View>
+                  ) : (
+                    <Pressable
+                      onPress={() => setWaterDetailsExpanded((v) => !v)}
+                      accessibilityRole="button"
+                      accessibilityLabel={strings.common.customAmountAndChart}
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        minHeight: 48,
+                        gap: 8,
+                      }}
+                    >
+                      <View style={[styles.inlineIconRow, { flex: 1 }]}>
+                        <AppIcon name="chart" size={18} color={theme.water} />
+                        <Text style={[styles.cardTitle, { color: theme.text, flexShrink: 1 }]}>
+                          {strings.common.customAmountAndChart}
+                        </Text>
+                      </View>
+                      <Text style={{ color: theme.textSecondary, fontWeight: '900', fontSize: 14 }}>
+                        {waterDetailsExpanded ? '▴' : '▾'}
+                      </Text>
+                    </Pressable>
+                  )}
+
+                  {(isClassic || waterDetailsExpanded) && (
+                    <View style={{ marginTop: 10 }}>
+                      {/* Custom water amount (shown here in New; shown in Card 1 in Classic) */}
+                      {!isClassic && (
+                        <View style={styles.inlineInputRow}>
+                          <TextInput
+                            value={customWaterMl}
+                            onChangeText={setCustomWaterMl}
+                            keyboardType="numeric"
+                            placeholder="ml"
+                            placeholderTextColor={theme.placeholder}
+                            selectionColor={theme.outlineFocus}
+                            cursorColor={theme.outlineFocus}
+                            style={[
+                              styles.input,
+                              {
+                                flex: 1,
+                                backgroundColor: theme.bgSecondary,
+                                color: theme.text,
+                                borderColor: theme.border,
+                              },
+                            ]}
+                          />
+                          <AnimatedPressable
+                            reduceMotion={reduceMotion}
+                            style={[
+                              styles.secondaryBtn,
+                              { backgroundColor: theme.primaryContainer, borderColor: theme.outline, minHeight: 48 },
+                            ]}
+                            onPress={() => logWater(Number(customWaterMl) || 200)}
+                          >
+                            <Text style={{ color: theme.onPrimaryContainer, fontWeight: '900', fontSize: 13 }}>
+                              {tr.logCustomWaterBtn}
+                            </Text>
+                          </AnimatedPressable>
+                        </View>
+                      )}
 
                       <View style={[styles.chartRow, { marginTop: 14 }]}>
                         {water7DayBars.map(({ dayKey: dk, ml }, idx) => {

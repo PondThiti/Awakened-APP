@@ -14,9 +14,11 @@ import {
   AppTheme,
   CUSTOM_ACCENT_PRESETS,
   HUE_SPECTRUM_STOPS,
+  UI_LAYOUT_MODES,
   UI_SIZE_MULTIPLIERS,
   UI_SIZE_PRESETS,
   buildUiTokens,
+  resolveUiLayoutMode,
   getCharacterDefaultAccent,
   getContrastRatio,
   getTheme,
@@ -30,7 +32,7 @@ import {
   svToToneSlider,
   toneSliderToSv,
 } from '../../app/theme';
-import type { UiSizePreset } from '../../core/engine/types';
+import type { UiLayoutMode, UiSizePreset } from '../../core/engine/types';
 import { useAwakened } from '../../data/repository';
 import { resolveInactivitySettings } from '../../core/engine/penaltyEngine';
 import { fmt, t } from '../../l10n/translations';
@@ -285,6 +287,453 @@ export const UiSizeModal: React.FC<{
             </AnimatedPressable>
           );
         })}
+      </View>
+    </ModalShell>
+  );
+};
+
+const LayoutPreviewOption: React.FC<{
+  mode: UiLayoutMode;
+  selected: boolean;
+  theme: AppTheme;
+  reduceMotion: boolean;
+  label: string;
+  desc: string;
+  headerText: string;
+  questsText: string;
+  footerText: string;
+  onSelect: () => void;
+}> = ({
+  mode,
+  selected,
+  theme,
+  reduceMotion,
+  label,
+  desc,
+  headerText,
+  questsText,
+  footerText,
+  onSelect,
+}) => {
+  const isClassic = mode === 'classic';
+  return (
+    <AnimatedPressable
+      reduceMotion={reduceMotion}
+      accessibilityRole="radio"
+      accessibilityState={{ checked: selected }}
+      accessibilityLabel={label}
+      onPress={onSelect}
+      style={{
+        borderRadius: 14,
+        borderWidth: selected ? 2.5 : 1.5,
+        borderColor: selected ? theme.primary : theme.border,
+        backgroundColor: selected ? theme.stateSelected : theme.bgSecondary,
+        padding: 12,
+        minHeight: Math.max(48, theme.ui.controlHeight.lg),
+        gap: 8,
+      }}
+    >
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 8,
+        }}
+      >
+        <Text
+          style={{
+            color: selected ? theme.onStateSelected : theme.text,
+            fontSize: theme.ui.font.md,
+            lineHeight: theme.ui.lineHeight.md,
+            fontWeight: '900',
+            flex: 1,
+          }}
+        >
+          {label}
+        </Text>
+        <View
+          style={{
+            width: 24,
+            height: 24,
+            borderRadius: 12,
+            borderWidth: 2,
+            borderColor: selected ? theme.primary : theme.outlineVariant,
+            backgroundColor: selected ? theme.primary : theme.surface,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          {selected && <AppIcon name="check" size={12} color={theme.onPrimary} />}
+        </View>
+      </View>
+
+      {/* Miniature schematic preview of the layout */}
+      <View
+        style={{
+          borderRadius: 10,
+          borderWidth: 1.5,
+          borderColor: theme.outlineVariant,
+          backgroundColor: theme.background,
+          padding: 8,
+          gap: 6,
+        }}
+      >
+        {isClassic ? (
+          <>
+            {/* Classic top stat filter chips */}
+            <View style={{ flexDirection: 'row', gap: 4 }}>
+              {[0, 1, 2, 3].map((i) => (
+                <View
+                  key={i}
+                  style={{
+                    flex: 1,
+                    height: 10,
+                    borderRadius: 999,
+                    backgroundColor: i === 0 ? theme.primary : theme.surfaceVariant,
+                  }}
+                />
+              ))}
+            </View>
+            {/* Classic hero banner + 3 stat pills */}
+            <View
+              style={{
+                borderRadius: 8,
+                borderWidth: 1,
+                borderColor: theme.outline,
+                overflow: 'hidden',
+              }}
+            >
+              <View
+                style={{
+                  backgroundColor: theme.headerSurface,
+                  paddingHorizontal: 8,
+                  paddingVertical: 6,
+                }}
+              >
+                <Text
+                  style={{
+                    color: theme.onHeaderSurface,
+                    fontSize: 10,
+                    fontWeight: '800',
+                  }}
+                  numberOfLines={1}
+                >
+                  {headerText}
+                </Text>
+              </View>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  gap: 4,
+                  padding: 5,
+                  backgroundColor: theme.card,
+                }}
+              >
+                <View style={{ flex: 1, height: 12, borderRadius: 4, backgroundColor: theme.surfaceVariant }} />
+                <View style={{ flex: 1, height: 12, borderRadius: 4, backgroundColor: theme.primaryContainer }} />
+                <View style={{ flex: 1, height: 12, borderRadius: 4, backgroundColor: theme.surfaceVariant }} />
+              </View>
+            </View>
+            {/* Classic open cards */}
+            <View
+              style={{
+                borderRadius: 6,
+                backgroundColor: theme.card,
+                borderWidth: 1,
+                borderColor: theme.outlineVariant,
+                paddingHorizontal: 8,
+                paddingVertical: 5,
+              }}
+            >
+              <Text style={{ color: theme.text, fontSize: 10, fontWeight: '800' }} numberOfLines={1}>
+                {questsText}
+              </Text>
+            </View>
+            <View style={{ flexDirection: 'row', gap: 4 }}>
+              <View
+                style={{
+                  flex: 1,
+                  borderRadius: 6,
+                  backgroundColor: theme.primaryContainer,
+                  paddingHorizontal: 6,
+                  paddingVertical: 5,
+                }}
+              >
+                <Text
+                  style={{ color: theme.onPrimaryContainer, fontSize: 9.5, fontWeight: '800' }}
+                  numberOfLines={1}
+                >
+                  {footerText}
+                </Text>
+              </View>
+            </View>
+          </>
+        ) : (
+          <>
+            {/* New compact header */}
+            <View
+              style={{
+                borderRadius: 8,
+                borderWidth: 1,
+                borderColor: theme.outline,
+                backgroundColor: theme.card,
+                paddingHorizontal: 8,
+                paddingVertical: 6,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 6,
+              }}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>
+                <View
+                  style={{
+                    width: 14,
+                    height: 14,
+                    borderRadius: 7,
+                    backgroundColor: theme.headerSurface,
+                  }}
+                />
+                <Text
+                  style={{ color: theme.text, fontSize: 10, fontWeight: '800', flex: 1 }}
+                  numberOfLines={1}
+                >
+                  {headerText}
+                </Text>
+              </View>
+              <View
+                style={{
+                  width: 24,
+                  height: 10,
+                  borderRadius: 4,
+                  backgroundColor: theme.surfaceVariant,
+                }}
+              />
+            </View>
+            {/* New focal quest card */}
+            <View
+              style={{
+                borderRadius: 8,
+                borderWidth: 1.5,
+                borderColor: theme.primary,
+                backgroundColor: theme.primaryContainer,
+                paddingHorizontal: 8,
+                paddingVertical: 8,
+                gap: 5,
+              }}
+            >
+              <Text
+                style={{ color: theme.onPrimaryContainer, fontSize: 10.5, fontWeight: '900' }}
+                numberOfLines={1}
+              >
+                {questsText}
+              </Text>
+              <View
+                style={{
+                  height: 10,
+                  borderRadius: 5,
+                  backgroundColor: theme.primary,
+                  width: '72%',
+                }}
+              />
+            </View>
+            {/* New collapsed secondary strips */}
+            <View
+              style={{
+                borderRadius: 6,
+                backgroundColor: theme.card,
+                borderWidth: 1,
+                borderColor: theme.outlineVariant,
+                paddingHorizontal: 8,
+                paddingVertical: 5,
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+              }}
+            >
+              <Text
+                style={{ color: theme.textSecondary, fontSize: 9.5, fontWeight: '800', flex: 1 }}
+                numberOfLines={1}
+              >
+                {footerText}
+              </Text>
+              <Text style={{ color: theme.textMuted, fontSize: 10, fontWeight: '900' }}>▾</Text>
+            </View>
+          </>
+        )}
+      </View>
+
+      <Text
+        style={{
+          color: selected ? theme.onStateSelected : theme.textSecondary,
+          fontSize: theme.ui.font.sm,
+          lineHeight: theme.ui.lineHeight.sm,
+          fontWeight: '600',
+        }}
+      >
+        {desc}
+      </Text>
+    </AnimatedPressable>
+  );
+};
+
+export const UiLayoutModal: React.FC<{
+  visible: boolean;
+  theme: AppTheme;
+  onClose: () => void;
+}> = ({ visible, theme, onClose }) => {
+  const { db, updateProfile } = useAwakened();
+  const strings = t(db.profile.language);
+  const st = strings.settings;
+  const reduceMotion = db.profile.reduceEffects;
+  const activeLayout: UiLayoutMode = resolveUiLayoutMode(db.profile.uiLayout);
+
+  return (
+    <ModalShell
+      visible={visible}
+      title={st.layoutModalTitle}
+      icon="settings"
+      theme={theme}
+      onClose={onClose}
+    >
+      <Text
+        style={{
+          color: theme.textSecondary,
+          fontSize: theme.ui.font.sm,
+          lineHeight: theme.ui.lineHeight.sm,
+          marginBottom: 12,
+        }}
+      >
+        {st.layoutModalHint}
+      </Text>
+
+      <View style={{ gap: 10 }}>
+        {UI_LAYOUT_MODES.map((mode) => (
+          <LayoutPreviewOption
+            key={mode}
+            mode={mode}
+            selected={activeLayout === mode}
+            theme={theme}
+            reduceMotion={reduceMotion}
+            label={mode === 'classic' ? st.layoutClassic : st.layoutNew}
+            desc={mode === 'classic' ? st.layoutClassicDesc : st.layoutNewDesc}
+            headerText={
+              mode === 'classic'
+                ? st.layoutPreviewHeaderClassic
+                : st.layoutPreviewHeaderNew
+            }
+            questsText={st.layoutPreviewQuests}
+            footerText={
+              mode === 'classic'
+                ? st.layoutPreviewExpanded
+                : st.layoutPreviewCollapsed
+            }
+            onSelect={() => {
+              updateProfile({ uiLayout: mode, uiLayoutChooserSeen: true });
+            }}
+          />
+        ))}
+      </View>
+    </ModalShell>
+  );
+};
+
+export const UiLayoutChooserModal: React.FC<{
+  visible: boolean;
+  theme: AppTheme;
+  onChoose: (mode: UiLayoutMode) => void;
+  onDismiss: () => void;
+}> = ({ visible, theme, onChoose, onDismiss }) => {
+  const { db } = useAwakened();
+  const strings = t(db.profile.language);
+  const st = strings.settings;
+  const reduceMotion = db.profile.reduceEffects;
+  const [selectedMode, setSelectedMode] = useState<UiLayoutMode>('new');
+
+  return (
+    <ModalShell
+      visible={visible}
+      title={st.layoutChooserTitle}
+      icon="star"
+      theme={theme}
+      onClose={onDismiss}
+    >
+      <Text
+        style={{
+          color: theme.textSecondary,
+          fontSize: theme.ui.font.sm,
+          lineHeight: theme.ui.lineHeight.sm,
+          marginBottom: 12,
+        }}
+      >
+        {st.layoutChooserBody}
+      </Text>
+
+      <View style={{ gap: 10 }}>
+        {UI_LAYOUT_MODES.map((mode) => (
+          <LayoutPreviewOption
+            key={mode}
+            mode={mode}
+            selected={selectedMode === mode}
+            theme={theme}
+            reduceMotion={reduceMotion}
+            label={mode === 'classic' ? st.layoutClassic : st.layoutNew}
+            desc={mode === 'classic' ? st.layoutClassicDesc : st.layoutNewDesc}
+            headerText={
+              mode === 'classic'
+                ? st.layoutPreviewHeaderClassic
+                : st.layoutPreviewHeaderNew
+            }
+            questsText={st.layoutPreviewQuests}
+            footerText={
+              mode === 'classic'
+                ? st.layoutPreviewExpanded
+                : st.layoutPreviewCollapsed
+            }
+            onSelect={() => setSelectedMode(mode)}
+          />
+        ))}
+      </View>
+
+      <View style={{ gap: 8, marginTop: 14 }}>
+        <AnimatedPressable
+          reduceMotion={reduceMotion}
+          accessibilityRole="button"
+          style={[
+            styles.btn,
+            {
+              backgroundColor: theme.primary,
+              borderColor: theme.outline,
+              minHeight: Math.max(48, theme.ui.controlHeight.md),
+            },
+          ]}
+          onPress={() => onChoose(selectedMode)}
+        >
+          <Text
+            style={{
+              color: theme.onPrimary,
+              fontWeight: '900',
+              fontSize: theme.ui.font.body,
+              lineHeight: theme.ui.lineHeight.body,
+            }}
+          >
+            {selectedMode === 'classic'
+              ? st.layoutChooserUseClassic
+              : st.layoutChooserKeepNew}
+          </Text>
+        </AnimatedPressable>
+
+        <Text
+          style={{
+            color: theme.textMuted,
+            fontSize: theme.ui.font.xs,
+            lineHeight: theme.ui.lineHeight.xs,
+            textAlign: 'center',
+          }}
+        >
+          {st.layoutChooserFootnote}
+        </Text>
       </View>
     </ModalShell>
   );

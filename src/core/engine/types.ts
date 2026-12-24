@@ -1,6 +1,7 @@
 export type LanguageCode = 'th' | 'en';
 export type ThemeMode = 'dark' | 'light';
 export type UiSizePreset = 'small' | 'normal' | 'large' | 'xlarge';
+export type UiLayoutMode = 'new' | 'classic';
 export type CharacterId = 'inky' | 'mochi' | 'sprout' | 'nyx' | 'volt' | 'ember';
 export type CharacterMotif =
   | 'ink_drops'
@@ -189,6 +190,8 @@ export interface UserProfile {
   language: LanguageCode;
   theme: ThemeMode;
   uiSize?: UiSizePreset;
+  uiLayout?: UiLayoutMode;
+  uiLayoutChooserSeen?: boolean;
   characterId?: CharacterId;
   customAccentColor?: string | null;
   systemModeEnabled?: boolean;

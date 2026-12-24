@@ -117,6 +117,7 @@ export const TrainScreen: React.FC<{
   const [exercisePickerOpen, setExercisePickerOpen] = useState(false);
   const [workoutTypePickerOpen, setWorkoutTypePickerOpen] = useState(false);
   const [pomoOptionsOpen, setPomoOptionsOpen] = useState(false);
+  const isClassic = theme.uiLayout === 'classic';
 
   // Rest countdown effect
   useEffect(() => {
@@ -235,32 +236,34 @@ export const TrainScreen: React.FC<{
                 </View>
               </View>
 
-              <Pressable
-                onPress={() => setExercisePickerOpen((v) => !v)}
-                accessibilityRole="button"
-                accessibilityLabel={strings.common.change}
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  minHeight: 48,
-                  paddingHorizontal: 12,
-                  marginTop: 10,
-                  borderRadius: 10,
-                  borderWidth: 1,
-                  borderColor: theme.border,
-                  backgroundColor: theme.bgSecondary,
-                }}
-              >
-                <Text style={{ color: theme.text, fontWeight: '800', fontSize: 13.5, flex: 1 }} numberOfLines={1}>
-                  {getExerciseDisplayName(selectedExercise, tr.exercises)}
-                </Text>
-                <Text style={{ color: theme.secondary, fontWeight: '800', fontSize: 12.5 }}>
-                  {exercisePickerOpen ? `${strings.common.hideDetails} ▴` : `${strings.common.change} ▾`}
-                </Text>
-              </Pressable>
+              {!isClassic && (
+                <Pressable
+                  onPress={() => setExercisePickerOpen((v) => !v)}
+                  accessibilityRole="button"
+                  accessibilityLabel={strings.common.change}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    minHeight: 48,
+                    paddingHorizontal: 12,
+                    marginTop: 10,
+                    borderRadius: 10,
+                    borderWidth: 1,
+                    borderColor: theme.border,
+                    backgroundColor: theme.bgSecondary,
+                  }}
+                >
+                  <Text style={{ color: theme.text, fontWeight: '800', fontSize: 13.5, flex: 1 }} numberOfLines={1}>
+                    {getExerciseDisplayName(selectedExercise, tr.exercises)}
+                  </Text>
+                  <Text style={{ color: theme.secondary, fontWeight: '800', fontSize: 12.5 }}>
+                    {exercisePickerOpen ? `${strings.common.hideDetails} ▴` : `${strings.common.change} ▾`}
+                  </Text>
+                </Pressable>
+              )}
 
-              {exercisePickerOpen && (
+              {(isClassic || exercisePickerOpen) && (
                 <View style={{ marginTop: 10 }}>
                   <View style={styles.chipRow}>
                     {EXERCISES.map((ex) => {
@@ -503,33 +506,35 @@ export const TrainScreen: React.FC<{
                 {tr.workoutTimerDesc}
               </Text>
 
-              <Pressable
-                onPress={() => setWorkoutTypePickerOpen((v) => !v)}
-                accessibilityRole="button"
-                accessibilityLabel={strings.common.change}
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  minHeight: 48,
-                  paddingHorizontal: 12,
-                  marginTop: 10,
-                  borderRadius: 10,
-                  borderWidth: 1,
-                  borderColor: theme.border,
-                  backgroundColor: theme.bgSecondary,
-                }}
-              >
-                <Text style={{ color: theme.text, fontWeight: '800', fontSize: 13.5, flex: 1 }} numberOfLines={1}>
-                  {tr.workoutTypes[workoutType]}
-                  {distanceKmInput.trim() ? ` · ${distanceKmInput} km` : ''}
-                </Text>
-                <Text style={{ color: theme.secondary, fontWeight: '800', fontSize: 12.5 }}>
-                  {workoutTypePickerOpen ? `${strings.common.hideDetails} ▴` : `${strings.common.change} ▾`}
-                </Text>
-              </Pressable>
+              {!isClassic && (
+                <Pressable
+                  onPress={() => setWorkoutTypePickerOpen((v) => !v)}
+                  accessibilityRole="button"
+                  accessibilityLabel={strings.common.change}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    minHeight: 48,
+                    paddingHorizontal: 12,
+                    marginTop: 10,
+                    borderRadius: 10,
+                    borderWidth: 1,
+                    borderColor: theme.border,
+                    backgroundColor: theme.bgSecondary,
+                  }}
+                >
+                  <Text style={{ color: theme.text, fontWeight: '800', fontSize: 13.5, flex: 1 }} numberOfLines={1}>
+                    {tr.workoutTypes[workoutType]}
+                    {distanceKmInput.trim() ? ` · ${distanceKmInput} km` : ''}
+                  </Text>
+                  <Text style={{ color: theme.secondary, fontWeight: '800', fontSize: 12.5 }}>
+                    {workoutTypePickerOpen ? `${strings.common.hideDetails} ▴` : `${strings.common.change} ▾`}
+                  </Text>
+                </Pressable>
+              )}
 
-              {workoutTypePickerOpen && (
+              {(isClassic || workoutTypePickerOpen) && (
                 <View style={{ marginTop: 10 }}>
                   <View style={styles.chipRow}>
                     {(['walk', 'run', 'bike', 'stretch', 'cardio', 'strength'] as WorkoutType[]).map(
@@ -701,32 +706,34 @@ export const TrainScreen: React.FC<{
                 {tr.pomodoroNote}
               </Text>
 
-              <Pressable
-                onPress={() => setPomoOptionsOpen((v) => !v)}
-                accessibilityRole="button"
-                accessibilityLabel={strings.common.sessionOptionsToggle}
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  minHeight: 48,
-                  paddingHorizontal: 12,
-                  marginTop: 10,
-                  borderRadius: 10,
-                  borderWidth: 1,
-                  borderColor: theme.border,
-                  backgroundColor: theme.bgSecondary,
-                }}
-              >
-                <Text style={{ color: theme.text, fontWeight: '800', fontSize: 13, flex: 1 }} numberOfLines={1}>
-                  {pomoFocusMin} {strings.common.minutesShort} · {pomoTaskName.trim() || tr.pomoDefaultSession}
-                </Text>
-                <Text style={{ color: theme.secondary, fontWeight: '800', fontSize: 12.5 }}>
-                  {pomoOptionsOpen ? `${strings.common.hideDetails} ▴` : `${strings.common.options} ▾`}
-                </Text>
-              </Pressable>
+              {!isClassic && (
+                <Pressable
+                  onPress={() => setPomoOptionsOpen((v) => !v)}
+                  accessibilityRole="button"
+                  accessibilityLabel={strings.common.sessionOptionsToggle}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    minHeight: 48,
+                    paddingHorizontal: 12,
+                    marginTop: 10,
+                    borderRadius: 10,
+                    borderWidth: 1,
+                    borderColor: theme.border,
+                    backgroundColor: theme.bgSecondary,
+                  }}
+                >
+                  <Text style={{ color: theme.text, fontWeight: '800', fontSize: 13, flex: 1 }} numberOfLines={1}>
+                    {pomoFocusMin} {strings.common.minutesShort} · {pomoTaskName.trim() || tr.pomoDefaultSession}
+                  </Text>
+                  <Text style={{ color: theme.secondary, fontWeight: '800', fontSize: 12.5 }}>
+                    {pomoOptionsOpen ? `${strings.common.hideDetails} ▴` : `${strings.common.options} ▾`}
+                  </Text>
+                </Pressable>
+              )}
 
-              {pomoOptionsOpen && (
+              {(isClassic || pomoOptionsOpen) && (
                 <View style={{ marginTop: 10 }}>
                   <TextInput
                     value={pomoTaskName}

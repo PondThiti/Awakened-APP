@@ -55,7 +55,10 @@ import {
   toSystemEventHistoryEntry,
   appendSystemEventHistory,
 } from '../core/engine/systemModeEngine';
-import { migrateAwakenedDatabaseState } from './migrations';
+import {
+  migrateAwakenedDatabaseState,
+  shouldPromptUiLayoutChooser,
+} from './migrations';
 import {
   calculateInitialStats,
   createDefaultOnboardingProfile,
@@ -216,6 +219,8 @@ const DEFAULT_PROFILE: UserProfile = {
   hiddenDashboardCards: [],
   language: 'th',
   theme: 'light',
+  uiLayout: 'new',
+  uiLayoutChooserSeen: true,
   characterId: 'inky',
   systemModeEnabled: false,
   systemModeConfig: DEFAULT_SYSTEM_MODE_PREFERENCES,
@@ -502,10 +507,17 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
               DEFAULT_PROFILE,
               Date.now()
             ).state;
+            const needsLayoutChooser = shouldPromptUiLayoutChooser(
+              parsed.profile,
+              Boolean(mergedOnboarding.completed)
+            );
             deadlineWarnedDayRef.current = migrated.systemEventMeta?.lastDeadlineWarnedDay ?? null;
             dailyAssignedDayRef.current = migrated.systemEventMeta?.lastDailyAssignedDay ?? null;
             return {
               ...migrated,
+              profile: needsLayoutChooser
+                ? { ...migrated.profile, uiLayoutChooserSeen: false }
+                : migrated.profile,
               onboarding: mergedOnboarding,
               playerStats: clampPlayerStats(
                 parsed.playerStats,
