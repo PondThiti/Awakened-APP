@@ -1,0 +1,4005 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "plan_movement_01",
+      "category": "movement",
+      "th": {
+        "title": "แผนปลุกข้อต่อเช้าวันใหม่ 15 นาที",
+        "steps": [
+          "หมุนข้อเท้า ข้อมือ และหัวไหล่ช้าๆ อย่างละ 1 นาทีหลังตื่นนอน",
+          "เดินแกว่งแขนรอบบ้านหรือระเบียงสบายๆ 8 นาที",
+          "ปิดท้ายด้วยการยืดแขนชูเหนือศีรษะและหายใจลึกๆ 5 นาที"
+        ]
+      },
+      "en": {
+        "title": "15-Minute Morning Joint Wake-Up",
+        "steps": [
+          "Roll ankles, wrists, and shoulders gently for 3 minutes total.",
+          "Take an easy 8-minute arm-swinging walk around your home or yard.",
+          "Finish with 4 minutes of overhead reaches and calm deep breaths."
+        ]
+      }
+    },
+    {
+      "id": "plan_movement_02",
+      "category": "movement",
+      "th": {
+        "title": "แผนคลายออฟฟิศซินโดรมช่วงบ่าย",
+        "steps": [
+          "เอียงคอซ้ายขวาเบาๆ และหมุนไหล่ไปด้านหลัง 4 นาที",
+          "ลุกยืนยืดสะโพกและน่องข้างโต๊ะทำงาน 6 นาที",
+          "เดินพักสายตาเปลี่ยนบรรยากาศรอบอาคารอีก 5 นาที"
+        ]
+      },
+      "en": {
+        "title": "Afternoon Desk-Stiffness Reset",
+        "steps": [
+          "Ease neck side tilts and backward shoulder rolls for 4 minutes.",
+          "Stand beside your desk to stretch hip flexors and calves for 6 minutes.",
+          "Stroll down the hall or outdoors for 5 refreshing minutes."
+        ]
+      }
+    },
+    {
+      "id": "plan_movement_03",
+      "category": "movement",
+      "th": {
+        "title": "แผนเดินย่อยหลังมื้อกลางวันแบบสบายตัว",
+        "steps": [
+          "ดื่มน้ำสองสามอึกแล้วผูกเชือกรองเท้าผ้าใบคู่สบาย (2 นาที)",
+          "เดินเล่นจังหวะคุยได้เรื่อยๆ ในซอยหรือสวนใกล้ตัว 10 นาที",
+          "กลับมาเหยียดน่องกับผนังเบาๆ ข้างละ 1 นาทีครึ่ง (3 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Easy Post-Lunch Stroll Plan",
+        "steps": [
+          "Take a few sips of water and slip on comfortable walking shoes (2 min).",
+          "Walk at a relaxed, conversational pace outside for 10 minutes.",
+          "Stretch each calf gently against a wall for 3 minutes upon return."
+        ]
+      }
+    },
+    {
+      "id": "plan_movement_04",
+      "category": "movement",
+      "th": {
+        "title": "แผนขยับตัวเบาๆ กับผนังไม่หนักข้อ",
+        "steps": [
+          "อุ่นเครื่องด้วยการย่ำเท้าอยู่กับที่และแกว่งแขน 4 นาที",
+          "ทำวิดพื้นกับผนังและย่อเข่าพิงผนังแบบสบายๆ สลับพัก 7 นาที",
+          "ยืดหน้าอกกับขอบประตูและคลายแขนอีก 4 นาที"
+        ]
+      },
+      "en": {
+        "title": "Joint-Friendly Wall Movement Circuit",
+        "steps": [
+          "Warm up with gentle marching in place and arm circles for 4 minutes.",
+          "Alternate slow wall push-ups and light wall sits with rests for 7 minutes.",
+          "Open your chest at a doorway and shake out arms for 4 minutes."
+        ]
+      }
+    },
+    {
+      "id": "plan_movement_05",
+      "category": "movement",
+      "th": {
+        "title": "แผนยืดแผ่นหลังและสะโพกก่อนเย็น",
+        "steps": [
+          "ปูเสื่อแล้วทำท่าแมว-วัวโก่งแอ่นหลังช้าๆ 5 นาที",
+          "ยืดหลังขาแบบนั่งเหยียดขาข้างเดียวและบิดเอวเบาๆ 6 นาที",
+          "นอนหงายกอดเข่าชิดอกโยกซ้ายขวาเบาๆ อีก 4 นาที"
+        ]
+      },
+      "en": {
+        "title": "Late-Afternoon Spine & Hip Unwind",
+        "steps": [
+          "Spread a mat and flow slowly through cat-cow spinal waves for 5 minutes.",
+          "Practice seated single-leg hamstring stretches and mild twists for 6 minutes.",
+          "Hug knees softly toward your chest on your back and rock for 4 minutes."
+        ]
+      }
+    },
+    {
+      "id": "plan_movement_06",
+      "category": "movement",
+      "th": {
+        "title": "แผนขยับขาและทรงตัวในห้องเล็ก",
+        "steps": [
+          "เขย่งปลายเท้าขึ้นลงช้าๆ เกาะพนักเก้าอี้ 4 นาที",
+          "ฝึกยืนทรงตัวขาเดียวสลับซ้ายขวาใกล้ผนัง 5 นาที",
+          "ก้าวแตะด้านข้างและย่ำเท้าจังหวะเบาๆ อีก 6 นาที"
+        ]
+      },
+      "en": {
+        "title": "Small-Room Leg & Balance Session",
+        "steps": [
+          "Do slow supported heel raises behind a sturdy chair for 4 minutes.",
+          "Practice single-leg balance near a wall, switching sides for 5 minutes.",
+          "Finish with gentle side steps and rhythmic stepping for 6 minutes."
+        ]
+      }
+    },
+    {
+      "id": "plan_movement_07",
+      "category": "movement",
+      "th": {
+        "title": "แผนเปิดเพลงโปรดเต้นขยับทั้งตัว",
+        "steps": [
+          "เลือกเพลย์ลิสต์เพลงจังหวะสนุก 3–4 เพลงที่ชอบ (2 นาที)",
+          "โยกไหล่ ก้าวเท้า และขยับตัวตามจังหวะอย่างอิสระ 10 นาที",
+          "เดินผ่อนจังหวะในห้องพร้อมจิบน้ำเปล่าอีก 3 นาที"
+        ]
+      },
+      "en": {
+        "title": "Three-Song Living-Room Dance Break",
+        "steps": [
+          "Queue three upbeat tracks that genuinely lift your mood (2 min).",
+          "Sway, step, and move freely around your room for 10 fun minutes.",
+          "Walk slowly to cool down while taking calm sips of water (3 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_movement_08",
+      "category": "movement",
+      "th": {
+        "title": "แผนคลายมือ ข้อมือ และแขนสายพิมพ์",
+        "steps": [
+          "กางนิ้วกว้างแล้วกำหลวมๆ สลับหมุนข้อมือทั้งสองทาง 4 นาที",
+          "ยืดกล้ามเนื้อแขนท่อนล่างและหัวไหล่เบาๆ ทีละข้าง 6 นาที",
+          "สะบัดมือและเดินแกว่งแขนผ่อนคลายทั่วห้อง 5 นาที"
+        ]
+      },
+      "en": {
+        "title": "Hand, Wrist & Forearm Relief Flow",
+        "steps": [
+          "Spread fingers wide, curl loosely, and circle wrists gently for 4 minutes.",
+          "Stretch forearms, palms, and shoulders one side at a time for 6 minutes.",
+          "Shake out your hands and take a relaxed 5-minute indoor stroll."
+        ]
+      }
+    },
+    {
+      "id": "plan_movement_09",
+      "category": "movement",
+      "th": {
+        "title": "แผนเดินบันไดแบบค่อยเป็นค่อยไป",
+        "steps": [
+          "ยืดน่องและหมุนข้อเท้าอุ่นเครื่องก่อนขึ้นบันได 3 นาที",
+          "เดินขึ้นลงบันไดหนึ่งถึงสองชั้นจังหวะไม่หอบ สลับพักเดินราบ 9 นาที",
+          "ยืดหน้าขาและผ่อนลมหายใจสบายๆ อีก 3 นาที"
+        ]
+      },
+      "en": {
+        "title": "Easy Paced Stair-Step Routine",
+        "steps": [
+          "Warm up ankles and calves gently at the bottom step for 3 minutes.",
+          "Climb one or two flights comfortably with flat walking breaks for 9 minutes.",
+          "Stretch your thighs and breathe smoothly for 3 minutes afterward."
+        ]
+      }
+    },
+    {
+      "id": "plan_movement_10",
+      "category": "movement",
+      "th": {
+        "title": "แผนเก้าอี้โยคะฉบับทำได้ที่โต๊ะ",
+        "steps": [
+          "นั่งตัวตรงบิดลำตัวซ้ายขวาจับพนักเก้าอี้ 5 นาที",
+          "พาดข้อเท้าบนเข่าอีกข้างแล้วโน้มตัวเล็กน้อยยืดสะโพก 5 นาที",
+          "ประสานมือยืดขึ้นฟ้าและเหยียดขาตรงใต้โต๊ะอีก 5 นาที"
+        ]
+      },
+      "en": {
+        "title": "15-Minute Desk Chair Mobility",
+        "steps": [
+          "Sit tall and turn gently left and right holding the chair back (5 min).",
+          "Cross one ankle over the opposite knee for a mild hip stretch (5 min).",
+          "Reach arms overhead and straighten legs gently under the desk (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_movement_11",
+      "category": "movement",
+      "th": {
+        "title": "แผนเดินรับลมเย็นชมวิวละแวกบ้าน",
+        "steps": [
+          "เก็บมือถือใส่กระเป๋าแบบไม่ก้มดูจอขณะเดิน (1 นาที)",
+          "เดินสำรวจถนนหรือซอยใกล้บ้านที่ปกติไม่ค่อยเดินผ่าน 11 นาที",
+          "หยุดยืดไหล่และหายใจรับอากาศสดชื่นหน้าบ้าน 3 นาที"
+        ]
+      },
+      "en": {
+        "title": "Neighborhood Curiosity Walk",
+        "steps": [
+          "Tuck your phone into your pocket so your eyes stay on the street (1 min).",
+          "Explore a nearby lane or park path you rarely notice for 11 minutes.",
+          "Pause outside your door for 3 minutes of shoulder rolls and fresh air."
+        ]
+      }
+    },
+    {
+      "id": "plan_movement_12",
+      "category": "movement",
+      "th": {
+        "title": "แผนขยับแกนกลางลำตัวแบบยืนสบายๆ",
+        "steps": [
+          "ยืนแยกขากว้างพอดีแล้วเอียงลำตัวซ้ายขวาช้าๆ 5 นาที",
+          "ยกเข่าสลับแตะมือฝั่งตรงข้ามในจังหวะนุ่มนวล 5 นาที",
+          "หมุนสะโพกเป็นวงกว้างและยืดลำตัวอีก 5 นาที"
+        ]
+      },
+      "en": {
+        "title": "Gentle Standing Core & Waist Flow",
+        "steps": [
+          "Stand comfortably and glide into slow side bends left and right (5 min).",
+          "Lift alternating knees gently toward opposite hands at an easy pace (5 min).",
+          "Circle your hips smoothly and lengthen upward for 5 minutes."
+        ]
+      }
+    },
+    {
+      "id": "plan_movement_13",
+      "category": "movement",
+      "th": {
+        "title": "แผนจัดบ้านพร้อมขยับร่างกายเบาๆ",
+        "steps": [
+          "เปิดเพลงจังหวะเพลินๆ แล้วเดินเก็บของเข้าที่รอบห้อง 5 นาที",
+          "ย่อเข่าเก็บของจากพื้นและเอื้อมเช็ดชั้นอย่างมีสติ 6 นาที",
+          "ล้างมือ ดื่มน้ำ และยืดหลังตรงผ่อนคลาย 4 นาที"
+        ]
+      },
+      "en": {
+        "title": "Active Tidy-Up Movement Block",
+        "steps": [
+          "Play cheerful music and walk room-to-room returning loose items (5 min).",
+          "Use controlled knee bends when lifting items and wiping surfaces (6 min).",
+          "Wash up, drink water, and stretch your back gently for 4 minutes."
+        ]
+      }
+    },
+    {
+      "id": "plan_movement_14",
+      "category": "movement",
+      "th": {
+        "title": "แผนปลดล็อกหัวไหล่และสะบักด้วยผ้าขนหนู",
+        "steps": [
+          "จับปลายผ้าขนหนูผืนยาวกว้างกว่าช่วงไหล่แล้วยกขึ้นลงช้าๆ 5 นาที",
+          "เอียงแขนถือผ้าไปซ้ายและขวาเพื่อยืดสีข้างลำตัว 5 นาที",
+          "วางผ้าแล้วหมุนหัวไหล่และคลายต้นคออีก 5 นาที"
+        ]
+      },
+      "en": {
+        "title": "Towel-Assisted Shoulder & Side Stretch",
+        "steps": [
+          "Hold a bath towel wider than shoulders and raise it smoothly overhead (5 min).",
+          "Lean gently left and right with the towel to lengthen your sides (5 min).",
+          "Set the towel down for 5 minutes of easy neck and shoulder rolls."
+        ]
+      }
+    },
+    {
+      "id": "plan_movement_15",
+      "category": "movement",
+      "th": {
+        "title": "แผนฟื้นพลังขาสำหรับคนยืนทำงานทั้งวัน",
+        "steps": [
+          "ถอดรองเท้าแล้วขยับกางนิ้วเท้าและหมุนข้อเท้า 4 นาที",
+          "ยืดกล้ามเนื้อน่องและต้นขาด้านหน้าโดยเกาะผนังช่วยทรงตัว 6 นาที",
+          "นอนชันขาพาดผนังหรือพาดหมอนสูงผ่อนคลาย 5 นาที"
+        ]
+      },
+      "en": {
+        "title": "Lower-Body Relief for Long Standing Shifts",
+        "steps": [
+          "Kick off shoes to wiggle toes and draw slow ankle circles for 4 minutes.",
+          "Stretch calves and quads lightly with one hand resting on a wall (6 min).",
+          "Elevate your legs on pillows or up a wall for 5 soothing minutes."
+        ]
+      }
+    },
+    {
+      "id": "plan_movement_16",
+      "category": "movement",
+      "th": {
+        "title": "แผนเดินคิดไอเดียพร้อมอัดเสียงโน้ต",
+        "steps": [
+          "เลือกหัวข้องานหรือเรื่องที่อยากตกผลึกไว้ 1 เรื่อง (2 นาที)",
+          "เดินช้าๆ นอกห้องหรือรอบสวนพร้อมพูดไอเดียลงแอปบันทึกเสียง 10 นาที",
+          "กลับมานั่งยืดไหล่และจดประเด็นสำคัญที่คิดได้ 3 นาที"
+        ]
+      },
+      "en": {
+        "title": "Walk-and-Talk Brainstorm Stroll",
+        "steps": [
+          "Pick one creative question or plan you want clarity on (2 min).",
+          "Walk at an easy pace for 10 minutes speaking rough thoughts into voice notes.",
+          "Return to jot down the best points while rolling your shoulders (3 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_movement_17",
+      "category": "movement",
+      "th": {
+        "title": "แผนกระตุ้นความสดชื่น 3 รอบสั้นระหว่างวัน",
+        "steps": [
+          "รอบสาย: ลุกยืดแขนและเดินรอบบ้าน 5 นาที",
+          "รอบบ่าย: หมุนข้อต่อช่วงบนและเขย่งปลายเท้า 5 นาที",
+          "รอบเย็น: ยืดขาและบิดเอวเบาๆ อีก 5 นาที"
+        ]
+      },
+      "en": {
+        "title": "Three 5-Minute Movement Snacks Today",
+        "steps": [
+          "Mid-morning: stand for overhead reaches and a 5-minute brisk indoor walk.",
+          "Mid-afternoon: do upper-body circles and slow calf raises for 5 minutes.",
+          "Early evening: unwind with gentle leg stretches and waist twists (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_movement_18",
+      "category": "movement",
+      "th": {
+        "title": "แผนฝึกหายใจคู่กับการเคลื่อนไหวช้าๆ",
+        "steps": [
+          "ยืนเท้ามั่นคง กางแขนขึ้นพร้อมหายใจเข้า และลดแขนพร้อมหายใจออก 5 นาที",
+          "ถ่ายน้ำหนักซ้ายขวานุ่มนวลคล้ายรำไทเก๊กแบบง่าย 6 นาที",
+          "ยืนสงบสังเกตจังหวะร่างกายที่นิ่งขึ้นอีก 4 นาที"
+        ]
+      },
+      "en": {
+        "title": "Slow Breath-Guided Standing Flow",
+        "steps": [
+          "Sweep arms upward on slow inhales and lower smoothly on exhales (5 min).",
+          "Shift weight gently side to side in soft, tai-chi-inspired arcs (6 min).",
+          "Stand still for 4 minutes noticing steady breath and grounded feet."
+        ]
+      }
+    },
+    {
+      "id": "plan_movement_19",
+      "category": "movement",
+      "th": {
+        "title": "แผนยืดกล้ามเนื้อช่วงอกสำหรับสายก้มมือถือ",
+        "steps": [
+          "ประสานมือด้านหลังเบาๆ แล้วยืดอกมองตรงไปข้างหน้า 4 นาที",
+          "กางแขนเป็นรูปตัว W ชิดผนังเลื่อนขึ้นลงช้าๆ 6 นาที",
+          "เก็บคางเบาๆ ยืดต้นคอด้านหลังและพักไหล่ 5 นาที"
+        ]
+      },
+      "en": {
+        "title": "Chest-Opener Plan for Phone Posture",
+        "steps": [
+          "Clasp hands gently behind your back to open your collarbones (4 min).",
+          "Slide arms into a soft wall-angel W shape at your own comfort range (6 min).",
+          "Practice gentle chin tucks and relaxed shoulder drops for 5 minutes."
+        ]
+      }
+    },
+    {
+      "id": "plan_movement_20",
+      "category": "movement",
+      "th": {
+        "title": "แผนเดินเร็วสลับเดินช้าในพื้นที่ใกล้บ้าน",
+        "steps": [
+          "เริ่มเดินจังหวะสบายๆ อุ่นเครื่อง 3 นาที",
+          "สลับเดินเร็วขึ้นเล็กน้อย 1 นาที กับเดินช้าสบายๆ 2 นาที รวม 3 รอบ (9 นาที)",
+          "ชะลอฝีเท้าเดินผ่อนคลายและยืดขาเบาๆ 3 นาที"
+        ]
+      },
+      "en": {
+        "title": "Gentle Fast-Slow Walking Intervals",
+        "steps": [
+          "Start with a 3-minute easy warm-up stroll to loosen your stride.",
+          "Alternate 1 brisk minute with 2 relaxed minutes three times (9 min).",
+          "Slow down into a calm 3-minute cool-down walk and light leg stretch."
+        ]
+      }
+    },
+    {
+      "id": "plan_movement_21",
+      "category": "movement",
+      "th": {
+        "title": "แผนบริหารหลังส่วนล่างอย่างอ่อนโยน",
+        "steps": [
+          "นอนหงายชันเข่าแล้วเอียงเข่าทั้งสองข้างซ้ายขวาช้าๆ 5 นาที",
+          "ทำท่ายกสะโพกขึ้นเบาๆ ค้างสั้นๆ แล้ววางลงอย่างนุ่มนวล 5 นาที",
+          "ผ่อนคลายในท่าเด็กหมอบหรือกอดเข่าเบาๆ อีก 5 นาที"
+        ]
+      },
+      "en": {
+        "title": "Gentle Lower-Back Care Floor Routine",
+        "steps": [
+          "Lie on your back with bent knees and sway them softly side to side (5 min).",
+          "Lift into low, comfortable glute bridges with pauses between reps (5 min).",
+          "Rest quietly in child's pose or hugging knees to chest for 5 minutes."
+        ]
+      }
+    },
+    {
+      "id": "plan_movement_22",
+      "category": "movement",
+      "th": {
+        "title": "แผนยืดเส้นหลังเดินทางหรือนั่งรถนาน",
+        "steps": [
+          "เดินยืดเส้นยืดสายรอบห้องคลายความชาของขา 5 นาที",
+          "ยืดสะโพก หน้าขา และหลังขาอย่างละ 2 นาทีรวม 6 นาที",
+          "หมุนไหล่ เอียงคอ และดื่มน้ำอุ่นหรือน้ำเปล่า 4 นาที"
+        ]
+      },
+      "en": {
+        "title": "Post-Commute Travel Unwind",
+        "steps": [
+          "Walk casually around your home for 5 minutes to shake off seat stiffness.",
+          "Spend 6 minutes gently stretching hips, quads, and hamstrings.",
+          "Finish with neck tilts, shoulder rolls, and a glass of water (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_movement_23",
+      "category": "movement",
+      "th": {
+        "title": "แผนขยับตัวช่วงพักซีรีส์เย็นนี้",
+        "steps": [
+          "วางรีโมตแล้วลุกยืดแขนและบิดเอวตอนเปิดเรื่อง 4 นาที",
+          "กลางเรื่องกดพักลุกเดินรอบบ้านและเขย่งปลายเท้า 6 นาที",
+          "จบตอนยืดน่องและสะบัดข้อมือข้อเท้าอีก 5 นาที"
+        ]
+      },
+      "en": {
+        "title": "Evening Show Commercial-Break Mobility",
+        "steps": [
+          "Before hitting play, stretch overhead and twist gently for 4 minutes.",
+          "Pause mid-episode for 6 minutes of walking indoors and heel raises.",
+          "After the credits roll, stretch calves and shake out limbs for 5 minutes."
+        ]
+      }
+    },
+    {
+      "id": "plan_movement_24",
+      "category": "movement",
+      "th": {
+        "title": "แผนฝึกความยืดหยุ่นเท้าเปล่าบนพื้นนุ่ม",
+        "steps": [
+          "ยืนบนเสื่อหรือพรม กางนิ้วเท้าและเดินย่องปลายเท้า-ส้นเท้า 5 นาที",
+          "ฝึกก้าวขาไปด้านหน้าและด้านข้างอย่างช้าๆ คุมจังหวะ 5 นาที",
+          "นวดฝ่าเท้าเบาๆ และยืดข้อเท้าปิดท้าย 5 นาที"
+        ]
+      },
+      "en": {
+        "title": "Barefoot Foot-Strength & Mobility Mini-Plan",
+        "steps": [
+          "On a soft rug, spread your toes and alternate gentle toe and heel walks (5 min).",
+          "Step slowly forward and sideways focusing on quiet, balanced landings (5 min).",
+          "Massage your arches lightly and circle both ankles for 5 minutes."
+        ]
+      }
+    },
+    {
+      "id": "plan_movement_25",
+      "category": "movement",
+      "th": {
+        "title": "แผนคลายตึงทั้งตัว 5 ท่าง่ายก่อนอาบน้ำ",
+        "steps": [
+          "ยืนก้มตัวผ่อนคลายงอเข่าเล็กน้อยปล่อยแขนและคอห้อยสบายๆ 4 นาที",
+          "ก้าวขาทำท่าลันจ์ต่ำยืดสะโพกและเปิดแขนขึ้นฟ้าสลับข้าง 6 นาที",
+          "นั่งขัดสมาธิยืดไหล่และหมุนลำตัวช้าๆ อีก 5 นาที"
+        ]
+      },
+      "en": {
+        "title": "Five-Move Pre-Shower Full-Body Release",
+        "steps": [
+          "Fold forward with soft knees letting arms and head dangle lightly (4 min).",
+          "Flow through gentle low lunges with slow overhead reaches on both sides (6 min).",
+          "Sit cross-legged for 5 minutes of relaxed torso circles and shoulder stretches."
+        ]
+      }
+    },
+    {
+      "id": "plan_sleep_01",
+      "category": "sleep",
+      "th": {
+        "title": "แผนเตรียมห้องนอนให้น่านอนภายใน 15 นาที",
+        "steps": [
+          "เคลียร์ของที่ไม่เกี่ยวข้องออกจากบนเตียงและจัดผ้าห่มให้เรียบร้อย (5 นาที)",
+          "เปิดระบายอากาศ ปรับอุณหภูมิให้สบาย และปิดผ้าม่านบังแสง (5 นาที)",
+          "เปลี่ยนไฟหลักเป็นโคมไฟโทนอุ่นแล้ววางมือถือไกลเตียง (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "15-Minute Bedroom Sanctuary Reset",
+        "steps": [
+          "Clear clutter off your mattress and smooth out sheets neatly (5 min).",
+          "Air out the room, adjust fan or cooling, and draw curtains fully (5 min).",
+          "Switch off overhead glare for a warm lamp and park your phone away (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_sleep_02",
+      "category": "sleep",
+      "th": {
+        "title": "แผนปิดจอก่อนนอนแบบไม่หักดิบ",
+        "steps": [
+          "ตั้งโหมดห้ามรบกวนและเปิดโทนแสงอุ่นบนมือถือ (3 นาที)",
+          "เสียบชาร์จมือถือนอกระยะเอื้อมจากหมอนพร้อมตั้งปลุกพรุ่งนี้ (3 นาที)",
+          "หยิบหนังสือเบาๆ หรือแมกกาซีนมานั่งอ่านเงียบๆ อีก 9 นาที"
+        ]
+      },
+      "en": {
+        "title": "Gentle Screen-Off Wind-Down Plan",
+        "steps": [
+          "Enable Do Not Disturb and warm evening display tones on your phone (3 min).",
+          "Set tomorrow's alarm and plug your charger across the room (3 min).",
+          "Read a relaxing paper book or light magazine for 9 quiet minutes."
+        ]
+      }
+    },
+    {
+      "id": "plan_sleep_03",
+      "category": "sleep",
+      "th": {
+        "title": "แผนเคลียร์ความคิดค้างคาก่อนปิดไฟ",
+        "steps": [
+          "เขียนเรื่องที่ยังกังวลหรือต้องทำพรุ่งนี้ลงกระดาษไม่เกิน 5 ข้อ (6 นาที)",
+          "วงกลมเลือกไว้แค่ 1 เรื่องที่จะเริ่มก่อนในเช้าวันพรุ่งนี้ (3 นาที)",
+          "พับสมุดเก็บแล้วยืดไหล่พร้อมหายใจออกยาวๆ 6 นาที"
+        ]
+      },
+      "en": {
+        "title": "Pre-Sleep Brain-Dump Plan",
+        "steps": [
+          "Write up to five loose tasks or worries onto a bedside notepad (6 min).",
+          "Circle just one simple first task for tomorrow morning (3 min).",
+          "Close the pad, drop your shoulders, and breathe slowly for 6 minutes."
+        ]
+      }
+    },
+    {
+      "id": "plan_sleep_04",
+      "category": "sleep",
+      "th": {
+        "title": "แผนรับแสงเช้าเพื่อช่วยการนอนคืนนี้",
+        "steps": [
+          "เปิดม่านรับแสงธรรมชาติทันทีหลังลุกจากเตียง (2 นาที)",
+          "ออกไปยืนรับแดดอ่อนๆ ที่ระเบียงหรือหน้าบ้านพร้อมดื่มน้ำ 1 แก้ว (8 นาที)",
+          "ขยับหมุนไหล่และเดินเบาๆ ปลุกร่างกายอีก 5 นาที"
+        ]
+      },
+      "en": {
+        "title": "Morning Daylight Anchor for Better Nights",
+        "steps": [
+          "Pull curtains open right after waking to let natural daylight in (2 min).",
+          "Step onto a balcony or porch for 8 minutes while sipping water.",
+          "Add 5 minutes of light shoulder rolls and gentle indoor walking."
+        ]
+      }
+    },
+    {
+      "id": "plan_sleep_05",
+      "category": "sleep",
+      "th": {
+        "title": "แผนอาบน้ำอุ่นและผ่อนคลายก่อนเปลี่ยนชุดนอน",
+        "steps": [
+          "เตรียมชุดนอนผ้าโปร่งสบายและผ้าเช็ดตัวสะอาดไว้ก่อนเข้าห้องน้ำ (3 นาที)",
+          "อาบน้ำอุ่นหรือล้างหน้าอย่างไม่รีบร้อน ปล่อยน้ำไหลผ่านบ่าเบาๆ (8 นาที)",
+          "ทาครีมบำรุงพร้อมจิบน้ำอุ่นเล็กน้อยก่อนเอนตัวพัก (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Warm Shower Transition Ritual",
+        "steps": [
+          "Lay out soft breathable sleepwear and a fresh towel beforehand (3 min).",
+          "Take an unhurried 8-minute warm shower letting water rinse your shoulders.",
+          "Moisturize calmly and take a few warm sips of water before bed (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_sleep_06",
+      "category": "sleep",
+      "th": {
+        "title": "แผนยืดเหยียดนุ่มๆ บนเตียงก่อนห่มผ้า",
+        "steps": [
+          "นั่งบนที่นอนเอียงคอและหมุนไหล่คลายความเมื่อยล้า 4 นาที",
+          "โน้มตัวไปข้างหน้ายืดแผ่นหลังและสะโพกแบบสบายๆ 6 นาที",
+          "เอนตัวลงนอนผ่อนคลายกล้ามเนื้อตั้งแต่ปลายเท้าถึงใบหน้า 5 นาที"
+        ]
+      },
+      "en": {
+        "title": "Soft Bedtime Stretch on the Mattress",
+        "steps": [
+          "Sit on the mattress for 4 minutes of gentle neck tilts and shoulder circles.",
+          "Fold softly forward over crossed legs to release lower-back tension (6 min).",
+          "Lie back and consciously soften muscles from toes to jaw for 5 minutes."
+        ]
+      }
+    },
+    {
+      "id": "plan_sleep_07",
+      "category": "sleep",
+      "th": {
+        "title": "แผนจัดระเบียบพรุ่งนี้เช้าให้หลับสบายใจ",
+        "steps": [
+          "เลือกชุดที่จะใส่พรุ่งนี้แขวนไว้ให้พร้อมหยิบ (5 นาที)",
+          "จัดกระเป๋า กุญแจ และขวดน้ำวางรวมไว้จุดเดียวกัน (5 นาที)",
+          "เช็กตารางนัดหมายคร่าวๆ แล้วปิดหน้าจอพักสายตา (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Tomorrow-Ready Peace-of-Mind Prep",
+        "steps": [
+          "Choose and hang tomorrow's clothes so mornings feel smooth (5 min).",
+          "Pack your bag, keys, and bottle together beside the doorway (5 min).",
+          "Glance once at tomorrow's schedule, then shut screens off for the night (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_sleep_08",
+      "category": "sleep",
+      "th": {
+        "title": "แผนพักงีบสั้น 15 นาทีช่วงบ่ายต้นๆ",
+        "steps": [
+          "ตั้งนาฬิกาปลุกไว้ที่ 15 นาทีและเปิดโหมดเงียบ (2 นาที)",
+          "หรี่ไฟหรือใช้ผ้าปิดตาแล้วเอนตัวหลับตาปล่อยวาง 11 นาที",
+          "ลุกขึ้นล้างหน้าและดื่มน้ำเย็นสักครึ่งแก้วปลุกความสดชื่น (2 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Clean 15-Minute Early-Afternoon Power Nap",
+        "steps": [
+          "Set a gentle 15-minute timer and silence incoming alerts (2 min).",
+          "Dim the room or cover your eyes and rest calmly without forcing sleep (11 min).",
+          "Rinse your face and sip half a glass of cool water to wake smoothly (2 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_sleep_09",
+      "category": "sleep",
+      "th": {
+        "title": "แผนเปลี่ยนบรรยากาศเสียงก่อนเข้านอน",
+        "steps": [
+          "ปิดเสียงแจ้งเตือนแอปแชตและลดระดับเสียงอุปกรณ์รอบห้อง (3 นาที)",
+          "เลือกเสียงฝนตก เสียงพัดลม หรือเปียโนช้าๆ พร้อมตั้งเวลาปิดอัตโนมัติ (3 นาที)",
+          "เอนหลังหลับตาฟังเสียงนุ่มๆ พร้อมหายใจช้าๆ 9 นาที"
+        ]
+      },
+      "en": {
+        "title": "Calming Evening Soundscape Setup",
+        "steps": [
+          "Silence chat notifications and turn off noisy background TVs (3 min).",
+          "Queue gentle rain, fan sound, or soft piano with a sleep timer (3 min).",
+          "Close your eyes and let the steady audio soften your breathing for 9 minutes."
+        ]
+      }
+    },
+    {
+      "id": "plan_sleep_10",
+      "category": "sleep",
+      "th": {
+        "title": "แผนตัดจบงานช่วงเย็นไม่ให้ลามถึงหมอน",
+        "steps": [
+          "ตอบข้อความด่วนที่ค้างอยู่ให้เรียบร้อยแล้วปิดแท็บงานทั้งหมด (6 นาที)",
+          "เขียนโน้ตจุดที่จะเริ่มพรุ่งนี้แล้วปิดฝาโน้ตบุ๊ก (4 นาที)",
+          "เดินออกจากมุมทำงานไปเปลี่ยนเสื้อผ้าสบายๆ (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Workday Shutdown Ritual for Calm Evenings",
+        "steps": [
+          "Send any urgent wrap-up messages and close all work tabs (6 min).",
+          "Write tomorrow's starting line on paper and shut your laptop lid (4 min).",
+          "Step away from your desk and change into comfortable home clothes (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_sleep_11",
+      "category": "sleep",
+      "th": {
+        "title": "แผนรีเฟรชเครื่องนอนให้หอมสะอาดน่านอน",
+        "steps": [
+          "เปลี่ยนปลอกหมอนใบใหม่และสะบัดผ้าห่มให้ฟูโปร่ง (6 นาที)",
+          "เช็ดฝุ่นหัวเตียงและจัดแก้วน้ำกับลิปบาล์มให้เป็นระเบียบ (5 นาที)",
+          "จัดมุมโคมไฟให้นวลตาพร้อมสำหรับการพักผ่อนคืนนี้ (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Fresh Pillowcase & Nightstand Refresh",
+        "steps": [
+          "Put on a clean pillowcase and fluff your pillows and duvet (6 min).",
+          "Wipe down the nightstand and keep only calm bedtime essentials there (5 min).",
+          "Angle a soft lamp away from your eyes for a cozy evening glow (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_sleep_12",
+      "category": "sleep",
+      "th": {
+        "title": "แผนฝึกหายใจผ่อนยาว 4-6 ก่อนหลับ",
+        "steps": [
+          "นั่งหรือนอนหงายวางมือหนึ่งข้างบนอกและอีกข้างบนหน้าท้อง (2 นาที)",
+          "หายใจเข้าช้าๆ นับ 4 แล้วค่อยๆ ผ่อนออกยาวนับ 6 ต่อเนื่อง 8 นาที",
+          "ปล่อยจังหวะหายใจกลับสู่ธรรมชาติและหลับตาพักอีก 5 นาที"
+        ]
+      },
+      "en": {
+        "title": "4-6 Slow Exhale Bedtime Breath Plan",
+        "steps": [
+          "Lie flat with one hand on your chest and one resting on your belly (2 min).",
+          "Inhale gently for four counts and exhale smoothly for six counts (8 min).",
+          "Let breathing return to its natural rhythm while resting quietly (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_sleep_13",
+      "category": "sleep",
+      "th": {
+        "title": "แผนลดสิ่งกระตุ้นช่วงบ่ายเพื่อคืนที่สงบ",
+        "steps": [
+          "หลังบ่ายสอง ชงชาสมุนไพรไร้คาเฟอีนหรือน้ำเปล่าแทนกาแฟแก้วที่สอง (4 นาที)",
+          "เดินยืดเส้นยืดสายเติมความสดชื่นแทนการพึ่งเครื่องดื่มกระตุ้น (7 นาที)",
+          "ตั้งเวลาเตือนล่วงหน้า 30 นาทีก่อนเข้านอนคืนนี้ (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Afternoon Caffeine Swap for Easier Sleep",
+        "steps": [
+          "After mid-afternoon, pour herbal tea or cool water instead of extra coffee (4 min).",
+          "Take a brisk 7-minute stretch and walk to refresh alertness naturally.",
+          "Set a gentle bedtime wind-down reminder 30 minutes before lights out (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_sleep_14",
+      "category": "sleep",
+      "th": {
+        "title": "แผนปิดไฟดวงเล็กกวนสายตาในห้องนอน",
+        "steps": [
+          "เดินสำรวจรอบห้องหาจุดไฟสแตนด์บายสีฟ้าหรือแดงจากปลั๊กและเครื่องใช้ (5 นาที)",
+          "คว่ำหน้าจออุปกรณ์ หันนาฬิกาไปทางอื่น และปิดม่านช่องแสงลอด (5 นาที)",
+          "ทดลองปิดไฟหลักแล้วนั่งปรับสายตาในความมืดสลัว 5 นาที"
+        ]
+      },
+      "en": {
+        "title": "Bedroom Stray-Light Audit",
+        "steps": [
+          "Scan the room for glowing charger LEDs, power strips, or bright gaps (5 min).",
+          "Turn clocks away, cover tiny blinking lights, and align curtains cleanly (5 min).",
+          "Switch off the main bulb and let your eyes relax in soft dimness (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_sleep_15",
+      "category": "sleep",
+      "th": {
+        "title": "แผนบันทึกความสบายใจ 3 ข้อก่อนนอน",
+        "steps": [
+          "หยิบสมุดเขียนเรื่องดีเล็กๆ ที่เกิดขึ้นวันนี้ 3 ข้อ (6 นาที)",
+          "เขียนประโยคใจดีบอกตัวเอง 1 ประโยคว่าวันนี้ทำเต็มที่แล้ว (3 นาที)",
+          "วางปากกา ดื่มน้ำอุ่นเล็กน้อย และผ่อนไหล่เตรียมเข้านอน (6 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Three Calm Good-Things Bedtime Note",
+        "steps": [
+          "Write down three small pleasant moments from your day in a notebook (6 min).",
+          "Add one kind line acknowledging that today's effort was enough (3 min).",
+          "Put the pen away, sip warm water, and soften your shoulders (6 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_sleep_16",
+      "category": "sleep",
+      "th": {
+        "title": "แผนคลายขาและฝ่าเท้าก่อนขึ้นเตียง",
+        "steps": [
+          "แช่เท้าในน้ำอุ่นหรือล้างเท้าด้วยน้ำอุ่นแล้วเช็ดให้แห้ง (6 นาที)",
+          "นวดฝ่าเท้าและน่องเบาๆ ด้วยโลชั่นที่กลิ่นอ่อนสบาย (5 นาที)",
+          "ยืดน่องกับผนังเบาๆ ข้างละ 2 นาทีก่อนห่มผ้า (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Warm Foot Soak & Leg Unwind",
+        "steps": [
+          "Rinse or soak tired feet in comfortably warm water and pat dry (6 min).",
+          "Massage arches and calves gently with mild lotion for 5 minutes.",
+          "Finish with light wall calf stretches before climbing into bed (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_sleep_17",
+      "category": "sleep",
+      "th": {
+        "title": "แผนอ่านเรื่องเบาสมองใต้ไฟอุ่นก่อนหลับ",
+        "steps": [
+          "เลือกหนังสือที่โทนอบอุ่นไม่ตื่นเต้นไว้ข้างเตียง (2 นาที)",
+          "ปิดโทรทัศน์และวางมือถือไว้นอกสายตา (2 นาที)",
+          "อ่านสบายๆ ใต้แสงไฟโทนอุ่นจนเริ่มรู้สึกตาปรือ (11 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Cozy Lamp-Lit Reading Wind-Down",
+        "steps": [
+          "Pick a light, comforting book or magazine to keep by your bed (2 min).",
+          "Switch off the television and place phones out of sight (2 min).",
+          "Read leisurely under a warm lamp for 11 calm minutes until drowsy."
+        ]
+      }
+    },
+    {
+      "id": "plan_sleep_18",
+      "category": "sleep",
+      "th": {
+        "title": "แผนปรับตารางสุดสัปดาห์ไม่ให้จันทร์ง่วงซึม",
+        "steps": [
+          "ตั้งปลุกวันหยุดให้ต่างจากวันธรรมดาไม่เกิน 45–60 นาที (3 นาที)",
+          "วางแผนกิจกรรมเช้าสบายๆ ที่อยากตื่นขึ้นมาทำ เช่น จิบเครื่องดื่มหรือเดินเล่น (6 นาที)",
+          "เก็บห้องและเตรียมมุมเตียงให้พร้อมสำหรับการพักผ่อนตรงเวลา (6 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Steady Weekend Sleep-Rhythm Plan",
+        "steps": [
+          "Set your weekend alarm within an hour of your usual weekday wake time (3 min).",
+          "Plan one enjoyable morning treat—a slow drink or sunny walk—to wake for (6 min).",
+          "Tidy your bedroom early so turning in at a steady hour feels easy (6 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_sleep_19",
+      "category": "sleep",
+      "th": {
+        "title": "แผนจัดการมื้อเย็นไม่ให้แน่นท้องตอนนอน",
+        "steps": [
+          "เช็กเวลาเข้านอนคืนนี้แล้ววางแผนกินมื้อหลักล่วงหน้าอย่างน้อย 2–3 ชั่วโมง (3 นาที)",
+          "หลังมื้อเย็น เดินช้าๆ เก็บจานและยืดตัวเบาๆ 8 นาที",
+          "เตรียมเครื่องดื่มอุ่นไร้คาเฟอีนเผื่อรู้สึกอยากจิบอะไรเบาๆ ช่วงค่ำ (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Comfortable Evening Meal-Timing Plan",
+        "steps": [
+          "Aim to finish your main dinner 2 to 3 hours before bedtime tonight (3 min).",
+          "Do light tidying and an easy indoor walk after eating for 8 minutes.",
+          "Have warm caffeine-free tea ready if you want something cozy later (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_sleep_20",
+      "category": "sleep",
+      "th": {
+        "title": "แผนรับมืออย่างสงบหากตื่นกลางดึก",
+        "steps": [
+          "เตรียมเก้าอี้นั่งสบายและโคมไฟอ่อนๆ ไว้มุมห้องเผื่อตาสว่างกลางคืน (5 นาที)",
+          "หันหน้าปัดนาฬิกาออกห่างเตียงเพื่อไม่ให้เผลอนับชั่วโมง (3 นาที)",
+          "ฝึกจินตนาการถึงสถานที่เงียบสงบที่ชอบพร้อมผ่อนลมหายใจ 7 นาที"
+        ]
+      },
+      "en": {
+        "title": "Calm Middle-of-the-Night Backup Plan",
+        "steps": [
+          "Set a cozy chair and dim lamp nearby in case you feel wide awake overnight (5 min).",
+          "Angle clocks away from view so you avoid stressful time-checking (3 min).",
+          "Practice picturing a peaceful familiar place with slow breaths for 7 minutes."
+        ]
+      }
+    },
+    {
+      "id": "plan_sleep_21",
+      "category": "sleep",
+      "th": {
+        "title": "แผนสร้างกิจวัตรก่อนนอน 3 ขั้นประจำตัว",
+        "steps": [
+          "เลือก 3 กิจกรรมสั้นๆ ที่ชอบทำทุกคืนและจดแปะไว้ใกล้ประตูห้องน้ำ (5 นาที)",
+          "ลองทำตามลำดับนั้นจริงคืนนี้โดยไม่ต้องรีบร้อน (7 นาที)",
+          "ปิดไฟหลักแล้วสังเกตว่าร่างกายผ่อนคลายขึ้นจุดไหนบ้าง (3 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Design Your Personal 3-Step Bedtime Cue",
+        "steps": [
+          "Pick three simple nightly cues and jot them on a card by the sink (5 min).",
+          "Walk through all three steps calmly tonight without rushing (7 min).",
+          "Turn off the main light and notice how your body begins settling (3 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_sleep_22",
+      "category": "sleep",
+      "th": {
+        "title": "แผนผ่อนคลายใบหน้าและขมับก่อนเข้านอน",
+        "steps": [
+          "ล้างหน้าด้วยน้ำอุ่นและซับให้แห้งด้วยผ้าสะอาดนุ่มๆ (4 นาที)",
+          "ใช้ปลายนิ้ววนนวดขมับ หว่างคิ้ว และแนวกรามเบาๆ 6 นาที",
+          "หลับตาประคบฝ่ามืออุ่นๆ เหนือเปลือกตาพร้อมหายใจลึก 5 นาที"
+        ]
+      },
+      "en": {
+        "title": "Gentle Face, Temple & Jaw Bedtime Release",
+        "steps": [
+          "Wash your face with warm water and pat dry with a soft towel (4 min).",
+          "Use light fingertips to circle your temples, brow, and jaw muscles (6 min).",
+          "Cup warm palms softly over closed eyes while breathing calmly (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_sleep_23",
+      "category": "sleep",
+      "th": {
+        "title": "แผนเปลี่ยนเรื่องคุยช่วงค่ำให้เบาลง",
+        "steps": [
+          "เลื่อนการถกเถียงเรื่องงานหรือการเงินที่ชวนเครียดออกไปเป็นพรุ่งนี้ (3 นาที)",
+          "คุยเรื่องเบาๆ หรือเล่าเรื่องชวนยิ้มกับคนใกล้ตัวหรือเขียนบันทึกสั้นๆ (7 นาที)",
+          "ปิดการแจ้งเตือนกลุ่มแชตที่วิ่งถี่ๆ แล้วดื่มน้ำอุ่นเล็กน้อย (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Lighter Evening Conversations Plan",
+        "steps": [
+          "Park heavy logistics or budget debates for tomorrow morning (3 min).",
+          "Share a lighthearted story with someone close or write a calm note (7 min).",
+          "Mute busy group chats for the night and sip warm water (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_sleep_24",
+      "category": "sleep",
+      "th": {
+        "title": "แผนยืดแนวกระดูกสันหลังเบาๆ ปิดท้ายวัน",
+        "steps": [
+          "ยืนพิงผนังค่อยๆ ม้วนตัวลงและยืดขึ้นอย่างนุ่มนวล 4 นาที",
+          "นั่งบนพื้นบิดลำตัวเบาๆ และยืดสีข้างทั้งซ้ายขวา 6 นาที",
+          "นอนหงายปล่อยแขนข้างลำตัวหายใจเข้าออกช้าๆ อีก 5 นาที"
+        ]
+      },
+      "en": {
+        "title": "Gentle Spine-Decompression Before Sleep",
+        "steps": [
+          "Stand softly against a wall and roll your shoulders gently for 4 minutes.",
+          "Sit on a rug for easy side stretches and mild ribcage twists (6 min).",
+          "Lie flat with palms open beside you breathing quietly for 5 minutes."
+        ]
+      }
+    },
+    {
+      "id": "plan_sleep_25",
+      "category": "sleep",
+      "th": {
+        "title": "แผนคืนสมดุลหลังคืนที่หลับไม่เต็มอิ่ม",
+        "steps": [
+          "ออกไปรับแสงแดดอ่อนๆ ยามเช้าและจิบน้ำเปล่า 1 แก้ว (6 นาที)",
+          "ลดงานที่ไม่เร่งด่วนออก 1–2 อย่างเพื่อให้วันนี้เดินจังหวะสบายขึ้น (4 นาที)",
+          "เตรียมเข้านอนเวลาเดิมคืนนี้โดยไม่กดดันตัวเอง (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Kind Recovery Plan After a Restless Night",
+        "steps": [
+          "Step into morning daylight for 6 minutes with a fresh glass of water.",
+          "Trim one or two optional chores today so your pace stays manageable (4 min).",
+          "Set up your bedroom early to return calmly to your usual bedtime (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_water_01",
+      "category": "water",
+      "th": {
+        "title": "แผนจัดมุมดื่มน้ำบนโต๊ะทำงาน",
+        "steps": [
+          "ล้างแก้วหรือขวดคู่ใจให้สะอาดหมดจดและเช็ดด้านนอกให้แห้ง (5 นาที)",
+          "เติมน้ำสะอาดให้เต็มแล้ววางในมุมที่สายตามองเห็นชัดข้างจอ (3 นาที)",
+          "จิบน้ำช้าๆ สองสามอึกพร้อมยืดไหล่ก่อนเริ่มงานรอบถัดไป (7 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Desk Hydration Station Setup",
+        "steps": [
+          "Wash your favorite glass or bottle thoroughly with warm soapy water (5 min).",
+          "Fill it to the top and set it directly in your desk line of sight (3 min).",
+          "Take several calm sips while stretching your shoulders before starting work (7 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_water_02",
+      "category": "water",
+      "th": {
+        "title": "แผนเติมความสดชื่นด้วยน้ำหมักผลไม้โฮมเมด",
+        "steps": [
+          "ล้างมะนาว แตงกวา หรือใบสะระแหน่สดแล้วฝานเป็นชิ้นบางๆ (6 นาที)",
+          "ใส่ลงในเหยือกน้ำสะอาดแช่เย็นไว้ให้กลิ่นหอมละมุน (4 นาที)",
+          "รินชิมแก้วแรกช้าๆ และเก็บเหยือกไว้หยิบเติมระหว่างวัน (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Homemade Citrus & Herb Infused Water",
+        "steps": [
+          "Rinse and thinly slice lime, cucumber, or fresh mint leaves (6 min).",
+          "Add them to a clean pitcher of cool water to infuse gently (4 min).",
+          "Pour your first fragrant glass slowly and chill the rest for later (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_water_03",
+      "category": "water",
+      "th": {
+        "title": "แผนจับคู่น้ำเปล่ากับ 3 มื้อหลักวันนี้",
+        "steps": [
+          "มื้อเช้า: รินน้ำเปล่าหนึ่งแก้ววางข้างจานก่อนเริ่มกิน (5 นาที)",
+          "มื้อกลางวัน: จิบน้ำสลับระหว่างมื้อและเติมอีกครึ่งแก้วหลังอิ่ม (5 นาที)",
+          "มื้อเย็น: ดื่มน้ำเปล่าคู่กับอาหารแทนเครื่องดื่มรสจัด (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Three-Meal Water Anchor Plan",
+        "steps": [
+          "Breakfast: pour a full glass of water beside your plate before eating (5 min).",
+          "Lunch: sip water alongside your dish and finish with a cool top-up (5 min).",
+          "Dinner: pair plain water with your meal instead of overly sweet drinks (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_water_04",
+      "category": "water",
+      "th": {
+        "title": "แผนดูแลขวดน้ำพกพาให้สะอาดน่าดื่ม",
+        "steps": [
+          "ถอดฝา ซีลยาง และหลอดของขวดน้ำมาขัดล้างด้วยแปรงเล็ก (7 นาที)",
+          "ล้างน้ำเปล่าให้หมดกลิ่นสบู่แล้วผึ่งลมให้แห้งสนิท (4 นาที)",
+          "เติมน้ำเย็นใหม่แล้วจัดใส่กระเป๋าเตรียมไว้สำหรับเดินทาง (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Deep-Clean & Pack Your Travel Bottle",
+        "steps": [
+          "Take apart the lid, silicone gasket, and straw to scrub thoroughly (7 min).",
+          "Rinse cleanly until zero soap scent remains and wipe dry (4 min).",
+          "Refill with fresh water and tuck it into your bag for outings (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_water_05",
+      "category": "water",
+      "th": {
+        "title": "แผนรีเฟรชช่วงบ่ายด้วยน้ำเย็นและพักสายตา",
+        "steps": [
+          "ลุกจากเก้าอี้เดินไปกดน้ำเย็นหนึ่งแก้วแบบไม่ถือมือถือไปด้วย (4 นาที)",
+          "ยืนมองวิวไกลๆ นอกหน้าต่างพร้อมค่อยๆ จิบน้ำจนหมดแก้ว (6 นาที)",
+          "ล้างมือด้วยน้ำเย็นและหมุนข้อมือคลายล้าก่อนกลับโต๊ะ (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Afternoon Cool-Water & Eye-Rest Break",
+        "steps": [
+          "Walk to refill a cool glass of water while leaving your phone behind (4 min).",
+          "Look out at distant scenery as you sip the entire glass slowly (6 min).",
+          "Rinse hands under cool water and loosen wrists before returning (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_water_06",
+      "category": "water",
+      "th": {
+        "title": "แผนดื่มน้ำคู่กาแฟหรือชาแก้วโปรด",
+        "steps": [
+          "ก่อนชงกาแฟหรือชา รินน้ำเปล่าหนึ่งแก้ววางคู่กันไว้เสมอ (4 นาที)",
+          "จิบน้ำเปล่าก่อนครึ่งแก้วเพื่อล้างปากและให้ความชุ่มชื้น (5 นาที)",
+          "หลังดื่มเครื่องดื่มโปรดเสร็จ ค่อยๆ ดื่มน้ำที่เหลือตามจนหมด (6 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Water-Buddy Plan for Coffee or Tea Lovers",
+        "steps": [
+          "Whenever brewing coffee or tea, pour a companion glass of plain water (4 min).",
+          "Drink half the water beforehand to hydrate your palate gently (5 min).",
+          "Finish the second half afterward to leave your mouth feeling crisp (6 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_water_07",
+      "category": "water",
+      "th": {
+        "title": "แผนเติมน้ำทันทีที่ก้นขวดว่าง",
+        "steps": [
+          "ตรวจเช็กขวดหรือแก้วบนโต๊ะตอนนี้แล้วนำไปเติมให้เต็ม (4 นาที)",
+          "ตั้งกติกาวันนี้ว่าทุกครั้งที่ดื่มหมดจะลุกไปเติมภายในสองนาที (6 นาที)",
+          "ใช้จังหวะเดินไปเติมน้ำยืดแขนและบิดตัวเบาๆ ทุกครั้ง (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Instant-Refill Walkabout Plan",
+        "steps": [
+          "Check your current bottle right now and top it up completely (4 min).",
+          "Commit today to refilling within two minutes whenever it hits empty (6 min).",
+          "Pair every refill trip with a brief overhead stretch and shoulder roll (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_water_08",
+      "category": "water",
+      "th": {
+        "title": "แผนเตรียมเหยือกน้ำประจำโต๊ะอาหารบ้าน",
+        "steps": [
+          "ล้างเหยือกน้ำสะอาดและเตรียมแก้วดื่มวางเรียงไว้บนถาดเล็ก (6 นาที)",
+          "เติมน้ำกรองหรือน้ำต้มสุกพร้อมวางไว้กลางโต๊ะกินข้าว (4 นาที)",
+          "ชวนตัวเองและคนในบ้านรินน้ำดื่มก่อนเริ่มคุยเรื่องประจำวัน (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Tabletop Pitcher Sharing Plan",
+        "steps": [
+          "Rinse a glass pitcher and set clean cups neatly on a small tray (6 min).",
+          "Fill it with fresh filtered water and place it in the center of the table (4 min).",
+          "Pour a welcoming glass for yourself and anyone nearby (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_water_09",
+      "category": "water",
+      "th": {
+        "title": "แผนจิบน้ำรับมือห้องแอร์แห้งทั้งวัน",
+        "steps": [
+          "วางแก้วน้าอุณหภูมิห้องไว้ใกล้มือข้างจอคอมพิวเตอร์ (3 นาที)",
+          "จิบทีละสองสามอึกทุกครั้งที่เปลี่ยนหน้าต่างงานหรือจบประชุม (7 นาที)",
+          "ทาลิปบาล์มหรือครีมทามือเพิ่มความชุ่มชื้นคู่กับการดื่มน้ำ (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Dry-Office Air-Conditioning Hydration Plan",
+        "steps": [
+          "Keep a cup of room-temperature water right beside your monitor (3 min).",
+          "Take two or three calm sips each time you finish a meeting or document (7 min).",
+          "Pair sipping with hand cream or lip balm to stay comfortable indoors (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_water_10",
+      "category": "water",
+      "th": {
+        "title": "แผนสลับน้ำหวานหนึ่งแก้วด้วยน้ำเปล่า",
+        "steps": [
+          "สังเกตช่วงเวลาที่มักอยากสั่งเครื่องดื่มรสหวานที่สุดของวัน (3 นาที)",
+          "ลองรินน้ำเย็นหรือน้ำโซดาไม่หวานใส่แก้วสวยๆ มาจิบแทนก่อนสัก 10 นาที",
+          "หากยังอยากดื่มของหวานอยู่ ค่อยเลือกแก้วเล็กลงหรือสั่งหวานน้อยลง (2 นาที)"
+        ]
+      },
+      "en": {
+        "title": "One Sweet-Drink Swap Experiment",
+        "steps": [
+          "Notice the hour when you usually crave soda or sweet milk tea (3 min).",
+          "Pour cold plain or sparkling water into a nice glass and sip it first (10 min).",
+          "If you still want a treat afterward, pick a smaller or less-sweet option (2 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_water_11",
+      "category": "water",
+      "th": {
+        "title": "แผนเสริมความชุ่มชื้นด้วยผลไม้ฉ่ำน้ำ",
+        "steps": [
+          "เลือกผลไม้ฉ่ำน้ำที่มีในบ้าน เช่น แตงโม ส้ม ชมพู่ หรือแตงกวา (3 นาที)",
+          "ล้างสะอาด หั่นเป็นชิ้นพอดีคำจัดใส่จานหรือกล่องแช่เย็น (7 นาที)",
+          "นั่งกินเป็นของว่างช่วงบ่ายคู่กับน้ำเปล่าอีกครึ่งแก้ว (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Juicy Fruit & Water Snack Break",
+        "steps": [
+          "Pick a crisp water-rich fruit like watermelon, orange, or cucumber (3 min).",
+          "Wash and slice bite-size pieces into a neat bowl or chilled box (7 min).",
+          "Enjoy it slowly as an afternoon snack with half a glass of plain water (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_water_12",
+      "category": "water",
+      "th": {
+        "title": "แผนตั้งจุดเช็กน้ำ 4 ช่วงเวลาของวัน",
+        "steps": [
+          "จดจุดเช็ก 4 ช่วง (เช้า สาย บ่าย เย็น) บนโพสต์อิทเล็กๆ (4 นาที)",
+          "ติดไว้ข้างโต๊ะหรือหน้าตู้เย็นให้มองเห็นสบายตา (3 นาที)",
+          "ดื่มน้ำแก้วแรกตอนนี้แล้วขีดถูกช่วงเวลาปัจจุบันอย่างสบายใจ (8 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Four-Checkpoint Daily Water Rhythm",
+        "steps": [
+          "Write four easy checkpoints—morning, late morning, afternoon, evening—on a note (4 min).",
+          "Stick the reminder near your fridge or workspace where you glance often (3 min).",
+          "Drink one full glass calmly right now and check off the current slot (8 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_water_13",
+      "category": "water",
+      "th": {
+        "title": "แผนจิบน้ำอุ่นยามเช้าสบายท้อง",
+        "steps": [
+          "ต้มน้ำหรือผสมน้ำอุ่นอุณหภูมิพอดีดื่มใส่แก้วโปรด (5 นาที)",
+          "ยืนรับแสงธรรมชาติริมหน้าต่างพร้อมประคองแก้วอุ่นด้วยสองมือ (4 นาที)",
+          "ค่อยๆ จิบจนหมดแก้วก่อนเริ่มมื้อเช้าหรือเปิดหน้าจอมือถือ (6 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Gentle Warm-Water Morning Awakening",
+        "steps": [
+          "Prepare a mug of comfortably warm plain water right after waking (5 min).",
+          "Stand by a bright window holding the warm cup in both hands (4 min).",
+          "Sip slowly until empty before eating or checking notifications (6 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_water_14",
+      "category": "water",
+      "th": {
+        "title": "แผนจัดน้ำสำรองพร้อมออกนอกบ้าน",
+        "steps": [
+          "ตรวจเช็กขวดน้ำพกพาและกระเป๋าที่จะใช้เดินทางวันนี้ (4 นาที)",
+          "เติมน้ำสะอาดและใส่น้ำแข็งเล็กน้อยหากอากาศข้างนอกร้อน (5 นาที)",
+          "จิบก่อนออกจากประตูสักครึ่งแก้วและวางขวดไว้ช่องข้างกระเป๋า (6 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Out-the-Door Hydration Prep",
+        "steps": [
+          "Grab a leak-proof bottle and check that it fits your day bag easily (4 min).",
+          "Fill it with fresh water—plus a few ice cubes if weather feels hot (5 min).",
+          "Drink half a glass before leaving and slide the bottle into an outer pocket (6 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_water_15",
+      "category": "water",
+      "th": {
+        "title": "แผนดื่มน้ำอุ่นๆ หรือซุปใสเพิ่มความสดชื่นมื้อนี้",
+        "steps": [
+          "เตรียมซุปใส แกงจืดผัก หรือชาสมุนไพรอุ่นๆ แบบไม่หวานคู่กับมื้ออาหาร (7 นาที)",
+          "รินน้ำเปล่าอีกแก้ววางเคียงไว้บนโต๊ะอาหาร (3 นาที)",
+          "ค่อยๆ ซดน้ำซุปอุ่นและจิบน้ำเปล่าสลับกันอย่างไม่รีบร้อน (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Warm Broth & Plain Water Meal Pairing",
+        "steps": [
+          "Heat a simple clear vegetable soup or mild herbal tea alongside your meal (7 min).",
+          "Set a glass of plain room-temperature water beside your bowl (3 min).",
+          "Enjoy warm spoonfuls and gentle sips of water at an unhurried pace (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_water_16",
+      "category": "water",
+      "th": {
+        "title": "แผนเน้นเติมน้ำก่อนหกโมงเย็นเพื่อคืนที่หลับยาว",
+        "steps": [
+          "ตรวจดูว่าช่วงเช้าถึงบ่ายวันนี้ดื่มน้ำไปประมาณกี่แก้วแล้ว (3 นาที)",
+          "แบ่งเวลาจิบน้ำเพิ่มช่วงบ่ายให้พอดีสบายตัวโดยไม่เร่งดื่มรวดเดียว (8 นาที)",
+          "ช่วงค่ำหลังสองทุ่มเปลี่ยนมาจิบพอชุ่มคอเพื่อให้หลับต่อเนื่อง (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Front-Loaded Hydration for Uninterrupted Sleep",
+        "steps": [
+          "Take a quick glance at how much water you have sipped so far today (3 min).",
+          "Spread steady sips across the afternoon rather than catching up late (8 min).",
+          "Keep late-evening water to light sips so overnight rest stays peaceful (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_water_17",
+      "category": "water",
+      "th": {
+        "title": "แผนเลือกภาชนะน้ำที่ชวนหยิบดื่มมากขึ้น",
+        "steps": [
+          "ลองหยิบแก้วใส ขวดมีหลอด หรือแก้วเก็บเย็นที่มีอยู่ในครัวมาเทียบความถนัด (5 นาที)",
+          "ล้างใบที่รู้สึกหยิบง่ายและชอบที่สุดแล้วเติมน้ำสะอาดเต็มใบ (5 นาที)",
+          "ทดลองใช้งานจริงตลอดช่วงบ่ายแล้วสังเกตว่าดื่มคล่องขึ้นไหม (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Find Your Favorite Easy-Sip Vessel",
+        "steps": [
+          "Compare the glasses, tumblers, or straw bottles already in your cupboard (5 min).",
+          "Wash the one that feels nicest in your hand and fill it up (5 min).",
+          "Test it through the afternoon and notice how naturally you reach for it (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_water_18",
+      "category": "water",
+      "th": {
+        "title": "แผนดื่มน้ำก่อนและหลังการเดินหรือยืดเส้น",
+        "steps": [
+          "จิบน้ำเปล่าประมาณครึ่งแก้วก่อนเริ่มขยับร่างกาย 5 นาที",
+          "วางขวดน้ำไว้ใกล้จุดที่จะเดินหรือยืดเส้นให้หยิบง่าย (3 นาที)",
+          "หลังขยับเสร็จค่อยๆ จิบน้ำชดเชยอย่างช้าๆ พร้อมพักหายใจ (7 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Pre- & Post-Movement Sip Plan",
+        "steps": [
+          "Take half a glass of plain water before heading into your walk or stretch (5 min).",
+          "Place your filled bottle right where you will finish moving (3 min).",
+          "Sip slowly afterward while catching your breath and cooling down (7 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_water_19",
+      "category": "water",
+      "th": {
+        "title": "แผนจิบน้ำคลายร้อนในวันอากาศอบอ้าว",
+        "steps": [
+          "เติมน้ำเย็นสดชื่นใส่แก้วหรือกระติกเก็บความเย็น (4 นาที)",
+          "หลบเข้ามุมร่มอากาศถ่ายเท นั่งพักพร้อมค่อยๆ จิบน้ำทีละนิด (7 นาที)",
+          "ซับเหงื่อด้วยผ้าชุบน้ำเย็นเบาๆ เพื่อช่วยให้ร่างกายสบายตัวขึ้น (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Hot-Weather Shade & Sip Cooling Break",
+        "steps": [
+          "Fill an insulated tumbler with refreshingly cool water (4 min).",
+          "Rest in a shaded, breezy spot sipping slowly over several minutes (7 min).",
+          "Press a cool damp cloth lightly to your wrists or neck for comfort (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_water_20",
+      "category": "water",
+      "th": {
+        "title": "แผนจิบน้ำช่วงรอโหลดงานแทนการไถฟีด",
+        "steps": [
+          "วางแก้วน้ำไว้ชิดด้านที่ถนัดกว่าตำแหน่งที่วางมือถือ (3 นาที)",
+          "ทุกช่วงรอไฟล์โหลด รอสาย หรือรอเริ่มประชุม ให้หยิบน้ำจิบหนึ่งอึก (7 นาที)",
+          "เติมน้ำเพิ่มให้เต็มแก้วอีกครั้งเมื่อจบชั่วโมงทำงาน (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Loading-Screen Sip Habit",
+        "steps": [
+          "Position your water glass closer to your dominant hand than your phone (3 min).",
+          "Take a sip during short loading screens, call waits, or app switches (7 min).",
+          "Refill the cup cleanly at the end of your work block (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_water_21",
+      "category": "water",
+      "th": {
+        "title": "แผนจัดมุมชงชาสมุนไพรไร้คาเฟอีนกลิ่นหอม",
+        "steps": [
+          "เลือกใบชาดอกไม้ คาโมมายล์ ใบเตย หรือตะไคร้อบแห้งที่มีในบ้าน (4 นาที)",
+          "ชงด้วยน้ำร้อนในแก้วหรือกาเล็กๆ แล้วรอให้กลิ่นหอมโชย (5 นาที)",
+          "นั่งจิบช้าๆ เติมความชุ่มชื้นและความผ่อนคลายช่วงบ่ายหรือค่ำ (6 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Fragrant Herbal Tea Hydration Pause",
+        "steps": [
+          "Pick a caffeine-free herbal blend like pandan, lemongrass, or chamomile (4 min).",
+          "Steep it in hot water and enjoy the comforting aroma rising (5 min).",
+          "Sip leisurely for 6 quiet minutes to hydrate and unwind."
+        ]
+      }
+    },
+    {
+      "id": "plan_water_22",
+      "category": "water",
+      "th": {
+        "title": "แผนทดลองดื่มน้ำก่อนตัดสินใจหยิบขนม",
+        "steps": [
+          "เมื่อรู้สึกอยากกินจุบจิบระหว่างมื้อ ลองพักมือไว้ก่อนสักครู่ (2 นาที)",
+          "รินน้ำเปล่าหนึ่งแก้วเต็มแล้วค่อยๆ จิบให้หมดภายใน 5 นาที",
+          "รอสังเกตความรู้สึกท้องอีก 8 นาทีว่าหิวจริงหรือแค่คอแห้ง"
+        ]
+      },
+      "en": {
+        "title": "Water-First Mid-Afternoon Thirst Check",
+        "steps": [
+          "When a sudden snack urge hits between meals, pause briefly first (2 min).",
+          "Pour a full glass of water and sip it smoothly over 5 minutes.",
+          "Wait 8 relaxed minutes to tell if your stomach is truly hungry or just thirsty."
+        ]
+      }
+    },
+    {
+      "id": "plan_water_23",
+      "category": "water",
+      "th": {
+        "title": "แผนเตรียมแก้วน้ำข้างเตียงไว้ต้อนรับเช้าพรุ่งนี้",
+        "steps": [
+          "ล้างแก้วน้ำมีฝาปิดหรือขวดเล็กขนาดพอดีมือหนึ่งใบ (5 นาที)",
+          "เติมน้ำสะอาดวางไว้บนโต๊ะข้างเตียงในจุดที่ไม่ชนหกง่าย (4 นาที)",
+          "จิบน้ำเล็กน้อยคืนนี้แล้วตื่นมาดื่มแก้วแรกทันทีตอนเช้า (6 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Bedside Morning-Water Setup",
+        "steps": [
+          "Wash a covered cup or small bedside carafe thoroughly (5 min).",
+          "Fill it with fresh water and set it safely within easy morning reach (4 min).",
+          "Take a tiny evening sip tonight and enjoy the rest right upon waking (6 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_water_24",
+      "category": "water",
+      "th": {
+        "title": "แผนเติมน้ำเปล่ากลับคืนหลังเข้าห้องน้ำ",
+        "steps": [
+          "ตั้งจุดวางแก้วน้ำสะอาดไว้ในเส้นทางเดินกลับจากห้องน้ำ (4 นาที)",
+          "ทุกครั้งที่ล้างมือเสร็จ แวะจิบน้ำครึ่งแก้วก่อนกลับไปนั่งโต๊ะ (6 นาที)",
+          "สังเกตช่วงเย็นว่าร่างกายสดชื่นขึ้นกว่าวันที่ลืมดื่มน้ำไหม (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Post-Restroom Hydration Loop",
+        "steps": [
+          "Keep a clean glass along your natural path back from the restroom (4 min).",
+          "Pause after washing your hands to drink half a glass calmly (6 min).",
+          "Notice by evening how steady your comfort feels with zero reminders (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_water_25",
+      "category": "water",
+      "th": {
+        "title": "แผนเติมน้ำแข็งผลไม้เพิ่มสีสันให้แก้วน้ำ",
+        "steps": [
+          "ใส่ชิ้นส้ม เบอร์รี หรือใบสะระแหน่ลงถาดน้ำแข็งสะอาด (6 นาที)",
+          "เติมน้ำสะอาดให้เต็มช่องแล้วแช่ช่องแข็งไว้สำหรับวันต่อไป (4 นาที)",
+          "ดื่มน้ำเปล่าหนึ่งแก้วตอนนี้พร้อมชื่นชมความใส่ใจเล็กๆ ให้ตัวเอง (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Fruit-Cube Ice Tray Prep for Fun Water",
+        "steps": [
+          "Drop small citrus bits, berries, or mint leaves into a clean ice tray (6 min).",
+          "Top with filtered water and slide into the freezer for upcoming days (4 min).",
+          "Drink a cool glass of plain water now to celebrate the playful upgrade (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_food_habits_01",
+      "category": "food_habits",
+      "th": {
+        "title": "แผนกินมื้อนี้อย่างมีสติ 15 นาทีไร้หน้าจอ",
+        "steps": [
+          "ตักอาหารใส่จานให้เรียบร้อยแล้ววางมือถือคว่ำไว้อีกมุมโต๊ะ (2 นาที)",
+          "เคี้ยวห้าคำแรกช้าๆ สังเกตกลิ่นหอมและรสชาติของแต่ละวัตถุดิบ (6 นาที)",
+          "วางช้อนพักกลางมื้อจิบน้ำแล้วค่อยกินต่อจนอิ่มสบายท้อง (7 นาที)"
+        ]
+      },
+      "en": {
+        "title": "15-Minute Screen-Free Mindful Meal",
+        "steps": [
+          "Plate your food neatly and place your phone face down out of reach (2 min).",
+          "Chew the first five bites slowly, noticing aroma, warmth, and texture (6 min).",
+          "Rest your fork halfway through for a sip of water before finishing calmly (7 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_food_habits_02",
+      "category": "food_habits",
+      "th": {
+        "title": "แผนเติมผักสีสดหนึ่งอย่างเข้ามื้อวันนี้",
+        "steps": [
+          "เลือกผักสดหรือผักลวกง่ายๆ 1 ชนิด เช่น แตงกวา มะเขือเทศ หรือบรอกโคลี (4 นาที)",
+          "ล้าง หั่น หรือลวกให้สุกกรอบพอดีคำจัดลงข้างจานหลัก (7 นาที)",
+          "กินเคียงกับข้าวและกับข้าวพร้อมสังเกตความสดชื่นของจานอาหาร (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Add One Fresh Vegetable Side Today",
+        "steps": [
+          "Pick one easy veggie like cucumber, cherry tomatoes, or broccoli (4 min).",
+          "Wash, slice, or lightly steam it until crisp and bright (7 min).",
+          "Serve it beside your main dish and notice the added crunch and color (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_food_habits_03",
+      "category": "food_habits",
+      "th": {
+        "title": "แผนจัดตู้เย็นให้หยิบของสดได้ในพริบตา",
+        "steps": [
+          "ตรวจเช็กผักผลไม้ในตู้เย็นและหยิบส่วนที่เริ่มช้ำออก (5 นาที)",
+          "ล้างผลไม้หรือผักพร้อมกินใส่กล่องใสมีฝาปิดเรียบร้อย (6 นาที)",
+          "วางกล่องของสดไว้ชั้นกลางระดับสายตาเพื่อให้หยิบง่ายที่สุด (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Eye-Level Fridge Produce Organize",
+        "steps": [
+          "Check fridge drawers and clear out anything past its prime (5 min).",
+          "Wash ready-to-eat fruit or crisp veggies into clear lidded boxes (6 min).",
+          "Place them front and center at eye level for effortless grabbing (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_food_habits_04",
+      "category": "food_habits",
+      "th": {
+        "title": "แผนเตรียมของว่างง่ายๆ ใส่กล่องพกพา",
+        "steps": [
+          "เลือกของว่างติดกระเป๋า 2 อย่าง เช่น กล้วย ถั่วอบไม่เค็ม หรือผลไม้หั่น (5 นาที)",
+          "แบ่งใส่กล่องเล็กหรือถุงซิปล็อกพอดีกินหนึ่งครั้ง (5 นาที)",
+          "วางรวมกับกระเป๋าและขวดน้ำพร้อมหยิบไปกินวันทำงานหรือเดินทาง (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Grab-and-Go Backup Snack Pack",
+        "steps": [
+          "Choose two simple portable snacks like bananas, unsalted nuts, or sliced fruit (5 min).",
+          "Portion single servings into small reusable boxes or pouches (5 min).",
+          "Stage them beside your bag and bottle so busy errands stay smooth (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_food_habits_05",
+      "category": "food_habits",
+      "th": {
+        "title": "แผนชิมก่อนปรุงในมื้อถัดไป",
+        "steps": [
+          "เมื่ออาหารมาเสิร์ฟ วางขวดน้ำปลา ซอส และพริกน้ำตาลห่างมือเล็กน้อย (2 นาที)",
+          "ตักชิมรสชาติดั้งเดิมอย่างตั้งใจสามคำแรก (6 นาที)",
+          "หากอยากเพิ่มรส ค่อยเติมเพียงเล็กน้อยแล้วละเลียดกินจนหมดจาน (7 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Taste-Before-Seasoning Meal Practice",
+        "steps": [
+          "Set sauces, salt, and condiments slightly off to the side when served (2 min).",
+          "Taste the first three bites thoughtfully to notice the dish's natural flavor (6 min).",
+          "Add only a light touch if truly needed and savor the rest unhurriedly (7 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_food_habits_06",
+      "category": "food_habits",
+      "th": {
+        "title": "แผนจัดจานสมดุลครบ 3 หมู่แบบง่ายๆ",
+        "steps": [
+          "มองหาโปรตีนในมื้อนี้ เช่น ไข่ เต้าหู้ ปลา ไก่ หรือถั่วต่างๆ (4 นาที)",
+          "จัดคู่กับข้าวหรือเส้นในปริมาณพอดีและเพิ่มผักเคียงอีกมุมจาน (6 นาที)",
+          "นั่งกินที่โต๊ะอย่างสบายใจและสังเกตความอิ่มอยู่ท้องหลังมื้อ (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Simple Balanced-Plate Assembly",
+        "steps": [
+          "Choose a steady protein anchor such as eggs, tofu, beans, or fish (4 min).",
+          "Pair it with rice, noodles, or bread plus a generous side of vegetables (6 min).",
+          "Sit at a table to eat calmly and notice how steady your energy feels (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_food_habits_07",
+      "category": "food_habits",
+      "th": {
+        "title": "แผนเตรียมวัตถุดิบล่วงหน้าสำหรับมื้อยุ่งๆ",
+        "steps": [
+          "ต้มไข่ 3–4 ฟองหรือแช่ข้าวสารเตรียมหุงไว้ในหม้อ (6 นาที)",
+          "ล้างผักใบเขียวซับน้ำหมาดๆ เก็บใส่กล่องรองกระดาษซับมัน (6 นาที)",
+          "จดชื่อ 2 เมนูง่ายๆ ที่ทำได้จากของในตู้เย็นไว้บนโน้ต (3 นาที)"
+        ]
+      },
+      "en": {
+        "title": "15-Minute Mini Kitchen Head-Start",
+        "steps": [
+          "Boil a small batch of eggs or rinse rice ready for the cooker (6 min).",
+          "Wash leafy greens, pat dry, and tuck them in a paper-towel-lined box (6 min).",
+          "Jot down two quick 10-minute dishes you can build from them (3 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_food_habits_08",
+      "category": "food_habits",
+      "th": {
+        "title": "แผนแบ่งขนมใส่ถ้วยเล็กกินอย่างเต็มอิ่ม",
+        "steps": [
+          "เลือกขนมที่อยากกินวันนี้แล้วตักแบ่งใส่ถ้วยเล็กพอดีใจ (3 นาที)",
+          "ปิดปากถุงใหญ่ให้สนิทและเก็บเข้าตู้ก่อนเดินมานั่ง (3 นาที)",
+          "ละเลียดกินแต่ละคำแบบไม่รีบร้อนคู่กับน้ำเปล่าหรือชาอุ่น (9 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Small-Bowl Mindful Treat Break",
+        "steps": [
+          "Portion a satisfying serving of your favorite snack into a small bowl (3 min).",
+          "Seal the larger package and put it back in the cupboard first (3 min).",
+          "Sit down and enjoy each bite slowly with plain water or warm tea (9 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_food_habits_09",
+      "category": "food_habits",
+      "th": {
+        "title": "แผนจดรายการซื้อของเข้าครัวแบบไม่หลงซื้อเกิน",
+        "steps": [
+          "เปิดดูของที่มีอยู่แล้วในตู้เย็นและตู้กับข้าวเพื่อไม่ให้ซื้อซ้ำ (5 นาที)",
+          "จดวัตถุดิบสด ผักผลไม้ และของพื้นฐานที่ขาดไม่เกิน 10 รายการ (6 นาที)",
+          "กินรองท้องเบาๆ ก่อนออกจากบ้านไปตลาดหรือซูเปอร์มาร์เก็ต (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Calm, Focused Grocery List Prep",
+        "steps": [
+          "Peek into your fridge and pantry so you skip buying duplicates (5 min).",
+          "Write a crisp list of up to ten needed fresh staples and produce items (6 min).",
+          "Have a light bite beforehand so you shop calmly rather than overly hungry (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_food_habits_10",
+      "category": "food_habits",
+      "th": {
+        "title": "แผนทำมื้อเช้าง่ายๆ ใน 15 นาที",
+        "steps": [
+          "เลือกเมนูเช้าเร็วๆ เช่น ไข่คนขนมปังปิ้ง ข้าวต้มอุ่น หรือโยเกิร์ตผลไม้ (3 นาที)",
+          "ลงมือเตรียมและจัดใส่จานให้น่ากินพร้อมแก้วน้ำเปล่า (7 นาที)",
+          "นั่งกินสบายๆ ก่อนเปิดดูข้อความงานในตอนเช้า (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Unrushed 15-Minute Simple Breakfast",
+        "steps": [
+          "Pick an easy staple like scrambled eggs on toast, oats, or fruit yogurt (3 min).",
+          "Prepare and plate it neatly alongside a fresh glass of water (7 min).",
+          "Sit down to finish eating before checking work messages (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_food_habits_11",
+      "category": "food_habits",
+      "th": {
+        "title": "แผนทำซุปหรือแกงจืดอุ่นๆ ปลอบท้อง",
+        "steps": [
+          "หั่นผักง่ายๆ อย่างผักกาดขาว แครอท และเต้าหู้อ่อนเตรียมไว้ (5 นาที)",
+          "ต้มน้ำซุปใส่ผักและโปรตีนปรุงรสอ่อนๆ จนหอมกรุ่น (7 นาที)",
+          "ตักใส่ชามอุ่นๆ แล้วนั่งซดอย่างสบายใจ (3 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Comforting 15-Minute Homemade Clear Soup",
+        "steps": [
+          "Chop quick-cooking veggies like cabbage, carrots, and soft tofu (5 min).",
+          "Simmer gently in light broth with mild seasoning until tender (7 min).",
+          "Ladle into a warm bowl and savor it calmly at the table (3 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_food_habits_12",
+      "category": "food_habits",
+      "th": {
+        "title": "แผนเช็กสัญญาณท้องก่อนกินและหลังกิน",
+        "steps": [
+          "ก่อนตักคำแรก หยุดหายใจ 2 ครั้งแล้วสังเกตว่าระดับความหิวตอนนี้ประมาณไหน (3 นาที)",
+          "กินในจังหวะสบายๆ พร้อมหยุดเช็กอีกครั้งเมื่อผ่านไปครึ่งจาน (7 นาที)",
+          "หลังวางช้อนนั่งพักสักครู่ สังเกตความรู้สึกสบายท้องโดยไม่ตัดสินตัวเอง (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Before-and-After Hunger Check-In",
+        "steps": [
+          "Take two quiet breaths before eating to sense how hungry you feel (3 min).",
+          "Eat at a steady pace and pause gently halfway through your dish (7 min).",
+          "Sit for a brief moment afterward noticing comfort without judgment (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_food_habits_13",
+      "category": "food_habits",
+      "th": {
+        "title": "แผนลองชิมผักหรือผลไม้ตามฤดูกาลชนิดใหม่",
+        "steps": [
+          "เลือกผักพื้นบ้านหรือผลไม้ฤดูกาลนี้ 1 อย่างที่ไม่ค่อยได้กินบ่อย (4 นาที)",
+          "ล้างทำความสะอาดและเตรียมแบบง่ายๆ เช่น ลวก ผัดสั้นๆ หรือหั่นสด (6 นาที)",
+          "ชิมเนื้อสัมผัสและรสชาติใหม่ๆ พร้อมจดไว้ว่าชอบวิธีปรุงแบบไหน (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Seasonal Produce Taste Adventure",
+        "steps": [
+          "Choose one seasonal local fruit, herb, or vegetable you rarely buy (4 min).",
+          "Rinse and prepare it simply—sliced fresh, steamed, or lightly sautéed (6 min).",
+          "Taste its texture carefully and note how you might enjoy it again (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_food_habits_14",
+      "category": "food_habits",
+      "th": {
+        "title": "แผนจัดมุมขนมและผลไม้บนเคาน์เตอร์ใหม่",
+        "steps": [
+          "เก็บถุงขนมกรุบกรอบที่วางเกลื่อนเข้าตู้ปิดมิดชิด (5 นาที)",
+          "วางตะกร้าผลไม้สดหรือโถถั่วอบสะอาดไว้ในจุดที่เห็นชัดแทน (5 นาที)",
+          "เช็ดเคาน์เตอร์ครัวให้โล่งสะอาดชวนทำอาหารง่ายๆ (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Kitchen Counter Refresh for Better Defaults",
+        "steps": [
+          "Tuck scattered packaged snacks neatly inside a closed cupboard (5 min).",
+          "Set a clean fruit bowl or jar of roasted nuts in plain view instead (5 min).",
+          "Wipe down the counter so prepping quick food feels inviting (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_food_habits_15",
+      "category": "food_habits",
+      "th": {
+        "title": "แผนพักกินมื้อกลางวันแบบไม่ทำงานควบคู่",
+        "steps": [
+          "พับหน้าจอโน้ตบุ๊กหรือย้ายตัวออกจากโต๊ะทำงานไปมุมกินข้าว (2 นาที)",
+          "ใช้เวลาอย่างน้อย 10 นาทีกินข้าวและดื่มน้ำโดยไม่เปิดอีเมล",
+          "เดินย่อยสั้นๆ 3 นาทีก่อนกลับไปเปิดหน้าจอทำงานต่อ"
+        ]
+      },
+      "en": {
+        "title": "True Off-Desk Midday Lunch Break",
+        "steps": [
+          "Close your laptop lid and step away from your desk to a dining seat (2 min).",
+          "Spend 10 uninterrupted minutes eating and sipping water with zero email.",
+          "Take a light 3-minute stroll before heading back to work tasks."
+        ]
+      }
+    },
+    {
+      "id": "plan_food_habits_16",
+      "category": "food_habits",
+      "th": {
+        "title": "แผนหุงข้าวผสมธัญพืชลองรสสัมผัสใหม่",
+        "steps": [
+          "ตวงข้าวหอมมะลิผสมข้าวกล้องหรือไรซ์เบอร์รีในสัดส่วนที่ทานง่าย (5 นาที)",
+          "ซาวข้าวสะอาด ใส่น้ำให้พอดีนุ่ม และกดหุงเตรียมไว้สำหรับมื้อวันนี้ (5 นาที)",
+          "เตรียมกับข้าวคู่เคียงง่ายๆ หนึ่งอย่างรอรับข้าวสวยหอมกรุ่น (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Half-and-Half Whole-Grain Rice Pot",
+        "steps": [
+          "Measure your usual white rice blended with a gentle scoop of brown rice (5 min).",
+          "Rinse cleanly, add enough water for soft texture, and start the cooker (5 min).",
+          "Prep one simple topping or side dish while the rice steams (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_food_habits_17",
+      "category": "food_habits",
+      "th": {
+        "title": "แผนจัดมื้อร่วมโต๊ะพูดคุยกับคนใกล้ตัว",
+        "steps": [
+          "ชวนคนในบ้านหรือเพื่อนมานั่งกินข้าวหรือของว่างด้วยกันหนึ่งมื้อ (3 นาที)",
+          "ช่วยกันจัดจาน รินน้ำ และเก็บมือถือออกจากกลางโต๊ะ (4 นาที)",
+          "พูดคุยแลกเปลี่ยนเรื่องดีๆ ประจำวันระหว่างมื้ออย่างสบายใจ (8 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Shared-Table Connection Meal",
+        "steps": [
+          "Invite a family member or friend to share lunch, dinner, or a snack (3 min).",
+          "Set plates and water together while keeping phones off the table (4 min).",
+          "Trade lighthearted stories from the day as you eat at an easy pace (8 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_food_habits_18",
+      "category": "food_habits",
+      "th": {
+        "title": "แผนทำไข่เจียวหรือไข่ต้มทรงเครื่อง 10 นาที",
+        "steps": [
+          "หั่นหอมแดง มะเขือเทศ หรือต้นหอมซอยเพิ่มสีสันและกลิ่นหอม (5 นาที)",
+          "ปรุงไข่เมนูโปรดแบบไฟพอดีจนสุกนุ่มน่ากิน (6 นาที)",
+          "ตักเสิร์ฟคู่ข้าวสวยร้อนๆ และผักสดกรอบอีกนิดหน่อย (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Quick Veggie-Boosted Egg Dish",
+        "steps": [
+          "Dice a handful of shallots, tomatoes, or scallions for color and aroma (5 min).",
+          "Cook a fluffy omelet or soft-boiled eggs with herbs until just set (6 min).",
+          "Serve warm over rice or toast with crisp sliced cucumber (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_food_habits_19",
+      "category": "food_habits",
+      "th": {
+        "title": "แผนสังเกตพลังงานหลังมื้อกลางวัน",
+        "steps": [
+          "จดสั้นๆ ว่ามื้อกลางวันวันนี้ประกอบด้วยอะไรบ้างแบบไม่ตัดสิน (4 นาที)",
+          "หลังกินไปประมาณ 1 ชั่วโมง สังเกตว่ารู้สึกสดชื่น สบายท้อง หรือง่วงซึม (5 นาที)",
+          "บันทึกข้อสังเกตไว้ 1 บรรทัดเพื่อช่วยเลือกมื้อที่ถูกกับตัวเองในวันถัดไป (6 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Post-Lunch Energy Observation Log",
+        "steps": [
+          "Note roughly what you ate for lunch without any judgment or numbers (4 min).",
+          "About an hour later, check whether you feel steady, light, or sluggish (5 min).",
+          "Write one helpful takeaway to guide comfortable lunches later this week (6 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_food_habits_20",
+      "category": "food_habits",
+      "th": {
+        "title": "แผนเตรียมของว่างผลไม้โยเกิร์ตถ้วยโปรด",
+        "steps": [
+          "หั่นกล้วย มะม่วง หรือผลไม้ตามฤดูกาลเป็นชิ้นพอดีคำ (5 นาที)",
+          "ตักโยเกิร์ตรสธรรมชาติใส่ถ้วยแล้วโรยถั่วหรืองาขาวคั่วเพิ่มความกรุบกรอบ (5 นาที)",
+          "นั่งละเลียดกินอย่างช้าๆ เป็นมื้อว่างเติมความสดชื่น (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Fresh Fruit & Yogurt Bowl Break",
+        "steps": [
+          "Slice ripe banana, mango, or berries into bite-size pieces (5 min).",
+          "Spoon plain yogurt into a bowl and sprinkle crunchy nuts or seeds on top (5 min).",
+          "Sit calmly and savor every cool, creamy spoonful (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_food_habits_21",
+      "category": "food_habits",
+      "th": {
+        "title": "แผนฝึกวางช้อนพักระหว่างมื้ออาหาร",
+        "steps": [
+          "ตั้งใจใช้มื้อถัดไปนี้เป็นรอบฝึกเคี้ยวสบายๆ ไม่เร่งตักคำถัดไป (2 นาที)",
+          "วางช้อนลงข้างจานทุกครั้งหลังตักเข้าปากและเคี้ยวให้หมดก่อนตักใหม่ (9 นาที)",
+          "สังเกตตอนท้ายมื้อว่ารู้สึกอิ่มพอดีและเบาสบายกว่าเดิมไหม (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Unrushed Utensil-Down Pacing Plan",
+        "steps": [
+          "Pick your next meal to practice calm, unhurried chewing (2 min).",
+          "Rest your spoon or fork on the plate edge between bites (9 min).",
+          "Notice at the end how comfortable and unstuffed your stomach feels (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_food_habits_22",
+      "category": "food_habits",
+      "th": {
+        "title": "แผนจัดชุดมื้อเช้าสำรองไว้คืนนี้",
+        "steps": [
+          "ตักข้าวโอ๊ตแช่นมหรือเตรียมขนมปังและผลไม้ใส่กล่องไว้ตั้งแต่เย็น (6 นาที)",
+          "จัดช้อน แก้ว และจานวางเตรียมไว้ตรงมุมเคาน์เตอร์ (4 นาที)",
+          "ดื่มน้ำอุ่นเล็กน้อยแล้วสบายใจว่าพรุ่งนี้เช้ามีของอร่อยรออยู่แล้ว (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Night-Before Effortless Breakfast Prep",
+        "steps": [
+          "Mix overnight oats or pack sliced fruit and bread ready for morning (6 min).",
+          "Set out a spoon, bowl, and clean mug on the counter (4 min).",
+          "Relax knowing tomorrow's breakfast takes under two minutes (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_food_habits_23",
+      "category": "food_habits",
+      "th": {
+        "title": "แผนแยกหิวจริงกับความเบื่อช่วงบ่าย",
+        "steps": [
+          "ก่อนเดินไปเปิดตู้เย็นหรือสั่งของว่าง ลองหยุดถามตัวเองว่าท้องหิวจริงไหม (3 นาที)",
+          "หากแค่เบื่อหรือล้า ลองยืดตัว ดื่มน้ำ และเดินเปลี่ยนมุมห้องสัก 7 นาที",
+          "หากยังหิวอยู่จริง เลือกของว่างที่อิ่มสบายท้องมานั่งกินดีๆ (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Midday Craving Pause & Check-In",
+        "steps": [
+          "Before reaching for a snack, pause to ask whether your stomach feels empty (3 min).",
+          "If it feels like boredom or stress, drink water and stretch for 7 minutes.",
+          "If true hunger remains, enjoy a nourishing snack seated at the table (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_food_habits_24",
+      "category": "food_habits",
+      "th": {
+        "title": "แผนปรุงอาหารจานเดียวหอมสมุนไพรสด",
+        "steps": [
+          "เด็ดใบโหระพา กะเพรา ต้นหอม หรือผักชีล้างให้สะอาด (5 นาที)",
+          "โรยหรือผัดลงในเมนูประจำวันเพื่อเพิ่มกลิ่นหอมโดยไม่ต้องพึ่งซอสหนักๆ (6 นาที)",
+          "สูดกลิ่นหอมก่อนตักชิมและเพลิดเพลินกับมื้ออุ่นๆ (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Fresh-Herb Flavor Boost Dish",
+        "steps": [
+          "Rinse and pluck fresh basil, cilantro, or green onions (5 min).",
+          "Toss them into today's rice, noodles, or soup for bright aroma without heavy sauces (6 min).",
+          "Pause to breathe in the fragrance before enjoying your meal (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_food_habits_25",
+      "category": "food_habits",
+      "th": {
+        "title": "แผนเคลียร์ครัวเล็กๆ ให้พร้อมทำอาหารพรุ่งนี้",
+        "steps": [
+          "ล้างจาน ช้อน และกระทะที่ค้างอยู่ในอ่างให้เกลี้ยงสะอาด (7 นาที)",
+          "เช็ดเตาและจัดเครื่องปรุงพื้นฐานวางเรียงเป็นระเบียบ (4 นาที)",
+          "เตรียมเขียงหรือหม้อใบเล็กไว้พร้อมสำหรับมื้อถัดไป (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "15-Minute Reset-the-Kitchen Routine",
+        "steps": [
+          "Wash lingering dishes, utensils, and pans so the sink is clear (7 min).",
+          "Wipe the stove and line up basic seasonings neatly (4 min).",
+          "Leave a clean cutting board ready so tomorrow's meal starts smoothly (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_focus_study_01",
+      "category": "focus_study",
+      "th": {
+        "title": "แผนเริ่มงานค้างด้วยรอบโฟกัส 15 นาที",
+        "steps": [
+          "เลือกงานที่ผลัดไว้นานที่สุด 1 ชิ้นแล้วเขียนก้าวแรกสั้นๆ ลงกระดาษ (2 นาที)",
+          "ปิดเสียงแจ้งเตือนและจับเวลาทำต่อเนื่องแบบไม่สลับแท็บ 10 นาที",
+          "จดจุดที่ทำค้างไว้สำหรับรอบถัดไปพร้อมลุกยืดแขน (3 นาที)"
+        ]
+      },
+      "en": {
+        "title": "15-Minute Procrastination Breaker Sprint",
+        "steps": [
+          "Pick one avoided task and write its tiniest opening move on paper (2 min).",
+          "Silence notifications and work continuously on just that step for 10 minutes.",
+          "Jot down where to resume next and stand up to stretch (3 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_focus_study_02",
+      "category": "focus_study",
+      "th": {
+        "title": "แผนเคลียร์โต๊ะและแท็บจอให้พร้อมลุย",
+        "steps": [
+          "กวาดของที่ไม่เกี่ยวกับงานวันนี้ออกจากบนโต๊ะใส่กล่องพักไว้ (5 นาที)",
+          "ปิดแท็บเบราว์เซอร์ที่เปิดค้างเกินจำเป็น เหลือแค่ 2 แท็บหลัก (5 นาที)",
+          "เปิดไฟล์งานหลักเต็มจอและวางแก้วน้ำข้างมือพร้อมเริ่ม (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Clean Desk & Browser Tab Reset",
+        "steps": [
+          "Move loose papers and unrelated items off your workspace into a tray (5 min).",
+          "Bookmark stray browser pages and keep only two active tabs open (5 min).",
+          "Expand your primary document full-screen with water beside you (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_focus_study_03",
+      "category": "focus_study",
+      "th": {
+        "title": "แผนทบทวนบทเรียนด้วยวิธีปิดหนังสือเล่าทวน",
+        "steps": [
+          "เลือกเนื้อหาสั้นๆ 1 หัวข้อแล้วอ่านจับใจความอย่างตั้งใจ (6 นาที)",
+          "ปิดสมุดแล้วพูดหรือเขียนสรุปด้วยคำพูดของตัวเอง 3–5 บรรทัด (6 นาที)",
+          "เปิดเช็กจุดที่ตกหล่นแล้วขีดเส้นใต้ไว้ทวนซ้ำวันพรุ่งนี้ (3 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Active-Recall Study Mini-Session",
+        "steps": [
+          "Read one short study section attentively looking for main ideas (6 min).",
+          "Close the book and summarize key points in your own phrasing (6 min).",
+          "Reopen to spot any missed detail and mark it for tomorrow's review (3 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_focus_study_04",
+      "category": "focus_study",
+      "th": {
+        "title": "แผนวางลำดับงาน 3 ข้อสำคัญของวันนี้",
+        "steps": [
+          "เทรายการงานทั้งหมดที่อยู่ในหัวลงกระดาษอย่างรวดเร็ว (5 นาที)",
+          "เลือกงานที่สร้างผลต่างมากที่สุดแค่วันละ 3 ข้อมาเรียงลำดับ (5 นาที)",
+          "ลงมือทำขั้นตอนแรกของข้อที่ 1 ทันที 5 นาทีเพื่อเปิดจังหวะ"
+        ]
+      },
+      "en": {
+        "title": "Top-Three Daily Priorities Map",
+        "steps": [
+          "Dump every open task swirling in your head onto one quick list (5 min).",
+          "Highlight just the top three items that matter most today in order (5 min).",
+          "Spend 5 immediate minutes starting the very first step of item one."
+        ]
+      }
+    },
+    {
+      "id": "plan_focus_study_05",
+      "category": "focus_study",
+      "th": {
+        "title": "แผนเคลียร์กล่องข้อความแบบรวมรอบเดียว",
+        "steps": [
+          "ตั้งเวลา 12 นาทีเพื่อตอบอีเมลและแชตที่ค้างอยู่ให้จบเป็นชุด",
+          "ข้อความไหนต้องใช้เวลาคิดนาน ให้ติดดาวไว้จัดการรอบบ่าย (2 นาที)",
+          "ปิดหน้าต่างแชตทั้งหมดแล้วกลับไปทำงานหลักแบบไม่ค้างคา (1 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Single-Batch Inbox Sweep",
+        "steps": [
+          "Set a 12-minute timer to answer quick messages and archive finished threads.",
+          "Flag longer replies for an afternoon slot instead of rushing them (2 min).",
+          "Close chat and email windows cleanly so focus stays unbroken (1 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_focus_study_06",
+      "category": "focus_study",
+      "th": {
+        "title": "แผนวาดแผนผังความคิดเชื่อมโยงบทเรียน",
+        "steps": [
+          "หยิบกระดาษเปล่าเขียนหัวข้อหลักที่กำลังเรียนหรือวางแผนไว้ตรงกลาง (2 นาที)",
+          "แตกกิ่งหัวข้อย่อยและโยงลูกศรเชื่อมความสัมพันธ์แบบไม่ต้องเน้นสวย (9 นาที)",
+          "วงกลมจุดสำคัญที่สุด 2 จุดแล้วถ่ายรูปหรือเก็บไว้ทบทวน (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "One-Page Visual Mind-Map Sketch",
+        "steps": [
+          "Write your current topic or project title in the center of blank paper (2 min).",
+          "Branch out sub-ideas and draw quick arrows connecting related concepts (9 min).",
+          "Circle the two core takeaways to anchor the big picture (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_focus_study_07",
+      "category": "focus_study",
+      "th": {
+        "title": "แผนร่างไอเดียแบบห้ามกดปุ่มลบ 15 นาที",
+        "steps": [
+          "เปิดเอกสารเปล่าและตั้งหัวข้อเรื่องที่ต้องเขียนให้ชัด (2 นาที)",
+          "พิมพ์หรือเขียนเนื้อหาร่างแรกต่อเนื่อง 10 นาทีโดยไม่ย้อนกลับไปแก้คำผิด",
+          "พักสายตา 3 นาทีค่อยกลับมาปรับเกลาให้สละสลวยในรอบถัดไป"
+        ]
+      },
+      "en": {
+        "title": "No-Backspace First-Draft Sprint",
+        "steps": [
+          "Open a blank document and type a clear working title (2 min).",
+          "Draft rough ideas nonstop for 10 minutes without editing or deleting.",
+          "Step away from the screen for 3 minutes before polishing later."
+        ]
+      }
+    },
+    {
+      "id": "plan_focus_study_08",
+      "category": "focus_study",
+      "th": {
+        "title": "แผนลดสิ่งล่อใจบนมือถือช่วงอ่านหนังสือ",
+        "steps": [
+          "เปิดโหมดห้ามรบกวนและลองสลับหน้าจอเป็นโทนขาวดำชั่วคราว (3 นาที)",
+          "วางมือถือคว่ำไว้อีกมุมห้องพร้อมกระดาษโน้ตดักความคิดข้างตัว (2 นาที)",
+          "อ่านหนังสือหรือทำแบบฝึกหัดต่อเนื่อง 10 นาทีแบบไม่แตะจอ"
+        ]
+      },
+      "en": {
+        "title": "Low-Distraction Study Bubble",
+        "steps": [
+          "Switch your phone to silent and grayscale mode temporarily (3 min).",
+          "Place the phone across the room and keep a scratchpad beside you (2 min).",
+          "Dive into 10 uninterrupted minutes of reading or practice problems."
+        ]
+      }
+    },
+    {
+      "id": "plan_focus_study_09",
+      "category": "focus_study",
+      "th": {
+        "title": "แผนอธิบายเรื่องยากออกเสียงเหมือนสอนเพื่อน",
+        "steps": [
+          "เลือกแนวคิดหรือขั้นตอนที่ยังงงอยู่ 1 เรื่องมาทวนสั้นๆ (4 นาที)",
+          "ลองพูดอธิบายออกเสียงด้วยคำง่ายๆ เหมือนเล่าให้เพื่อนฟัง (7 นาที)",
+          "จดจุดที่พูดติดขัดไว้กลับไปค้นเพิ่มเติมให้กระจ่าง (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Teach-It-Aloud Clarity Check",
+        "steps": [
+          "Choose one tricky idea or process and glance over your notes (4 min).",
+          "Explain it aloud in plain everyday words as if helping a friend (7 min).",
+          "Note any spot where your explanation got fuzzy so you can look it up (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_focus_study_10",
+      "category": "focus_study",
+      "th": {
+        "title": "แผนจัดระเบียบไฟล์และหน้าจอเดสก์ท็อป",
+        "steps": [
+          "สร้างโฟลเดอร์หลักไม่เกิน 4 หมวด เช่น งาน เรียน ส่วนตัว และเก็บถาวร (3 นาที)",
+          "ย้ายภาพหน้าจอและไฟล์ที่กองบนเดสก์ท็อปเข้าโฟลเดอร์ที่ตรงหมวด (8 นาที)",
+          "ลบไฟล์ซ้ำหรือไฟล์ชั่วคราวที่ไม่ใช้งานแล้วออกให้โล่งตา (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "15-Minute Digital Desktop Tidy",
+        "steps": [
+          "Create up to four simple parent folders—Work, Study, Personal, Archive (3 min).",
+          "Drag scattered downloads and screenshots into matching folders (8 min).",
+          "Delete duplicate installers and outdated temporary files cleanly (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_focus_study_11",
+      "category": "focus_study",
+      "th": {
+        "title": "แผนตั้งคำถามก่อนเปิดอ่านบทความหรือตำรา",
+        "steps": [
+          "กวาดสายตาอ่านหัวข้อใหญ่ หัวข้อย่อย และสรุปท้ายบทก่อน (3 นาที)",
+          "เขียนคำถามที่อยากรู้คำตอบไว้ 2–3 ข้อบนขอบกระดาษ (3 นาที)",
+          "อ่านเนื้อหา 9 นาทีเพื่อตามหาคำตอบให้ครบคำถามที่ตั้งไว้"
+        ]
+      },
+      "en": {
+        "title": "Question-First Reading Strategy",
+        "steps": [
+          "Skim chapter titles, bold subheadings, and any closing summary first (3 min).",
+          "Write two or three curious questions you want the pages to answer (3 min).",
+          "Read actively for 9 minutes hunting for clear answers to your questions."
+        ]
+      }
+    },
+    {
+      "id": "plan_focus_study_12",
+      "category": "focus_study",
+      "th": {
+        "title": "แผนทบทวนโน้ตเมื่อวานก่อนเดินหน้าบทใหม่",
+        "steps": [
+          "หยิบโน้ตหรือไฟล์ที่จดไว้เมื่อวานมาอ่านทวนช้าๆ (5 นาที)",
+          "ไฮไลต์เฉพาะคำสำคัญไม่เกิน 3 คำต่อหน้าเพื่อจับแกนหลัก (4 นาที)",
+          "เขียนประโยคเชื่อมโยงสั้นๆ ว่าวันนี้จะต่อยอดตรงไหนอีก 6 นาที"
+        ]
+      },
+      "en": {
+        "title": "Yesterday-to-Today Study Bridge",
+        "steps": [
+          "Reread yesterday's notes calmly to refresh key vocabulary (5 min).",
+          "Underline no more than three anchor terms per page (4 min).",
+          "Spend 6 minutes connecting those ideas to today's next lesson."
+        ]
+      }
+    },
+    {
+      "id": "plan_focus_study_13",
+      "category": "focus_study",
+      "th": {
+        "title": "แผนสร้างบรรยากาศเสียงดนตรีบรรเลงเพื่อสมาธิ",
+        "steps": [
+          "เลือกเพลย์ลิสต์เปียโน โลไฟ หรือเสียงฝนไร้เนื้อร้องไว้หนึ่งชุด (3 นาที)",
+          "ปรับระดับเสียงให้พอดีนุ่มหูและใส่หูฟังตัดเสียงรอบข้าง (2 นาที)",
+          "ทำงานหรืออ่านหนังสือที่ต้องใช้ความคิดลึกต่อเนื่อง 10 นาที"
+        ]
+      },
+      "en": {
+        "title": "Instrumental Soundscape Focus Block",
+        "steps": [
+          "Pick one lyrics-free piano, lo-fi, or gentle rain track to play (3 min).",
+          "Set volume softly so it masks chatter without pulling attention (2 min).",
+          "Focus on one reading or writing task for 10 calm minutes."
+        ]
+      }
+    },
+    {
+      "id": "plan_focus_study_14",
+      "category": "focus_study",
+      "th": {
+        "title": "แผนซอยโปรเจกต์ใหญ่ให้กลายเป็นขั้นย่อยชัดเจน",
+        "steps": [
+          "เขียนชื่อโปรเจกต์ใหญ่ที่รู้สึกหนักใจไว้ด้านบนสุดของหน้ากระดาษ (2 นาที)",
+          "แตกออกเป็นขั้นตอนย่อย 5–6 ขั้นที่แต่ละขั้นใช้เวลาไม่เกินครึ่งชั่วโมง (8 นาที)",
+          "เลือกขั้นที่ง่ายที่สุดแล้วเริ่มลงมือทันทีอีก 5 นาที"
+        ]
+      },
+      "en": {
+        "title": "Big-Project Bite-Size Breakdown",
+        "steps": [
+          "Write one intimidating project title across the top of a sheet (2 min).",
+          "Split it into five or six small pieces taking under 30 minutes each (8 min).",
+          "Start the simplest piece right away for 5 easy minutes."
+        ]
+      }
+    },
+    {
+      "id": "plan_focus_study_15",
+      "category": "focus_study",
+      "th": {
+        "title": "แผนทำแฟลชการ์ดทบทวน 5 ใบสำคัญ",
+        "steps": [
+          "เลือกคำศัพท์ สูตร หรือประเด็นที่จำสลับบ่อยที่สุด 5 ข้อ (4 นาที)",
+          "เขียนคำถามไว้ด้านหน้าและคำตอบสั้นๆ ไว้ด้านหลังกระดาษโน้ตหรือแอป (7 นาที)",
+          "ลองสุ่มทายตัวเองทั้ง 5 ใบหนึ่งรอบก่อนเก็บไว้ทวนพรุ่งนี้ (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Five-Card Quick Flashcard Deck",
+        "steps": [
+          "Select five tricky terms, formulas, or facts you often mix up (4 min).",
+          "Write clear prompts on the front and brief answers on the back (7 min).",
+          "Quiz yourself aloud through all five cards once before tucking away (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_focus_study_16",
+      "category": "focus_study",
+      "th": {
+        "title": "แผนจดโน้ตดักความคิดระหว่างโฟกัส",
+        "steps": [
+          "วางกระดาษโน้ตแผ่นเล็กและปากกาไว้ข้างแป้นพิมพ์ก่อนเริ่มงาน (2 นาที)",
+          "ตั้งใจทำภารกิจหลัก 10 นาที หากมีเรื่องอื่นผุดขึ้นให้รีบจดไว้โดยไม่สลับจอ",
+          "ครบเวลาแล้วค่อยมาคัดเลือกว่าเรื่องที่จดไว้ควรทำตอนไหน (3 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Parking-Lot Scratchpad Focus Run",
+        "steps": [
+          "Set a small sticky pad and pen right beside your keyboard (2 min).",
+          "Focus on one task for 10 minutes, jotting random urges down instead of switching.",
+          "Review your scratchpad afterward and schedule anything truly useful (3 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_focus_study_17",
+      "category": "focus_study",
+      "th": {
+        "title": "แผนเคลียร์งานจุกจิกให้โล่งใจช่วงบ่าย",
+        "steps": [
+          "รวบรวมงานเล็กที่ใช้เวลาไม่เกิน 2 นาทีไว้ 4–5 ข้อ เช่น ส่งไฟล์หรือเช็กนัด (3 นาที)",
+          "ไล่เคลียร์ทีละข้ออย่างเป็นระบบภายใน 10 นาที",
+          "ขีดฆ่ารายการที่เสร็จทั้งหมดแล้วพักสายตามองนอกหน้าต่าง (2 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Afternoon Mini-Admin Clearance",
+        "steps": [
+          "Gather four or five two-minute chores like sending receipts or confirming times (3 min).",
+          "Knock them out one by one in a crisp 10-minute sweep.",
+          "Cross off every completed line and rest your eyes toward the window (2 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_focus_study_18",
+      "category": "focus_study",
+      "th": {
+        "title": "แผนกำหนดเวลาปิดโต๊ะและทิ้งโน้ตพรุ่งนี้",
+        "steps": [
+          "เช็กงานที่ทำเสร็จวันนี้และเก็บเอกสารกลับเข้าแฟ้มให้เรียบร้อย (5 นาที)",
+          "เขียนโน้ตสั้น 2 บรรทัดบอกจุดที่จะเริ่มต่อในวันพรุ่งนี้เช้า (5 นาที)",
+          "ปิดคอมพิวเตอร์ เช็ดโต๊ะ และลุกเดินออกจากมุมทำงานอย่างชัดเจน (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Clean End-of-Day Breadcrumb Wrap-Up",
+        "steps": [
+          "Review finished work and file loose documents neatly (5 min).",
+          "Write a two-line breadcrumb note showing exactly where to start tomorrow (5 min).",
+          "Shut down screens, clear the desk, and leave your workspace intentionally (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_focus_study_19",
+      "category": "focus_study",
+      "th": {
+        "title": "แผนปรับเวลาทำงานตามช่วงหัวแล่นของตัวเอง",
+        "steps": [
+          "ย้อนนึกดูว่าเมื่อวานช่วงไหนของวันที่สมองปลอดโปร่งที่สุดและช่วงไหนล้าสุด (5 นาที)",
+          "จัดตารางพรุ่งนี้โดยวางงานยากหนึ่งอย่างไว้ในช่วงหัวแล่น (6 นาที)",
+          "ย้ายงานเบาๆ อย่างจัดไฟล์หรือตอบแชตไปไว้ช่วงพลังงานต่ำ (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Energy-Matched Daily Schedule Plan",
+        "steps": [
+          "Reflect briefly on which hours felt sharpest and slowest yesterday (5 min).",
+          "Block tomorrow's sharpest hour for your single most demanding task (6 min).",
+          "Shift light admin and routine messages into lower-energy slots (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_focus_study_20",
+      "category": "focus_study",
+      "th": {
+        "title": "แผนตรวจแก้เอกสารรอบสองด้วยสายตาสดใหม่",
+        "steps": [
+          "เปิดงานเขียนหรือรายงานที่ร่างไว้แล้วปรับขนาดตัวอักษรให้อ่านง่าย (2 นาที)",
+          "ลองอ่านออกเสียงช้าๆ ทีละย่อหน้าเพื่อจับประโยคที่สะดุดหรือวกวน (9 นาที)",
+          "ตัดคำฟุ่มเฟือยและบันทึกไฟล์เวอร์ชันเรียบร้อย (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Read-Aloud Second-Pass Polish",
+        "steps": [
+          "Open a finished rough draft and zoom text slightly for comfortable reading (2 min).",
+          "Read each paragraph aloud slowly to catch clunky phrasing or typos (9 min).",
+          "Trim extra words cleanly and save your polished copy (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_focus_study_21",
+      "category": "focus_study",
+      "th": {
+        "title": "แผนพักสมองไร้หน้าจอหลังจบช่วงโฟกัส",
+        "steps": [
+          "เมื่อครบช่วงอ่านหรือทำงาน ให้ลุกห่างจากทั้งคอมพิวเตอร์และมือถือ (2 นาที)",
+          "เดินไปดื่มน้ำ ล้างหน้า หรือยืดแขนมองต้นไม้ด้านนอก 10 นาที",
+          "กลับมานั่งพร้อมจดเป้าหมายสั้นๆ สำหรับช่วงถัดไป (3 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Genuine Screen-Free Focus Recovery",
+        "steps": [
+          "Step away from both laptop and phone as soon as your work block finishes (2 min).",
+          "Drink water, stretch gently, or watch outdoor clouds for 10 quiet minutes.",
+          "Return refreshed and name one clear aim for your next session (3 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_focus_study_22",
+      "category": "focus_study",
+      "th": {
+        "title": "แผนทำแบบฝึกหัดตัวอย่างก่อนอ่านทฤษฎียาวๆ",
+        "steps": [
+          "เปิดดูโจทย์หรือคำถามท้ายบทสัก 2–3 ข้อเพื่อดูว่าบทนี้วัดความเข้าใจเรื่องอะไร (4 นาที)",
+          "ลองตอบตามความเข้าใจเดิมก่อนแม้ยังไม่แน่ใจ (5 นาที)",
+          "เปิดอ่านเฉลยและเนื้อหาที่เกี่ยวข้องเฉพาะจุดที่ตอบพลาด (6 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Practice-First Chapter Exploration",
+        "steps": [
+          "Preview two or three end-of-chapter problems to see what matters most (4 min).",
+          "Attempt rough answers from current intuition without worrying about mistakes (5 min).",
+          "Check solutions and read the matching explanations for any gaps (6 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_focus_study_23",
+      "category": "focus_study",
+      "th": {
+        "title": "แผนอ่านหนังสือ 10 หน้าแบบจับประเด็น",
+        "steps": [
+          "หยิบหนังสือที่อยากอ่านจบแล้วคั่นหน้าเป้าหมายไว้ข้างหน้า 10 หน้า (2 นาที)",
+          "อ่านสบายๆ ในมุมเงียบพร้อมพับมุมหรือจด 1 ประโยคที่ชอบ (10 นาที)",
+          "ปิดหนังสือแล้วสรุปในใจว่าได้มุมมองใหม่อะไรจากสิบหน้านี้ (3 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Ten-Page Focused Reading Sprint",
+        "steps": [
+          "Place a bookmark ten pages ahead in the book you want to read (2 min).",
+          "Read calmly in a quiet spot and copy one favorite line onto a card (10 min).",
+          "Close the book and pause to reflect on one fresh insight (3 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_focus_study_24",
+      "category": "focus_study",
+      "th": {
+        "title": "แผนเตรียมตัวก่อนประชุมหรือเข้าเรียนใน 15 นาที",
+        "steps": [
+          "อ่านหัวข้อประชุมหรือสไลด์บทเรียนคร่าวๆ เพื่อรู้ทิศทางล่วงหน้า (6 นาที)",
+          "เตรียมคำถามหรือข้อเสนอแนะสั้นๆ ไว้ 1–2 ประเด็น (5 นาที)",
+          "เช็กไมโครโฟน สมุด ปากกา และน้ำดื่มให้พร้อมก่อนเริ่ม (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "15-Minute Class or Meeting Prep",
+        "steps": [
+          "Skim the agenda or lecture slides briefly so the flow feels familiar (6 min).",
+          "Jot down one or two thoughtful questions or updates to share (5 min).",
+          "Ready your notebook, pen, audio settings, and water glass (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_focus_study_25",
+      "category": "focus_study",
+      "th": {
+        "title": "แผนแก้อาการหัวตันด้วยการสลับมุมคิด",
+        "steps": [
+          "เขียนปัญหาที่กำลังติดอยู่ลงกระดาษให้เหลือเพียง 1 ประโยคสั้นๆ (4 นาที)",
+          "ลุกเดินเปลี่ยนห้องหรือออกไปยืนรับลมโดยปล่อยเรื่องนั้นไว้ชั่วคราว (7 นาที)",
+          "กลับมาจดทางเลือกใหม่ที่อาจลองได้สัก 2 แนวทางโดยไม่ต้องสมบูรณ์แบบ (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Fresh-Perspective Unstick Plan",
+        "steps": [
+          "Distill the problem blocking you into one plain sentence on paper (4 min).",
+          "Step into another room or outside for 7 minutes without forcing answers.",
+          "Return and write down two simple experiments worth trying next (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_stress_01",
+      "category": "stress",
+      "th": {
+        "title": "แผนหายใจสี่เหลี่ยมและคลายไหล่ 15 นาที",
+        "steps": [
+          "นั่งพิงเก้าอี้ ปล่อยไหล่ตก และขยับคลายกรามที่ขบแน่น (3 นาที)",
+          "หายใจจังหวะ 4-4-4-4 ช้าๆ อย่างสบายใจไม่ต้องฝืนกลั้นนาน (7 นาที)",
+          "ดื่มน้ำอุ่นหรือน้ำเย็นสักครึ่งแก้วแล้วค่อยกลับไปทำกิจวัตรต่อ (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "15-Minute Box Breath & Shoulder Drop",
+        "steps": [
+          "Lean back comfortably, unclench your jaw, and let shoulders sink (3 min).",
+          "Practice smooth 4-4-4-4 box breathing at an easy, unforced rhythm (7 min).",
+          "Sip water calmly and ease slowly back into your afternoon (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_stress_02",
+      "category": "stress",
+      "th": {
+        "title": "แผนแยกเรื่องที่คุมได้และคุมไม่ได้ลงกระดาษ",
+        "steps": [
+          "ตีเส้นแบ่งหน้ากระดาษเป็นสองฝั่งซ้ายและขวา (2 นาที)",
+          "เขียนเรื่องที่กังวลลงไป โดยแยกฝั่งที่ลงมือทำได้กับฝั่งที่เกินควบคุม (8 นาที)",
+          "เลือกทำ 1 ก้าวเล็กจากฝั่งที่ควบคุมได้แล้วพับเก็บอีกฝั่งไว้ก่อน (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Two-Column Worry Sort Plan",
+        "steps": [
+          "Draw a vertical line splitting a sheet of paper into two halves (2 min).",
+          "List actions within your control on the left and outside factors on the right (8 min).",
+          "Pick one small left-side step for today and fold the right side away (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_stress_03",
+      "category": "stress",
+      "th": {
+        "title": "แผนรีเซ็ตอารมณ์ด้วยน้ำเย็นและสายลม",
+        "steps": [
+          "เดินไปห้องน้ำเปิดน้ำเย็นไหลผ่านข้อมือและแตะใบหน้าเบาๆ (4 นาที)",
+          "ออกไปยืนรับลมหรือมองท้องฟ้าไกลๆ นอกหน้าต่างแบบไม่จับมือถือ (6 นาที)",
+          "สะบัดมือและแขนเบาๆ ปล่อยความตึงเครียดออกแล้วหายใจลึก (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Cool-Water & Open-Sky Reset",
+        "steps": [
+          "Run cool water over your wrists and splash your face gently (4 min).",
+          "Stand by an open window or doorway watching clouds without your phone (6 min).",
+          "Shake out tense hands lightly and take three unhurried breaths (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_stress_04",
+      "category": "stress",
+      "th": {
+        "title": "แผนระบายความในใจลงกระดาษ 1 หน้า",
+        "steps": [
+          "ตั้งเวลา 8 นาทีเขียนทุกความรู้สึกอึดอัดลงสมุดแบบไม่ต้องจัดระเบียบ",
+          "อ่านทวนสั้นๆ แล้วระบุชื่ออารมณ์หลักที่กำลังรู้สึก เช่น เหนื่อย หรือ กังวล (3 นาที)",
+          "ปิดสมุดเก็บเข้าที่แล้วชงเครื่องดื่มอุ่นๆ ปลอบใจตัวเอง (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "One-Page Unfiltered Release Write",
+        "steps": [
+          "Set an 8-minute timer and pour worries onto paper with zero editing.",
+          "Name the core feeling plainly in one word, such as tired or rushed (3 min).",
+          "Close the notebook neatly and brew yourself a comforting warm mug (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_stress_05",
+      "category": "stress",
+      "th": {
+        "title": "แผนดึงใจกลับปัจจุบันด้วยประสาทสัมผัสทั้งห้า",
+        "steps": [
+          "นั่งวางเท้าทั้งสองข้างแนบพื้นให้มั่นคงและปล่อยมือวางบนตัก (3 นาที)",
+          "ไล่มองหา 5 สิ่งที่เห็น 4 สิ่งที่แตะได้ 3 เสียง 2 กลิ่น และ 1 รสช้าๆ (7 นาที)",
+          "สังเกตจังหวะหัวใจที่นิ่งขึ้นแล้วขยับไหล่เบาๆ ก่อนลุกขึ้น (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "5-4-3-2-1 Present-Moment Grounding",
+        "steps": [
+          "Plant both feet flat on the floor with hands resting softly in your lap (3 min).",
+          "Slowly notice 5 sights, 4 textures, 3 sounds, 2 scents, and 1 taste (7 min).",
+          "Enjoy the steadier rhythm in your chest and roll your shoulders gently (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_stress_06",
+      "category": "stress",
+      "th": {
+        "title": "แผนพักจากข่าวสารและโซเชียลแบบอ่อนโยน",
+        "steps": [
+          "ปิดการแจ้งเตือนข่าวสารและแอปโซเชียลชั่วคราวจนถึงพรุ่งนี้เช้า (4 นาที)",
+          "วางมือถือไว้อีกห้องแล้วนั่งฟังเพลงบรรเลงนุ่มๆ สัก 2 เพลง (7 นาที)",
+          "ดื่มน้ำเปล่าและยืดลำตัวเบาๆ เพื่อรีเฟรชบรรยากาศในใจ (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Gentle News & Feed Quiet Break",
+        "steps": [
+          "Mute breaking news alerts and social apps until tomorrow morning (4 min).",
+          "Leave your phone in another room while listening to two calm songs (7 min).",
+          "Stretch gently and drink a glass of water to refresh your headspace (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_stress_07",
+      "category": "stress",
+      "th": {
+        "title": "แผนจัดมุมเล็กหนึ่งมุมเพื่อดึงความสงบกลับมา",
+        "steps": [
+          "เลือกพื้นที่เล็กๆ แค่หนึ่งจุด เช่น โต๊ะข้างเตียงหรือชั้นวางของ (2 นาที)",
+          "เก็บขยะ จัดของเรียงให้โล่งตา และเช็ดฝุ่นให้สะอาดเอี่ยม (9 นาที)",
+          "ยืนมองมุมที่เป็นระเบียบสักครู่พร้อมสูดหายใจสบายๆ (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "One-Corner Calm-Order Tidy",
+        "steps": [
+          "Pick a single tiny zone like your bedside table or desk edge (2 min).",
+          "Toss wrappers, align items cleanly, and wipe away dust (9 min).",
+          "Pause to take in the tidy space with two slow exhales (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_stress_08",
+      "category": "stress",
+      "th": {
+        "title": "แผนเขียนข้อความใจดีถึงตัวเองเหมือนเพื่อนสนิท",
+        "steps": [
+          "นึกถึงเรื่องที่ตัวเองกำลังกดดันหรือตำหนิตัวเองอยู่ในช่วงนี้ (3 นาที)",
+          "เขียนข้อความปลอบใจสั้นๆ ด้วยน้ำเสียงอบอุ่นเหมือนเขียนให้เพื่อนรัก (7 นาที)",
+          "อ่านทวนช้าๆ หนึ่งรอบแล้วพับเก็บไว้ในสมุดหรือโน้ตมือถือ (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Kind-Friend Self-Compassion Note",
+        "steps": [
+          "Notice one pressure you have been judging yourself harshly over (3 min).",
+          "Write a short encouraging note as though comforting your best friend (7 min).",
+          "Read it back slowly once and soften the tension in your chest (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_stress_09",
+      "category": "stress",
+      "th": {
+        "title": "แผนเคลียร์ตารางสัปดาห์นี้ให้มีช่องหายใจ",
+        "steps": [
+          "เปิดปฏิทินหรือสมุดนัดดูตารางงานและธุระอีก 3 วันข้างหน้า (5 นาที)",
+          "หาธุระที่ไม่ด่วนสัก 1 อย่างมาเลื่อนหรือลดความละเอียดลง (5 นาที)",
+          "จองช่วงว่าง 15 นาทีไว้ในตารางสำหรับนั่งพักเงียบๆ ของตัวเอง (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Calendar Breathing-Room Audit",
+        "steps": [
+          "Review your upcoming three days of commitments calmly (5 min).",
+          "Postpone, simplify, or trim one optional task that feels heavy (5 min).",
+          "Block one protected 15-minute quiet buffer on tomorrow's schedule (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_stress_10",
+      "category": "stress",
+      "th": {
+        "title": "แผนชงเครื่องดื่มอุ่นประคองแก้วพักใจ",
+        "steps": [
+          "ต้มน้ำชงชาสมุนไพร โกโก้อุ่น หรือน้ำอุ่นอย่างไม่เร่งรีบ (5 นาที)",
+          "ใช้สองมือโอบแก้วอุ่นๆ สูดกลิ่นหอมและจิบช้าๆ โดยไม่ดูจอ (7 นาที)",
+          "ล้างแก้วเก็บเรียบร้อยพร้อมปล่อยไหล่ลงสบายๆ (3 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Warm-Mug Mindful Ten-Minute Pause",
+        "steps": [
+          "Brew herbal tea, warm cocoa, or plain hot water unhurriedly (5 min).",
+          "Hold the warm mug with both hands, smell the steam, and sip screen-free (7 min).",
+          "Rinse the mug gently and let your shoulders drop before moving on (3 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_stress_11",
+      "category": "stress",
+      "th": {
+        "title": "แผนทักทายคนที่ไว้ใจคลายความโดดเดี่ยว",
+        "steps": [
+          "นึกถึงเพื่อน ครอบครัว หรือคนที่คุยด้วยแล้วสบายใจ 1 คน (2 นาที)",
+          "ส่งข้อความสั้นๆ ถามไถ่สารทุกข์สุกดิบหรือโทรคุยเล่นสบายๆ 10 นาที",
+          "หลังวางสาย หายใจสบายๆ และยิ้มให้มิตรภาพดีๆ รอบตัว (3 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Friendly Check-In Connection Break",
+        "steps": [
+          "Think of one friend or family member who feels easy to talk with (2 min).",
+          "Send a warm message or enjoy a relaxed 10-minute catch-up call.",
+          "Take a quiet breath afterward appreciating the supportive people in your life (3 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_stress_12",
+      "category": "stress",
+      "th": {
+        "title": "แผนเดินช้าๆ ชะลอจังหวะชีวิตที่เร่งรีบ",
+        "steps": [
+          "ตั้งใจลดความเร็วการเดินลงกว่าปกติครึ่งหนึ่งเป็นเวลา 8 นาที",
+          "สังเกตจังหวะเท้าสัมผัสพื้นและมองสิ่งรอบตัวที่ไม่เคยทันสังเกต (4 นาที)",
+          "หยุดยืนหายใจเข้าออกยาวๆ สัก 3 รอบก่อนกลับเข้าห้อง (3 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Slow-Motion Anti-Rush Walk",
+        "steps": [
+          "Walk at half your usual rushing pace indoors or outside for 8 minutes.",
+          "Notice the steady rhythm of footsteps and small sights you usually speed past (4 min).",
+          "Pause for three unhurried exhales before returning to your tasks (3 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_stress_13",
+      "category": "stress",
+      "th": {
+        "title": "แผนฝึกพูดชะลอคำตอบแทนการรับปากทันที",
+        "steps": [
+          "จดประโยคสุภาพไว้ใช้เมื่อมีคนขอให้ช่วยงานเพิ่ม เช่น ขอเช็กตารางก่อนนะ (4 นาที)",
+          "ทบทวนเรื่องที่กำลังรับภาระอยู่ตอนนี้ว่ามีส่วนไหนขอความช่วยเหลือได้บ้าง (6 นาที)",
+          "ส่งข้อความแจ้งขอบเขตเวลาอย่างสุภาพและชัดเจนหากจำเป็น (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Kind Boundary-Phrase Practice",
+        "steps": [
+          "Write down two polite pause lines like let me check my week first (4 min).",
+          "Check your current workload to spot one task where you can ask for extra time (6 min).",
+          "Draft a clear, friendly message setting realistic expectations if needed (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_stress_14",
+      "category": "stress",
+      "th": {
+        "title": "แผนพักสายตาและปิดเสียงรบกวนในความเงียบ",
+        "steps": [
+          "ปิดเพลง ปิดพัดลมเสียงดังเท่าที่สบาย และเปิดโหมดเงียบมือถือ (3 นาที)",
+          "นั่งพิงสบายๆ หลับตาปล่อยวางอยู่ในความเงียบสงบ 8 นาที",
+          "ค่อยๆ ลืมตามองแสงอ่อนๆ และขยับนิ้วมือข้อมือช้าๆ (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Sensory Quiet-Room Reset",
+        "steps": [
+          "Turn off background audio and place your phone on silent (3 min).",
+          "Sit supported with closed eyes resting in pure quiet for 8 minutes.",
+          "Open your eyes softly and stretch your fingers and wrists (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_stress_15",
+      "category": "stress",
+      "th": {
+        "title": "แผนฟังเพลงปลอบใจแบบจดจ่อทีละโน้ต",
+        "steps": [
+          "เลือกเพลงแนวอะคูสติก ดนตรีช้า หรือเสียงธรรมชาติที่ชอบ 3 เพลง (3 นาที)",
+          "วางงานทั้งหมดลง นั่งหลับตาฟังทำนองและเครื่องดนตรีทีละชิ้น (9 นาที)",
+          "ยืดไหล่เบาๆ และสังเกตความนุ่มนวลที่เกิดขึ้นในใจ (3 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Full-Attention Calming Music Pause",
+        "steps": [
+          "Queue three gentle acoustic songs or soft nature recordings (3 min).",
+          "Set tasks aside and listen closely to individual melodies for 9 minutes.",
+          "Roll your shoulders lightly and carry that calm tone forward (3 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_stress_16",
+      "category": "stress",
+      "th": {
+        "title": "แผนสะบัดและคลายกล้ามเนื้อไล่จากหัวจรดเท้า",
+        "steps": [
+          "เกร็งกำปั้นแน่นๆ 3 วินาทีแล้วคลายออกทันที ทำซ้ำ 3 รอบ (4 นาที)",
+          "ยกไหล่เกร็งขึ้นแล้วทิ้งลงพร้อมถอนหายใจเสียงเบาๆ 4 รอบ (5 นาที)",
+          "นั่งผ่อนคลายไล่สำรวจความนุ่มตั้งแต่หน้าผาก บ่า แขน ไปจนถึงปลายเท้า (6 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Tense-and-Release Muscle Unwind",
+        "steps": [
+          "Squeeze fists gently for three seconds, then release completely three times (4 min).",
+          "Shrug shoulders up tight and drop them with an audible sigh four times (5 min).",
+          "Scan calmly from forehead down to toes softening any remaining tension (6 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_stress_17",
+      "category": "stress",
+      "th": {
+        "title": "แผนถอยมุมมองถามตัวเองเรื่องระยะยาว",
+        "steps": [
+          "จดเรื่องที่ทำให้หงุดหงิดที่สุดวันนี้สั้นๆ 1 บรรทัด (3 นาที)",
+          "เขียนคำตอบว่าอีก 1 เดือนและ 1 ปีข้างหน้า เรื่องนี้จะมีผลแค่ไหน (7 นาที)",
+          "เขียนสิ่งเล็กๆ ที่ยังเดินหน้าต่อได้ในเย็นนี้แล้วปิดสมุด (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Zoom-Out Perspective Check",
+        "steps": [
+          "Write one short line naming the snag annoying you most today (3 min).",
+          "Note honestly how much it will matter a month and a year from now (7 min).",
+          "Pick one calm next action for tonight and set the worry aside (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_stress_18",
+      "category": "stress",
+      "th": {
+        "title": "แผนคลายความตึงเครียดก่อนตอบแชตสำคัญ",
+        "steps": [
+          "หากมีข้อความที่ทำให้อารมณ์ขุ่น ให้วางมือถือลงก่อน 5 นาที",
+          "เดินดื่มน้ำและหายใจออกยาวๆ เพื่อให้อารมณ์ตั้งหลัก (5 นาที)",
+          "กลับมาพิมพ์คำตอบที่สุภาพ ตรงประเด็น และอ่านทวนหนึ่งรอบก่อนส่ง (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Cool-Headed Message Reply Plan",
+        "steps": [
+          "Step away from a frustrating message for 5 screen-free minutes.",
+          "Drink water and lengthen your exhales until irritation settles (5 min).",
+          "Draft a clear, respectful reply and reread it once calmly before sending (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_stress_19",
+      "category": "stress",
+      "th": {
+        "title": "แผนวาดเส้นขยุกขยิกหรือระบายสีคลายหัวล้น",
+        "steps": [
+          "หยิบกระดาษเปล่าและปากกาหรือดินสอสีที่มีอยู่ใกล้มือ (2 นาที)",
+          "วาดเส้นโค้ง ลายเรขาคณิต หรือระบายสีไปเรื่อยๆ แบบไม่ตัดสินความสวย (10 นาที)",
+          "วางปากกา ยืดข้อมือ และมองลายเส้นสนุกๆ ที่เพิ่งวาดเสร็จ (3 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Zero-Pressure Doodle & Color Break",
+        "steps": [
+          "Grab blank paper and any pen, highlighter, or colored pencils nearby (2 min).",
+          "Draw flowing loops, shapes, or patterns for 10 minutes with zero judgment.",
+          "Flex your fingers and enjoy the lighter mood your hands created (3 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_stress_20",
+      "category": "stress",
+      "th": {
+        "title": "แผนรับลมธรรมชาติและมองสีเขียวรอบตัว",
+        "steps": [
+          "เดินออกไปหน้าบ้าน สวนใกล้เคียง หรือริมระเบียงที่มีต้นไม้ (3 นาที)",
+          "ยืนหรือนั่งสังเกตใบไม้ที่พริ้วไหวและแสงแดดที่เปลี่ยนสีช้าๆ (9 นาที)",
+          "สูดอากาศเต็มปอด 3 ครั้งก่อนกลับไปทำธุระต่อ (3 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Green-View & Breeze Micro-Escape",
+        "steps": [
+          "Step onto a balcony, courtyard, or shaded sidewalk with trees nearby (3 min).",
+          "Watch leaves moving in the breeze and shifting outdoor light for 9 minutes.",
+          "Take three refreshing outdoor breaths before heading back inside (3 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_stress_21",
+      "category": "stress",
+      "th": {
+        "title": "แผนปล่อยผ่านงานจุกจิกด้วยกฎพอใช้ได้",
+        "steps": [
+          "เลือกงานทั่วไปที่กำลังนั่งแก้รายละเอียดเล็กๆ วนไปมา 1 ชิ้น (3 นาที)",
+          "กำหนดเกณฑ์ว่าดีพอใช้งานแล้วและแก้ไขเฉพาะจุดจำเป็นอีก 8 นาที",
+          "กดส่งหรือปิดงานทันทีแล้วชมตัวเองที่กล้าปล่อยวางความเป๊ะเกินจำเป็น (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Good-Enough Wrap-Up Challenge",
+        "steps": [
+          "Spot one routine task you have been over-polishing unnecessarily (3 min).",
+          "Spend 8 focused minutes fixing only what truly matters for clarity.",
+          "Wrap it up right away and celebrate letting perfectionism go (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_stress_22",
+      "category": "stress",
+      "th": {
+        "title": "แผนให้เวลาส่วนตัว 15 นาทีไร้ข้อผูกมัด",
+        "steps": [
+          "บอกตัวเองและคนรอบข้างว่าขอเวลาส่วนตัวเงียบๆ 15 นาที (2 นาที)",
+          "ทำสิ่งที่ใจอยากทำตอนนี้โดยไม่ต้องมีประโยชน์ เช่น นั่งเหม่อหรือฟังเพลง (10 นาที)",
+          "ปิดท้ายด้วยยิ้มเบาๆ และกลับเข้าจังหวะวันใหม่อย่างสบายใจ (3 นาที)"
+        ]
+      },
+      "en": {
+        "title": "15 Minutes of Zero-Obligation Personal Time",
+        "steps": [
+          "Claim fifteen protected minutes where nobody needs anything from you (2 min).",
+          "Spend 10 minutes daydreaming, reading comics, or sitting peacefully.",
+          "Transition gently back to your day feeling less crowded inside (3 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_stress_23",
+      "category": "stress",
+      "th": {
+        "title": "แผนเช็ก 3 เรื่องเล็กๆ ที่ผ่านไปด้วยดีวันนี้",
+        "steps": [
+          "วางเรื่องที่ยังค้างคาลงชั่วคราวแล้วหลับตาหายใจลึก 2 ครั้ง (3 นาที)",
+          "นึกและจด 3 เรื่องเล็กที่ราบรื่นวันนี้ แม้อาจดูธรรมดามากก็ตาม (8 นาที)",
+          "เก็บความรู้สึกขอบคุณเล็กๆ นี้ไว้ช่วยพยุงใจตลอดช่วงเย็น (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Three Smooth-Moments Evening Balance",
+        "steps": [
+          "Set lingering worries aside for a moment and take two calm breaths (3 min).",
+          "Write three ordinary things that went fine today, no matter how tiny (8 min).",
+          "Let that balanced view steady your evening mood (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_stress_24",
+      "category": "stress",
+      "th": {
+        "title": "แผนจัดกระเป๋าและเคลียร์สิ่งรกตาก่อนกลับบ้าน",
+        "steps": [
+          "หยิบใบเสร็จเก่า ขยะชิ้นเล็ก และของไม่จำเป็นออกจากกระเป๋าใบหลัก (6 นาที)",
+          "จัดสายชาร์จ กุญแจ และของจำเป็นกลับเข้าช่องให้หยิบง่าย (5 นาที)",
+          "สะพายกระเป๋าที่เบาลงพร้อมหายใจคลายความเหนื่อยของวัน (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Lighten Your Everyday Bag De-Clutter",
+        "steps": [
+          "Empty crumpled receipts, stray wrappers, and unused clutter from your bag (6 min).",
+          "Neatly organize chargers, keys, and essentials into dedicated pockets (5 min).",
+          "Enjoy the lighter load and take two easy breaths to mark day's end (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_stress_25",
+      "category": "stress",
+      "th": {
+        "title": "แผนคลายคอ บ่า และลมหายใจหลังวันหนักๆ",
+        "steps": [
+          "นั่งขัดสมาธิหรือนั่งเก้าอี้ วางมือบนหัวเข่าและผ่อนลมหายใจออกช้าๆ (4 นาที)",
+          "หมุนศีรษะครึ่งวงกลมด้านหน้าเบาๆ และยืดบ่าทีละข้างอย่างอ่อนโยน (6 นาที)",
+          "ปิดท้ายด้วยการลูบแขนและไหล่ตัวเองเบาๆ พร้อมบอกตัวเองว่าวันนี้เก่งมากแล้ว (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Gentle Neck, Shoulder & Breath Decompression",
+        "steps": [
+          "Sit comfortably with palms on knees taking slow, soft exhales (4 min).",
+          "Roll your chin gently across your chest and stretch each shoulder lightly (6 min).",
+          "Give your arms a comforting rub and acknowledge getting through today (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_motivation_01",
+      "category": "motivation",
+      "th": {
+        "title": "แผนเริ่มก้าวเล็ก 2 นาทีเอาชนะความขี้เกียจ",
+        "steps": [
+          "เลือกนิสัยหรือธุระที่กำลังเลี่ยงอยู่ 1 อย่างแล้วลดขนาดให้เหลือแค่ 2 นาที (3 นาที)",
+          "ลงมือทำก้าวเล็กนั้นทันทีโดยไม่ต้องคิดถึงขั้นตอนต่อไป (7 นาที)",
+          "จดบันทึกว่าได้เริ่มต้นแล้วพร้อมชมตัวเองที่ยอมก้าวออกมา (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Two-Minute Inertia-Breaker Plan",
+        "steps": [
+          "Pick one habit you are resisting and scale it down to two easy minutes (3 min).",
+          "Do that tiny opening move right now without worrying about finishing all of it (7 min).",
+          "Mark your progress and appreciate the spark of getting started (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_motivation_02",
+      "category": "motivation",
+      "th": {
+        "title": "แผนเขียนสมุดชัยชนะเล็กๆ ของสัปดาห์นี้",
+        "steps": [
+          "เปิดสมุดหรือโน้ตแล้วนึกย้อนถึงเรื่องเล็กที่ทำสำเร็จในช่วง 3 วันที่ผ่านมา (5 นาที)",
+          "จดออกมาให้ได้อย่างน้อย 5 ข้อ รวมถึงเรื่องธรรมดาอย่างตื่นตรงเวลาหรือดื่มน้ำครบ (6 นาที)",
+          "อ่านทวนด้วยความภาคภูมิใจและเลือก 1 เรื่องเล็กที่อยากทำต่อวันนี้ (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Small-Wins Evidence Log",
+        "steps": [
+          "Look back across the last three days for modest efforts you completed (5 min).",
+          "List at least five small wins, including ordinary daily care habits (6 min).",
+          "Read them over with pride and pick one easy win to repeat today (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_motivation_03",
+      "category": "motivation",
+      "th": {
+        "title": "แผนพ่วงนิสัยใหม่กับกิจวัตรเดิมที่ทำทุกวัน",
+        "steps": [
+          "เลือกกิจวัตรที่คุณทำประจำแน่นอน เช่น แปรงฟัน ชงกาแฟ หรือเปิดโน้ตบุ๊ก (4 นาที)",
+          "จับคู่นิสัยเล็ก 1 อย่างต่อท้ายทันที แล้วจดประโยคสูตรไว้ให้เห็นชัด (6 นาที)",
+          "ซ้อมทำจริงหนึ่งรอบวันนี้เพื่อให้สมองจำจังหวะเชื่อมโยง (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Habit-Stacking Blueprint",
+        "steps": [
+          "Pick an automatic daily anchor like brushing teeth or making morning coffee (4 min).",
+          "Write one simple pair: right after my anchor, I will do one tiny action (6 min).",
+          "Rehearse the exact sequence once today so the cue feels natural (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_motivation_04",
+      "category": "motivation",
+      "th": {
+        "title": "แผนออกแบบแผนฉบับกระเป๋าสำหรับวันยุ่งจัด",
+        "steps": [
+          "เลือก 2 กิจวัตรหลักที่ไม่อยากให้ขาดตอนแม้ในวันที่งานล้น (4 นาที)",
+          "เขียนเวอร์ชันย่อสุดที่ใช้เวลาไม่เกิน 3 นาทีสำหรับแต่ละอย่าง (6 นาที)",
+          "แปะโน้ตแผนฉุกเฉินนี้ไว้ในแอปหรือโต๊ะเพื่อให้หยิบใช้ได้ทันที (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Busy-Day Minimum Viable Routine",
+        "steps": [
+          "Choose two core routines you want to keep alive during hectic weeks (4 min).",
+          "Define a tiny three-minute backup version for each routine (6 min).",
+          "Save the mini backup where you will see it on chaotic days (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_motivation_05",
+      "category": "motivation",
+      "th": {
+        "title": "แผนทบทวนเหตุผลส่วนตัวที่ทำให้เป้าหมายนี้มีค่า",
+        "steps": [
+          "เลือกเป้าหมายประจำเดือนนี้มา 1 เรื่องแล้วเขียนเหตุผลจริงจากใจ 3 ข้อ (6 นาที)",
+          "นึกภาพวันธรรมดาในอีก 3 เดือนข้างหน้าที่คุณมีนิสัยนี้เป็นเรื่องปกติ (5 นาที)",
+          "ทำก้าวเล็ก 1 ขั้นตอนนี้ทันทีเพื่อเชื่อมโยงความตั้งใจกับการลงมือทำ (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Personal-Why Motivation Refresh",
+        "steps": [
+          "Pick one monthly goal and list three heartfelt personal reasons it matters (6 min).",
+          "Picture an ordinary day three months ahead where this habit feels effortless (5 min).",
+          "Take one four-minute step right away to turn inspiration into motion."
+        ]
+      }
+    },
+    {
+      "id": "plan_motivation_06",
+      "category": "motivation",
+      "th": {
+        "title": "แผนจัดพื้นที่ให้สิ่งดีๆ ใกล้มือกว่าสิ่งกวนใจ",
+        "steps": [
+          "วางหนังสือ เสื่อ รองเท้า หรือสมุดจดไว้จุดที่เดินผ่านแล้วเห็นก่อนใคร (5 นาที)",
+          "ย้ายของล่อใจหรือเกมที่มักดึงเวลาออกจากมุมนั่งประจำสักหน่อย (5 นาที)",
+          "ลองหยิบอุปกรณ์ที่จัดเตรียมไว้มาเริ่มต้นใช้งานจริงสัก 5 นาที"
+        ]
+      },
+      "en": {
+        "title": "Friction-Smart Room Rearrange",
+        "steps": [
+          "Place your book, sneakers, or journal right in your easiest reach (5 min).",
+          "Move time-draining gadgets a few steps further from your main chair (5 min).",
+          "Test the new setup immediately with 5 pleasant minutes of action."
+        ]
+      }
+    },
+    {
+      "id": "plan_motivation_07",
+      "category": "motivation",
+      "th": {
+        "title": "แผนจับคู่งานบ้านน่าเบื่อกับพอดแคสต์ตอนโปรด",
+        "steps": [
+          "เลือกงานจุกจิกที่ดองไว้ เช่น พับผ้า ล้างของ หรือจัดชั้น (3 นาที)",
+          "เปิดพอดแคสต์ นิยายเสียง หรือเพลงที่ชอบมากแล้วลงมือทำ 10 นาที",
+          "มองผลงานที่เรียบร้อยพร้อมดื่มน้ำให้รางวัลตัวเอง (2 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Chore-and-Podcast Pleasure Pairing",
+        "steps": [
+          "Pick one neglected household task like folding clothes or tidying a shelf (3 min).",
+          "Press play on an exciting podcast episode and work steadily for 10 minutes.",
+          "Admire the tidy result with a refreshing sip of water (2 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_motivation_08",
+      "category": "motivation",
+      "th": {
+        "title": "แผนเปลี่ยนฉากและมุมนั่งปลุกความกระตือรือร้น",
+        "steps": [
+          "ย้ายอุปกรณ์ที่ต้องใช้ไปนั่งมุมใหม่ที่มีแสงดีขึ้นหรือหันหน้าคนละฝั่ง (4 นาที)",
+          "เปิดเพลย์ลิสต์ใหม่ที่ไม่เคยฟังขณะทำกิจกรรมนี้ (2 นาที)",
+          "ลงมือทำภารกิจสำคัญในบรรยากาศใหม่ต่อเนื่อง 9 นาที"
+        ]
+      },
+      "en": {
+        "title": "Scenery-Swap Spark Session",
+        "steps": [
+          "Carry your notebook or laptop to a brighter seat or different room corner (4 min).",
+          "Try a brand-new ambient playlist to signal a fresh atmosphere (2 min).",
+          "Spend 9 enthusiastic minutes working in your refreshed setting."
+        ]
+      }
+    },
+    {
+      "id": "plan_motivation_09",
+      "category": "motivation",
+      "th": {
+        "title": "แผนตั้งสัญญาเล็กที่ทำได้จริงกับตัวเองวันนี้",
+        "steps": [
+          "เลือกหนึ่งคำสัญญาขนาดพอดีมือที่มั่นใจว่าจะทำเสร็จก่อนเข้านอน (4 นาที)",
+          "ลงมือทำส่วนแรกทันทีเพื่อให้สัญญาเริ่มเดินหน้าจริง (8 นาที)",
+          "ขีดเครื่องหมายถูกเมื่อทำเสร็จเพื่อสะสมความเชื่อมั่นในตัวเอง (3 นาที)"
+        ]
+      },
+      "en": {
+        "title": "One Keepable Self-Promise Plan",
+        "steps": [
+          "Name one realistic promise you are certain you can complete before tonight (4 min).",
+          "Dive into the opening 8 minutes immediately while resolve is fresh.",
+          "Check it off proudly once finished to reinforce trust in your word (3 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_motivation_10",
+      "category": "motivation",
+      "th": {
+        "title": "แผนส่งข้อความอัปเดตเป้าหมายกับเพื่อนสายเชียร์",
+        "steps": [
+          "ทักหาเพื่อนสนิทหรือบัดดี้ที่ไว้ใจและเล่าแผนเล็กๆ ของสัปดาห์นี้ (5 นาที)",
+          "ถามกลับถึงเรื่องที่เพื่อนกำลังตั้งใจทำอยู่เพื่อผลัดกันให้กำลังใจ (5 นาที)",
+          "เริ่มทำก้าวแรกของแผนนั้นทันที 5 นาทีแล้วค่อยมาอัปเดตกันอีกที"
+        ]
+      },
+      "en": {
+        "title": "Cheer-Squad Accountability Check-In",
+        "steps": [
+          "Text one encouraging friend about a small habit you are practicing this week (5 min).",
+          "Ask what they are working on too so you can root for each other (5 min).",
+          "Put 5 immediate minutes into your own goal right after messaging."
+        ]
+      }
+    },
+    {
+      "id": "plan_motivation_11",
+      "category": "motivation",
+      "th": {
+        "title": "แผนย้อนดูเส้นทางที่เดินผ่านมาแล้วเติมกำลังใจ",
+        "steps": [
+          "เปิดดูรูปถ่าย บันทึก หรือผลงานเก่าเมื่อ 6–12 เดือนก่อน (6 นาที)",
+          "จด 3 ทักษะหรือเรื่องที่ตอนนั้นเคยยากแต่ตอนนี้คุณรับมือได้คล่องขึ้น (6 นาที)",
+          "ยิ้มให้การเติบโตของตัวเองและก้าวต่อไปในจังหวะที่มั่นคง (3 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Look-Back Growth Reminder",
+        "steps": [
+          "Flip through older photos, journals, or work from six months ago (6 min).",
+          "Write down three things that felt harder back then and easier now (6 min).",
+          "Carry that quiet confidence into today's efforts (3 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_motivation_12",
+      "category": "motivation",
+      "th": {
+        "title": "แผนเปลี่ยนบทบาทเป็นนักทดลองปรับนิสัยที่หลุดบ่อย",
+        "steps": [
+          "เลือก 1 นิสัยที่ช่วงนี้ทำไม่ค่อยติดแล้วสังเกตว่ามักสะดุดตอนเวลาไหน (5 นาที)",
+          "ออกแบบการปรับเปลี่ยนเล็กๆ 1 อย่าง เช่น เปลี่ยนเวลาหรือย่อขั้นตอนลง (5 นาที)",
+          "ทดลองวิธีใหม่ทันทีวันนี้สัก 5 นาทีแบบสนุกๆ ไม่ตัดสินถูกผิด"
+        ]
+      },
+      "en": {
+        "title": "Curious Habit-Tweak Experiment",
+        "steps": [
+          "Pick one routine that keeps slipping and spot where friction shows up (5 min).",
+          "Design a single playful tweak, such as moving it to morning or cutting steps (5 min).",
+          "Test your new experiment for 5 light minutes today like a friendly scientist."
+        ]
+      }
+    },
+    {
+      "id": "plan_motivation_13",
+      "category": "motivation",
+      "th": {
+        "title": "แผนกลับมาต่อจังหวะหลังวันที่เว้นว่างไป",
+        "steps": [
+          "วางความรู้สึกเสียดายของเมื่อวานลงแบบไม่โทษตัวเอง (3 นาที)",
+          "เลือกทำกิจวัตรเดิมในเวอร์ชันเบาลงครึ่งหนึ่งเพื่อเชื่อมจังหวะกลับมา (9 นาที)",
+          "บันทึกการกลับมาของวันนี้เพื่อยืนยันว่าเส้นทางยังเดินต่อได้เสมอ (3 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Gentle Bounce-Back Restart Plan",
+        "steps": [
+          "Release any guilt about a skipped day yesterday in two calm breaths (3 min).",
+          "Complete a half-size version of your habit today to reconnect momentum (9 min).",
+          "Log your comeback calmly—continuity matters far more than perfection (3 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_motivation_14",
+      "category": "motivation",
+      "th": {
+        "title": "แผนเตรียมอุปกรณ์คืนนี้ให้พรุ่งนี้เริ่มได้ทันที",
+        "steps": [
+          "เลือกกิจกรรมเช้าพรุ่งนี้ที่อยากทำมากที่สุด 1 อย่าง (3 นาที)",
+          "หยิบชุด สมุด ปากกา หรืออุปกรณ์ทั้งหมดมาวางรวมกันให้พร้อมใช้ (7 นาที)",
+          "เคลียร์ทางเดินและมุมที่จะใช้ทำกิจกรรมให้โล่งพร้อมต้อนรับเช้าวันใหม่ (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Evening Launchpad Setup for Tomorrow",
+        "steps": [
+          "Pick one healthy habit you want to do effortlessly tomorrow morning (3 min).",
+          "Stage all needed gear, clothes, or books together in plain sight (7 min).",
+          "Clear the surrounding spot so morning action takes zero searching (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_motivation_15",
+      "category": "motivation",
+      "th": {
+        "title": "แผนรีเซ็ตกลางวันเริ่มใหม่ได้ทันทีไม่ต้องรอจันทร์",
+        "steps": [
+          "หากช่วงเช้าหลุดแผน ให้ล้างหน้าและดื่มน้ำ 1 แก้วเป็นสัญลักษณ์เริ่มใหม่ (4 นาที)",
+          "เลือกภารกิจเดียวที่พอทำจบได้ในช่วงบ่ายหรือเย็นวันนี้ (3 นาที)",
+          "ลงมือทำทันที 8 นาทีเพื่อดึงพลังความมั่นใจกลับคืนมา"
+        ]
+      },
+      "en": {
+        "title": "Mid-Day Fresh-Start Reset",
+        "steps": [
+          "Wash your hands and drink water to draw a clean line under a messy morning (4 min).",
+          "Choose just one worthwhile task that still fits comfortably today (3 min).",
+          "Give it 8 steady minutes right now to reclaim your day's rhythm."
+        ]
+      }
+    },
+    {
+      "id": "plan_motivation_16",
+      "category": "motivation",
+      "th": {
+        "title": "แผนให้คะแนนโหวตตัวตนที่คุณอยากเป็น",
+        "steps": [
+          "เขียนนิยามตัวตนที่อยากฝึกฝน 1 ประโยค เช่น ฉันเป็นคนที่ดูแลสุขภาพสม่ำเสมอ (4 นาที)",
+          "เลือกการกระทำเล็กๆ ที่สอดคล้องกับประโยคนั้น 1 อย่างแล้วลงมือทำ (8 นาที)",
+          "บันทึกไว้ในใจว่าวันนี้ได้โหวตคะแนนเพิ่มให้ตัวเองอีก 1 เสียง (3 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Identity-Vote Daily Practice",
+        "steps": [
+          "Write one simple identity statement—like I am someone who moves gently each day (4 min).",
+          "Perform one concrete 8-minute action that reflects that identity right now.",
+          "Pause to register today's vote for the steady person you are building (3 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_motivation_17",
+      "category": "motivation",
+      "th": {
+        "title": "แผนปิดจบเรื่องค้างคา 1 ชิ้นเพื่อความโล่งใจ",
+        "steps": [
+          "หยิบเรื่องจุกจิกที่ค้างในหัวมาหลายวัน เช่น จ่ายบิล นัดหมาย หรือตอบข้อความ (3 นาที)",
+          "ตั้งใจเคลียร์เรื่องนั้นให้เสร็จเรียบร้อยภายใน 9 นาที",
+          "หยุดรับรู้ความรู้สึกโล่งอกและเบาสบายหลังทำเสร็จ (3 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Close One Lingering Loose End",
+        "steps": [
+          "Choose one nagging minor errand—an unpaid bill, form, or overdue reply (3 min).",
+          "Finish it cleanly from start to end in a focused 9-minute burst.",
+          "Savor the immediate mental lightness once it is off your mind (3 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_motivation_18",
+      "category": "motivation",
+      "th": {
+        "title": "แผนเปลี่ยนคำว่าต้องทำเป็นลองทดลองทำดู",
+        "steps": [
+          "เลือกกิจกรรมที่รู้สึกเหมือนถูกบังคับทำอยู่ 1 อย่าง (3 นาที)",
+          "เปลี่ยนประโยคในใจเป็นลองสังเกตดูสิว่าทำสัก 8 นาทีแล้วจะรู้สึกอย่างไร",
+          "ลงมือทำด้วยท่าทีอยากรู้อยากเห็นแล้วจดความรู้สึกหลังทำเสร็จ (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Swap 'Have To' for 'Let's Experiment'",
+        "steps": [
+          "Notice one healthy habit that currently feels like a heavy obligation (3 min).",
+          "Reframe it playfully: let us test how 8 light minutes feel right now.",
+          "Jot down one neutral observation afterward without grading yourself (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_motivation_19",
+      "category": "motivation",
+      "th": {
+        "title": "แผนสร้างรางวัลเล็กที่อบอุ่นหลังทำภารกิจเสร็จ",
+        "steps": [
+          "กำหนดรางวัลเล็กๆ ที่ทำให้ยิ้มได้หลังจบงาน เช่น ชงโกโก้ ฟังเพลง หรือยืดตัว (3 นาที)",
+          "ลงมือทำภารกิจประจำวันด้วยความตั้งใจเต็มที่ 9 นาที",
+          "มอบรางวัลเล็กนั้นให้ตัวเองทันทีอย่างเต็มภาคภูมิ (3 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Instant Mini-Celebration Habit Loop",
+        "steps": [
+          "Pick a pleasant micro-reward waiting at the finish line—music, tea, or sunshine (3 min).",
+          "Complete 9 honest minutes on your chosen daily goal.",
+          "Enjoy your mini-reward right away so effort feels genuinely good (3 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_motivation_20",
+      "category": "motivation",
+      "th": {
+        "title": "แผนตัดการเปรียบเทียบแล้วโฟกัสเลนของตัวเอง",
+        "steps": [
+          "กดซ่อนหรือปิดฟีดบัญชีที่ดูแล้วทำให้รู้สึกด้อยค่าหรือเร่งรีบเกินไป (5 นาที)",
+          "เขียนความก้าวหน้าเฉพาะของตัวเองในสัปดาห์นี้ 2 ข้อ (5 นาที)",
+          "ใช้เวลาอีก 5 นาทีลงมือทำก้าวเล็กในเลนชีวิตของตัวเองอย่างสบายใจ"
+        ]
+      },
+      "en": {
+        "title": "Stay-In-Your-Own-Lane Feed Cleanse",
+        "steps": [
+          "Mute or unfollow accounts that trigger anxious comparison or rush (5 min).",
+          "Write two honest signs of progress from your own real life this month (5 min).",
+          "Invest 5 calm minutes into your own next step right away."
+        ]
+      }
+    },
+    {
+      "id": "plan_motivation_21",
+      "category": "motivation",
+      "th": {
+        "title": "แผนทบทวนความตั้งใจสั้นๆ กลางสัปดาห์",
+        "steps": [
+          "เช็กดูว่าตั้งแต่วันจันทร์มาอะไรที่ทำได้ลื่นไหลดีและอะไรที่ติดขัด (5 นาที)",
+          "ปรับลดรายการที่แน่นเกินจริงของช่วงครึ่งสัปดาห์หลังออกสัก 1 อย่าง (5 นาที)",
+          "เขียนกำลังใจสั้นๆ ให้ตัวเองสำหรับวันพฤหัสและศุกร์ (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Mid-Week Gentle Course Correction",
+        "steps": [
+          "Check what flowed smoothly since Monday and what felt bumpy (5 min).",
+          "Trim one overloaded item from the second half of your week (5 min).",
+          "Write a brief encouraging note to carry into the remaining days (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_motivation_22",
+      "category": "motivation",
+      "th": {
+        "title": "แผนเขียนการ์ดเตือนใจ 1 ใบวางบนโต๊ะ",
+        "steps": [
+          "เลือกคำพูดให้กำลังใจที่โดนใจคุณที่สุด 1 ประโยค (4 นาที)",
+          "เขียนด้วยลายมือลงกระดาษใบเล็กและตกแต่งง่ายๆ ตามชอบ (6 นาที)",
+          "วางไว้ข้างจอหรือขอบกระจกเพื่อให้เห็นทุกเช้าพร้อมยิ้มเล็กๆ (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Handwritten Desk Encouragement Card",
+        "steps": [
+          "Choose one grounded reminder phrase that genuinely encourages you (4 min).",
+          "Write it neatly by hand on a small index card or sticky note (6 min).",
+          "Prop it beside your screen or mirror to greet you warmly each morning (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_motivation_23",
+      "category": "motivation",
+      "th": {
+        "title": "แผนฝึกทักษะใหม่วันละ 15 นาทีแบบสบายๆ",
+        "steps": [
+          "เลือกทักษะที่อยากเก่งขึ้น 1 อย่าง เช่น ภาษา วาดรูป ดนตรี หรือทำอาหาร (2 นาที)",
+          "เปิดบทเรียนสั้นๆ หรือลงมือฝึกปฏิบัติจริงอย่างเพลิดเพลิน 10 นาที",
+          "จด 1 จุดเล็กๆ ที่เพิ่งเรียนรู้เพิ่มในวันนี้เก็บไว้ต่อยอด (3 นาที)"
+        ]
+      },
+      "en": {
+        "title": "15-Minute Playful Skill Practice",
+        "steps": [
+          "Pick one personal skill you enjoy—a language, chords, sketching, or cooking (2 min).",
+          "Practice hands-on for 10 unhurried minutes with zero pressure for mastery.",
+          "Note one tiny new detail you picked up today (3 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_motivation_24",
+      "category": "motivation",
+      "th": {
+        "title": "แผนสังเกตความภูมิใจในวันที่พลังงานน้อย",
+        "steps": [
+          "ยอมรับตามตรงว่าวันนี้พลังงานอยู่ระดับไหนโดยไม่ฝืนทำเกินตัว (3 นาที)",
+          "เลือกดูแลตัวเองแบบเบาที่สุด 1 อย่าง เช่น ยืดตัว ดื่มน้ำ หรือจัดเตียง (8 นาที)",
+          "บันทึกความสำเร็จเล็กๆ นั้นและชื่นชมความสม่ำเสมอของตัวเอง (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Low-Battery Consistency Win",
+        "steps": [
+          "Check in honestly with your energy level today without judging it (3 min).",
+          "Choose one gentle habit—light stretching, hydration, or making your bed (8 min).",
+          "Record that effort proudly as proof you can care for yourself kindly (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_motivation_25",
+      "category": "motivation",
+      "th": {
+        "title": "แผนหาความสุขเล็กๆ ระหว่างลงมือทำวันนี้",
+        "steps": [
+          "เลือกหนึ่งกิจวัตรประจำวันที่อยากทำให้เพลินขึ้นกว่าเดิม (3 นาที)",
+          "เติมรายละเอียดที่ชอบลงไป เช่น เปิดเพลงคลอ ใช้ปากกาสีสวย หรือเดินเส้นทางใหม่ (9 นาที)",
+          "ปิดท้ายด้วยการจดจำความรู้สึกสนุกที่เกิดขึ้นระหว่างทาง (3 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Add Joy to an Ordinary Routine",
+        "steps": [
+          "Select one everyday task you want to make slightly more enjoyable (3 min).",
+          "Layer in a small delight—good music, nice stationery, or a leafy path (9 min).",
+          "Notice how much lighter consistency feels when the process is fun (3 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_rest_recovery_01",
+      "category": "rest_recovery",
+      "th": {
+        "title": "แผนพักสายตาและสมองแบบ 20-20-20 เต็มอิ่ม",
+        "steps": [
+          "ปิดหรือพับหน้าจอทุกชนิดแล้วเอนหลังบนเก้าอี้สบายๆ (2 นาที)",
+          "มองวิวไกลๆ นอกหน้าต่างพร้อมกะพริบตาช้าๆ และประคบฝ่ามืออุ่นบนตา (8 นาที)",
+          "ลุกเดินจิบน้ำและหมุนไหล่เบาๆ ก่อนกลับเข้าสู่ช่วงถัดไป (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Complete Eye & Visual Fatigue Rest",
+        "steps": [
+          "Close all screens and lean back comfortably in your chair (2 min).",
+          "Rest your gaze on distant scenery, blink softly, and cup warm palms over eyes (8 min).",
+          "Stand for water and light shoulder circles before resuming your day (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_rest_recovery_02",
+      "category": "rest_recovery",
+      "th": {
+        "title": "แผนพักแผ่นหลังบนพื้นนุ่ม 15 นาที",
+        "steps": [
+          "ปูเสื่อหรือผ้านุ่มๆ บนพื้นเรียบแล้วนอนหงายชันเข่าขึ้นเล็กน้อย (3 นาที)",
+          "วางมือบนหน้าท้อง หลับตาหายใจสบายๆ ปล่อยแผ่นหลังวางเต็มพื้น 8 นาที",
+          "ค่อยๆ พลิกตะแคงลุกขึ้นอย่างช้าๆ พร้อมยืดแขนและจิบน้ำ (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Floor Spine-Unload Rest Pause",
+        "steps": [
+          "Lie on your back on a soft rug with knees bent and feet flat (3 min).",
+          "Rest hands gently on your belly, close eyes, and breathe calmly for 8 minutes.",
+          "Roll slowly to one side to rise, then reach upward and sip water (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_rest_recovery_03",
+      "category": "rest_recovery",
+      "th": {
+        "title": "แผนประคบอุ่นคลายบ่าและคอที่ตึงสะสม",
+        "steps": [
+          "ชุบผ้าขนหนูผืนเล็กในน้ำอุ่นพอดีผิวแล้วบิดหมาดๆ (4 นาที)",
+          "วางพาดบนบ่าและท้ายทอย นั่งหลับตาปล่อยไหล่ตกลงสบายๆ 7 นาที",
+          "เอาผ้าออกแล้วหมุนไหล่ช้าๆ และเอียงคอเบาๆ อีก 4 นาที"
+        ]
+      },
+      "en": {
+        "title": "Warm Towel Shoulder & Neck Soother",
+        "steps": [
+          "Soak a small towel in comfortably warm water and wring it out well (4 min).",
+          "Drape it across your neck and shoulders while sitting with closed eyes (7 min).",
+          "Remove the towel and finish with slow neck tilts and shoulder rolls (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_rest_recovery_04",
+      "category": "rest_recovery",
+      "th": {
+        "title": "แผนชาร์จแบตเงียบๆ หลังวันเข้าสังคมแน่น",
+        "steps": [
+          "เปลี่ยนเป็นเสื้อผ้าหลวมสบายและเปิดโหมดห้ามรบกวนมือถือ (3 นาที)",
+          "นั่งเงียบๆ คนเดียวในมุมโปรดโดยไม่ต้องตอบแชตหรือคุยกับใคร 9 นาที",
+          "จิบน้ำอุ่นหรือชาสมุนไพรเบาๆ เพื่อฟื้นความสงบข้างใน (3 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Post-Social Quiet Solitude Recharge",
+        "steps": [
+          "Change into soft loungewear and turn on Do Not Disturb (3 min).",
+          "Sit quietly alone in a comfortable corner with zero conversations for 9 minutes.",
+          "Sip warm water or herbal tea slowly as inner calm returns (3 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_rest_recovery_05",
+      "category": "rest_recovery",
+      "th": {
+        "title": "แผนดูแลฝ่าเท้าและขาหลังเดินเยอะทั้งวัน",
+        "steps": [
+          "ล้างเท้าให้สะอาดด้วยน้ำอุ่นแล้วเช็ดให้แห้งนุ่ม (4 นาที)",
+          "นั่งนวดคลึงอุ้งเท้า ส้นเท้า และน่องช้าๆ ทั้งสองข้าง 7 นาที",
+          "ยกขาพาดหมอนหนุนพักผ่อนสบายๆ อีก 4 นาที"
+        ]
+      },
+      "en": {
+        "title": "Tired-Feet & Calf Recovery Ritual",
+        "steps": [
+          "Rinse your feet with warm water and pat them dry gently (4 min).",
+          "Massage your arches, heels, and calves slowly with both hands (7 min).",
+          "Prop your feet up on a cushion for 4 restful minutes."
+        ]
+      }
+    },
+    {
+      "id": "plan_rest_recovery_06",
+      "category": "rest_recovery",
+      "th": {
+        "title": "แผนเปลี่ยนจากไถฟีดมาเป็นการพักที่สดชื่นจริง",
+        "steps": [
+          "ตั้งเวลาวางมือถือไว้อีกมุมห้องสัก 15 นาทีช่วงเย็นวันนี้ (2 นาที)",
+          "เลือกพักแบบสบายตา 1 อย่าง เช่น นั่งฟังเพลง หลับตาพัก หรือยืดเส้นช้าๆ (10 นาที)",
+          "สังเกตความเบาสบายของศีรษะเทียบกับตอนไถคลิปยาวๆ (3 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Swap Doomscrolling for Genuine Rest",
+        "steps": [
+          "Set your phone down across the room for 15 screen-free minutes (2 min).",
+          "Spend 10 minutes resting your eyes, stretching gently, or listening to soft music.",
+          "Notice how much clearer your mind feels afterward (3 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_rest_recovery_07",
+      "category": "rest_recovery",
+      "th": {
+        "title": "แผนเพลิดเพลินกับงานอดิเรกช้าๆ ไร้การวัดผล",
+        "steps": [
+          "หยิบอุปกรณ์งานอดิเรกที่ชอบ เช่น สมุดวาด ไหมพรม จิ๊กซอว์ หรือเครื่องดนตรี (3 นาที)",
+          "ทำเล่นๆ เพื่อความเพลิดเพลินล้วนๆ 10 นาทีแบบไม่สนผลลัพธ์",
+          "เก็บอุปกรณ์เรียบร้อยพร้อมรอยยิ้มที่ได้ให้สมองเล่นสนุก (2 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Zero-Goal Slow Hobby Playtime",
+        "steps": [
+          "Pull out an unhurried hobby—sketchbook, puzzle, yarn, or acoustic instrument (3 min).",
+          "Enjoy 10 relaxed minutes creating purely for fun without judging quality.",
+          "Tuck your supplies away feeling refreshed and playful (2 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_rest_recovery_08",
+      "category": "rest_recovery",
+      "th": {
+        "title": "แผนนั่งรับลมและแสงอ่อนๆ นอกบ้าน",
+        "steps": [
+          "หยิบแก้วน้ำเปล่าเดินออกไปนั่งที่ระเบียง ชานบ้าน หรือใต้ร่มไม้ (3 นาที)",
+          "ปล่อยสายตามองท้องฟ้า ฟังเสียงลม และสัมผัสอากาศธรรมชาติ 9 นาที",
+          "ยืดแขนบิดขี้เกียจเบาๆ ก่อนเดินกลับเข้าห้อง (3 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Outdoor Porch & Breeze Recharge",
+        "steps": [
+          "Carry a glass of water out to a porch, balcony, or shaded bench (3 min).",
+          "Watch clouds drift and listen to natural breeze and birds for 9 minutes.",
+          "Take a big, easy overhead stretch before stepping back indoors (3 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_rest_recovery_09",
+      "category": "rest_recovery",
+      "th": {
+        "title": "แผนเติมพลังใจด้วยเสียงหัวเราะเบาๆ",
+        "steps": [
+          "เลือกคลิปตลก การ์ตูนขำขัน หรือเรื่องเล่าอารมณ์ดีที่ชอบดูประจำ (3 นาที)",
+          "นั่งดูหรืออ่านให้เต็มอิ่มพร้อมปล่อยตัวหัวเราะสบายๆ 9 นาที",
+          "วางหน้าจอแล้วจิบน้ำพร้อมรับรู้ความโปร่งโล่งในอก (3 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Lighthearted Laughter Energy Refill",
+        "steps": [
+          "Pick a genuinely funny comedy clip, comic strip, or playful show scene (3 min).",
+          "Sit back and enjoy 9 minutes of pure amusement without multitasking.",
+          "Set screens aside and sip water while enjoying your lifted mood (3 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_rest_recovery_10",
+      "category": "rest_recovery",
+      "th": {
+        "title": "แผนรดน้ำและดูแลต้นไม้ใกล้ตัวพักใจ",
+        "steps": [
+          "เดินไปดูต้นไม้ริมระเบียงหรือหน้าบ้าน พร้อมหยิบขวดน้ำหรือบัวรดน้ำ (3 นาที)",
+          "ค่อยๆ รดน้ำ เช็ดฝุ่นบนใบ หรือเด็ดใบแห้งออกอย่างเบามือ (8 นาที)",
+          "ยืนชมสีเขียวสดชื่นและหายใจลึกๆ อีก 4 นาที"
+        ]
+      },
+      "en": {
+        "title": "Gentle Plant-Care & Greenery Pause",
+        "steps": [
+          "Fill a small watering can and visit your windowsill herbs or yard plants (3 min).",
+          "Water slowly, dust leaves gently, and trim dry stems with care (8 min).",
+          "Admire the fresh greenery with calm breaths for 4 minutes."
+        ]
+      }
+    },
+    {
+      "id": "plan_rest_recovery_11",
+      "category": "rest_recovery",
+      "th": {
+        "title": "แผนจัดมุมพักผ่อนแสนสบายประจำห้อง",
+        "steps": [
+          "เลือกเก้าอี้หรือมุมพื้นหนึ่งจุดที่ไม่ใช้ทำงานมาปัดฝุ่นจัดใหม่ (5 นาที)",
+          "วางหมอนนุ่ม ผ้าคลุมผืนโปรด และหนังสือหรือหูฟังไว้ใกล้มือ (5 นาที)",
+          "ทดลองนั่งพักเอนหลังในมุมใหม่นี้ทันที 5 นาที"
+        ]
+      },
+      "en": {
+        "title": "Cozy Recovery Nook Setup",
+        "steps": [
+          "Clear a non-work corner chair or floor cushion of stray clutter (5 min).",
+          "Add a soft throw blanket, pillow, and a favorite book or headphones (5 min).",
+          "Test out your new unwinding spot immediately for 5 peaceful minutes."
+        ]
+      }
+    },
+    {
+      "id": "plan_rest_recovery_12",
+      "category": "rest_recovery",
+      "th": {
+        "title": "แผนอ่านเรื่องบันเทิงที่ให้ความสุขล้วนๆ",
+        "steps": [
+          "หยิบนิยาย การ์ตูน หรือนิตยสารท่องเที่ยวที่ไม่มีเรื่องงานปะปน (2 นาที)",
+          "เอนหลังอ่านอย่างเพลิดเพลินในมุมแสงสบายตา 11 นาที",
+          "คั่นหน้าเก็บไว้ต่อพรุ่งนี้พร้อมพักสายตามองไกลสั้นๆ (2 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Pure-Delight Fiction Reading Break",
+        "steps": [
+          "Pick up a cozy novel, comic, or travel magazine unrelated to work (2 min).",
+          "Curl up in soft lighting and enjoy 11 minutes of effortless story time.",
+          "Bookmark your spot and blink slowly toward the window (2 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_rest_recovery_13",
+      "category": "rest_recovery",
+      "th": {
+        "title": "แผนพักหูและลำคอในความเงียบหลังวันเสียงดัง",
+        "steps": [
+          "เมื่อกลับเข้าห้อง ปล่อยให้ห้องเงียบโดยยังไม่เปิดทีวีหรือลำโพง (2 นาที)",
+          "จิบน้ำอุ่นหรือน้ำอุณหภูมิห้องช้าๆ เพื่อให้ลำคอชุ่มชื้นสบาย (5 นาที)",
+          "นั่งพักเงียบๆ ฟังเพียงเสียงลมหายใจอ่อนโยนของตัวเองอีก 8 นาที"
+        ]
+      },
+      "en": {
+        "title": "Post-Crowd Quiet Ear & Voice Rest",
+        "steps": [
+          "Leave TVs and speakers off for a quiet arrival back home (2 min).",
+          "Sip warm water gently to soothe a tired throat after talking (5 min).",
+          "Rest in calm acoustic stillness for 8 unhurried minutes."
+        ]
+      }
+    },
+    {
+      "id": "plan_rest_recovery_14",
+      "category": "rest_recovery",
+      "th": {
+        "title": "แผนกำหนดวันเบาๆ ประจำสัปดาห์ไว้ล่วงหน้า",
+        "steps": [
+          "เปิดปฏิทินดูสัปดาห์นี้และเลือก 1 วันที่จะลดความเข้มข้นของงานและกิจกรรม (5 นาที)",
+          "เขียนกิจกรรมผ่อนคลายที่อยากทำในวันนั้นไว้ 2 อย่าง เช่น เดินเล่นหรืออ่านหนังสือ (5 นาที)",
+          "ปิดท้ายด้วยการยืดแขนและหายใจสบายๆ รู้สึกดีที่มีวันพักรออยู่ (5 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Pre-Plan Your Weekly Light Recovery Day",
+        "steps": [
+          "Pick one lighter day on this week's calendar to ease your usual pace (5 min).",
+          "Jot down two gentle pleasures for it, such as a slow walk or good book (5 min).",
+          "Stretch calmly knowing protected downtime is already scheduled (5 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_rest_recovery_15",
+      "category": "rest_recovery",
+      "th": {
+        "title": "แผนจิบเครื่องดื่มเช้าช้าๆ แบบไม่เร่งรีบ",
+        "steps": [
+          "ชงเครื่องดื่มอุ่นที่ชอบ เช่น ชา กาแฟอ่อน หรือโกโก้ใส่แก้วใบโปรด (4 นาที)",
+          "วางมือถือทิ้งไว้ไกลตัวแล้วนั่งจิบช้าๆ ริมหน้าต่าง 8 นาที",
+          "ยืดตัวเบาๆ รับแสงเช้าก่อนเริ่มต้นภารกิจแรกของวัน (3 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Unhurried Morning Cup Ritual",
+        "steps": [
+          "Prepare your favorite warm morning drink in a mug you love (4 min).",
+          "Leave phones aside and sip slowly near natural window light for 8 minutes.",
+          "Take one gentle stretch before starting your first chore of the day (3 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_rest_recovery_16",
+      "category": "rest_recovery",
+      "th": {
+        "title": "แผนผ่อนแรงในวันที่กล้ามเนื้อเมื่อยล้า",
+        "steps": [
+          "เปลี่ยนแผนกิจกรรมหนักวันนี้เป็นเดินช้าๆ สบายๆ รอบบ้าน 6 นาที",
+          "ยืดเฉพาะส่วนที่ตึงเบาๆ ในระดับที่สบายตัวและผ่อนคลาย 6 นาที",
+          "ดื่มน้ำและเอนหลังพักให้ร่างกายฟื้นตัวเต็มที่ (3 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Sore-Muscle Active Recovery Swap",
+        "steps": [
+          "Trade strenuous workouts today for an easy 6-minute indoor or garden stroll.",
+          "Do mild, pain-free stretches only where muscles feel gently tight (6 min).",
+          "Hydrate and lounge comfortably so tissues recover well (3 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_rest_recovery_17",
+      "category": "rest_recovery",
+      "th": {
+        "title": "แผนพักบ่ายวันหยุดแบบไร้ความรู้สึกผิด",
+        "steps": [
+          "ตั้งนาฬิกาเตือนเบาๆ ไว้ที่ 15 นาทีเพื่อจะได้พักอย่างวางใจ (2 นาที)",
+          "เอนตัวบนโซฟาหรือหมอนนุ่ม ห่มผ้าบางๆ หลับตาหรือฟังเพลงช้า 10 นาที",
+          "ค่อยๆ ลุกขึ้นบิดขี้เกียจและดื่มน้ำเย็นเติมความสดชื่น (3 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Guilt-Free Afternoon Sofa Lounge",
+        "steps": [
+          "Set a gentle 15-minute chime so you do not worry about losing track of time (2 min).",
+          "Rest under a light throw blanket listening to mellow music or daydreaming (10 min).",
+          "Stretch lazily and sip cool water before easing back up (3 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_rest_recovery_18",
+      "category": "rest_recovery",
+      "th": {
+        "title": "แผนปล่อยวางงานบ้านไม่เร่งด่วนในคืนที่ล้าจัด",
+        "steps": [
+          "เช็กเฉพาะ 1–2 สิ่งที่จำเป็นจริงๆ ก่อนนอน เช่น ล้างหน้าและล็อกประตู (5 นาที)",
+          "อนุญาตตัวเองให้วางกองผ้าหรือจานบางใบไว้จัดการพรุ่งนี้เช้า (3 นาที)",
+          "เปลี่ยนชุดนอนและเอนตัวพักผ่อนเร็วขึ้นกว่าปกติ (7 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Empty-Battery Evening Permission Plan",
+        "steps": [
+          "Handle only true essentials like washing up and locking doors (5 min).",
+          "Give yourself kind permission to leave folding laundry for tomorrow (3 min).",
+          "Slip into soft pajamas and unwind peacefully earlier tonight (7 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_rest_recovery_19",
+      "category": "rest_recovery",
+      "th": {
+        "title": "แผนหยุดพักเมื่อร่างกายส่งสัญญาณง่วงและหาว",
+        "steps": [
+          "หยุดพิมพ์หรืออ่านทันทีที่เริ่มหาวซ้ำและอ่านวนประโยคเดิม (2 นาที)",
+          "ลุกไปล้างมือด้วยน้ำเย็น เดินยืดแขน และมองไกลนอกห้อง 8 นาที",
+          "นั่งหลับตาพักสมองเงียบๆ อีก 5 นาทีแล้วค่อยตัดสินใจว่าจะลุยต่อหรือพอแค่นี้"
+        ]
+      },
+      "en": {
+        "title": "Honest-Yawn Mid-Work Breather",
+        "steps": [
+          "Pause typing right away when repeated yawns or rereading shows up (2 min).",
+          "Rinse hands cool, stretch overhead, and gaze outside for 8 minutes.",
+          "Sit with closed eyes for 5 quiet minutes before deciding your next move."
+        ]
+      }
+    },
+    {
+      "id": "plan_rest_recovery_20",
+      "category": "rest_recovery",
+      "th": {
+        "title": "แผนตัดเสียงแจ้งเตือนเปิดโหมดพักเย็นนี้",
+        "steps": [
+          "ตั้งเวลาโหมดห้ามรบกวนไว้ 1 ชั่วโมงช่วงเย็นวันนี้ (3 นาที)",
+          "ใช้ 9 นาทีแรกจัดบ้านเบาๆ หรือเตรียมมื้อเย็นอย่างสงบไร้เสียงติ๊ง",
+          "ดื่มน้ำอุ่นและยืดคอไหล่เพลินๆ อีก 3 นาที"
+        ]
+      },
+      "en": {
+        "title": "Evening Notification-Off Sanctuary",
+        "steps": [
+          "Schedule a full hour of Do Not Disturb for this evening (3 min).",
+          "Spend the first 9 minutes prepping dinner or relaxing without a single ping.",
+          "Loosen your neck and enjoy warm water in total peace (3 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_rest_recovery_21",
+      "category": "rest_recovery",
+      "th": {
+        "title": "แผนฟื้นความสดชื่นมือและนิ้วหลังใช้งานหนัก",
+        "steps": [
+          "ล้างมือด้วยน้ำอุ่นและทาครีมบำรุงมืออย่างอ่อนโยน (4 นาที)",
+          "นวดอุ้งมือและคลึงข้อนิ้วทีละนิ้วทั้งซ้ายและขวาช้าๆ (7 นาที)",
+          "กางมือสลับสะบัดเบาๆ ให้รู้สึกโปร่งสบาย (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Soothing Hand & Finger Care Pause",
+        "steps": [
+          "Wash hands in warm water and smooth on gentle hand lotion (4 min).",
+          "Massage each palm and gently press along every finger for 7 minutes.",
+          "Finish with wide finger stretches and light wrist shakes (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_rest_recovery_22",
+      "category": "rest_recovery",
+      "th": {
+        "title": "แผนฟังอัลบั้มโปรดเต็มเพลงแบบไม่ต้องรีบ",
+        "steps": [
+          "เลือกอัลบั้มหรือเพลงที่ให้ความรู้สึกอบอุ่นปลอดภัย 3–4 เพลง (2 นาที)",
+          "เอนหลังหลับตาบนเตียงหรือเก้าอี้ฟังต่อเนื่องแบบไม่กดข้าม 10 นาที",
+          "ลุกขึ้นช้าๆ ยืดลำตัว และดื่มน้ำเปล่า 1 แก้ว (3 นาที)"
+        ]
+      },
+      "en": {
+        "title": "No-Skip Cozy Album Listening Rest",
+        "steps": [
+          "Choose three comforting tracks from a favorite mellow album (2 min).",
+          "Lie back with closed eyes listening all the way through without skipping (10 min).",
+          "Rise unhurriedly, stretch tall, and take a cool drink of water (3 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_rest_recovery_23",
+      "category": "rest_recovery",
+      "th": {
+        "title": "แผนทบทวนความใจดีที่มอบให้ตัวเองในวันพัก",
+        "steps": [
+          "ถามตัวเองเบาๆ ว่าวันนี้ร่างกายหรือใจกำลังโหยหาอะไรมากที่สุด (4 นาที)",
+          "จัดสิ่งนั้นให้ตัวเองทันทีในเวอร์ชันที่ทำได้ง่าย เช่น เอนพัก น้ำอุ่น หรือความเงียบ (7 นาที)",
+          "จด 1 บรรทัดขอบคุณร่างกายที่พาเราผ่านมาได้อีกหนึ่งวัน (4 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Gentle Body-Check Kindness Plan",
+        "steps": [
+          "Ask yourself softly what your body or mind craves most right now (4 min).",
+          "Offer the simplest version immediately—quietness, warmth, or soft stretching (7 min).",
+          "Note one brief thank-you to your body for carrying you through today (4 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_rest_recovery_24",
+      "category": "rest_recovery",
+      "th": {
+        "title": "แผนผ่อนจังหวะช่วงสัปดาห์เปลี่ยนผ่าน",
+        "steps": [
+          "ยอมรับว่าช่วงเปลี่ยนงาน ย้ายที่ หรืออากาศเปลี่ยนอาจทำให้เหนื่อยไวกว่าปกติ (3 นาที)",
+          "เลือกตัดงานเสริมที่ไม่จำเป็นออก 1 อย่างและขยับเวลานอนให้เร็วขึ้น (6 นาที)",
+          "นั่งพักจิบน้ำอุ่นและหายใจสบายๆ เติมความมั่นคงให้ใจ (6 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Transition-Season Gentle Pacing Plan",
+        "steps": [
+          "Acknowledge that big changes or weather shifts naturally use extra energy (3 min).",
+          "Drop one optional side task today and plan an earlier bedtime (6 min).",
+          "Sit calmly with warm water and slow breaths to stay grounded (6 min)."
+        ]
+      }
+    },
+    {
+      "id": "plan_rest_recovery_25",
+      "category": "rest_recovery",
+      "th": {
+        "title": "แผนพักจากการวัดผลและเช็กลิสต์ 1 ช่วงเย็น",
+        "steps": [
+          "ปิดสมุดเช็กลิสต์และแอปติดตามตัวเลขทั้งหมดจนถึงเช้าวันพรุ่งนี้ (3 นาที)",
+          "ใช้เวลา 9 นาทีเดินเล่นเบาๆ คุยกับคนใกล้ตัว หรือนั่งฟังเสียงรอบบ้าน",
+          "ปิดท้ายด้วยรอยยิ้มว่าคุณมีคุณค่าเสมอแม้ในชั่วโมงที่ไม่ได้สร้างผลงาน (3 นาที)"
+        ]
+      },
+      "en": {
+        "title": "Unmeasured Evening Rest Reset",
+        "steps": [
+          "Close checklists and productivity trackers until tomorrow morning (3 min).",
+          "Spend 9 minutes strolling slowly, chatting warmly, or watching twilight.",
+          "Remind yourself kindly that your worth never depends on constant output (3 min)."
+        ]
+      }
+    }
+  ]
+}

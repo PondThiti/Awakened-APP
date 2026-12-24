@@ -1,0 +1,2405 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "art_movement_01",
+      "category": "movement",
+      "th": {
+        "title": "ลุกเดินสั้นๆ ระหว่างงาน",
+        "body": "การนั่งติดเก้าอี้หลายชั่วโมงทำให้ตัวหนักและสมองตื้อได้ง่าย ลองลุกเดินรอบห้องหรือเดินไปชงเครื่องดื่มแค่สองสามนาทีหลังจบแต่ละงานย่อย การขยับสั้นๆ แบบนี้ช่วยให้เลือดไหลเวียนดีขึ้นและกลับมาโฟกัสได้สบายกว่าเดิม"
+      },
+      "en": {
+        "title": "Take Micro-Walks Between Tasks",
+        "body": "Sitting in one spot for hours leaves your legs stiff and your thoughts foggy. Stand up and stroll around the room for two or three minutes whenever you finish a small task. Brief walking breaks refresh your circulation and make the next block of work feel lighter."
+      }
+    },
+    {
+      "id": "art_movement_02",
+      "category": "movement",
+      "th": {
+        "title": "หมุนข้อต่อเบาๆ หลังตื่นนอน",
+        "body": "ตอนเช้าหลังลุกจากเตียง ร่างกายมักยังตึงจากการนอนนิ่งตลอดคืน ลองหมุนข้อเท้า ข้อมือ ไหล่ และเอวช้าๆ ก่อนหยิบมือถือขึ้นมาดู การปลุกข้อต่ออย่างนุ่มนวลช่วยให้เริ่มต้นเช้าวันใหม่ได้คล่องตัวขึ้นมาก"
+      },
+      "en": {
+        "title": "Wake Up Joints Before Checking Your Phone",
+        "body": "Right after getting out of bed, your joints often feel stiff from hours of stillness. Slowly circle your ankles, wrists, shoulders, and hips before reaching for your screen. Gentle morning joint circles ease you into the day smoothly."
+      }
+    },
+    {
+      "id": "art_movement_03",
+      "category": "movement",
+      "th": {
+        "title": "ขึ้นบันไดแทนลิฟต์สักหนึ่งชั้น",
+        "body": "ไม่จำเป็นต้องเปลี่ยนมาขึ้นบันไดสิบชั้นทันทีในวันเดียว เริ่มจากเลือกเดินขึ้นหรือลงแค่หนึ่งถึงสองชั้นเวลาไม่รีบก็ได้ แรงก้าวเล็กๆ เหล่านี้สะสมเป็นความแข็งแรงของขาได้โดยไม่ต้องหาเวลาออกกำลังกายเพิ่ม"
+      },
+      "en": {
+        "title": "Take One Flight of Stairs Instead of the Lift",
+        "body": "You do not need to climb ten stories to build everyday leg stamina. Choose the stairs for just one or two floors whenever you are not carrying heavy bags or rushing. Small daily climbs add steady movement without needing extra schedule space."
+      }
+    },
+    {
+      "id": "art_movement_04",
+      "category": "movement",
+      "th": {
+        "title": "คลายไหล่ห่อจากหน้าจอ",
+        "body": "เวลาเพ่งหน้าจอนานๆ ไหล่เรามักยกสูงและห่อเข้าด้านหน้าโดยไม่รู้ตัว ลองยกไหล่ขึ้นใกล้หูแล้วหมุนไปด้านหลังพร้อมปล่อยลงช้าๆ ทำซ้ำสักห้าครั้งจะรู้สึกอกเปิดกว้างและหายใจได้โล่งขึ้นทันที"
+      },
+      "en": {
+        "title": "Reset Hunched Shoulders from Screen Time",
+        "body": "Hours of looking at a monitor quietly pull your shoulders upward and forward. Shrug gently toward your ears, roll your shoulder blades back, and let them drop with a slow exhale. Five slow rolls open your chest and ease upper-back tightness."
+      }
+    },
+    {
+      "id": "art_movement_05",
+      "category": "movement",
+      "th": {
+        "title": "ขยับข้อเท้าคลายความตึง",
+        "body": "ข้อเท้าเป็นจุดที่คนมักมองข้ามแต่แบกรับน้ำหนักเราทุกก้าว ลองกระดกปลายเท้าขึ้นลงและหมุนข้อเท้าเป็นวงกลมทั้งสองทิศทางระหว่างนั่งพัก ข้อเท้าที่ยืดหยุ่นช่วยให้เดินสบายและทรงตัวได้มั่นคงขึ้น"
+      },
+      "en": {
+        "title": "Loosen Tight Ankles While Seated",
+        "body": "Ankles carry every step you take yet rarely get attention during busy days. Flex your toes up and down, then draw slow circles in both directions under your desk. Supple ankles make walking feel smoother and steadier."
+      }
+    },
+    {
+      "id": "art_movement_06",
+      "category": "movement",
+      "th": {
+        "title": "ยืนคุยโทรศัพท์เปลี่ยนอิริยาบถ",
+        "body": "ทุกครั้งที่มีสายเข้าหรือต้องประชุมแบบไม่ต้องพิมพ์งาน ลองลุกขึ้นยืนหรือเดินช้าๆ ไปมาในห้อง การจับคู่การยืนเข้ากับเสียงโทรศัพท์ช่วยให้ลดเวลานั่งติดเก้าอี้ได้โดยแทบไม่ต้องใช้ความพยายามเพิ่ม"
+      },
+      "en": {
+        "title": "Stand Up for Short Phone Calls",
+        "body": "Whenever a voice call comes in and you do not need to type, rise from your chair and pace gently. Tying standing time to a routine trigger breaks up long stretches of sitting effortlessly. Your back gets a welcome change of posture without interrupting your conversation."
+      }
+    },
+    {
+      "id": "art_movement_07",
+      "category": "movement",
+      "th": {
+        "title": "ยืดหน้าสะโพกหลังนั่งทำงานนาน",
+        "body": "การนั่งพับสะโพกตลอดบ่ายทำให้กล้ามเนื้อหน้าขาและสะโพกหดเกร็ง ก้าวขาข้างหนึ่งไปด้านหลังแล้วดันสะโพกไปข้างหน้าเบาๆ จนรู้สึกตึงพอสบาย ค้างไว้สักครู่แล้วสลับข้างจะช่วยให้ยืนตัวตรงได้สบายขึ้น"
+      },
+      "en": {
+        "title": "Stretch Tight Hip Flexors After Sitting",
+        "body": "Long afternoons in a chair keep the front of your hips folded and tight. Step one foot back into a gentle standing lunge and shift your hips forward until you feel a mild stretch. Hold calmly and switch sides so standing tall feels natural again."
+      }
+    },
+    {
+      "id": "art_movement_08",
+      "category": "movement",
+      "th": {
+        "title": "คลายข้อมือและนิ้วมือสายพิมพ์",
+        "body": "พิมพ์คีย์บอร์ดหรือจับเมาส์ต่อเนื่องทั้งวันทำให้ข้อมือและแขนท่อนล่างเมื่อยล้า ลองยืดแขนไปด้านหน้าแล้วใช้อีกมือดึงปลายนิ้วเข้าหาตัวเบาๆ พร้อมกางและกำนิ้วช้าๆ จะช่วยให้มือผ่อนคลายและลดอาการล้าสะสม"
+      },
+      "en": {
+        "title": "Give Typing Wrists and Fingers a Break",
+        "body": "Hours on a keyboard or touchscreen strain the small muscles along your forearms and palms. Extend one arm forward, gently draw your fingertips back with your other hand, and finish by spreading and curling your fingers. A quick hand reset keeps typing comfortable."
+      }
+    },
+    {
+      "id": "art_movement_09",
+      "category": "movement",
+      "th": {
+        "title": "เอียงคอเบาๆ คลายล้าท้ายทอย",
+        "body": "การก้มดูมือถือบ่อยๆ ทำให้ด้านข้างลำคอและท้ายทอยตึงจนปวดหน่วง ลองปล่อยไหล่ลงต่ำแล้วค่อยๆ เอียงหูเข้าหาไหล่โดยไม่ต้องออกแรงกระชาก ค้างไว้หายใจลึกๆ สองสามรอบแล้วสลับข้างอย่างช้าๆ"
+      },
+      "en": {
+        "title": "Ease Neck Stiffness with Slow Side Tilts",
+        "body": "Looking down at phones puts quiet strain along the sides of your neck and upper shoulders. Drop both shoulders away from your ears and tilt one ear gently toward the shoulder without forcing it. Pause for three calm breaths before repeating on the other side."
+      }
+    },
+    {
+      "id": "art_movement_10",
+      "category": "movement",
+      "th": {
+        "title": "เดินช้าๆ หลังมื้อกลางวัน",
+        "body": "แทนที่จะรีบกลับมานั่งจ้องหน้าจอทันทีหลังกินข้าว ลองเดินเล่นช้าๆ รอบอาคารหรือใต้ร่มไม้สักห้าถึงสิบนาที การเดินสบายๆ หลังมื้ออาหารช่วยให้รู้สึกไม่ง่วงซึมช่วงบ่ายและสมองปลอดโปร่งขึ้น"
+      },
+      "en": {
+        "title": "Stroll Gently After Lunch",
+        "body": "Instead of returning straight to your desk after eating, take a relaxed five-to-ten-minute walk outdoors or down the hall. Easy movement after lunch softens the heavy afternoon slump and clears your head. Keep the pace conversational and unhurried."
+      }
+    },
+    {
+      "id": "art_movement_11",
+      "category": "movement",
+      "th": {
+        "title": "เขย่งปลายเท้าระหว่างรอต้มน้ำ",
+        "body": "ช่วงเวลาสั้นๆ อย่างตอนรอกาต้มน้ำเดือดหรือรอไมโครเวฟมักผ่านไปเฉยๆ ลองเกาะเคาน์เตอร์เบาๆ แล้วยกส้นเท้าขึ้นลงช้าๆ สักสิบครั้ง ท่าง่ายๆ นี้ช่วยปลุกกล้ามเนื้อน่องให้ตื่นตัวได้ดีมาก"
+      },
+      "en": {
+        "title": "Try Calf Raises While Waiting for the Kettle",
+        "body": "Short kitchen waits while heating water or making tea are easy pockets for movement. Rest your fingertips lightly on the counter and lift your heels up and down slowly ten times. This simple motion wakes up your lower legs with zero equipment."
+      }
+    },
+    {
+      "id": "art_movement_12",
+      "category": "movement",
+      "th": {
+        "title": "ฝึกทรงตัวขาเดียวบนพื้นเรียบ",
+        "body": "การทรงตัวที่ดีช่วยให้เคลื่อนไหวในชีวิตประจำวันได้มั่นคงขึ้น ลองยืนขาเดียวใกล้ผนังหรือเก้าอี้สักยี่สิบวินาทีตอนแปรงฟันหรือใส่ถุงเท้า หากเริ่มเซก็แตะผนังช่วยได้เลยแล้วค่อยๆ ฝึกให้ร่างกายคุ้นชิน"
+      },
+      "en": {
+        "title": "Practice Single-Leg Balance Near a Wall",
+        "body": "Steady balance supports confident movement in everyday life. Stand on one foot beside a wall or sturdy chair for twenty seconds while brushing your teeth. Touch the support whenever you wobble and let your ankles learn control gradually."
+      }
+    },
+    {
+      "id": "art_movement_13",
+      "category": "movement",
+      "th": {
+        "title": "วิดพื้นกับผนังแบบไม่หนักข้อ",
+        "body": "หากวิดพื้นบนพื้นยังรู้สึกหนักเกินไป การวิดพื้นกับผนังเป็นทางเลือกที่เริ่มได้ทันที ยืนห่างผนังพอประมาณ วางมือระดับอกแล้วดันตัวเข้าออกช้าๆ โดยเกร็งลำตัวเบาๆ ช่วยขยับแขนและอกได้อย่างปลอดภัย"
+      },
+      "en": {
+        "title": "Use Wall Push-Ups for Gentle Upper-Body Wake-Up",
+        "body": "Floor push-ups can feel demanding when you are just getting moving again. Stand a step from a sturdy wall, place your hands at chest height, and press slowly in and out while keeping your torso straight. Wall push-ups wake up your arms and chest kindly."
+      }
+    },
+    {
+      "id": "art_movement_14",
+      "category": "movement",
+      "th": {
+        "title": "บิดลำตัวช่วงอกเปิดการหายใจ",
+        "body": "หลังส่วนบนที่แข็งตึงมักทำให้เรางอตัวและหายใจตื้น ลองนั่งหลังตรงแล้วค่อยๆ บิดลำตัวไปด้านข้างพร้อมวางมือบนพนักเก้าอี้เบาๆ หมุนตามเท่าที่สบายทั้งซ้ายและขวาจะรู้สึกช่วงอกโล่งขึ้น"
+      },
+      "en": {
+        "title": "Open Your Upper Back with Gentle Seated Twists",
+        "body": "Stiffness through the mid-back often leaves your posture curled and your breath shallow. Sit upright, rest one hand on the backrest, and turn your ribcage gently toward one side within a comfortable range. Alternate smoothly to invite freer breathing."
+      }
+    },
+    {
+      "id": "art_movement_15",
+      "category": "movement",
+      "th": {
+        "title": "ขยับตัวตามเพลงโปรดหนึ่งเพลง",
+        "body": "การเคลื่อนไหวไม่จำเป็นต้องจริงจังหรือเหมือนเข้ายิมเสมอไป ลองเปิดเพลงจังหวะสนุกที่ชอบแล้วขยับไหล่ โยกตัว หรือเต้นเล่นในห้องแค่สามนาที ความสนุกช่วยให้ร่างกายได้ขยับพร้อมอารมณ์ที่สดใสขึ้น"
+      },
+      "en": {
+        "title": "Move to One Favorite Song",
+        "body": "Movement does not always need sets, reps, or athletic gear to count. Put on one upbeat track you genuinely enjoy and sway, step, or dance around your room for three minutes. Playful motion lifts your mood while waking up your whole body."
+      }
+    },
+    {
+      "id": "art_movement_16",
+      "category": "movement",
+      "th": {
+        "title": "เดินคิดไอเดียแทนการนั่งจ้องโต๊ะ",
+        "body": "เวลาคิดงานไม่ออก การนั่งเพ่งจอเดิมซ้ำๆ ยิ่งทำให้ตันได้ง่าย ลองลุกเดินช้าๆ ในบ้านหรือรอบซอยแล้วบันทึกเสียงไอเดียลงมือถือ จังหวะการก้าวเท้ามักช่วยให้ความคิดใหม่ๆ ไหลลื่นขึ้นอย่างน่าประหลาดใจ"
+      },
+      "en": {
+        "title": "Walk Out Your Ideas Instead of Staring at a Desk",
+        "body": "When a problem feels stuck, staying glued to your chair often loops the same thoughts. Take a slow walk around the block and speak rough ideas into a voice memo. Rhythmic stepping frequently unlocks fresher perspectives than sitting still."
+      }
+    },
+    {
+      "id": "art_movement_17",
+      "category": "movement",
+      "th": {
+        "title": "ย่อเข่าเก็บของให้ถนอมหลัง",
+        "body": "ในแต่ละวันเราก้มหยิบของจากพื้นหลายครั้งโดยมักโค้งหลังแทนการงอเข่า ลองฝึกย่อเข่าและพับสะโพกลงไปหยิบของพร้อมดึงของเข้ามาใกล้ตัว การเปลี่ยนนิสัยเล็กๆ นี้ช่วยถนอมหลังล่างได้ในระยะยาว"
+      },
+      "en": {
+        "title": "Bend Your Knees When Picking Things Up",
+        "body": "Everyday tasks ask us to reach the floor repeatedly, and rounding the lower back builds quiet strain. Hinge at the hips, bend your knees, and hold objects close to your body as you rise. Turning daily chores into mindful motion protects your back."
+      }
+    },
+    {
+      "id": "art_movement_18",
+      "category": "movement",
+      "th": {
+        "title": "ยืดเส้นช้าๆ ช่วงเย็นทิ้งความตึง",
+        "body": "ช่วงเย็นหลังเสร็จภารกิจคือจังหวะเหมาะที่จะปลดปล่อยความล้าที่สะสมมาทั้งวัน ปูเสื่อหรือผ้าขนหนูแล้วค่อยๆ ยืดหลังขา หลังล่าง และแขนโดยไม่ต้องเร่งรีบ แค่ห้านาทีก็ช่วยให้ตัวเบาสบายขึ้นเยอะ"
+      },
+      "en": {
+        "title": "Unwind Daytime Tension with an Evening Stretch",
+        "body": "Early evening is an ideal moment to release tightness collected through the day. Spread a mat or towel and move unhurriedly through gentle stretches for your hamstrings, lower back, and arms. Five unhurried minutes help your body shift out of work mode."
+      }
+    },
+    {
+      "id": "art_movement_19",
+      "category": "movement",
+      "th": {
+        "title": "ท่าที่ดีที่สุดคือท่าถัดไป",
+        "body": "หลายคนพยายามนั่งหลังตรงเป๊ะจนเกร็งทั้งตัว ซึ่งก็ทำให้เมื่อยไม่แพ้การนั่งหลังค่อม สิ่งที่ร่างกายชอบจริงๆ คือการได้ขยับเปลี่ยนท่าบ่อยๆ ทั้งนั่งพิง นั่งตรง ลุกยืน หรือเดินสลับกันไปตลอดวัน"
+      },
+      "en": {
+        "title": "Your Best Posture Is Your Next Posture",
+        "body": "Holding a rigid upright pose for hours can tire your muscles just as much as slouching. What your body truly appreciates is frequent variety across the day. Alternate between leaning back, sitting tall, standing up, and walking briefly."
+      }
+    },
+    {
+      "id": "art_movement_20",
+      "category": "movement",
+      "th": {
+        "title": "เดินแกว่งแขนรับลมด้านนอก",
+        "body": "การเดินอยู่แต่ในห้องแอร์ต่างจากการได้ออกไปเจออากาศและวิวด้านนอก ลองเดินแกว่งแขนตามธรรมชาติในสวนหรือทางเดินแถวบ้านสักสิบนาที แสงธรรมชาติและสายลมช่วยเติมความสดชื่นให้ทั้งกายและใจ"
+      },
+      "en": {
+        "title": "Take an Outdoor Walk with Natural Arm Swing",
+        "body": "Stepping outside feels noticeably different from pacing indoors under artificial light. Head down a nearby path for ten minutes and let your arms swing freely beside you. Fresh air and changing scenery refresh both energy and outlook."
+      }
+    },
+    {
+      "id": "art_movement_21",
+      "category": "movement",
+      "th": {
+        "title": "ฟังสัญญาณร่างกายแล้วผ่อนจังหวะได้เสมอ",
+        "body": "การดูแลตัวเองด้วยการขยับร่างกายควรทำให้รู้สึกดีขึ้น ไม่ใช่เจ็บแปลบหรือฝืนจนบาดเจ็บ หากท่าไหนรู้สึกตึงเกินพอดีหรือเจ็บข้อต่อ ให้ลดระยะการขยับหรือหยุดพักทันที การเคารพขีดจำกัดช่วยให้ทำต่อเนื่องได้นานกว่า"
+      },
+      "en": {
+        "title": "Ease Up Early When Something Feels Sharp",
+        "body": "Daily movement should leave you feeling steadier, not strained or hurt. Whenever a stretch or exercise triggers sharp discomfort in a joint or muscle, shorten the range or stop right away. Respecting body signals keeps your routine sustainable."
+      }
+    },
+    {
+      "id": "art_movement_22",
+      "category": "movement",
+      "th": {
+        "title": "วางรองเท้าไว้ใกล้ประตูช่วยชวนเดิน",
+        "body": "บางครั้งที่เราไม่อยากออกไปเดินไม่ใช่เพราะขี้เกียจ แต่เพราะมีขั้นตอนจุกจิกเยอะเกินไป ลองวางรองเท้าผ้าใบคู่ที่ใส่สบายไว้ตรงประตูให้เห็นชัดๆ ลดแรงเสียดทานลงนิดเดียวก็ทำให้ก้าวแรกง่ายขึ้นมาก"
+      },
+      "en": {
+        "title": "Keep Walking Shoes Visible by the Door",
+        "body": "Skipping a walk often comes down to tiny bits of friction rather than lack of willpower. Leave your most comfortable sneakers right beside the doorway where you see them easily. Making the first step effortless invites more spontaneous strolls."
+      }
+    },
+    {
+      "id": "art_movement_23",
+      "category": "movement",
+      "th": {
+        "title": "ขยับร่างกายช่วงพักระหว่างตอนซีรีส์",
+        "body": "การดูซีรีส์เพลินๆ มักทำให้เรานั่งท่าเดิมยาวหลายชั่วโมงโดยไม่รู้ตัว ลองตั้งกติกาสนุกๆ กับตัวเองว่าจบหนึ่งตอนให้ลุกยืดแขน หมุนไหล่ หรือเดินไปหยิบน้ำก่อนกดดูตอนต่อไป ร่างกายจะไม่เมื่อยล้าเกินไป"
+      },
+      "en": {
+        "title": "Stretch Between Streaming Episodes",
+        "body": "Watching shows back-to-back easily locks you into the couch for an entire evening. Make a lighthearted habit of standing up to reach overhead, roll your shoulders, or refill water before starting the next episode. Your body stays relaxed without ruining screen time."
+      }
+    },
+    {
+      "id": "art_movement_24",
+      "category": "movement",
+      "th": {
+        "title": "แบ่งถือของสองข้างให้บาลานซ์หลัง",
+        "body": "เวลาซื้อของเข้าบ้าน เรามักรวบถุงหนักทั้งหมดไว้ข้างที่ถนัดข้างเดียวจนลำตัวเอียง ลองแบ่งน้ำหนักใส่ถุงสองข้างให้พอๆ กัน หรือสลับข้างถือระหว่างเดิน จะช่วยลดความตึงของบ่าและหลังส่วนล่างได้ดี"
+      },
+      "en": {
+        "title": "Balance Grocery Bags Across Both Hands",
+        "body": "Carrying every heavy bag in your dominant hand pulls your spine off center all the way home. Split loads evenly between left and right sides, or switch hands halfway through your walk. Balanced carrying keeps your shoulders and lower back happier."
+      }
+    },
+    {
+      "id": "art_movement_25",
+      "category": "movement",
+      "th": {
+        "title": "โก่งและแอ่นหลังเบาๆ คลายแนวกระดูกสันหลัง",
+        "body": "หลังจากนั่งหรือยืนทั้งวัน แนวหลังมักรู้สึกแข็งเป็นท่อนเดียวกัน ลองวางมือบนเข่าขณะนั่งหรือยืนแล้วค่อยๆ โก่งหลังพร้อมหายใจออก และแอ่นอกเปิดเบาๆ พร้อมหายใจเข้า จังหวะช้าๆ นี้ช่วยให้แผ่นหลังผ่อนคลายอย่างนุ่มนวล"
+      },
+      "en": {
+        "title": "Wave Your Spine Gently with Seated Cat-Cow",
+        "body": "By late afternoon your spine can feel locked into one stiff line. Place your palms on your knees, round your upper back softly on an exhale, and lift your chest gently on an inhale. Slow spinal waves restore ease across your whole back."
+      }
+    },
+    {
+      "id": "art_sleep_01",
+      "category": "sleep",
+      "th": {
+        "title": "ตื่นเวลาใกล้เดิมช่วยตั้งจังหวะร่างกาย",
+        "body": "การเข้านอนตรงเวลาอาจทำได้ยากในวันที่งานยุ่ง แต่เวลาตื่นเป็นจุดที่เราคุมได้ง่ายกว่า ลองตื่นในช่วงเวลาใกล้เคียงเดิมทุกเช้าเพื่อให้จังหวะภายในร่างกายคุ้นเคย เมื่อนาฬิกาในตัวนิ่งขึ้น ตอนค่ำก็จะเริ่มง่วงเองอย่างเป็นธรรมชาติ"
+      },
+      "en": {
+        "title": "Anchor Your Rhythm with a Steady Wake Time",
+        "body": "Bedtimes shift when evenings get busy, yet your wake-up time is easier to keep steady. Rising near the same hour each morning teaches your internal clock when the day begins. Over time, natural drowsiness starts arriving more predictably at night."
+      }
+    },
+    {
+      "id": "art_sleep_02",
+      "category": "sleep",
+      "th": {
+        "title": "รับแสงธรรมชาติตอนเช้าหลังตื่นนอน",
+        "body": "การเปิดม่านหรือออกไปยืนตรงระเบียงรับแสงแดดอ่อนๆ ช่วงเช้าช่วยส่งสัญญาณให้ร่างกายรู้ว่าเริ่มต้นวันใหม่แล้ว แค่ห้าถึงสิบนาทีแรกของวันก็ช่วยให้รู้สึกตาสว่างเร็วขึ้น และช่วยให้ช่วงค่ำรู้สึกพร้อมพักผ่อนมากขึ้นด้วย"
+      },
+      "en": {
+        "title": "Step Into Natural Morning Light Soon After Waking",
+        "body": "Opening the curtains or stepping onto a balcony for gentle morning daylight signals that daytime has begun. Even five to ten minutes of outdoor brightness lifts morning grogginess faster. That clear morning cue also helps your body settle down later in the evening."
+      }
+    },
+    {
+      "id": "art_sleep_03",
+      "category": "sleep",
+      "th": {
+        "title": "หรี่ไฟห้องก่อนนอนช่วยให้ใจค่อยๆ ผ่อน",
+        "body": "แสงไฟเพดานสีขาวจ้าตลอดค่ำทำให้สมองเข้าใจว่ายังเป็นเวลากลางวันอยู่ ลองเปลี่ยนมาเปิดโคมไฟโทนอุ่นหรือลดความสว่างลงสักหนึ่งชั่วโมงก่อนเข้านอน บรรยากาศสลัวๆ จะช่วยพาทั้งตาและอารมณ์เข้าสู่โหมดพักผ่อน"
+      },
+      "en": {
+        "title": "Dim Overhead Lights an Hour Before Bed",
+        "body": "Bright white ceiling lights late in the evening keep your brain acting as if it were midday. Switch to a soft bedside lamp or lower room brightness about an hour before turning in. Gentler lighting lets your eyes and nervous system unwind smoothly."
+      }
+    },
+    {
+      "id": "art_sleep_04",
+      "category": "sleep",
+      "th": {
+        "title": "กันเตียงไว้เพื่อนอน ไม่ใช่ที่นั่งทำงาน",
+        "body": "เมื่อเรานั่งตอบแชตงานหรือดูคลิปยาวๆ บนเตียงบ่อยเข้า สมองจะเผลอจำว่าเตียงคือพื้นที่ตื่นตัว ลองย้ายกิจกรรมเหล่านั้นไปทำที่โต๊ะหรือเก้าอี้แทน เพื่อให้ทุกครั้งที่เอนตัวลงบนหมอน ร่างกายเชื่อมโยงกับความสงบและการหลับได้ไวขึ้น"
+      },
+      "en": {
+        "title": "Reserve Your Bed for Rest, Not Desk Work",
+        "body": "Answering work emails or scrolling endless feeds in bed teaches your mind to stay alert there. Keep laptops and busy tasks at a table or chair whenever possible. When your bed stays linked to quiet rest, drifting off feels far easier."
+      }
+    },
+    {
+      "id": "art_sleep_05",
+      "category": "sleep",
+      "th": {
+        "title": "ชาร์จมือถือให้ห่างจากหัวเตียง",
+        "body": "การวางมือถือไว้ข้างหมอนทำให้เผลอเอื้อมหยิบขึ้นมาดูทุกครั้งที่พลิกตัว ลองย้ายที่ชาร์จไปไว้มุมโต๊ะที่ต้องลุกเดินไปหยิบแทน แค่นี้ก็ช่วยลดการไถหน้าจอก่อนหลับและช่วยให้ตอนเช้าลุกจากเตียงได้จริงเมื่อนาฬิกาปลุกดัง"
+      },
+      "en": {
+        "title": "Charge Your Phone Across the Room",
+        "body": "Keeping a phone within arm's reach invites automatic checking every time you roll over. Plug it in on a dresser or desk across the room instead. That small distance protects your wind-down time and helps you actually stand up when the alarm rings."
+      }
+    },
+    {
+      "id": "art_sleep_06",
+      "category": "sleep",
+      "th": {
+        "title": "จดเรื่องค้างคาลงกระดาษก่อนปิดไฟ",
+        "body": "หลายคืนที่นอนไม่หลับไม่ได้เกิดจากไม่ง่วง แต่เพราะสมองกลัวลืมสิ่งที่ต้องทำพรุ่งนี้ ลองเขียนรายการสั้นๆ สามถึงห้าข้อลงสมุดข้างเตียงก่อนปิดไฟ เมื่อวางความคิดไว้บนกระดาษแล้ว ใจจะเบาลงและหยุดคิดวนได้ง่ายขึ้น"
+      },
+      "en": {
+        "title": "Park Tomorrow's To-Dos on Paper Before Lights Out",
+        "body": "Restless nights often happen because your mind keeps rehearsing tasks so you will not forget them. Jot down a quick three-to-five-item note beside your bed before turning off the lamp. Offloading loose thoughts onto paper gives your brain permission to rest."
+      }
+    },
+    {
+      "id": "art_sleep_07",
+      "category": "sleep",
+      "th": {
+        "title": "จัดห้องนอนให้โปร่งและเย็นสบาย",
+        "body": "ห้องที่อับหรือร้อนอบอ้าวทำให้พลิกตัวบ่อยและหลับไม่สนิท ลองเปิดระบายอากาศช่วงเย็น ปรับพัดลมหรือแอร์ให้พอดีสบายตัว และเลือกผ้าห่มที่ไม่อบจนเกินไป สภาพแวดล้อมที่เย็นสบายช่วยให้ร่างกายเข้าสู่การพักผ่อนได้ลึกขึ้น"
+      },
+      "en": {
+        "title": "Keep Your Sleeping Space Cool and Airy",
+        "body": "A stuffy or overheated room leads to frequent tossing and shallow rest. Air out your bedroom earlier in the evening and pick breathable blankets matched to the season. A comfortably cool space helps your body settle more deeply overnight."
+      }
+    },
+    {
+      "id": "art_sleep_08",
+      "category": "sleep",
+      "th": {
+        "title": "อาบน้ำอุ่นส่งสัญญาณหมดวัน",
+        "body": "การอาบน้ำอุ่นๆ หรือล้างหน้าด้วยน้ำอุ่นก่อนนอนประมาณหนึ่งชั่วโมงช่วยชะล้างทั้งเหงื่อและความเหนื่อยล้า พอเดินออกจากห้องน้ำแล้วอุณหภูมิผิวค่อยๆ เย็นลง ร่างกายจะรู้สึกสบายและผ่อนคลายพร้อมเอนตัวพัก"
+      },
+      "en": {
+        "title": "Use a Warm Shower as an End-of-Day Cue",
+        "body": "Taking a warm shower or bath about an hour before bed washes away the physical tension of the day. As your skin cools down gently afterward, your body naturally feels calmer and drowsier. It doubles as a soothing boundary between evening chores and sleep."
+      }
+    },
+    {
+      "id": "art_sleep_09",
+      "category": "sleep",
+      "th": {
+        "title": "สังเกตเวลาดื่มกาแฟหรือชาช่วงบ่าย",
+        "body": "บางคนดื่มชาเย็นหรือกาแฟตอนเย็นแล้วคิดว่าไม่เป็นไร แต่จริงๆ อาจทำให้หลับยากหรือหลับตื้นขึ้นโดยไม่รู้ตัว ลองสังเกตตัวเองสักสัปดาห์หากเปลี่ยนเครื่องดื่มหลังบ่ายสองเป็นน้ำเปล่าหรือชาไร้คาเฟอีนดู คุณอาจหลับง่ายขึ้นกว่าที่คิด"
+      },
+      "en": {
+        "title": "Notice How Late Afternoon Caffeine Affects You",
+        "body": "An iced coffee or strong tea late in the afternoon can quietly linger well past sunset. Experiment for a few days with switching to water or herbal tea after mid-afternoon and observe how bedtime feels. Small timing shifts often make falling asleep noticeably smoother."
+      }
+    },
+    {
+      "id": "art_sleep_10",
+      "category": "sleep",
+      "th": {
+        "title": "เว้นระยะหลังมื้อหนักก่อนเอนตัวนอน",
+        "body": "การกินมื้อใหญ่แล้วล้มตัวลงนอนทันทีอาจทำให้แน่นท้องและรู้สึกอึดอัดกลางดึก พยายามกินมื้อเย็นให้เสร็จก่อนเข้านอนสักสองถึงสามชั่วโมง หากหิวจริงๆ ช่วงดึกเลือกของว่างเบาๆ ที่ย่อยง่ายจะช่วยให้หลับสบายท้องกว่า"
+      },
+      "en": {
+        "title": "Leave Breathing Room After Heavy Evening Meals",
+        "body": "Lying down right after a large, rich dinner can leave you feeling overly full and uncomfortable. Aim to finish big meals two to three hours before heading to bed whenever your schedule allows. If hunger pops up late, choose a light, simple bite instead."
+      }
+    },
+    {
+      "id": "art_sleep_11",
+      "category": "sleep",
+      "th": {
+        "title": "งีบสั้นช่วงบ่ายต้นๆ ไม่ให้กวนกลางคืน",
+        "body": "วันที่ง่วงจัดตอนบ่าย การงีบยาวสองชั่วโมงมักทำให้ตื่นมางัวเงียและตาสว่างตอนกลางคืน ลองตั้งนาฬิกาปลุกงีบสั้นๆ แค่สิบห้าถึงยี่สิบนาทีในช่วงบ่ายต้นๆ พอให้สมองรีเฟรชโดยไม่รบกวนการนอนคืนนั้น"
+      },
+      "en": {
+        "title": "Keep Afternoon Naps Short and Early",
+        "body": "Long late-day naps often leave you groggy afterward and push bedtime much later. If you feel wiped out, set a fifteen-to-twenty-minute timer in the early afternoon instead. A brief power nap refreshes alertness without stealing nighttime sleepiness."
+      }
+    },
+    {
+      "id": "art_sleep_12",
+      "category": "sleep",
+      "th": {
+        "title": "สร้างกิจวัตร 3 ขั้นตอนก่อนเข้านอน",
+        "body": "ร่างกายชอบสัญญาณที่คุ้นเคยเพื่อเปลี่ยนผ่านจากความวุ่นวายสู่ความสงบ ลองกำหนดลำดับสั้นๆ เดิมทุกคืน เช่น เก็บของบนโต๊ะ ล้างหน้าทาครีม และยืดตัวเบาๆ ทำซ้ำบ่อยเข้า แค่เริ่มขั้นตอนแรกใจก็จะเริ่มคลายตัวแล้ว"
+      },
+      "en": {
+        "title": "Build a Simple Three-Step Wind-Down Cue",
+        "body": "Your nervous system responds warmly to familiar signals that the busy day is over. Pick three repeatable steps—such as tidying your desk, washing your face, and stretching lightly—and do them in the same order each night. Soon the first step alone starts calming your mind."
+      }
+    },
+    {
+      "id": "art_sleep_13",
+      "category": "sleep",
+      "th": {
+        "title": "เปิดโหมดแสงอุ่นบนจอช่วงค่ำ",
+        "body": "หากจำเป็นต้องใช้มือถือหรือคอมพิวเตอร์ตอนค่ำ แสงสีฟ้าจัดๆ จะกระตุ้นสายตาให้ตื่นตัวเกินจำเป็น ตั้งค่าโหมดถนอมสายตาหรือ Night Shift ให้ทำงานอัตโนมัติหลังพระอาทิตย์ตก และลดความสว่างหน้าจอลงให้พอดีตา"
+      },
+      "en": {
+        "title": "Schedule Warm Screen Tints After Sunset",
+        "body": "When evening screen use is unavoidable, harsh blue-white glare keeps your eyes feeling overly alert. Set your phone and computer to shift automatically to warmer amber tones at dusk and lower screen brightness. Softer light feels much gentler before bed."
+      }
+    },
+    {
+      "id": "art_sleep_14",
+      "category": "sleep",
+      "th": {
+        "title": "ผ่อนลมหายใจออกยาวๆ เมื่อหัวถึงหมอน",
+        "body": "ตอนเอนตัวลงนอน บางครั้งหัวใจยังเต้นเร็วจากเรื่องที่เจอมาทั้งวัน ลองหายใจเข้าทางจมูกสบายๆ นับสี่ แล้วค่อยๆ ผ่อนลมหายใจออกช้าๆ นับหก ทำต่อเนื่องสักห้ารอบ ร่างกายจะส่งสัญญาณผ่อนคลายลงอย่างนุ่มนวล"
+      },
+      "en": {
+        "title": "Lengthen Your Exhale Once Your Head Hits the Pillow",
+        "body": "Even after climbing under the covers, your body can still carry daytime momentum. Breathe in calmly through your nose for a count of four, then exhale slowly for a count of six. Five unhurried rounds invite your shoulders and jaw to soften."
+      }
+    },
+    {
+      "id": "art_sleep_15",
+      "category": "sleep",
+      "th": {
+        "title": "อย่าจ้องนาฬิกาเวลาตื่นกลางดึก",
+        "body": "การพลิกตัวตื่นกลางคืนเป็นเรื่องปกติ แต่การหยิบมือถือดูเวลาแล้วมานั่งนับว่าเหลือเวลานอนอีกกี่ชั่วโมงจะยิ่งทำให้เครียดและตาสว่าง ลองหันหน้าปัดนาฬิกาออกห่างสายตาแล้วปล่อยใจให้พักนิ่งๆ แทน"
+      },
+      "en": {
+        "title": "Avoid Clock-Watching If You Wake Overnight",
+        "body": "Waking briefly during the night happens to everyone, yet checking the time sparks mental math about lost hours. Turn glowing clocks away from your line of sight so you are not tempted to peek. Staying relaxed in the dark makes drifting back easier."
+      }
+    },
+    {
+      "id": "art_sleep_16",
+      "category": "sleep",
+      "th": {
+        "title": "ถ้าตาสว่างนาน ลุกไปทำอะไรเงียบๆ สักครู่",
+        "body": "การนอนพลิกไปมาบนเตียงด้วยความหงุดหงิดมักยิ่งทำให้หลับยากขึ้น หากรู้สึกตาสว่างเกินยี่สิบนาที ลองลุกไปนั่งมุมห้องแสงสลัว อ่านหนังสือเบาๆ หรือดื่มน้ำอุ่นสักอึก แล้วค่อยกลับมานอนเมื่อเริ่มรู้สึกตาปรือ"
+      },
+      "en": {
+        "title": "Step Out of Bed Briefly If You Feel Wide Awake",
+        "body": "Lying under the covers feeling frustrated rarely coaxes sleep back. If you stay wide awake for more than twenty minutes, move to a dimly lit chair and read a calm page or sip warm water. Return to bed as soon as your eyelids feel heavy again."
+      }
+    },
+    {
+      "id": "art_sleep_17",
+      "category": "sleep",
+      "th": {
+        "title": "ปลอกหมอนสะอาดและผ้าปูที่สบายผิว",
+        "body": "รายละเอียดเล็กๆ บนเตียงมีผลต่อความสบายมากกว่าที่คิด การเปลี่ยนปลอกหมอนเป็นประจำและเลือกผ้าฝ้ายที่ระบายอากาศดีช่วยลดความอับชื้นและกลิ่นสะสม แค่ได้นอนบนที่นอนสะอาดหอมอ่อนๆ ก็รู้สึกอยากพักผ่อนขึ้นทันที"
+      },
+      "en": {
+        "title": "Refresh Your Pillowcase and Breathable Sheets",
+        "body": "Tactile comfort plays a quiet but meaningful role in how relaxed you feel at night. Swapping in a clean pillowcase regularly and choosing soft, breathable cotton sheets keeps your sleeping surface crisp. Climbing into fresh bedding makes bedtime feel inviting."
+      }
+    },
+    {
+      "id": "art_sleep_18",
+      "category": "sleep",
+      "th": {
+        "title": "กลบเสียงรบกวนฉับพลันด้วยเสียงพื้นหลังนุ่มๆ",
+        "body": "เสียงรถผ่านหรือเสียงปิดประตูดังฉับพลันมักสะดุดการหลับได้ง่ายกว่าเสียงที่สม่ำเสมอ ลองเปิดพัดลมเบาๆ หรือเสียงฝนตกแบบตั้งเวลาปิดเพื่อสร้างฉากหลังที่นุ่มนวล เสียงเรียบๆ ช่วยให้หูไม่สะดุ้งตื่นง่าย"
+      },
+      "en": {
+        "title": "Soften Sudden Night Noise with Gentle Background Sound",
+        "body": "Sharp spikes like passing traffic or hallway doors disturb rest far more than steady ambient noise. Running a quiet fan or a soft rain track on a sleep timer smooths out abrupt sounds. Consistent soundscapes help your ears stay undisturbed."
+      }
+    },
+    {
+      "id": "art_sleep_19",
+      "category": "sleep",
+      "th": {
+        "title": "วันหยุดไม่นอนดึกห่างวันปกติเกินไป",
+        "body": "การนอนโต้รุ่งคืนวันศุกร์เสาร์แล้วตื่นเที่ยงทำให้เช้าวันจันทร์รู้สึกเหมือนปรับเวลาข้ามประเทศ ลองขยับเวลาตื่นวันหยุดให้ต่างจากวันทำงานไม่เกินหนึ่งชั่วโมง แล้วค่อยหาเวลางีบสั้นๆ ตอนบ่ายแทนหากยังอยากพักเพิ่ม"
+      },
+      "en": {
+        "title": "Keep Weekend Sleep Close to Weekday Hours",
+        "body": "Staying up very late on weekends and sleeping past noon makes Monday mornings feel like jet lag. Aim to wake within an hour of your usual weekday schedule whenever you can. If you still crave extra rest, enjoy a short early-afternoon nap."
+      }
+    },
+    {
+      "id": "art_sleep_20",
+      "category": "sleep",
+      "th": {
+        "title": "ปิดแชตงานและเรื่องชวนคิดให้เร็วขึ้น",
+        "body": "ข้อความงานเพียงประโยคเดียวตอนสี่ทุ่มอาจจุดประกายความคิดยาวไปจนเที่ยงคืน ลองตั้งโหมดห้ามรบกวนในช่วงหนึ่งชั่วโมงก่อนนอนและแจ้งคนรอบข้างว่าพร้อมตอบอีกทีตอนเช้า การเว้นระยะสั้นๆ ช่วยปกป้องความสงบยามค่ำได้ดีมาก"
+      },
+      "en": {
+        "title": "Mute Work Chats Well Before Bedtime",
+        "body": "One late message about tomorrow's deadline can keep your mind spinning long past lights out. Schedule Do Not Disturb for the final hour of your evening so work waits until morning. Protecting that quiet buffer makes winding down far smoother."
+      }
+    },
+    {
+      "id": "art_sleep_21",
+      "category": "sleep",
+      "th": {
+        "title": "เตรียมของสำหรับเช้าพรุ่งนี้ตั้งแต่หัวค่ำ",
+        "body": "ความกังวลว่าจะตื่นสายหรือหาของไม่เจอมักแอบรบกวนการหลับลึก ลองจัดกระเป๋า เตรียมชุดที่จะใส่ และวางกุญแจไว้ที่เดิมให้เรียบร้อยก่อนอาบน้ำ เมื่อรู้ว่าพรุ่งนี้เช้าทุกอย่างพร้อมแล้ว ใจก็จะวางลงและหลับได้เต็มอิ่มกว่า"
+      },
+      "en": {
+        "title": "Lay Out Tomorrow's Essentials Early in the Evening",
+        "body": "Low-grade worry about rushing in the morning can quietly keep your mind on alert at night. Pack your bag, choose your outfit, and place keys by the door before your bedtime routine. Knowing morning is handled lets you sleep with an easier mind."
+      }
+    },
+    {
+      "id": "art_sleep_22",
+      "category": "sleep",
+      "th": {
+        "title": "เลือกหนังสือเบาๆ แทนซีรีส์ลุ้นระทึก",
+        "body": "คอนเทนต์ที่ตื่นเต้นหักมุมก่อนนอนกระตุ้นความอยากรู้จนเผลอเปิดตอนต่อไปไม่หยุด ลองเปลี่ยนมาอ่านหนังสือเรื่องสั้น นิตยสาร หรือนิยายโทนอบอุ่นสักสิบหน้าใต้แสงไฟนวลๆ อารมณ์จะค่อยๆ นิ่งและง่วงเองอย่างสบายใจ"
+      },
+      "en": {
+        "title": "Trade Cliffhanger Shows for Calm Reading",
+        "body": "Fast-paced thrillers right before bed spark adrenaline and tempt you into pressing play on another episode. Swap the last twenty minutes for a gentle book, magazine, or light fiction under a warm lamp. Slower storytelling lets drowsiness arrive naturally."
+      }
+    },
+    {
+      "id": "art_sleep_23",
+      "category": "sleep",
+      "th": {
+        "title": "บังแสงไฟลอดประตูหรือหน้าต่าง",
+        "body": "แม้หลับตาอยู่ แสงไฟถนนหรือไฟสแตนด์บายดวงเล็กๆ ในห้องก็ยังรบกวนการพักผ่อนได้ ลองปิดผ้าม่านให้สนิท คว่ำหน้าจออุปกรณ์ที่มีไฟกะพริบ หรือใช้ผ้าปิดตาแบบนุ่มๆ ห้องที่มืดสนิทช่วยให้หลับได้ต่อเนื่องขึ้น"
+      },
+      "en": {
+        "title": "Block Stray Streetlight and Standby LEDs",
+        "body": "Even with closed eyelids, glowing charger lights and bright hallway gaps can interrupt deep rest. Draw curtains fully, cover tiny blinking LEDs, or try a soft breathable eye mask. A darker sleeping room helps keep your rest uninterrupted."
+      }
+    },
+    {
+      "id": "art_sleep_24",
+      "category": "sleep",
+      "th": {
+        "title": "ยืดน่องเบาๆ ลดอาการเมื่อยขาก่อนนอน",
+        "body": "คนที่ยืนหรือเดินมากทั้งวันมักรู้สึกหนักขาเวลาเอนตัวลงนอน ลองยืดน่องกับผนังเบาๆ ข้างละยี่สิบวินาทีหรือยกขาพาดหมอนหนุนสักสองสามนาทีก่อนห่มผ้า อาการตึงล้าช่วงล่างจะคลายลงและหลับได้สบายตัวกว่า"
+      },
+      "en": {
+        "title": "Release Tired Legs with a Gentle Pre-Bed Calf Stretch",
+        "body": "Busy days on your feet can leave your calves feeling heavy the moment you lie flat. Lean gently against a wall for a twenty-second calf stretch on each side, or prop your feet on a pillow briefly. Softer legs make settling under the covers more comfortable."
+      }
+    },
+    {
+      "id": "art_sleep_25",
+      "category": "sleep",
+      "th": {
+        "title": "คืนไหนหลับไม่สนิท ไม่ต้องกังวลจนเครียดซ้ำ",
+        "body": "ทุกคนย่อมมีคืนที่หลับยากบ้างเป็นธรรมดา การกดดันตัวเองว่าต้องหลับให้ได้เดี๋ยวนี้กลับยิ่งทำให้ตื่นตัว ลองเปลี่ยนมุมมองว่าแค่ได้นอนหลับตาพักร่างกายเงียบๆ ก็ช่วยฟื้นแรงได้ส่วนหนึ่งแล้ว และพรุ่งนี้ค่อยเริ่มจังหวะใหม่แบบไม่โทษตัวเอง"
+      },
+      "en": {
+        "title": "Forgive an Off Night Without Panicking",
+        "body": "Everyone has an occasional restless night, and pressuring yourself to fall asleep instantly usually backfires. Remind yourself that lying quietly with closed eyes still offers real rest. Treat tomorrow gently and return to your normal rhythm without self-blame."
+      }
+    },
+    {
+      "id": "art_water_01",
+      "category": "water",
+      "th": {
+        "title": "เริ่มต้นเช้าด้วยน้ำเปล่าหนึ่งแก้ว",
+        "body": "ตลอดหลายชั่วโมงที่เรานอนหลับ ร่างกายไม่ได้รับน้ำเลยแม้แต่หยดเดียว การดื่มน้ำเปล่าหนึ่งแก้วหลังตื่นนอนช่วยให้ปากคอชุ่มชื้นและปลุกร่างกายให้สดชื่นขึ้นอย่างนุ่มนวล ลองวางแก้วเปล่าไว้ใกล้เหยือกน้ำตั้งแต่ก่อนนอนเพื่อให้หยิบดื่มได้ทันที"
+      },
+      "en": {
+        "title": "Start Your Morning with a Glass of Water",
+        "body": "Overnight your body goes many hours without taking in any fluids. Drinking a single glass of plain water soon after waking refreshes your mouth and gently lifts morning sluggishness. Leave an empty cup beside a pitcher before bed so it is ready right away."
+      }
+    },
+    {
+      "id": "art_water_02",
+      "category": "water",
+      "th": {
+        "title": "วางขวดน้ำให้อยู่ในระยะสายตา",
+        "body": "หลายครั้งที่เราดื่มน้ำน้อยทั้งวันไม่ใช่เพราะไม่ชอบดื่ม แต่เพราะมัวจดจ่อกับงานจนลืมสนิท ลองวางขวดน้ำไว้ข้างคีย์บอร์ดหรือมุมโต๊ะที่มองเห็นชัดตลอดเวลา แค่มองเห็นบ่อยๆ มือก็จะเอื้อมหยิบขึ้นมาจิบเองโดยไม่ต้องคอยเตือน"
+      },
+      "en": {
+        "title": "Keep a Water Bottle in Plain Sight",
+        "body": "Forgetting to drink usually happens because your attention stays glued to tasks, not because you dislike water. Set a filled bottle right beside your keyboard or notebook where your eyes land naturally. Visual cues turn regular sipping into an effortless reflex."
+      }
+    },
+    {
+      "id": "art_water_03",
+      "category": "water",
+      "th": {
+        "title": "จิบเรื่อยๆ ดีกว่าดื่มรวดเดียวตอนกระหาย",
+        "body": "การปล่อยให้หิวน้ำจัดแล้วค่อยรีบดื่มทีเดียวหลายแก้วอาจทำให้จุกท้องและรู้สึกไม่สบายตัว เปลี่ยนมาจิบทีละสองสามอึกกระจายไปตลอดช่วงเช้าถึงเย็นจะช่วยให้ร่างกายรู้สึกสดชื่นสม่ำเสมอมากกว่า"
+      },
+      "en": {
+        "title": "Sip Steadily Rather Than Gulping All at Once",
+        "body": "Waiting until you feel parched and then chugging a huge glass often leaves your stomach sloshing and uncomfortable. Taking a few small sips spread evenly across the hours keeps comfort steady. Gradual hydration feels much gentler on busy days."
+      }
+    },
+    {
+      "id": "art_water_04",
+      "category": "water",
+      "th": {
+        "title": "จับคู่น้ำเปล่าหนึ่งแก้วกับทุกมื้ออาหาร",
+        "body": "มื้ออาหารคือช่วงเวลาที่เกิดขึ้นแน่นอนทุกวัน จึงเหมาะมากที่จะใช้เป็นจุดยึดนิสัยการดื่มน้ำ ลองรินน้ำเปล่าหนึ่งแก้ววางคู่จานข้าวทุกมื้อทั้งเช้า กลางวัน และเย็น วิธีนี้ช่วยให้คุณได้ดื่มน้ำอย่างสม่ำเสมอโดยแทบไม่ต้องจำเพิ่ม"
+      },
+      "en": {
+        "title": "Pair One Glass of Water with Every Meal",
+        "body": "Meals already happen on a predictable rhythm every day, making them reliable habit anchors. Pour yourself a glass of plain water alongside breakfast, lunch, and dinner without overthinking it. Linking hydration to eating builds consistency automatically."
+      }
+    },
+    {
+      "id": "art_water_05",
+      "category": "water",
+      "th": {
+        "title": "เติมกลิ่นสดชื่นจากมะนาวหรือสะระแหน่",
+        "body": "หากบางวันรู้สึกเบื่อรสจืดๆ ของน้ำเปล่า ลองฝานมะนาว แตงกวา หรือใส่ใบสะระแหน่สดลงไปในเหยือกน้ำเย็น กลิ่นหอมอ่อนๆ จากธรรมชาติช่วยให้การดื่มน้ำรู้สึกเพลินขึ้นโดยไม่ต้องพึ่งความหวานจัด"
+      },
+      "en": {
+        "title": "Add Fresh Citrus or Mint for Natural Variety",
+        "body": "When plain water starts feeling dull, drop a slice of lime, cucumber, or a sprig of fresh mint into your pitcher. Light natural aroma makes each sip feel crisp and refreshing without relying on sugary syrups. Rotate flavors with whatever fruit is in your kitchen."
+      }
+    },
+    {
+      "id": "art_water_06",
+      "category": "water",
+      "th": {
+        "title": "ดื่มน้ำเปล่าตามหลังกาแฟหรือชา",
+        "body": "สำหรับคนรักกาแฟยามเช้าหรือชานมช่วงบ่าย ลองตั้งกติกาเล็กๆ ว่าจะดื่มน้ำเปล่าหนึ่งแก้วควบคู่หรือตามหลังเครื่องดื่มแก้วโปรดเสมอ นอกจากช่วยล้างรสติดคอแล้วยังช่วยให้ร่างกายไม่ขาดน้ำเปล่าระหว่างวัน"
+      },
+      "en": {
+        "title": "Follow Every Coffee or Tea with Plain Water",
+        "body": "If morning coffee or afternoon tea is part of your daily ritual, keep a glass of water right beside it. Drinking water after a caffeinated cup cleanses your palate and keeps plain fluids flowing alongside your favorite brews. It turns one beloved habit into two."
+      }
+    },
+    {
+      "id": "art_water_07",
+      "category": "water",
+      "th": {
+        "title": "ช่วงบ่ายเริ่มตื้อ ลองเช็กว่าขาดน้ำไหม",
+        "body": "อาการง่วงซึม มึนหัวเบาๆ หรือสมาธิหลุดตอนบ่ายสามมักทำให้เราคิดอยากหยิบขนมหรือกาแฟเพิ่มทันที ก่อนจะรีบไปซื้อของหวาน ลองจิบน้ำเย็นสักแก้วแล้วพักสายตาสักครู่ หลายครั้งร่างกายแค่ต้องการน้ำเปล่าเท่านั้นเอง"
+      },
+      "en": {
+        "title": "Check Thirst First During an Afternoon Slump",
+        "body": "Mid-afternoon heaviness or mild brain fog often sends us straight toward sweets or extra coffee. Before grabbing a snack, pause to drink a cool glass of water and rest your eyes briefly. Surprisingly often, simple thirst is behind that sudden dip."
+      }
+    },
+    {
+      "id": "art_water_08",
+      "category": "water",
+      "th": {
+        "title": "พกขวดน้ำคู่ใจเวลาออกนอกบ้าน",
+        "body": "เวลาต้องเดินทาง ประชุมนอกสถานที่ หรือไปทำธุระนานๆ เรามักหาซื้อน้ำลำบากจนปล่อยให้คอแห้ง การพกขวดน้ำขนาดพอดีกระเป๋าติดตัวไว้เสมอช่วยให้จิบได้ทุกจังหวะที่รถติดหรือรอคิว แถมยังช่วยลดขยะพลาสติกได้ด้วย"
+      },
+      "en": {
+        "title": "Carry a Light Bottle on Errands and Commutes",
+        "body": "Busy commutes and long queues make it easy to go hours without finding a drink. Tucking a compact reusable bottle into your bag lets you sip comfortably while waiting or traveling. You stay refreshed and cut down on disposable cups at the same time."
+      }
+    },
+    {
+      "id": "art_water_09",
+      "category": "water",
+      "th": {
+        "title": "เลือกแก้วหรือขวดหลอดที่หยิบดื่มถนัดมือ",
+        "body": "รูปทรงของภาชนะมีผลต่อความถี่ในการดื่มมากกว่าที่คิด บางคนถนัดขวดมีหลอดดูดที่เปิดมือเดียวได้ บางคนชอบแก้วเก็บความเย็นใบใหญ่ที่จับถนัดมือ ลองเลือกใบที่ตัวเองรู้สึกชอบหยิบใช้งาน แล้วการดื่มน้ำจะกลายเป็นเรื่องง่ายขึ้นมาก"
+      },
+      "en": {
+        "title": "Pick a Cup or Straw Bottle You Enjoy Using",
+        "body": "Container design affects how often you reach for a drink more than most people realize. Some prefer a flip-top straw bottle they can open one-handed, while others love a sturdy insulated tumbler. Choosing a vessel that feels pleasant makes sipping effortless."
+      }
+    },
+    {
+      "id": "art_water_10",
+      "category": "water",
+      "th": {
+        "title": "เติมน้ำทันทีเมื่อขวดหมดอย่าปล่อยทิ้งไว้",
+        "body": "ขวดน้ำที่ว่างเปล่าบนโต๊ะมักจะอยู่อย่างนั้นไปอีกหลายชั่วโมงเพราะเรามัวทำงานต่อ หากเห็นน้ำหมดก้นขวดให้ลุกไปเติมทันทีตอนนั้นเลย ได้ทั้งพักขาจากการนั่งและมีน้ำพร้อมจิบต่อทันทีที่กลับมานั่งโต๊ะ"
+      },
+      "en": {
+        "title": "Refill Your Bottle the Moment It Runs Dry",
+        "body": "An empty bottle left on your desk easily stays empty for half the afternoon. Make a simple rule to walk over and refill it as soon as you finish the last sip. You earn a brief stretch break and return with fresh water ready to go."
+      }
+    },
+    {
+      "id": "art_water_11",
+      "category": "water",
+      "th": {
+        "title": "อากาศร้อนอบอ้าวให้เพิ่มจังหวะจิบน้ำ",
+        "body": "ในวันที่แดดแรงหรืออากาศชื้นอบอ้าว ร่างกายสูญเสียเหงื่อมากกว่าวันปกติแม้เราจะไม่ได้ออกกำลังกายหนัก ลองเผื่อน้ำติดตัวมากขึ้นและจิบให้ถี่กว่าเดิมสักหน่อย เพื่อช่วยรักษาความสดชื่นและไม่ให้ร่างกายอ่อนเพลียจากความร้อน"
+      },
+      "en": {
+        "title": "Sip More Often on Hot, Humid Days",
+        "body": "Warm, muggy weather quietly increases fluid loss even when you are only walking errands. Bring a fuller bottle and take more frequent sips whenever temperatures climb. Staying ahead of the heat keeps your energy steadier throughout the afternoon."
+      }
+    },
+    {
+      "id": "art_water_12",
+      "category": "water",
+      "th": {
+        "title": "น้ำอุณหภูมิห้องช่วยให้จิบได้คล่องคอ",
+        "body": "หลายคนไม่ค่อยดื่มน้ำเพราะน้ำเย็นจัดทำให้เสียวฟันหรือดื่มได้ทีละนิดเดียว ลองวางน้ำอุณหภูมิห้องหรือน้ำเย็นอ่อนๆ ไว้ใกล้ตัวแทน น้ำที่ไม่เย็นจัดเกินไปมักดื่มได้ลื่นคอและช่วยให้จิบต่อเนื่องได้สบายท้องกว่า"
+      },
+      "en": {
+        "title": "Try Room-Temperature Water If Ice Feels Harsh",
+        "body": "Ice-cold water can feel jarring on sensitive teeth or slow down how comfortably you drink. Keeping water at room temperature or lightly chilled often goes down much more smoothly. Find the temperature that invites you to drink naturally."
+      }
+    },
+    {
+      "id": "art_water_13",
+      "category": "water",
+      "th": {
+        "title": "จิบน้ำก่อนและหลังการขยับร่างกาย",
+        "body": "ไม่ว่าจะเป็นการเดินเล่นช่วงเย็น ยืดเส้น หรือออกกำลังกายเบาๆ การจิบน้ำสักเล็กน้อยก่อนเริ่มช่วยให้ร่างกายพร้อมเคลื่อนไหว และเมื่อเสร็จแล้วค่อยๆ จิบน้ำชดเชยเหงื่อทีละนิดจะช่วยให้ฟื้นความสดชื่นได้ไวขึ้น"
+      },
+      "en": {
+        "title": "Drink a Little Before and After Light Exercise",
+        "body": "Whether you are heading out for a brisk walk or doing gentle stretching at home, taking a few sips beforehand sets you up comfortably. Afterward, replace what you sweated out slowly over several minutes instead of rushing. Your body recovers its bounce more smoothly."
+      }
+    },
+    {
+      "id": "art_water_14",
+      "category": "water",
+      "th": {
+        "title": "ห้องแอร์เย็นๆ ดึงความชุ่มชื้นไปเงียบๆ",
+        "body": "การอยู่ในห้องปรับอากาศทั้งวันทำให้เราไม่ค่อยรู้สึกร้อนหรือหิวน้ำ แต่อากาศแห้งจากแอร์ค่อยๆ ดึงความชุ่มชื้นจากผิวและลำคออยู่ตลอด อย่าลืมจิบน้ำเป็นระยะแม้จะไม่รู้สึกเหงื่อออก เพื่อช่วยให้คอไม่แห้งและรู้สึกสบายตัว"
+      },
+      "en": {
+        "title": "Remember That Air Conditioning Quietly Dries You Out",
+        "body": "Cool indoor air masks thirst because you rarely feel sweaty or overheated. Yet dry air-conditioned rooms steadily pull moisture from your skin and throat over a full workday. Keep taking small sips even when the office feels chilly."
+      }
+    },
+    {
+      "id": "art_water_15",
+      "category": "water",
+      "th": {
+        "title": "จิบน้ำทุกครั้งหลังกลับจากเข้าห้องน้ำ",
+        "body": "หากต้องการวิธีเตือนตัวเองแบบไม่ต้องตั้งนาฬิกาให้วุ่นวาย ลองผูกการดื่มน้ำเข้ากับกิจวัตรที่ทำอยู่แล้ว ทุกครั้งที่เดินกลับจากห้องน้ำให้แวะจิบน้ำสักสองสามอึกหรือครึ่งแก้ว เป็นวงจรธรรมชาติที่ช่วยเติมน้ำกลับคืนอย่างพอดี"
+      },
+      "en": {
+        "title": "Take a Few Sips After Every Restroom Break",
+        "body": "You do not need constant phone alerts to remember your water. Link a quick half-glass of water to walking back from the restroom each time. This natural cycle replaces fluids evenly without cluttering your day with notifications."
+      }
+    },
+    {
+      "id": "art_water_16",
+      "category": "water",
+      "th": {
+        "title": "สลับเครื่องดื่มรสหวานด้วยน้ำเปล่า",
+        "body": "ไม่จำเป็นต้องหักดิบเลิกเครื่องดื่มที่ชอบในวันเดียว ลองเริ่มง่ายๆ ด้วยการดื่มน้ำเปล่าสลับกันหนึ่งแก้วทุกครั้งหลังดื่มน้ำอัดลม ชานม หรือน้ำผลไม้ การสลับแบบนี้ช่วยให้ค่อยๆ ลดความกระหายของหวานลงอย่างเป็นธรรมชาติ"
+      },
+      "en": {
+        "title": "Alternate Sweetened Drinks with Plain Water",
+        "body": "You do not have to cut out every treat beverage overnight to build better habits. Simply follow any soda, milk tea, or sweet juice with a glass of plain water before ordering another. Alternating gradually resets your palate toward lighter refreshment."
+      }
+    },
+    {
+      "id": "art_water_17",
+      "category": "water",
+      "th": {
+        "title": "ขวดน้ำใสช่วยให้เห็นความคืบหน้าชัดเจน",
+        "body": "บางครั้งขวดทึบแสงทำให้เราเดาไม่ออกว่าวันนี้ดื่มไปมากน้อยแค่ไหนแล้ว ขวดน้ำแบบใสหรือมีขีดบอกระดับช่วยให้มองเห็นปริมาณที่ลดลงได้ชัดเจนในแวบเดียว ความรู้สึกเห็นน้ำค่อยๆ พร่องลงยังช่วยสร้างกำลังใจเล็กๆ ระหว่างวันด้วย"
+      },
+      "en": {
+        "title": "Use a Clear Bottle to See Your Progress Easily",
+        "body": "Opaque flasks make it hard to tell whether you have barely sipped or nearly finished. A clear bottle with simple volume marks shows your pace at a glance. Watching the water line drop steadily offers quiet, satisfying feedback."
+      }
+    },
+    {
+      "id": "art_water_18",
+      "category": "water",
+      "th": {
+        "title": "เน้นดื่มช่วงเช้าถึงบ่าย ไม่กวนการนอนกลางคืน",
+        "body": "หากลืมดื่มน้ำทั้งวันแล้วเพิ่งมาเร่งดื่มตอนสี่ทุ่ม คุณอาจต้องลุกเข้าห้องน้ำกลางดึกจนหลับไม่ต่อเนื่อง ลองกระจายการดื่มส่วนใหญ่ไว้ตั้งแต่เช้าถึงช่วงเย็น แล้วค่อยจิบพอชุ่มคอช่วงก่อนนอนเพื่อให้หลับยาวสบายขึ้น"
+      },
+      "en": {
+        "title": "Front-Load Fluids Earlier So Nights Stay Peaceful",
+        "body": "Trying to catch up on missed water late at night often leads to disruptive midnight trips to the bathroom. Enjoy most of your daily water from morning through early evening, then keep late sips modest. Both your daytime energy and overnight rest benefit."
+      }
+    },
+    {
+      "id": "art_water_19",
+      "category": "water",
+      "th": {
+        "title": "วางเหยือกน้ำไว้กลางโต๊ะอาหาร",
+        "body": "การต้องลุกเดินไปกดน้ำจากตู้เย็นทุกครั้งที่คอแห้งอาจทำให้หลายคนยอมปล่อยผ่านไปเลย ลองวางเหยือกน้ำสะอาดไว้กลางโต๊ะกินข้าวหรือโต๊ะทำงานที่บ้าน เมื่อรินเติมได้ในสองวินาที ทุกคนในบ้านก็จะดื่มน้ำมากขึ้นไปด้วย"
+      },
+      "en": {
+        "title": "Set a Filled Pitcher on the Dining Table",
+        "body": "Having to walk to the kitchen fridge for every glass adds tiny friction that makes people skip refills. Keep a clean pitcher right on the dining table or sideboard during meals. Pouring in two seconds encourages everyone at the table to drink more water."
+      }
+    },
+    {
+      "id": "art_water_20",
+      "category": "water",
+      "th": {
+        "title": "จิบน้ำสั้นๆ ระหว่างรอเว็บหรือไฟล์โหลด",
+        "body": "ในหนึ่งวันเรามีช่วงรอสั้นๆ นับสิบครั้ง ทั้งรอคอมพิวเตอร์เปิดเครื่อง รอไฟล์บันทึก หรือรอเริ่มประชุมออนไลน์ ใช้เวลาห้าวินาทีเหล่านั้นหยิบน้ำมาจิบแทนการสลับไปไถโซเชียล นอกจากได้น้ำเพิ่มแล้วยังช่วยพักสมองด้วย"
+      },
+      "en": {
+        "title": "Sip Water While Pages or Meetings Load",
+        "body": "Every workday contains dozens of five-second pauses while files save or video calls connect. Reach for your water glass during those tiny gaps instead of opening another browser tab. You hydrate effortlessly and spare your brain extra noise."
+      }
+    },
+    {
+      "id": "art_water_21",
+      "category": "water",
+      "th": {
+        "title": "เติมความชุ่มชื้นจากผลไม้ฉ่ำน้ำและซุปใส",
+        "body": "การเติมน้ำให้ร่างกายไม่ได้มาจากแก้วน้ำเปล่าเพียงอย่างเดียว แตงโม ส้ม แตงกวา ชมพู่ หรือแกงจืดอุ่นๆ ในมื้ออาหารก็ช่วยเพิ่มความชุ่มชื้นให้ร่างกายได้ดี การกินอาหารที่มีน้ำเป็นส่วนประกอบช่วยเสริมให้นิสัยดูแลตัวเองหลากหลายขึ้น"
+      },
+      "en": {
+        "title": "Include Water-Rich Fruits and Light Broths",
+        "body": "Hydration does not come exclusively from glasses of plain water. Juicy fruits like watermelon, oranges, and cucumbers—as well as light vegetable broths—add refreshing fluids to your meals. Enjoying moisture-rich foods makes staying hydrated delicious."
+      }
+    },
+    {
+      "id": "art_water_22",
+      "category": "water",
+      "th": {
+        "title": "ล้างขวดน้ำทุกวันให้น้ำสะอาดน่าดื่ม",
+        "body": "ขวดน้ำที่ใช้ซ้ำหลายวันโดยไม่ได้ล้างมักมีกลิ่นอับหรือคราบลื่นๆ ที่ทำให้เราไม่อยากหยิบมาดื่มโดยไม่รู้ตัว สละเวลาหนึ่งนาทีทุกเย็นล้างขวดและฝาด้วยน้ำยาล้างจานแล้วผึ่งให้แห้งสนิท น้ำที่สดสะอาดจะชวนให้ดื่มมากขึ้นเยอะ"
+      },
+      "en": {
+        "title": "Wash Your Reusable Bottle Daily for Fresh Taste",
+        "body": "A bottle refilled for days without a wash develops stale odors that quietly make you reach for it less. Take one minute each evening to scrub the bottle, lid, and straw with warm soapy water and let them air dry. Clean-tasting water is far more inviting."
+      }
+    },
+    {
+      "id": "art_water_23",
+      "category": "water",
+      "th": {
+        "title": "ใช้ช่วงสายและบ่ายเป็นจุดเช็กแก้วน้ำ",
+        "body": "แทนที่จะมานั่งนับทุกอึกให้ปวดหัว ลองแบ่งวันออกเป็นช่วงง่ายๆ เช่น ตื่นนอน กลางวัน บ่ายสาม และมื้อเย็น แค่เช็กตัวเองตามจุดเวลาเหล่านี้ว่าได้ดื่มน้ำบ้างหรือยัง ก็ช่วยให้กระจายน้ำได้ทั่ววันโดยไม่รู้สึกถูกบังคับ"
+      },
+      "en": {
+        "title": "Use Mid-Morning and Mid-Afternoon Checkpoints",
+        "body": "Tracking every tiny sip can quickly turn hydration into a chore. Instead, pick three or four gentle checkpoints—morning, noon, mid-afternoon, and dinner—to glance at your bottle. Simple rhythm checks keep you steady without mental clutter."
+      }
+    },
+    {
+      "id": "art_water_24",
+      "category": "water",
+      "th": {
+        "title": "ปากแห้งคือสัญญาณที่ร่างกายส่งมาช้าแล้ว",
+        "body": "หลายคนรอให้รู้สึกคอแห้งผากหรือริมฝีปากแตกก่อนจึงค่อยนึกถึงน้ำเปล่า ซึ่งตอนนั้นร่างกายเริ่มขาดน้ำไปก่อนหน้าสักพักแล้ว การฝึกจิบล่วงหน้าเป็นระยะตั้งแต่ก่อนหิวน้ำจัดจะช่วยให้รู้สึกสบายคอและไม่เพลียระหว่างวัน"
+      },
+      "en": {
+        "title": "Do Not Wait Until Your Mouth Feels Dry",
+        "body": "Dry lips or a sticky throat usually appear after your body has already gone too long without fluids. Taking small proactive sips before thirst becomes urgent keeps comfort even. Gentle prevention feels much better than playing catch-up."
+      }
+    },
+    {
+      "id": "art_water_25",
+      "category": "water",
+      "th": {
+        "title": "เน้นความสม่ำเสมอ ไม่ต้องกดดันตัวเลขเป๊ะๆ",
+        "body": "ความต้องการน้ำของแต่ละคนเปลี่ยนไปตามอากาศและกิจกรรมในแต่ละวัน วันไหนดื่มน้อยกว่าเป้าไปบ้างก็ไม่ใช่เรื่องผิดพลาด แค่ค่อยๆ เติมแก้วถัดไปและสร้างความคุ้นเคยกับการมีน้ำเปล่าอยู่ใกล้ตัว เท่านี้ก็เป็นการดูแลตัวเองที่ดีมากแล้ว"
+      },
+      "en": {
+        "title": "Value Steady Habits Over Exact Numbers",
+        "body": "How much fluid you feel best with naturally shifts with weather, activity, and meals. Falling slightly short on a hectic day is never a failure worth stressing over. Keep plain water nearby and focus on comfortable, lasting consistency."
+      }
+    },
+    {
+      "id": "art_food_habits_01",
+      "category": "food_habits",
+      "th": {
+        "title": "วางมือถือช่วงห้าคำแรกของมื้ออาหาร",
+        "body": "เวลาเรากินข้าวไปไถหน้าจอไป มักเผลอตักจนหมดจานโดยแทบไม่ได้รับรู้รสชาติจริง ลองคว่ำมือถือไว้ข้างตัวแค่ช่วงห้าคำแรกของมื้อเพื่อสัมผัสกลิ่นและรสของอาหาร การเริ่มมื้อแบบมีสติช่วยให้รู้สึกอิ่มใจขึ้นมาก"
+      },
+      "en": {
+        "title": "Put Your Phone Down for the First Five Bites",
+        "body": "Scrolling while eating often leaves you staring at an empty plate without remembering how the meal tasted. Place your phone face down for just the first five bites to notice flavors and warmth. Starting mindfully brings far more enjoyment to everyday meals."
+      }
+    },
+    {
+      "id": "art_food_habits_02",
+      "category": "food_habits",
+      "th": {
+        "title": "วางช้อนพักระหว่างเคี้ยวช่วยให้อิ่มพอดี",
+        "body": "นิสัยตักคำใหม่มารอไว้ตั้งแต่อาหารคำเดิมยังไม่หมดปากทำให้เรากินเร็วกว่าที่ท้องจะส่งสัญญาณทัน ลองวางช้อนหรือตะเกียบลงข้างจานระหว่างเคี้ยวให้ละเอียด การผ่อนจังหวะลงนิดเดียวช่วยให้รู้สึกสบายท้องและอิ่มพอดีขึ้น"
+      },
+      "en": {
+        "title": "Set Your Spoon Down Between Bites",
+        "body": "Loading the next forkful while still chewing speeds meals past the pace your stomach communicates at. Rest your utensil briefly on the edge of the plate while you finish each bite. Slowing down slightly helps meals feel calmer and more satisfying."
+      }
+    },
+    {
+      "id": "art_food_habits_03",
+      "category": "food_habits",
+      "th": {
+        "title": "เติมผักหรือผลไม้เพิ่มสีสันอีกหนึ่งอย่าง",
+        "body": "แทนที่จะมัวคิดว่าจะต้องตัดอะไรออกจากจาน ลองเปลี่ยนมาถามตัวเองว่ามื้อนี้เพิ่มผักหรือผลไม้สีสดใสอะไรเข้าไปได้อีกสักอย่าง เช่น มะเขือเทศราชินี ผักลวก หรือผลไม้หลังมื้อ การคิดแบบเติมสิ่งดีๆ ทำได้ง่ายและน่าสนุกกว่าเยอะ"
+      },
+      "en": {
+        "title": "Add One Colorful Fruit or Vegetable Today",
+        "body": "Instead of focusing on strict rules about what to remove, ask what vibrant produce you can add to one plate. A handful of cherry tomatoes, steamed greens, or sliced fruit alongside your usual dish adds freshness effortlessly. Thinking in terms of additions feels welcoming and doable."
+      }
+    },
+    {
+      "id": "art_food_habits_04",
+      "category": "food_habits",
+      "th": {
+        "title": "หยุดพักกลางมื้อเพื่อฟังสัญญาณท้อง",
+        "body": "เมื่อกินไปได้ประมาณครึ่งจาน ลองหยุดพักสักสิบวินาที จิบน้ำสักอึก แล้วถามตัวเองเบาๆ ว่าตอนนี้รู้สึกสบายท้องแค่ไหน การเช็กจังหวะกลางมื้อช่วยให้เรารู้ตัวก่อนจะกินเพลินจนอึดอัดเกินไป"
+      },
+      "en": {
+        "title": "Pause Halfway Through a Meal to Check In",
+        "body": "About halfway through your plate, pause for ten seconds, take a sip of water, and notice how your stomach feels. This gentle midpoint check helps you gauge comfort before eating past the point of ease. You stay in tune with hunger rather than autopilot."
+      }
+    },
+    {
+      "id": "art_food_habits_05",
+      "category": "food_habits",
+      "th": {
+        "title": "วางของว่างที่มีประโยชน์ไว้ในจุดหยิบง่าย",
+        "body": "เวลาหิวระหว่างบ่าย เรามักหยิบสิ่งแรกที่มองเห็นใกล้ตัวที่สุด ลองจัดถั่วอบไม่เค็ม กล้วย หรือผลไม้ล้างสะอาดไว้บนโต๊ะหรือชั้นหน้าสุดในตู้เย็น การจัดพื้นที่เล็กๆ ช่วยให้เลือกของว่างดีๆ ได้โดยไม่ต้องฝืนใจ"
+      },
+      "en": {
+        "title": "Keep Wholesome Snacks Easy to Reach",
+        "body": "When afternoon hunger hits, most of us grab whatever sits closest at eye level. Keep washed fruit, unsalted nuts, or plain yogurt front and center on the counter or top fridge shelf. Designing your environment gently nudges everyday choices."
+      }
+    },
+    {
+      "id": "art_food_habits_06",
+      "category": "food_habits",
+      "th": {
+        "title": "นั่งกินข้าวที่โต๊ะแทนการยืนกินหน้าตู้เย็น",
+        "body": "การยืนหยิบของกินหน้าเคาน์เตอร์หรือกินไปทำงานหน้าคอมไปทำให้สมองไม่รู้สึกว่าได้พักกินข้าวอย่างแท้จริง ลองจัดอาหารใส่จานแล้วมานั่งกินที่โต๊ะให้เป็นกิจจะลักษณะ แม้จะแค่สิบห้านาทีก็ช่วยให้มื้อนั้นอิ่มใจกว่ามาก"
+      },
+      "en": {
+        "title": "Sit Down at a Table for Meals",
+        "body": "Grazing while standing at the kitchen counter or typing at your laptop rarely registers as a real meal. Plate your food and sit at a table—even for fifteen quiet minutes. Treating eating as its own moment boosts satisfaction and helps you unwind."
+      }
+    },
+    {
+      "id": "art_food_habits_07",
+      "category": "food_habits",
+      "th": {
+        "title": "ชิมรสเดิมก่อนเติมเครื่องปรุงเพิ่ม",
+        "body": "หลายคนติดนิสัยตักน้ำปลา พริกน้ำตาล หรือซอสราดลงจานทันทีที่อาหารถูกวางตรงหน้าโดยยังไม่ได้ชิม ลองตักชิมคำแรกดูก่อนเสมอ หลายจานมีรสชาติกลมกล่อมอยู่แล้ว และช่วยฝึกให้ลิ้นได้สัมผัสรสวัตถุดิบแท้ๆ มากขึ้น"
+      },
+      "en": {
+        "title": "Taste Your Dish Before Reaching for Extra Sauces",
+        "body": "Reaching automatically for fish sauce, sugar, or extra condiments before taking a bite is a common reflex. Sample the dish as served first to appreciate its natural seasoning. Often you will need far less added salt or sweetness than habit assumes."
+      }
+    },
+    {
+      "id": "art_food_habits_08",
+      "category": "food_habits",
+      "th": {
+        "title": "เตรียมวัตถุดิบพื้นฐานง่ายๆ ไว้ในวันว่าง",
+        "body": "เย็นวันธรรมดาที่เหนื่อยล้าคือช่วงที่เราไม่อยากเสียเวลาหั่นผักหรือเตรียมของนานๆ ลองล้างผัก หุงข้าว หรือต้มไข่ติดตู้เย็นไว้ล่วงหน้าในวันที่พอมีเวลา ช่วยให้ประกอบมื้อง่ายๆ กินเองได้ภายในไม่กี่นาที"
+      },
+      "en": {
+        "title": "Prep a Few Simple Ingredients on a Calmer Day",
+        "body": "On tired weeknights, washing and chopping from scratch can feel like too big a hurdle. Pre-washing greens, cooking a pot of rice, or boiling a few eggs on a quieter afternoon cuts dinner prep to minutes. Small head starts make home meals effortless."
+      }
+    },
+    {
+      "id": "art_food_habits_09",
+      "category": "food_habits",
+      "th": {
+        "title": "จัดจานให้มีครบทั้งข้าว โปรตีน และผัก",
+        "body": "มื้อที่มีแต่แป้งล้วนอาจทำให้หิวเร็วหลังกินไม่นาน ลองมองภาพรวมจานอาหารให้มีทั้งข้าวหรือเส้น โปรตีนอย่างไข่ เต้าหู้ ปลา หรือเนื้อสัตว์ และผักเคียงพอประมาณ ความสมดุลเรียบง่ายนี้ช่วยให้พลังงานระหว่างวันนิ่งขึ้น"
+      },
+      "en": {
+        "title": "Build a Balanced Plate with Carbs, Protein, and Produce",
+        "body": "Meals built from refined starch alone often leave you hungry again surprisingly soon. Glance at your plate to pair rice or noodles with a steady protein like eggs, tofu, beans, or fish plus some vegetables. Simple balance keeps afternoon energy steadier."
+      }
+    },
+    {
+      "id": "art_food_habits_10",
+      "category": "food_habits",
+      "th": {
+        "title": "แยกให้ออกระหว่างหิวจริงกับแค่อยากเคี้ยวแก้เบื่อ",
+        "body": "บางครั้งที่เดินวนเปิดตู้เย็นบ่อยๆ อาจเป็นเพราะเรากำลังเบื่อ เครียด หรืออยากพักจากงานที่ทำอยู่ ลองหยุดถามตัวเองสั้นๆ ว่าตอนนี้ท้องร้องหิวจริงหรือแค่อยากเปลี่ยนบรรยากาศ หากแค่ล้า การยืดเส้นหรือดื่มน้ำอาจตอบโจทย์กว่า"
+      },
+      "en": {
+        "title": "Notice Physical Hunger Versus Boredom Cravings",
+        "body": "Wandering to the pantry repeatedly often comes from restlessness, stress, or wanting a break from a tough task. Pause and check whether your stomach genuinely feels empty or your mind simply wants stimulation. When it is boredom, a short stretch or chat can help more."
+      }
+    },
+    {
+      "id": "art_food_habits_11",
+      "category": "food_habits",
+      "th": {
+        "title": "แบ่งขนมใส่ถ้วยเล็กแทนการหยิบจากถุงใหญ่",
+        "body": "เวลาหยิบขนมจากถุงใหญ่ระหว่างดูหนัง มือมักตักต่อเรื่อยๆ จนหมดถุงโดยไม่ทันรู้ตัว ลองตักแบ่งปริมาณที่อยากกินใส่ถ้วยเล็กๆ แล้วปิดปากถุงเก็บไว้ก่อน การมองเห็นปริมาณชัดเจนช่วยให้กินขนมได้อย่างเพลิดเพลินและพอดี"
+      },
+      "en": {
+        "title": "Serve Snacks in a Small Bowl Instead of the Big Bag",
+        "body": "Reaching straight into a family-size bag while watching TV makes it easy to eat far past enjoyment. Pour a comfortable portion into a small bowl and clip the bag shut before sitting down. Seeing your serving helps you savor every crunchy bite."
+      }
+    },
+    {
+      "id": "art_food_habits_12",
+      "category": "food_habits",
+      "th": {
+        "title": "กินอาหารให้เป็นเวลาช่วยลดอาการหิวจัด",
+        "body": "การปล่อยให้ท้องว่างยาวนานจนตาลายมักทำให้พอได้กินแล้วเรารีบตักเร็วและเลือกแต่อะไรที่ใกล้มือที่สุด การรักษาจังหวะมื้ออาหารให้สม่ำเสมอช่วยให้ระดับความหิวค่อยเป็นค่อยไป และเลือกกินได้อย่างสบายใจมากขึ้น"
+      },
+      "en": {
+        "title": "Keep Regular Meal Rhythms to Avoid Extreme Hunger",
+        "body": "Waiting until you feel dizzy with hunger makes rushed eating and impulsive choices almost inevitable. Keeping reasonably steady mealtimes prevents those sharp drops in comfort. Arriving at meals moderately hungry lets you eat calmly and thoughtfully."
+      }
+    },
+    {
+      "id": "art_food_habits_13",
+      "category": "food_habits",
+      "th": {
+        "title": "ลองชิมผักหรือสมุนไพรใหม่ๆ สัปดาห์ละอย่าง",
+        "body": "การกินเมนูซ้ำเดิมทุกวันอาจทำให้เบื่ออาหารสุขภาพได้ง่าย ลองเดินตลาดแล้วหยิบผักพื้นบ้านหรือผลไม้ตามฤดูกาลที่ไม่ค่อยได้ซื้อมาลองทำสักสัปดาห์ละหนึ่งอย่าง ความแปลกใหม่เล็กๆ ช่วยเปิดโลกความอร่อยและเพิ่มความหลากหลายให้จานข้าว"
+      },
+      "en": {
+        "title": "Try One New Seasonal Vegetable or Herb Each Week",
+        "body": "Rotating the exact same three sides every week quickly makes nourishing meals feel repetitive. Pick up one unfamiliar local herb, leafy green, or seasonal fruit at the market to experiment with. Gentle curiosity keeps everyday cooking engaging."
+      }
+    },
+    {
+      "id": "art_food_habits_14",
+      "category": "food_habits",
+      "th": {
+        "title": "กินของโปรดอย่างเต็มอิ่มโดยไม่รู้สึกผิด",
+        "body": "การห้ามตัวเองเด็ดขาดจากขนมหรืออาหารที่ชอบมักจบลงด้วยความเครียดและการกินชดเชยทีหลัง เมื่ออยากกินของอร่อย ให้ตั้งใจเลือกชิ้นที่อยากกินจริงๆ นั่งละเลียดชิมให้คุ้มค่า แล้วกลับมามื้อปกติแบบสบายใจโดยไม่ต้องโทษตัวเอง"
+      },
+      "en": {
+        "title": "Enjoy Favorite Treats Mindfully Without Guilt",
+        "body": "Strict all-or-nothing rules around favorite treats often create unnecessary guilt and rebound cravings. When you want a pastry or dessert, choose one you truly love, sit down, and savor it fully. Then move right along to your next regular meal with ease."
+      }
+    },
+    {
+      "id": "art_food_habits_15",
+      "category": "food_habits",
+      "th": {
+        "title": "ไปตลาดหรือซูเปอร์มาร์เก็ตตอนไม่หิวจัด",
+        "body": "การเดินเข้าร้านอาหารหรือซูเปอร์มาร์เก็ตตอนท้องร้องจ๊อกๆ ทำให้ทุกอย่างบนชั้นวางดูน่าหยิบไปหมด ลองกินรองท้องเบาๆ และจดรายการของที่ต้องซื้อสั้นๆ ก่อนออกจากบ้าน จะช่วยได้ทั้งประหยัดและได้ของที่ตั้งใจใช้จริง"
+      },
+      "en": {
+        "title": "Shop with a Short List After Eating Something Light",
+        "body": "Walking through grocery aisles on an empty stomach makes every bright package look irresistible. Eat a light bite first and carry a five-item list of ingredients you actually plan to use. Shopping calmly saves money and cuts food waste."
+      }
+    },
+    {
+      "id": "art_food_habits_16",
+      "category": "food_habits",
+      "th": {
+        "title": "สังเกตกลิ่นและเนื้อสัมผัสของอาหารแต่ละคำ",
+        "body": "ความอิ่มอร่อยไม่ได้มาจากปริมาณอาหารอย่างเดียว แต่มาจากประสาทสัมผัสที่ได้รับรู้ด้วย ลองสังเกตความกรอบของผัก ความหอมของข้าวสวยร้อนๆ หรือรสหวานธรรมชาติของผลไม้ ยิ่งรับรู้รายละเอียดมากเท่าไร มื้อธรรมดาก็ยิ่งพิเศษขึ้น"
+      },
+      "en": {
+        "title": "Notice Aromas and Textures to Feel More Satisfied",
+        "body": "Satisfaction grows when all of your senses participate in a meal, not just your stomach. Pay attention to crisp greens, fragrant steamed rice, or the natural sweetness of ripe fruit. Noticing small details turns ordinary lunches into genuine pleasure."
+      }
+    },
+    {
+      "id": "art_food_habits_17",
+      "category": "food_habits",
+      "th": {
+        "title": "เลือกมื้ออุ่นๆ ย่อยง่ายในวันที่ร่างกายล้า",
+        "body": "ในวันที่เหนื่อยมากหรืออากาศเปลี่ยน ร่างกายอาจไม่พร้อมรับอาหารมันจัดหรือรสเผ็ดจัด ลองเลือกโจ๊ก ข้าวต้ม ซุปผัก หรือแกงจืดอุ่นๆ ที่อ่อนโยนต่อกระเพาะ อาหารอุ่นๆ ช่วยทั้งเติมแรงและให้ความรู้สึกอบอุ่นสบายใจ"
+      },
+      "en": {
+        "title": "Choose Warm, Gentle Meals on Exhausting Days",
+        "body": "When you feel run-down or the weather turns chilly, heavy fried food can leave you sluggish. Reach for comforting warm bowls like rice porridge, clear soup, or lightly steamed dishes. Gentle warmth nourishes your stomach without weighing you down."
+      }
+    },
+    {
+      "id": "art_food_habits_18",
+      "category": "food_habits",
+      "th": {
+        "title": "แบ่งเวลานั่งกินข้าวพูดคุยกับคนใกล้ตัว",
+        "body": "การกินข้าวคนเดียวหน้าหน้าจอทุกมื้ออาจทำให้มื้ออาหารกลายเป็นแค่การเติมเชื้อเพลิง ลองนัดกินข้าวกับเพื่อนร่วมงานหรือครอบครัวบ้างสัปดาห์ละครั้งสองครั้ง การคุยหัวเราะไปด้วยช่วยให้จังหวะการกินช้าลงและเติมพลังใจได้ดีมาก"
+      },
+      "en": {
+        "title": "Share a Relaxed Meal with Friends or Family",
+        "body": "Eating every meal solo in front of a glowing screen shrinks food into a rushed chore. Whenever possible, share lunch or dinner with a friend, coworker, or family member. Easy conversation naturally slows your pace and brightens the day."
+      }
+    },
+    {
+      "id": "art_food_habits_19",
+      "category": "food_habits",
+      "th": {
+        "title": "พกของว่างง่ายๆ ติดกระเป๋าในวันเดินทาง",
+        "body": "วันที่มีธุระนอกบ้านยาวๆ หรือรถติดนาน การมีของว่างเล็กๆ อย่างกล้วย ธัญพืชแท่ง หรือถั่วห่อเล็กติดกระเป๋าช่วยได้มาก คุณจะไม่ต้องทนหิวจนหงุดหงิดหรือรีบคว้าอาหารที่ไม่อยากกินเพราะไม่มีทางเลือก"
+      },
+      "en": {
+        "title": "Pack a Simple Backup Snack for Long Errand Days",
+        "body": "Traffic delays and back-to-back appointments can easily push meals hours behind schedule. Tossing a banana, roasted nuts, or whole-grain crackers into your bag prevents hungry frustration. Having a calm backup keeps your mood even."
+      }
+    },
+    {
+      "id": "art_food_habits_20",
+      "category": "food_habits",
+      "th": {
+        "title": "มีเมนูเช้าง่ายๆ ที่ทำซ้ำได้ในวันเร่งรีบ",
+        "body": "ตอนเช้าที่เวลาจำกัด การต้องมานั่งคิดเมนูใหม่ทุกวันอาจทำให้หลายคนยอมออกจากบ้านทั้งท้องว่าง ลองเลือกเมนูเช้าที่ทำเสร็จในห้านาทีไว้สักสองสามอย่าง เช่น ขนมปังไข่ดาว โยเกิร์ตผลไม้ หรือข้าวต้มอุ่นๆ เพื่อลดภาระการตัดสินใจ"
+      },
+      "en": {
+        "title": "Keep Two Repeatable Five-Minute Breakfasts",
+        "body": "Deciding what to eat on a rushed weekday morning can feel overwhelming enough to skip eating altogether. Pick two or three effortless options—like eggs on toast, oats with fruit, or warm rice soup—to rotate freely. Fewer morning decisions mean calmer starts."
+      }
+    },
+    {
+      "id": "art_food_habits_21",
+      "category": "food_habits",
+      "th": {
+        "title": "สังเกตว่ามื้อกลางวันแบบไหนทำให้บ่ายนี้สบายตัว",
+        "body": "แต่ละคนตอบสนองต่ออาหารต่างกัน บางคนกินจานใหญ่แล้วง่วงจัด บางคนต้องการข้าวพอดีๆ กับผักถึงจะสดชื่น ลองสังเกตหลังมื้อกลางวันหนึ่งชั่วโมงว่าร่างกายรู้สึกโปร่งหรือหนักท้อง เพื่อเรียนรู้ว่ามื้อแบบไหนเหมาะกับตัวเองที่สุด"
+      },
+      "en": {
+        "title": "Notice Which Lunches Leave Your Afternoon Clear",
+        "body": "Every body responds slightly differently to midday meals—some feel sleepy after heavy dishes while others thrive on warm bowls with crisp greens. Check in with your energy an hour after lunch for a few days. Personal observation teaches you what fuels your afternoon best."
+      }
+    },
+    {
+      "id": "art_food_habits_22",
+      "category": "food_habits",
+      "th": {
+        "title": "สลับข้าวกล้องหรือธัญพืชไม่ขัดสีบ้างบางมื้อ",
+        "body": "หากไม่คุ้นเคยกับเนื้อสัมผัสของข้าวกล้อง ไม่จำเป็นต้องเปลี่ยนทั้งหมดทันที ลองหุงข้าวหอมมะลิผสมข้าวกล้องหรือไรซ์เบอร์รีในสัดส่วนที่ชอบก่อนก็ได้ จะได้ทั้งความนุ่มอร่อยและรู้สึกอิ่มอยู่ท้องนานขึ้น"
+      },
+      "en": {
+        "title": "Blend Whole Grains Gradually Into Familiar Dishes",
+        "body": "If brown rice or whole grains feel unfamiliar, there is no need to switch every bowl overnight. Mix a small portion of brown rice or oats into the white rice or breakfast you already enjoy. Gradual blends keep familiar comfort while adding hearty texture."
+      }
+    },
+    {
+      "id": "art_food_habits_23",
+      "category": "food_habits",
+      "th": {
+        "title": "ให้เวลามื้อกลางวันสักยี่สิบนาทีแบบไม่รีบ",
+        "body": "การรีบกินให้จบในห้านาทีเพื่อกลับไปทำงานต่อมักทำให้รู้สึกเหนื่อยสะสมทั้งวัน ลองกันเวลาสักยี่สิบนาทีให้มื้อกลางวันเป็นช่วงพักจริงจังโดยไม่เปิดอีเมลงาน สมองที่ได้พักระหว่างมื้อจะกลับมาลุยงานช่วงบ่ายได้ดีกว่ามาก"
+      },
+      "en": {
+        "title": "Protect Twenty Unhurried Minutes for Lunch",
+        "body": "Rushing through food in five minutes just to return to messages leaves you drained by evening. Carve out twenty genuine minutes to eat without opening work chat or inbox tabs. A proper midday pause helps you return sharper and calmer."
+      }
+    },
+    {
+      "id": "art_food_habits_24",
+      "category": "food_habits",
+      "th": {
+        "title": "จัดตู้เย็นให้ของสดอยู่ระดับสายตา",
+        "body": "ผักและผลไม้ที่ถูกซ่อนไว้ในลิ้นชักล่างสุดมักถูกลืมจนเหี่ยวเสียดายของ ลองย้ายผลไม้หั่นพร้อมกินหรือผักสดที่ล้างแล้วมาวางในกล่องใสตรงชั้นกลางระดับสายตา ทุกครั้งที่เปิดตู้เย็นจะหยิบใช้ได้ง่ายและลดของเหลือทิ้งด้วย"
+      },
+      "en": {
+        "title": "Place Fresh Produce at Eye Level in the Fridge",
+        "body": "Vegetables tucked into opaque bottom crisper drawers easily vanish from memory until they spoil. Store washed fruit or prepped veggies in clear containers right on the middle shelf. Seeing bright produce first makes grabbing healthy bites effortless."
+      }
+    },
+    {
+      "id": "art_food_habits_25",
+      "category": "food_habits",
+      "th": {
+        "title": "มองการทำอาหารง่ายๆ เป็นการดูแลใจตัวเอง",
+        "body": "การทำกับข้าวไม่จำเป็นต้องอลังการเหมือนร้านดัง แค่ทอดไข่เจียวหอมๆ ต้มแกงจืดหม้อเล็ก หรือจัดผลไม้ใส่จานสวยๆ ให้ตัวเองก็ถือเป็นการบอกตัวเองว่าเราสมควรได้รับการดูแลอย่างดี มื้อง่ายๆ ที่ทำด้วยความตั้งใจมักอร่อยเป็นพิเศษ"
+      },
+      "en": {
+        "title": "Treat Cooking One Simple Dish as Self-Care",
+        "body": "Homemade food does not need complex recipes or fancy plating to matter. Frying a fluffy omelet, simmering a quick soup, or slicing fruit neatly for yourself is a quiet act of kindness. Taking a few minutes to feed yourself well lifts the whole evening."
+      }
+    },
+    {
+      "id": "art_focus_study_01",
+      "category": "focus_study",
+      "th": {
+        "title": "เลือกงานสำคัญที่สุดหนึ่งอย่างก่อนเปิดแชต",
+        "body": "ถ้าเริ่มเช้าวันใหม่ด้วยการเปิดอีเมลและกลุ่มแชตก่อน เรามักถูกดึงไปแก้เรื่องด่วนของคนอื่นจนหมดแรง ลองกำหนดงานชิ้นสำคัญที่สุดของวันนี้หนึ่งอย่างแล้วลงมือทำก่อนสักยี่สิบนาที จะช่วยให้วันทั้งวันเดินหน้าอย่างมีทิศทาง"
+      },
+      "en": {
+        "title": "Pick One Top Priority Before Opening Messages",
+        "body": "Opening email and chat first thing pulls your morning straight into other people's urgencies. Choose one meaningful task before checking notifications and give it twenty focused minutes. Starting with intention keeps the whole day anchored."
+      }
+    },
+    {
+      "id": "art_focus_study_02",
+      "category": "focus_study",
+      "th": {
+        "title": "จับเวลาเริ่มแค่สิบห้านาทีเอาชนะความลังเล",
+        "body": "งานที่ดูใหญ่หรือยากมักทำให้เราผัดวันประกันพรุ่งเพราะกลัวทำไม่จบ ลองบอกตัวเองว่าแค่เปิดทำสิบห้านาทีพอ ครบเวลาแล้วจะหยุดก็ได้ หลายครั้งพอผ่านช่วงเริ่มต้นที่ฝืดที่สุดไปได้แล้ว สมองจะค่อยๆ ไหลลื่นต่อเอง"
+      },
+      "en": {
+        "title": "Use a Fifteen-Minute Timer to Beat Hesitation",
+        "body": "Big projects stall because your brain pictures the entire mountain at once. Promise yourself just fifteen minutes on the clock with full permission to stop when it chimes. Once you cross the awkward starting line, momentum often carries you forward."
+      }
+    },
+    {
+      "id": "art_focus_study_03",
+      "category": "focus_study",
+      "th": {
+        "title": "ปิดแท็บที่ไม่ได้ใช้ช่วยลดความวอกแวก",
+        "body": "การเปิดแท็บเบราว์เซอร์ค้างไว้ยี่สิบหน้าต่างทำให้สายตาถูกดึงไปมาตลอดเวลา แม้ไม่ได้คลิกแต่สมองก็แอบนึกถึงเรื่องเหล่านั้นอยู่ ลองบุ๊กมาร์กหน้าไว้อ่านทีหลังแล้วเหลือเปิดไว้เฉพาะหนึ่งถึงสองแท็บที่เกี่ยวกับงานตรงหน้า"
+      },
+      "en": {
+        "title": "Close Unused Browser Tabs to Quiet Visual Noise",
+        "body": "Twenty open browser tabs act like tiny unfinished chores tugging at the corner of your vision. Bookmark articles for later and leave only the one or two tabs needed for your current task. A cleaner screen gives your attention room to settle."
+      }
+    },
+    {
+      "id": "art_focus_study_04",
+      "category": "focus_study",
+      "th": {
+        "title": "วางกระดาษโน้ตดักความคิดที่แทรกเข้ามา",
+        "body": "ระหว่างตั้งใจอ่านหนังสือหรือทำงาน สมองมักผุดเรื่องอื่นขึ้นมาเสมอ เช่น ลืมจ่ายบิลหรืออยากค้นหาข้อมูลบางอย่าง แทนที่จะสลับหน้าจอไปทำทันที ให้รีบจดลงกระดาษข้างมือไว้ก่อนแล้วค่อยกลับมาจัดการหลังจบช่วงโฟกัส"
+      },
+      "en": {
+        "title": "Keep a Scratchpad to Catch Stray Thoughts",
+        "body": "Random reminders—like buying soap or looking up a recipe—love popping up mid-focus. Instead of switching apps right away, scribble the thought onto a small notepad beside you and stay on track. You can review the pad cleanly once your work block ends."
+      }
+    },
+    {
+      "id": "art_focus_study_05",
+      "category": "focus_study",
+      "th": {
+        "title": "ทำทีละอย่างเสร็จไวกว่าสลับหลายจอ",
+        "body": "การทำหลายอย่างพร้อมกันให้ความรู้สึกเหมือนขยัน แต่ทุกครั้งที่สลับหน้าจอ สมองต้องเสียเวลารวบรวมสมาธิใหม่เสมอ ลองปิดเสียงแจ้งเตือนแล้วจดจ่อกับงานเดียวให้จบช่วงสั้นๆ คุณจะประหลาดใจว่างานเสร็จไวและเหนื่อยน้อยลงเยอะ"
+      },
+      "en": {
+        "title": "Single-Tasking Finishes Faster Than Juggling Apps",
+        "body": "Bouncing rapidly between slides, messages, and notes feels busy while quietly draining mental stamina. Every switch forces your brain to reload context from scratch. Staying with one task for a clear stretch produces cleaner work with less fatigue."
+      }
+    },
+    {
+      "id": "art_focus_study_06",
+      "category": "focus_study",
+      "th": {
+        "title": "ปิดหนังสือแล้วเล่าทวนด้วยภาษาของตัวเอง",
+        "body": "การอ่านผ่านตาซ้ำๆ หรือขีดไฮไลต์เต็มหน้ากระดาษอาจทำให้รู้สึกคุ้นเคยแต่จำจริงไม่ค่อยได้ หลังอ่านจบหนึ่งหัวข้อ ลองปิดหนังสือแล้วสรุปใจความสำคัญด้วยคำพูดง่ายๆ ของตัวเอง จุดไหนที่ยังอธิบายติดขัดก็คือจุดที่ควรกลับไปทวน"
+      },
+      "en": {
+        "title": "Close the Book and Summarize in Your Own Words",
+        "body": "Rereading highlighted pages creates familiarity without always building true recall. After finishing a section, shut the notebook and explain the main idea simply in your own phrasing. Any spot where you stumble shows you exactly what to review next."
+      }
+    },
+    {
+      "id": "art_focus_study_07",
+      "category": "focus_study",
+      "th": {
+        "title": "เคลียร์โต๊ะให้เหลือเฉพาะของที่ต้องใช้ตอนนี้",
+        "body": "กองกระดาษ ใบเสร็จ และของกระจุกกระจิกบนโต๊ะส่งเสียงรบกวนสายตาแบบเงียบๆ ลองกวาดของที่ไม่เกี่ยวกับงานตอนนี้ใส่ถาดหรือวางพักไว้ข้างๆ เหลือแค่สมุด ปากกา และอุปกรณ์หลัก พื้นที่โล่งช่วยให้สมองรู้สึกพร้อมเริ่มงานทันที"
+      },
+      "en": {
+        "title": "Clear Your Desk Down to Only Today's Tools",
+        "body": "Piles of old receipts, cables, and unrelated notebooks clutter your visual field and compete for attention. Move everything unrelated to the current task into a side tray for now. Sitting before a tidy workspace makes diving in feel noticeably lighter."
+      }
+    },
+    {
+      "id": "art_focus_study_08",
+      "category": "focus_study",
+      "th": {
+        "title": "รวมรอบตอบแชตและอีเมลเป็นช่วงเวลา",
+        "body": "การเด้งออกไปตอบข้อความทุกห้านาทีทำให้สมาธิแตกเป็นชิ้นเล็กชิ้นน้อย ลองจัดรอบเช็กและตอบข้อความวันละสองถึงสามช่วง เช่น สาย หลังเที่ยง และก่อนเลิกงาน งานสื่อสารยังครบถ้วนโดยไม่คอยขัดจังหวะความคิดลึกๆ"
+      },
+      "en": {
+        "title": "Batch Quick Messages Into Dedicated Check-In Windows",
+        "body": "Answering every ping within seconds slices your workday into tiny fragments. Group routine replies into two or three chosen windows—such as late morning, after lunch, and late afternoon. Everyone still gets timely answers while your deep work stays intact."
+      }
+    },
+    {
+      "id": "art_focus_study_09",
+      "category": "focus_study",
+      "th": {
+        "title": "คว่ำมือถือหรือเปิดโหมดขาวดำตอนอ่านหนังสือ",
+        "body": "สีสันสดใสของไอคอนแอปและจุดแจ้งเตือนสีแดงถูกออกแบบมาให้ดึงสายตาเราเสมอ ลองคว่ำหน้าจอมือถือวางไว้อีกมุมหรือเปิดโหมดจอขาวดำชั่วคราวระหว่างเรียน หน้าจอที่ดูจืดลงช่วยให้มือไม่เผลอหยิบขึ้นมาไถเล่น"
+      },
+      "en": {
+        "title": "Try Grayscale Mode or Face-Down Phone Placement",
+        "body": "Bright app badges and colorful icons naturally tempt your eyes away from study material. Turn your phone face down across the desk or switch it to grayscale during focus blocks. Removing visual sparkle makes mindless checking far less appealing."
+      }
+    },
+    {
+      "id": "art_focus_study_10",
+      "category": "focus_study",
+      "th": {
+        "title": "ซอยงานใหญ่เป็นก้าวแรกที่จับต้องได้",
+        "body": "รายการอย่างคำว่าทำรายงานหรือเตรียมสอบฟังดูกว้างเกินไปจนสมองไม่รู้จะเริ่มตรงไหน ลองเปลี่ยนเป็นก้าวเล็กที่ชัดมาก เช่น เปิดไฟล์ตั้งชื่อหัวข้อหรืออ่านหน้าแรกให้จบ พอเห็นก้าวแรกชัดขึ้น ความต้านทานในใจจะลดลงทันที"
+      },
+      "en": {
+        "title": "Shrink Vague Projects Into One Concrete First Action",
+        "body": "Broad labels like write report or study biology feel too hazy for your brain to act on immediately. Rewrite the item as a tiny physical move, such as open the document and draft three headings. Clear first steps remove hesitation right away."
+      }
+    },
+    {
+      "id": "art_focus_study_11",
+      "category": "focus_study",
+      "th": {
+        "title": "กันช่วงเวลาที่สมองโล่งที่สุดไว้ให้เรื่องยาก",
+        "body": "แต่ละคนมีช่วงเวลาหัวแล่นไม่เหมือนกัน บางคนสดใสตอนเช้าตรู่ บางคนคิดออกช่วงสายหรือหัวค่ำ ลองสังเกตช่วงเวลาทองของตัวเองแล้วจองเวลานั้นไว้สำหรับงานที่ต้องใช้สมาธิสูง ส่วนงานจุกจิกค่อยเก็บไว้ทำตอนพลังงานลดลง"
+      },
+      "en": {
+        "title": "Guard Your Sharpest Hour for Complex Thinking",
+        "body": "Notice when your head naturally feels clearest—for some it is early morning, for others mid-morning or quiet evenings. Reserve that peak window for writing, problem-solving, or tough study chapters. Save routine admin and filing for lower-energy hours."
+      }
+    },
+    {
+      "id": "art_focus_study_12",
+      "category": "focus_study",
+      "th": {
+        "title": "พักเบรกแบบละสายตาจากทุกหน้าจอ",
+        "body": "การพักจากคอมพิวเตอร์แล้วหันไปไถคลิปสั้นในมือถือไม่ได้ช่วยให้สมองหรือดวงตาได้พักจริง ช่วงเบรกห้านาทีลองวางอุปกรณ์ทั้งหมด เดินไปมองนอกหน้าต่าง ยืดแขน หรือดื่มน้ำ สมองจะได้เคลียร์พื้นที่พร้อมลุยรอบต่อไป"
+      },
+      "en": {
+        "title": "Take Screen-Free Breaks Between Focus Sessions",
+        "body": "Switching from your laptop to rapid short videos on your phone keeps your eyes and mind stimulated rather than rested. Spend five-minute breaks looking out a window, stretching, or refilling water with zero screens. Genuine pauses let mental clarity rebound."
+      }
+    },
+    {
+      "id": "art_focus_study_13",
+      "category": "focus_study",
+      "th": {
+        "title": "ลองอธิบายเรื่องยากออกเสียงเหมือนสอนเพื่อน",
+        "body": "การอ่านในใจเงียบๆ บางครั้งปล่อยผ่านจุดที่เรายังเข้าใจไม่ชัดเจน ลองพูดอธิบายบทเรียนหรือแผนงานออกเสียงเบาๆ เหมือนกำลังเล่าให้เพื่อนฟัง การจัดเรียงคำพูดช่วยให้เห็นภาพรวมและจับจุดที่ยังไม่แม่นได้ทันที"
+      },
+      "en": {
+        "title": "Talk Through Tricky Concepts as If Teaching a Friend",
+        "body": "Silent reading can disguise tiny gaps in understanding until exam or meeting day arrives. Speak the idea aloud in plain, friendly language as though walking a classmate through it. Putting concepts into clear speech locks them in much deeper."
+      }
+    },
+    {
+      "id": "art_focus_study_14",
+      "category": "focus_study",
+      "th": {
+        "title": "ใช้ดนตรีบรรเลงช่วยกลบเสียงรอบข้าง",
+        "body": "เพลงที่มีเนื้อร้องสนุกๆ มักแย่งพื้นที่ความคิดตอนที่เราต้องอ่านหรือเขียนข้อความ หากต้องทำงานในที่ที่มีเสียงคุยจอแจ ลองเปลี่ยนมาฟังเพลงบรรเลงเปียโน โลไฟ หรือเสียงฝนเบาๆ เพื่อสร้างกรอบสมาธิส่วนตัว"
+      },
+      "en": {
+        "title": "Use Instrumental Soundscapes in Noisy Spaces",
+        "body": "Songs packed with lyrics often compete for the same language space you need while reading or writing. When cafés or shared rooms get loud, switch to soft piano, lo-fi beats, or gentle rain audio. Steady background sound shields your focus smoothly."
+      }
+    },
+    {
+      "id": "art_focus_study_15",
+      "category": "focus_study",
+      "th": {
+        "title": "ทิ้งโน้ตบอกจุดต่อไว้ก่อนปิดงานวันนี้",
+        "body": "เวลาเรากลับมาเปิดงานค้างในวันถัดไป มักเสียเวลาสิบกว่านาทีในการนึกว่าเมื่อวานทำถึงไหนแล้ว ก่อนปิดคอมพ์ลองเขียนโน้ตบรรทัดเดียวว่าพรุ่งนี้เริ่มที่ข้อไหน วิธีเล็กๆ นี้ช่วยให้วันรุ่งขึ้นต่อติดได้ทันทีแบบไม่สะดุด"
+      },
+      "en": {
+        "title": "Leave a Breadcrumb Note Where You Stop Today",
+        "body": "Returning to half-finished work the next morning often wastes precious minutes figuring out where you left off. Before shutting down, write one short line noting the exact next step to pick up tomorrow. Future you will step straight back into flow."
+      }
+    },
+    {
+      "id": "art_focus_study_16",
+      "category": "focus_study",
+      "th": {
+        "title": "ทบทวนสั้นๆ กระจายหลายวันจำแม่นกว่าอัดคืนเดียว",
+        "body": "การอ่านอัดยาวหลายชั่วโมงก่อนสอบทำให้ทั้งล้าและลืมง่ายหลังสอบเสร็จ ลองแบ่งเวลาทบทวนแค่ครั้งละสิบห้านาทีในวันแรก วันที่สาม และสัปดาห์ถัดไป การดึงความรู้กลับมาใช้เป็นระยะช่วยให้ความทรงจำค่อยๆ แข็งแรงขึ้นเอง"
+      },
+      "en": {
+        "title": "Space Short Reviews Across Days Instead of Cramming",
+        "body": "Marathon late-night cramming leaves you exhausted and fades quickly once the quiz ends. Revisit key ideas in brief fifteen-minute sessions spaced over several days instead. Returning to material fresh strengthens memory far more comfortably."
+      }
+    },
+    {
+      "id": "art_focus_study_17",
+      "category": "focus_study",
+      "th": {
+        "title": "ตั้งคำถามก่อนเปิดอ่านช่วยให้จับประเด็นเร็ว",
+        "body": "การเปิดอ่านตั้งแต่บรรทัดแรกไปเรื่อยๆ โดยไม่มีเป้าหมายมักทำให้เหม่อลอยได้ง่าย ลองกวาดสายตาดูหัวข้อย่อยก่อนแล้วตั้งคำถามในใจสักสองข้อว่าบทนี้กำลังตอบเรื่องอะไร สมองจะตื่นตัวและมองหาคำตอบอย่างกระตือรือร้นขึ้น"
+      },
+      "en": {
+        "title": "Ask Two Questions Before Reading a Chapter",
+        "body": "Reading passively from top to bottom makes it easy for your eyes to scan lines while your mind drifts. Skim headings first and ask two curious questions about what the section will clarify. Reading to find answers sharpens attention right away."
+      }
+    },
+    {
+      "id": "art_focus_study_18",
+      "category": "focus_study",
+      "th": {
+        "title": "แยกรอบร่างไอเดียออกจากรอบตรวจแก้",
+        "body": "การพยายามเขียนประโยคแรกให้สมบูรณ์แบบตั้งแต่ต้นมักทำให้พิมพ์ได้สองบรรทัดแล้วลบซ้ำวนไปมา ลองอนุญาตให้รอบแรกเขียนแบบดิบๆ ลื่นๆ ให้ครบโครงก่อน แล้วค่อยเว้นช่วงกลับมาขัดเกลาภาษาในรอบที่สอง งานจะเดินหน้าเร็วขึ้นมาก"
+      },
+      "en": {
+        "title": "Separate Rough Drafting from Careful Editing",
+        "body": "Trying to polish every sentence while generating ideas often freezes momentum after two lines. Give yourself permission to write a messy first draft all the way through without backtracking. Save tightening and proofreading for a calm second pass."
+      }
+    },
+    {
+      "id": "art_focus_study_19",
+      "category": "focus_study",
+      "th": {
+        "title": "เปิดโหมดเต็มจอซ่อนแถบแจ้งเตือนกวนสายตา",
+        "body": "มุมจอที่มีตัวเลขข้อความยังไม่อ่านหรือแถบข่าววิ่งอยู่ตลอดเวลาคอยสะกิดความอยากรู้ของเราเรื่อยๆ กดขยายหน้าต่างงานที่กำลังทำเป็นเต็มจอและปิดการแจ้งเตือนชั่วคราว แค่ไม่เห็นสิ่งเร้า สมาธิก็อยู่กับงานได้นานขึ้นมาก"
+      },
+      "en": {
+        "title": "Use Full-Screen Mode to Hide Distracting Badges",
+        "body": "Unread counts and taskbar pop-ups sitting at the edge of your monitor constantly pull curiosity away. Expand your writing app or study notes into full-screen mode and mute banners for thirty minutes. Out of sight keeps distractions out of mind."
+      }
+    },
+    {
+      "id": "art_focus_study_20",
+      "category": "focus_study",
+      "th": {
+        "title": "จัดงานจุกจิกไว้ทำช่วงที่พลังงานเริ่มแผ่ว",
+        "body": "ช่วงบ่ายที่หัวเริ่มล้าอาจไม่เหมาะกับการวางแผนใหญ่หรือแก้โจทย์ซับซ้อน แต่เหมาะมากกับงานที่ไม่ต้องใช้พลังคิดหนัก เช่น จัดโฟลเดอร์ ตอบเมลสั้นๆ หรือเช็กรายการของ การจัดงานให้เข้ากับจังหวะพลังงานช่วยให้ไม่ฝืนตัวเอง"
+      },
+      "en": {
+        "title": "Save Light Admin Tasks for Lower-Energy Hours",
+        "body": "When afternoon focus naturally dips, forcing yourself through dense analysis feels like wading through mud. Use slower pockets for simple chores like renaming files, scheduling appointments, or clearing receipts. Matching task demand to your energy keeps days smooth."
+      }
+    },
+    {
+      "id": "art_focus_study_21",
+      "category": "focus_study",
+      "th": {
+        "title": "ทวนโน้ตเมื่อวานห้านาทีก่อนเริ่มบทใหม่",
+        "body": "ความรู้ใหม่จะต่อติดง่ายขึ้นมากเมื่อเชื่อมโยงกับสิ่งที่เราเพิ่งเข้าใจไป ก่อนเริ่มเรียนหรือต่อยอดงานชิ้นใหม่ ลองเปิดอ่านโน้ตสรุปของเมื่อวานสักห้านาที การอุ่นเครื่องสั้นๆ ช่วยให้สมองปะติดปะต่อเรื่องราวได้เร็วกว่าเดิม"
+      },
+      "en": {
+        "title": "Skim Yesterday's Notes for Five Minutes First",
+        "body": "New ideas stick much better when anchored directly onto what you already learned. Spend five calm minutes glancing over yesterday's summary before opening a fresh chapter or draft. That brief warm-up bridges concepts smoothly."
+      }
+    },
+    {
+      "id": "art_focus_study_22",
+      "category": "focus_study",
+      "th": {
+        "title": "กำหนดเวลาเลิกงานช่วยรักษาความคมของสมาธิ",
+        "body": "เมื่อเรารู้สึกว่ามีเวลาทำไปเรื่อยๆ จนดึก เรามักเผลอทำงานแบบเนือยๆ และเสียเวลากับรายละเอียดไม่จำเป็น ลองตั้งเวลาปิดโต๊ะที่ชัดเจนไว้ล่วงหน้า ขอบเขตเวลาที่พอดีช่วยให้เราโฟกัสได้เต็มที่กว่าและเหลือเวลาพักผ่อนจริง"
+      },
+      "en": {
+        "title": "Set a Clear Stopping Time to Protect Focus",
+        "body": "Open-ended evenings that stretch until midnight invite slow drifting and perfectionist tinkering. Picking a clear wrap-up hour nudges you to focus on what actually matters during work hours. Knowing rest is coming helps you stay crisp while on the clock."
+      }
+    },
+    {
+      "id": "art_focus_study_23",
+      "category": "focus_study",
+      "th": {
+        "title": "วาดแผนภาพง่ายๆ เชื่อมโยงเนื้อหาที่ซับซ้อน",
+        "body": "ตัวหนังสือยาวเป็นพืดบางครั้งทำให้มองไม่เห็นความสัมพันธ์ของเรื่องราว ลองหยิบกระดาษเปล่ามาวาดกล่อง ลูกศร หรือแผนผังความคิดแบบไม่ต้องสวยก็ได้ การเปลี่ยนข้อความให้เป็นภาพช่วยให้เข้าใจโครงสร้างทั้งหมดได้ในพริบตา"
+      },
+      "en": {
+        "title": "Sketch Quick Mind Maps to Connect Complex Ideas",
+        "body": "Dense walls of text can hide how separate points fit together. Grab blank paper and sketch rough boxes, arrows, or branching diagrams without worrying about neatness. Seeing ideas spatially helps complex topics click much faster."
+      }
+    },
+    {
+      "id": "art_focus_study_24",
+      "category": "focus_study",
+      "th": {
+        "title": "เก็บไฟล์หน้าจอสัปดาห์ละครั้งไม่ให้เสียจังหวะ",
+        "body": "การเสียเวลาห้าถึงสิบนาทีเพื่อค้นหาไฟล์ที่ตั้งชื่อมั่วๆ อยู่บนหน้าจอรกๆ ทำให้สมาธิที่เพิ่งตั้งหลักพังลงได้ทันที ลองสละเวลาห้านาทีทุกวันศุกร์ย้ายไฟล์เข้าโฟลเดอร์ให้เป็นระเบียบ สัปดาห์หน้าคุณจะเปิดงานได้ลื่นไหลกว่าเดิมมาก"
+      },
+      "en": {
+        "title": "Tidy Your Desktop Files Once a Week",
+        "body": "Hunting through dozens of unnamed screenshots just to locate one document shatters concentration before you even begin. Spend five minutes every Friday sorting downloads and desktop items into simple folders. Clean digital space keeps Monday starts frictionless."
+      }
+    },
+    {
+      "id": "art_focus_study_25",
+      "category": "focus_study",
+      "th": {
+        "title": "พักสิบนาทีบางครั้งแก้โจทย์ยากได้ไวกว่าจ้องต่อ",
+        "body": "เมื่อนั่งติดอยู่กับปัญหาเดิมเกินครึ่งชั่วโมง สมองมักวนอยู่แต่กรอบความคิดเดิม ลองลุกไปล้างหน้า เดินเล่น หรือชงน้ำโดยปล่อยเรื่องนั้นไว้ชั่วคราว หลายครั้งคำตอบที่ตามหาจะโผล่ขึ้นมาเองตอนที่เราไม่ได้เค้นคิดอยู่"
+      },
+      "en": {
+        "title": "Stepping Away Often Unlocks Stuck Problems Faster",
+        "body": "Staring at the same stubborn issue for an hour locks your thoughts into one narrow groove. Walk away for ten minutes to wash your hands, stretch, or look outside without forcing a solution. Fresh answers often surface the moment you ease off."
+      }
+    },
+    {
+      "id": "art_stress_01",
+      "category": "stress",
+      "th": {
+        "title": "หายใจจังหวะสี่เหลี่ยมเมื่อใจเริ่มเต้นเร็ว",
+        "body": "ตอนที่เรื่องต่างๆ ประดังเข้ามาจนรู้สึกแน่นอก ลองชะลอจังหวะด้วยการหายใจเข้าช้าๆ นับสี่ กลั้นเบาๆ นับสี่ ผ่อนออกนับสี่ และพักนิ่งนับสี่ ทำวนเพียงสามถึงสี่รอบช่วยให้จังหวะร่างกายค่อยๆ กลับมานิ่งและควบคุมสถานการณ์ได้ดีขึ้น"
+      },
+      "en": {
+        "title": "Steady a Racing Moment with Box Breathing",
+        "body": "When demands pile up and your chest feels tight, use a gentle four-count rhythm to slow down. Inhale softly for four, pause for four, exhale smoothly for four, and rest for four. Just three or four quiet cycles restore a calmer pace."
+      }
+    },
+    {
+      "id": "art_stress_02",
+      "category": "stress",
+      "th": {
+        "title": "ตั้งชื่อให้ความรู้สึกที่กำลังเจอช่วยให้ใจเบาลง",
+        "body": "ความเครียดมักดูน่ากลัวเมื่อมันเป็นก้อนขุ่นๆ ที่บอกไม่ถูกว่าเกิดอะไรขึ้น ลองหยุดแล้วระบุกับตัวเองตรงๆ เช่น ตอนนี้เรากำลังกังวลเรื่องเวลา หรือกำลังเหนื่อยล้าจากการคุยคนเยอะ การยอมรับความรู้สึกตามจริงช่วยลดความตึงเครียดลงได้มาก"
+      },
+      "en": {
+        "title": "Name the Feeling Plainly to Soften Its Grip",
+        "body": "Stress feels heaviest when it swirls as a nameless cloud in your chest. Pause and label what is present in plain words, such as feeling rushed, overloaded, or stretched thin. Putting a clear name to an emotion helps your mind step back and steady itself."
+      }
+    },
+    {
+      "id": "art_stress_03",
+      "category": "stress",
+      "th": {
+        "title": "ปล่อยไหล่ที่เกร็งและคลายกรามที่ขบแน่น",
+        "body": "เวลาเรากดดัน ร่างกายมักแอบขบกราม ขมวดคิ้ว และยกไหล่ขึ้นสูงโดยไม่รู้ตัว ลองสแกนใบหน้าและบ่าตอนนี้เลย ค่อยๆ อ้าปากขยับกรามเบาๆ คลายหว่างคิ้ว และปล่อยไหล่ตกลงพร้อมถอนหายใจยาว ความผ่อนคลายทางกายจะส่งต่อไปถึงใจด้วย"
+      },
+      "en": {
+        "title": "Unclench Your Jaw and Drop Your Shoulders Now",
+        "body": "Under pressure, your body quietly tightens your brow, clenches your teeth, and hikes your shoulders toward your ears. Check in right now—part your teeth slightly, soften your forehead, and let your shoulders sink on a long exhale. Physical release immediately signals safety to your mind."
+      }
+    },
+    {
+      "id": "art_stress_04",
+      "category": "stress",
+      "th": {
+        "title": "ดึงใจกลับสู่ปัจจุบันด้วยประสาทสัมผัสทั้งห้า",
+        "body": "เมื่อความคิดเริ่มวิ่งไปกังวลเรื่องอนาคตไม่หยุด ลองมองหาสิ่งที่เห็นได้ 5 อย่าง สิ่งที่สัมผัสได้ 4 อย่าง เสียงที่ได้ยิน 3 อย่าง กลิ่นรอบตัว 2 อย่าง และรสในปาก 1 อย่าง การรับรู้สิ่งรอบกายช่วยดึงสมาธิกลับมาอยู่กับปัจจุบันได้ไว"
+      },
+      "en": {
+        "title": "Ground Yourself with the 5-4-3-2-1 Sensory Check",
+        "body": "When worry races ahead into worst-case scenarios, anchor back in the room using your senses. Quietly spot five things you see, four you can touch, three sounds, two scents, and one taste. Simple sensory awareness gently interrupts looping thoughts."
+      }
+    },
+    {
+      "id": "art_stress_05",
+      "category": "stress",
+      "th": {
+        "title": "แยกเรื่องที่ควบคุมได้ออกจากเรื่องที่เกินมือเรา",
+        "body": "พลังงานจำนวนมากมักหมดไปกับการกังวลเรื่องที่เราเปลี่ยนไม่ได้ เช่น ดินฟ้าอากาศ หรืออารมณ์ของคนอื่น ลองขีดเส้นแบ่งกระดาษเป็นสองฝั่ง เขียนสิ่งที่ลงมือทำได้วันนี้ไว้ฝั่งหนึ่ง แล้วค่อยๆ วางฝั่งที่ควบคุมไม่ได้ลง"
+      },
+      "en": {
+        "title": "Sort What You Control from What You Cannot",
+        "body": "Huge amounts of energy disappear into worrying about traffic, weather, or other people's moods. Draw a quick line down a page—list actions within your reach on one side and outside factors on the other. Focusing your effort on the controllable side brings real relief."
+      }
+    },
+    {
+      "id": "art_stress_06",
+      "category": "stress",
+      "th": {
+        "title": "ถอยออกจากแชตที่ตึงเครียดสักสิบนาทีก่อนตอบ",
+        "body": "เวลาอ่านข้อความที่ชวนหงุดหงิดหรือเข้าใจผิด เรามักอยากรีบพิมพ์สวนกลับทันทีเพื่อให้จบเรื่อง แต่การเว้นระยะวางมือถือลงสักสิบนาทีแล้วค่อยกลับมาอ่านใหม่มักช่วยให้เราเลือกถ้อยคำที่สุภาพ ชัดเจน และไม่เสียใจภายหลัง"
+      },
+      "en": {
+        "title": "Step Back from Tense Messages for Ten Minutes",
+        "body": "Reading a sharp or confusing message makes it tempting to fire off an instant reply. Set your phone aside for ten minutes and let the initial jolt fade before typing anything. A short pause almost always leads to clearer, kinder communication."
+      }
+    },
+    {
+      "id": "art_stress_07",
+      "category": "stress",
+      "th": {
+        "title": "เปิดน้ำเย็นผ่านข้อมือและล้างหน้าช่วยรีเซ็ต",
+        "body": "หากรู้สึกหัวร้อนหรืออึดอัดจนคิดอะไรไม่ออก ลองเดินเข้าห้องน้ำแล้วเปิดน้ำเย็นไหลผ่านข้อมือทั้งสองข้างหรือแตะน้ำเย็นเบาๆ ที่ใบหน้า ความรู้สึกเย็นสดชื่นจะช่วยตัดวงจรความตึงเครียดและทำให้หัวสมองโปร่งขึ้นอย่างรวดเร็ว"
+      },
+      "en": {
+        "title": "Run Cool Water Over Your Wrists and Face",
+        "body": "When frustration builds to a boil, step into the restroom and run cool tap water over your wrists or splash your face gently. The crisp temperature shift gives your nervous system a clean sensory reset. You return feeling noticeably cooler and steadier."
+      }
+    },
+    {
+      "id": "art_stress_08",
+      "category": "stress",
+      "th": {
+        "title": "มองออกไปที่ท้องฟ้าหรือต้นไม้ไกลๆ นอกหน้าต่าง",
+        "body": "การเพ่งมองของระยะใกล้ตลอดวันทำให้ทั้งลูกตาและระบบประสาทอยู่ในภาวะตื่นตัวสูง ลองเดินไปริมหน้าต่างแล้วปล่อยสายตามองเส้นขอบฟ้า ก้อนเมฆ หรือยอดไม้ไกลๆ สักสองนาที มุมมองที่กว้างขึ้นช่วยคลายความอึดอัดในใจได้จริง"
+      },
+      "en": {
+        "title": "Look Toward Distant Trees or Open Sky",
+        "body": "Zooming in on close screens all day keeps both eye muscles and mental focus tightly wound. Stand by a window for two minutes and soften your gaze onto distant rooftops, clouds, or treetops. Widening your visual field invites a wider sense of calm."
+      }
+    },
+    {
+      "id": "art_stress_09",
+      "category": "stress",
+      "th": {
+        "title": "พูดปลอบตัวเองเหมือนพูดกับเพื่อนสนิท",
+        "body": "เวลาทำพลาดหรือเหนื่อยล้า เรามักตำหนิตัวเองด้วยคำพูดที่รุนแรงกว่าที่เราจะกล้าพูดกับคนอื่น ลองเปลี่ยนมาถามตัวเองว่าถ้าเพื่อนรักเจอเรื่องนี้ เราจะปลอบเขาอย่างไร แล้วมอบความอ่อนโยนแบบเดียวกันนั้นให้ตัวเองบ้าง"
+      },
+      "en": {
+        "title": "Speak to Yourself as You Would to a Close Friend",
+        "body": "After a mistake or tough afternoon, inner self-talk often turns harsher than anything you would ever say to someone you love. Ask what warm, realistic words you would offer a close friend in the same spot. Extending that patience to yourself lightens the load immediately."
+      }
+    },
+    {
+      "id": "art_stress_10",
+      "category": "stress",
+      "th": {
+        "title": "จำกัดเวลารับข่าวหนักๆ ให้พอดีไม่ล้นใจ",
+        "body": "การติดตามข่าวสารเป็นเรื่องดี แต่การเปิดอ่านข่าวเครียดๆ ตลอดทั้งวันตั้งแต่ตื่นจนก่อนนอนทำให้ใจรับภาระเกินจำเป็น ลองเลือกเช็กข่าวเพียงวันละหนึ่งถึงสองช่วงเวลาสั้นๆ เพื่อให้ยังรู้ทันโลกโดยไม่ปล่อยให้ความกังวลท่วมทั้งวัน"
+      },
+      "en": {
+        "title": "Choose One Set Window for Heavy News",
+        "body": "Staying informed matters, yet checking alarming headlines every hour keeps your mind simmering in quiet tension. Pick one or two brief windows a day to catch up, then step away from breaking feeds. Healthy boundaries protect your peace without tuning out the world."
+      }
+    },
+    {
+      "id": "art_stress_11",
+      "category": "stress",
+      "th": {
+        "title": "ฝึกตอบว่าขอเช็กตารางก่อนแทนการรับปากทันที",
+        "body": "ความเครียดหลายอย่างเกิดจากการเผลอรับปากช่วยทุกเรื่องด้วยความเกรงใจจนตารางตัวเองแน่นเอี้ยด ลองฝึกใช้ประโยคสุภาพว่าขอเช็กตารางสักครู่แล้วจะแจ้งกลับ การซื้อเวลาสักนิดช่วยให้คุณตัดสินใจตามกำลังจริงได้อย่างสบายใจ"
+      },
+      "en": {
+        "title": "Say Let Me Check My Schedule Before Saying Yes",
+        "body": "Overwhelm often starts with saying yes out of politeness before checking your actual capacity. Practice a warm buffer phrase like let me check my calendar and get back to you. Buying a little breathing room prevents overcommitting."
+      }
+    },
+    {
+      "id": "art_stress_12",
+      "category": "stress",
+      "th": {
+        "title": "ระบายความอึดอัดลงกระดาษแล้วพับเก็บไว้",
+        "body": "ความคิดที่วนเวียนอยู่ในหัวมักขยายใหญ่กว่าความเป็นจริง ลองหยิบกระดาษมาเขียนระบายทุกอย่างที่ค้างคาใจแบบไม่ต้องห่วงไวยากรณ์หรือความสวยงามสักห้านาที พอเห็นมันอยู่ตรงหน้าแล้วพับเก็บ ใจจะรู้สึกโล่งขึ้นอย่างชัดเจน"
+      },
+      "en": {
+        "title": "Write One Unfiltered Vent Page and Close the Notebook",
+        "body": "Unspoken frustrations tend to echo louder when trapped inside your head. Set a five-minute timer and pour everything annoying or heavy onto paper without polishing a single sentence. Closing the notebook afterward creates a tangible sense of release."
+      }
+    },
+    {
+      "id": "art_stress_13",
+      "category": "stress",
+      "th": {
+        "title": "ชะลอจังหวะการเดินและการพูดลงนิดหนึ่ง",
+        "body": "เมื่อเรารีบเดิน รีบพิมพ์ และรีบพูด สมองจะตีความว่ากำลังอยู่ในสถานการณ์ฉุกเฉินและยิ่งเร่งความเครียดขึ้นไปอีก ลองตั้งใจเดินให้ช้าลงสักนิดและพูดจังหวะสบายๆ ขึ้น การผ่อนความเร็วภายนอกช่วยให้ความเร่งรีบข้างในค่อยๆ สงบลง"
+      },
+      "en": {
+        "title": "Slow Your Walking and Speaking Pace Slightly",
+        "body": "Rushing through hallways, talking fast, and tapping impatiently convince your body that an emergency is underway. Deliberately slow your footsteps and leave tiny pauses between sentences for ten minutes. Calmer physical pacing gently dials down inner urgency."
+      }
+    },
+    {
+      "id": "art_stress_14",
+      "category": "stress",
+      "th": {
+        "title": "จัดมุมเล็กๆ หนึ่งจุดช่วยดึงความสงบกลับมา",
+        "body": "เวลาชีวิตวุ่นวายจนรู้สึกคุมอะไรไม่ได้ การลงมือจัดระเบียบพื้นที่เล็กๆ เช่น เก็บแก้วบนโต๊ะ จัดชั้นวาง หรือพับผ้าห่มให้เรียบร้อยช่วยสร้างความรู้สึกสงบและมั่นคงกลับมาได้ในไม่กี่นาทีโดยไม่ต้องรอให้ทุกเรื่องใหญ่คลี่คลายก่อน"
+      },
+      "en": {
+        "title": "Tidy One Small Surface to Restore Calm Order",
+        "body": "When big circumstances feel messy and unsettled, restoring order to a tiny corner offers quiet reassurance. Clear off one nightstand, wipe down a counter, or fold a throw blanket in three minutes. Visible neatness gives your mind an immediate place to exhale."
+      }
+    },
+    {
+      "id": "art_stress_15",
+      "category": "stress",
+      "th": {
+        "title": "ประคองแก้วน้ำอุ่นแล้วโฟกัสที่ความอบอุ่นในมือ",
+        "body": "ช่วงเวลาสั้นๆ ระหว่างชงชาสมุนไพร โกโก้อุ่น หรือน้ำอุ่นสามารถเป็นจุดพักใจได้ดีมาก ลองใช้สองมือประคองแก้ว สัมผัสความอุ่นที่ฝ่ามือ สูดกลิ่นหอมอ่อนๆ แล้วค่อยๆ จิบ ความเรียบง่ายตรงหน้าช่วยลดความวุ่นวายในหัวได้อย่างนุ่มนวล"
+      },
+      "en": {
+        "title": "Hold a Warm Mug with Both Hands for a Quiet Minute",
+        "body": "Making a cup of warm herbal tea or hot water creates a built-in sanctuary during tense afternoons. Wrap both palms around the mug, notice the gentle heat, and breathe in the aroma before taking a slow sip. Simple warmth softens mental edges."
+      }
+    },
+    {
+      "id": "art_stress_16",
+      "category": "stress",
+      "th": {
+        "title": "ลองถามตัวเองว่าเดือนหน้าเรื่องนี้ยังใหญ่เท่านี้ไหม",
+        "body": "เหตุการณ์ชวนหงุดหงิดตรงหน้าอย่างรถติดหรืออีเมลผิดพลาดมักดูใหญ่โตมากในวินาทีนั้น ลองถอยมามองมุมกว้างแล้วถามตัวเองเบาๆ ว่าอีกหนึ่งเดือนหรือหนึ่งปีข้างหน้า เรื่องนี้จะยังสำคัญเท่าตอนนี้ไหม คำถามนี้ช่วยให้ใจไม่จมอยู่กับเรื่องเล็ก"
+      },
+      "en": {
+        "title": "Zoom Out by Asking If This Matters Next Month",
+        "body": "Annoying snags like a missed train or an awkward typo loom enormous in the heat of the moment. Step back and gently ask whether this hiccup will still carry weight a month or a year from now. Widening the time horizon shrinks everyday friction."
+      }
+    },
+    {
+      "id": "art_stress_17",
+      "category": "stress",
+      "th": {
+        "title": "ทักหาคนที่ไว้ใจสักคนไม่ต้องรอให้มีเรื่องใหญ่",
+        "body": "เวลาเครียดหลายคนมักเก็บตัวเงียบและแบกทุกอย่างไว้คนเดียว ลองส่งข้อความสั้นๆ ถามไถ่สารทุกข์สุกดิบหรือโทรคุยเล่นกับเพื่อนหรือคนในครอบครัวสักห้านาที การได้ยินเสียงคนที่คุ้นเคยช่วยให้รู้สึกว่าเราไม่ได้เดินลำพัง"
+      },
+      "en": {
+        "title": "Reach Out to Someone Trusted Just to Say Hello",
+        "body": "Heavy stress often makes people withdraw and carry every worry silently alone. Send a brief voice note or text to a supportive friend or relative just to check in. Hearing a familiar voice reminds you that you are not navigating tough weeks by yourself."
+      }
+    },
+    {
+      "id": "art_stress_18",
+      "category": "stress",
+      "th": {
+        "title": "หายใจเข้าออกสามรอบก่อนกดส่งข้อความตอนหงุดหงิด",
+        "body": "อารมณ์โกรธหรือน้อยใจมักผลักให้เรารีบพิมพ์ประโยคประชดหรือแข็งกระด้างออกไปอย่างไว ก่อนแตะปุ่มส่ง ลองวางนิ้วลงแล้วหายใจลึกๆ สามรอบพร้อมอ่านทวนอีกครั้งหนึ่ง คุณมักจะพบวิธีสื่อสารที่ตรงประเด็นและรักษาความสัมพันธ์ได้ดีกว่า"
+      },
+      "en": {
+        "title": "Take Three Calm Breaths Before Pressing Send",
+        "body": "Irritation pushes our thumbs toward sharp words that take minutes to type and days to mend. Lift your fingers from the screen, take three slow breaths, and reread your draft with fresh eyes. Most times you can soften the tone while keeping your point clear."
+      }
+    },
+    {
+      "id": "art_stress_19",
+      "category": "stress",
+      "th": {
+        "title": "หลับตาอยู่ในความเงียบสักสองนาทีลดข้อมูลล้นหัว",
+        "body": "ตลอดวันสมองรับข้อมูลไม่หยุดทั้งภาพ เสียง แชต และงานที่ต้องตัดสินใจ ลองปิดเสียงแจ้งเตือน นั่งพิงพนักเก้าอี้แล้วหลับตาเงียบๆ สักสองนาทีโดยไม่ต้องคิดหาคำตอบใดๆ ความเงียบสั้นๆ ช่วยลดอาการหัวล้นได้ดีอย่างไม่น่าเชื่อ"
+      },
+      "en": {
+        "title": "Sit in Quiet Darkness with Closed Eyes for Two Minutes",
+        "body": "From waking to bedtime, your senses process a nonstop stream of chatter, alerts, and visual noise. Lean back, silence your phone, and rest with your eyes closed for two full minutes with no audio or agenda. Brief sensory stillness clears mental static."
+      }
+    },
+    {
+      "id": "art_stress_20",
+      "category": "stress",
+      "th": {
+        "title": "กล้าตัดธุระที่ไม่จำเป็นออกสักอย่างในสัปดาห์แน่นๆ",
+        "body": "บางสัปดาห์ตารางชีวิตแน่นจนแทบไม่เหลือช่องหายใจแต่เรายังพยายามยัดทุกอย่างให้ครบ ลองกวาดตาดูรายการสัปดาห์นี้แล้วเลื่อนหรือยกเลิกกิจกรรมที่ไม่เร่งด่วนสักหนึ่งอย่าง การเปิดช่องว่างไว้บ้างคือทักษะการดูแลตัวเองที่สำคัญมาก"
+      },
+      "en": {
+        "title": "Trim One Optional Commitment from a Packed Week",
+        "body": "During overloaded weeks, squeezing in every optional errand or social plan drains your reserves fast. Scan your schedule and kindly postpone or decline one non-essential item. Leaving breathing room on the calendar protects your steadiness."
+      }
+    },
+    {
+      "id": "art_stress_21",
+      "category": "stress",
+      "th": {
+        "title": "สะบัดมือและแขนเบาๆ ปล่อยความเกร็งที่ค้างอยู่",
+        "body": "ความตึงเครียดไม่ได้อยู่แค่ในความคิดแต่มักค้างอยู่ตามปลายมือ แขน และข้อมือด้วย ลองลุกยืนแล้วสะบัดข้อมือ แขน และไหล่เบาๆ สักสิบห้าวินาทีเหมือนสะบัดหยดน้ำออก ท่าขยับสั้นๆ นี้ช่วยคลายพลังความเกร็งได้อย่างเป็นธรรมชาติ"
+      },
+      "en": {
+        "title": "Shake Out Tense Hands and Arms Gently",
+        "body": "Nervous tension collects physically in your fingertips, forearms, and shoulders without asking permission. Stand up for fifteen seconds and lightly shake out your hands and arms as if flicking off water droplets. Loose motion releases pent-up tightness fast."
+      }
+    },
+    {
+      "id": "art_stress_22",
+      "category": "stress",
+      "th": {
+        "title": "ฟังเพลงนุ่มๆ หรือเสียงธรรมชาติสักหนึ่งเพลง",
+        "body": "ดนตรีจังหวะช้าๆ หรือเสียงคลื่นทะเล เสียงลมในป่า สามารถปรับบรรยากาศในใจได้ไวกว่าการนั่งฝืนคิดบวก ใส่หูฟังแล้วปล่อยตัวเองอยู่กับเพลงปลอบใจที่ชอบสักสามถึงสี่นาทีโดยไม่ต้องทำอย่างอื่นควบคู่ จะรู้สึกใจเย็นลงอย่างเห็นได้ชัด"
+      },
+      "en": {
+        "title": "Listen Fully to One Soothing Song or Nature Track",
+        "body": "Gentle acoustic music or soft ocean waves shift emotional weather faster than forcing yourself to cheer up. Put on headphones and simply listen to one calming track for three minutes without multitasking. Giving music your full attention soothes frayed nerves."
+      }
+    },
+    {
+      "id": "art_stress_23",
+      "category": "stress",
+      "th": {
+        "title": "กันเวลาส่วนตัวสิบห้านาทีที่ไม่มีใครเร่ง",
+        "body": "หากทั้งวันคุณต้องคอยดูแลงาน ครอบครัว หรือตอบสนองความคาดหวังของคนรอบข้าง ใจย่อมล้าเป็นธรรมดา ลองจองช่วงเวลาสั้นๆ แค่สิบห้านาทีต่อวันเพื่อทำอะไรก็ได้ที่คุณอยากทำคนเดียวแบบไม่ต้องมีประโยชน์หรือผลงานใดๆ"
+      },
+      "en": {
+        "title": "Protect Fifteen Unhurried Minutes Just for Yourself",
+        "body": "Spending all day responding to coworkers, family, and obligations leaves very little space to hear your own thoughts. Carve out fifteen quiet minutes each day with zero productivity expectations—sketch, sit on the porch, or daydream freely. Unscheduled time refills patience."
+      }
+    },
+    {
+      "id": "art_stress_24",
+      "category": "stress",
+      "th": {
+        "title": "ยอมให้คำว่าพอใช้ได้จบงานทั่วไปโดยไม่เคี่ยวเข็ญ",
+        "body": "ไม่ใช่ทุกงานในชีวิตที่ต้องสมบูรณ์แบบร้อยเต็มร้อย การทุ่มพลังทั้งหมดไปกับรายละเอียดเล็กน้อยที่ไม่สำคัญทำให้หมดแรงก่อนถึงเรื่องใหญ่ ลองถามตัวเองว่าจุดไหนคือดีพอแล้วสำหรับงานนี้ แล้วกล้าปิดจ๊อบเพื่อไปพักหรือทำเรื่องอื่นต่อ"
+      },
+      "en": {
+        "title": "Let Good Enough Finish Everyday Routine Tasks",
+        "body": "Not every email, errand, or tidy-up deserves perfectionist energy. Spending extra hours polishing minor details steals strength from the parts of life that matter most. Ask what good enough looks like for routine tasks and wrap them up kindly."
+      }
+    },
+    {
+      "id": "art_stress_25",
+      "category": "stress",
+      "th": {
+        "title": "มองหาหนึ่งเรื่องเล็กๆ ที่ผ่านไปด้วยดีในวันเหนื่อยๆ",
+        "body": "ในวันที่เจออุปสรรคหลายเรื่อง สมองมักจำแต่จุดที่ติดขัดจนรู้สึกเหมือนทั้งวันพังไปหมด ก่อนเข้านอนลองนึกถึงหนึ่งสิ่งเล็กๆ ที่โอเคในวันนี้ เช่น กาแฟเช้าอร่อย เพื่อนยิ้มให้ หรือผ่านประชุมยากๆ มาได้ แสงสว่างเล็กๆ ช่วยประคองใจได้เสมอ"
+      },
+      "en": {
+        "title": "Spot One Thing That Went Smoothly on a Tough Day",
+        "body": "Rough days pull attention straight toward every snag, making the whole afternoon feel ruined. Before bed, name just one small moment that went fine—a warm meal, a kind coworker, or making it through a hard conversation. Balanced recall steadies perspective."
+      }
+    },
+    {
+      "id": "art_motivation_01",
+      "category": "motivation",
+      "th": {
+        "title": "ลงมือทำก่อนแล้วแรงฮึดมักตามมาทีหลัง",
+        "body": "หลายคนรอให้รู้สึกพร้อมหรือมีไฟเต็มร้อยก่อนถึงจะเริ่มขยับตัว ซึ่งบางสัปดาห์ความรู้สึกนั้นอาจไม่โผล่มาเลย ลองเริ่มทำเพียงสองนาทีทั้งที่ยังขี้เกียจอยู่ หลายครั้งการเคลื่อนไหวแรกนี่เองที่จุดประกายความอยากทำต่อขึ้นมาเอง"
+      },
+      "en": {
+        "title": "Action Often Sparks Motivation Rather Than Following It",
+        "body": "Waiting until you feel inspired before starting can leave good intentions parked for weeks. Begin for just two small minutes even while energy feels lukewarm. More often than not, taking the first step wakes up the willingness to keep going."
+      }
+    },
+    {
+      "id": "art_motivation_02",
+      "category": "motivation",
+      "th": {
+        "title": "ลดขนาดก้าวแรกให้เล็กจนแทบไม่รู้สึกฝืน",
+        "body": "ถ้าเป้าหมายวันนี้ฟังดูหนักเกินไป สมองจะหาเหตุผลมาผลัดวันประกันพรุ่งเสมอ ลองย่อก้าวแรกให้เล็กจนดูน่าขำ เช่น เปิดสมุดเขียนแค่หนึ่งบรรทัด หรือใส่รองเท้าเดินแค่หน้าบ้าน ก้าวที่เล็กพอจะพาคุณผ่านประตูความขี้เกียจได้ง่ายที่สุด"
+      },
+      "en": {
+        "title": "Shrink the First Step Until It Feels Almost Too Easy",
+        "body": "Whenever a goal looks intimidating, your mind instinctively looks for excuses to postpone it. Scale the opening step down until resistance disappears—write one sentence or walk to the corner and back. Tiny openings carry you past inertia effortlessly."
+      }
+    },
+    {
+      "id": "art_motivation_03",
+      "category": "motivation",
+      "th": {
+        "title": "นึกถึงเหตุผลส่วนตัวที่ทำให้นิสัยนี้มีค่า",
+        "body": "การทำอะไรตามกระแสหรือเพราะคนอื่นบอกว่าดีมักหมดไฟได้เร็ว ลองถามตัวเองเงียบๆ ว่าการดูแลตัวเองเรื่องนี้ช่วยให้ชีวิตประจำวันของคุณสบายขึ้นหรือใกล้สิ่งที่คุณรักมากขึ้นอย่างไร เหตุผลที่มาจากใจจริงจะคอยพยุงเราได้นานกว่า"
+      },
+      "en": {
+        "title": "Connect Daily Habits to Your Own Personal Why",
+        "body": "Chasing routines just because they are trendy rarely survives a busy month. Ask quietly how this habit supports the everyday life, energy, or people you genuinely care about. A deeply personal reason steadies you when novelty wears off."
+      }
+    },
+    {
+      "id": "art_motivation_04",
+      "category": "motivation",
+      "th": {
+        "title": "ชื่นชมตัวเองในวันที่เหนื่อยแต่ยังยอมโผล่มาทำ",
+        "body": "วันที่อารมณ์ดีและว่างจัด ใครๆ ก็ทำตามแผนได้ไม่ยาก แต่ความก้าวหน้าที่แท้จริงมักเกิดขึ้นในวันที่พลังงานเหลือน้อยแล้วคุณยังเลือกทำสักนิดหนึ่ง อย่าลืมให้เครดิตตัวเองทุกครั้งที่ยอมโผล่มาทำแม้จะแค่ห้านาทีก็ตาม"
+      },
+      "en": {
+        "title": "Celebrate Showing Up on Low-Energy Days",
+        "body": "Keeping routines on sunny, unhurried days feels effortless, yet real resilience is built on tired afternoons. Doing a scaled-down five-minute version when energy is low counts far more than waiting for ideal conditions. Give yourself honest credit for showing up."
+      }
+    },
+    {
+      "id": "art_motivation_05",
+      "category": "motivation",
+      "th": {
+        "title": "พลาดวันเดียวไม่เป็นไร แค่กลับมาต่อวันถัดไป",
+        "body": "นิสัยดีๆ ไม่ได้พังทลายลงเพราะการเว้นว่างไปเพียงหนึ่งวัน สิ่งที่ทำให้หลายคนเลิกไปเลยคือความรู้สึกเสียดายจนปล่อยยาวตลอดเดือน ลองตั้งกติกาง่ายๆ ว่าพักได้ถ้าจำเป็น แต่พยายามไม่เว้นติดกันสองวันเพื่อรักษาจังหวะเดิมไว้"
+      },
+      "en": {
+        "title": "Bounce Back Gently After One Skipped Day",
+        "body": "A single missed day never erases weeks of steady effort. What usually derails routines is letting guilt turn one pause into a whole lost month. Keep a kind rule to simply pick up again the very next day without drama."
+      }
+    },
+    {
+      "id": "art_motivation_06",
+      "category": "motivation",
+      "th": {
+        "title": "จดชัยชนะเล็กๆ ให้เห็นความพยายามที่สะสมมา",
+        "body": "ความก้าวหน้าในชีวิตจริงมักค่อยๆ เกิดทีละนิดจนเราแทบไม่สังเกตเห็นด้วยตาเปล่า ลองบันทึกเรื่องเล็กที่ทำสำเร็จวันละหนึ่งถึงสองอย่างลงสมุดหรือแอป พอเปิดย้อนดูสิ้นสัปดาห์คุณจะเห็นหลักฐานชัดเจนว่าตัวเองพยายามมามากแค่ไหน"
+      },
+      "en": {
+        "title": "Log Small Wins So Quiet Effort Becomes Visible",
+        "body": "Everyday progress unfolds gradually enough that your memory can easily overlook it. Jotting down one or two modest wins each evening turns invisible consistency into clear proof. Reviewing a week of small checkmarks fuels grounded confidence."
+      }
+    },
+    {
+      "id": "art_motivation_07",
+      "category": "motivation",
+      "th": {
+        "title": "พ่วงนิสัยใหม่เข้ากับกิจวัตรเดิมที่ทำทุกวัน",
+        "body": "การพยายามจำนิสัยใหม่ลอยๆ กลางวันมักหลุดลืมได้ง่าย ลองผูกมันเข้ากับสิ่งที่คุณทำเป็นอัตโนมัติอยู่แล้ว เช่น หลังแปรงฟันให้ยืดไหล่สิบวินาที หรือหลังเปิดคอมพ์ให้จดงานหลักหนึ่งข้อ กิจวัตรเดิมจะทำหน้าที่เป็นป้ายเตือนอย่างแม่นยำ"
+      },
+      "en": {
+        "title": "Anchor a New Habit Onto an Existing Routine",
+        "body": "Remembering a brand-new habit out of thin air takes surprising mental energy. Attach it directly to something automatic—stretch right after brushing your teeth, or write one priority right after brewing coffee. Existing cues act as effortless reminders."
+      }
+    },
+    {
+      "id": "art_motivation_08",
+      "category": "motivation",
+      "th": {
+        "title": "เปลี่ยนมุมนั่งหรือบรรยากาศเมื่อเริ่มเบื่อ",
+        "body": "บางครั้งที่หมดไฟไม่ได้แปลว่าคุณไม่อยากทำเรื่องนั้นแล้ว แต่อาจแค่เบื่อฉากเดิมๆ ที่จำเจ ลองย้ายไปอ่านหนังสือริมหน้าต่าง เปิดเพลงแนวใหม่ หรือลองเส้นทางเดินแถวบ้านเส้นอื่นดู ความสดใหม่เล็กน้อยช่วยเติมชีวิตชีวาให้กิจวัตรเดิมได้มาก"
+      },
+      "en": {
+        "title": "Refresh Your Scenery When Routine Feels Stale",
+        "body": "Losing enthusiasm does not always mean a habit is wrong for you—sometimes the backdrop just feels repetitive. Move your chair near a sunny window, try a different walking loop, or play a fresh playlist. Minor novelty reawakens curiosity fast."
+      }
+    },
+    {
+      "id": "art_motivation_09",
+      "category": "motivation",
+      "th": {
+        "title": "เทียบกับตัวเองเมื่อเดือนก่อน ไม่ใช่ไฮไลต์คนอื่น",
+        "body": "หน้าฟีดโซเชียลเต็มไปด้วยจังหวะที่พร้อมที่สุดของคนอื่นซึ่งทำให้เรารู้สึกเหมือนตัวเองเดินช้าอยู่ตลอด ลองหันกลับมาเทียบแค่ตัวเองวันนี้กับตัวเองเมื่อเดือนที่แล้ว การขยับดีขึ้นเพียงเล็กน้อยในจังหวะของเราเองมีคุณค่ากว่ามาก"
+      },
+      "en": {
+        "title": "Measure Against Last Month's You, Not Highlight Reels",
+        "body": "Comparing your behind-the-scenes effort to someone else's polished highlights drains enthusiasm fast. Measure only against your own baseline from a month ago. Quiet personal growth in your own lane is the only comparison that truly helps."
+      }
+    },
+    {
+      "id": "art_motivation_10",
+      "category": "motivation",
+      "th": {
+        "title": "ตั้งสัญญากับตัวเองในขนาดที่ทำได้จริง",
+        "body": "การตั้งเป้าใหญ่เกินกำลังแล้วทำไม่ได้ซ้ำๆ ค่อยๆ บั่นทอนความเชื่อใจที่เรามีต่อตัวเอง ลองตั้งสัญญาขนาดพอดีมือที่คุณมั่นใจว่าทำสำเร็จแน่ๆ ในวันนี้ ทุกครั้งที่ทำตามคำพูดตัวเองได้ ความมั่นใจในตัวคุณจะค่อยๆ เติบโตขึ้น"
+      },
+      "en": {
+        "title": "Keep Self-Promises Small Enough to Honor Consistently",
+        "body": "Setting oversized promises and breaking them repeatedly quietly erodes self-trust. Choose modest daily commitments you know you can genuinely fulfill even on busy days. Every kept promise strengthens your belief that you follow through."
+      }
+    },
+    {
+      "id": "art_motivation_11",
+      "category": "motivation",
+      "th": {
+        "title": "จับคู่งานน่าเบื่อกับสิ่งที่ทำให้เพลินใจ",
+        "body": "งานบ้านหรือธุระซ้ำซากอย่างพับผ้าหรือจัดเอกสารมักถูกเลื่อนออกไปเรื่อยๆ ลองเก็บพอดแคสต์ตอนโปรด หนังสือเสียง หรือเพลย์ลิสต์ที่ชอบไว้เปิดฟังเฉพาะตอนทำเรื่องเหล่านั้น สมองจะเริ่มตั้งตารอช่วงเวลาทำธุระแทนการหลีกเลี่ยง"
+      },
+      "en": {
+        "title": "Pair Routine Chores with an Enjoyable Audio Treat",
+        "body": "Mundane chores like folding laundry or sorting paperwork easily get pushed to the bottom of the list. Save your favorite podcast or audiobook exclusively for those tasks. Pairing duty with delight transforms procrastination into something you look forward to."
+      }
+    },
+    {
+      "id": "art_motivation_12",
+      "category": "motivation",
+      "th": {
+        "title": "มองว่ากำลังฝึกเป็นคนที่ดูแลตัวเองได้",
+        "body": "แทนที่จะคิดแค่ว่าต้องทำให้ครบรายการเพื่อไม่ให้ผิดกฎ ลองมองว่าการดื่มน้ำ ยืดตัว หรืออ่านหนังสือวันนี้คือการโหวตคะแนนให้ตัวตนแบบที่คุณอยากเป็น ก้าวเล็กๆ ทุกก้าวคือการค่อยๆ ปั้นนิสัยประจำตัวให้แข็งแรงขึ้น"
+      },
+      "en": {
+        "title": "Focus on Who You Are Practicing Becoming",
+        "body": "Checking boxes purely out of obligation wears thin once the novelty fades. View each glass of water, stretch, or study block as a quiet vote for the steady, caring person you are practicing becoming. Identity-focused habits feel deeper and more natural."
+      }
+    },
+    {
+      "id": "art_motivation_13",
+      "category": "motivation",
+      "th": {
+        "title": "เล่าเป้าหมายให้เพื่อนที่คอยเชียร์สักคนฟัง",
+        "body": "การเก็บทุกความตั้งใจไว้เงียบๆ คนเดียวอาจทำให้เผลอเลิกล้มได้ง่ายโดยไม่มีใครรู้ ลองแชร์เป้าหมายเล็กๆ ของสัปดาห์นี้กับเพื่อนสนิทหรือคนในบ้านที่เข้าใจและให้กำลังใจกัน แค่ส่งข้อความอัปเดตสั้นๆ ก็ช่วยเพิ่มแรงใจได้เยอะ"
+      },
+      "en": {
+        "title": "Share One Weekly Goal with a Supportive Friend",
+        "body": "Keeping every intention completely private makes it easy to quietly drift away when weeks get hectic. Tell one encouraging friend or family member about a modest goal you are trying this week. A lighthearted check-in adds warm accountability without pressure."
+      }
+    },
+    {
+      "id": "art_motivation_14",
+      "category": "motivation",
+      "th": {
+        "title": "มองวันที่สะดุดเป็นข้อมูลไว้ปรับวิธี ไม่ใช่คำตัดสิน",
+        "body": "หากแผนที่วางไว้หลุดบ่อยตอนเย็น ไม่ได้แปลว่าคุณไม่มีวินัย แต่อาจแค่ช่วงเวลานั้นพลังงานหมดแล้วหรือขั้นตอนนี้ยุ่งยากเกินไป ลองเปลี่ยนบทบาทจากผู้พิพากษามาเป็นนักทดลองที่คอยปรับเวลาและวิธีให้เข้ากับชีวิตจริงมากขึ้น"
+      },
+      "en": {
+        "title": "Treat Setbacks as Useful Clues, Not Character Flaws",
+        "body": "When a routine keeps slipping at dusk, it rarely means you lack willpower—it usually means the timing or setup clashes with real life. Step out of self-judgment and act like a curious experimenter tweaking the plan. Adjusting the environment works far better than blaming yourself."
+      }
+    },
+    {
+      "id": "art_motivation_15",
+      "category": "motivation",
+      "th": {
+        "title": "วางสิ่งที่อยากทำให้อยู่ใกล้มือกว่าสิ่งล่อใจ",
+        "body": "วินัยที่ดีไม่ได้เกิดจากการนั่งอดทนต่อสู้กับสิ่งล่อใจตลอดเวลา แต่เกิดจากการจัดพื้นที่ให้ฉลาด ลองวางหนังสือที่อยากอ่านไว้บนหมอน วางเสื่อหรือเชือกไว้ในมุมที่เห็นง่าย และย้ายของที่ชอบทำให้เสียเวลาไว้ไกลมือขึ้นสักนิด"
+      },
+      "en": {
+        "title": "Place Helpful Cues Closer Than Distractions",
+        "body": "Lasting consistency relies less on gritty willpower and more on smart room layout. Leave the book you want to read right on your pillow and place distracting gadgets a little further away. When good options are closest, choosing them becomes second nature."
+      }
+    },
+    {
+      "id": "art_motivation_16",
+      "category": "motivation",
+      "th": {
+        "title": "ย้อนดูบันทึกเก่าเพื่อเห็นระยะทางที่เดินผ่านมา",
+        "body": "เวลาเรามองแต่ยอดเขาที่ยังไปไม่ถึง ใจมักท้อว่าทำไมยังอีกไกล ลองหันกลับไปเปิดดูสมุดจด รูปภาพ หรือบันทึกเมื่อหกเดือนก่อนเพื่อดูสิ่งที่เคยยากแต่ตอนนี้คุณทำจนคล่องแล้ว การมองย้อนหลังช่วยเติมความภูมิใจได้ดีมาก"
+      },
+      "en": {
+        "title": "Look Back at Older Notes to See How Far You Have Come",
+        "body": "Staring only at the remaining distance to a big goal easily makes effort feel tiny. Glance back at notes or memories from half a year ago to remember habits that once felt daunting and now feel ordinary. Recognizing past growth fuels fresh patience."
+      }
+    },
+    {
+      "id": "art_motivation_17",
+      "category": "motivation",
+      "th": {
+        "title": "โฟกัสกระบวนการที่ทำได้วันนี้แทนผลลัพธ์ไกลตัว",
+        "body": "ผลลัพธ์ใหญ่ๆ อย่างความเก่งหรือความแข็งแรงต้องใช้เวลาสะสมและไม่ได้เห็นในคืนเดียว สิ่งที่คุณควบคุมได้เต็มร้อยคือการลงมือทำรอบเล็กๆ ของวันนี้ให้ดีที่สุด เมื่อใส่ใจที่ขั้นตอนตรงหน้า ความกังวลเรื่องผลลัพธ์จะลดลงเอง"
+      },
+      "en": {
+        "title": "Direct Your Energy to Today's Process, Not Distant Outcomes",
+        "body": "Big outcomes like fluency or lasting endurance take months to bloom and cannot be rushed overnight. What sits completely inside your hands is today's modest practice session. Caring well for today's process takes care of tomorrow naturally."
+      }
+    },
+    {
+      "id": "art_motivation_18",
+      "category": "motivation",
+      "th": {
+        "title": "เตรียมแผนเวอร์ชันย่อสุดไว้สำหรับวันที่ยุ่งมาก",
+        "body": "วันที่งานรุมเร้าจนไม่มีเวลาครึ่งชั่วโมง มักทำให้เรายอมทิ้งทุกอย่างไปเลย ลองออกแบบแผนฉบับกระเป๋าที่ใช้เวลาแค่สองถึงสามนาทีไว้ล่วงหน้า เช่น ยืดตัวสั้นๆ หรืออ่านแค่สองย่อหน้า เพื่อให้ความต่อเนื่องไม่ขาดตอนแม้วันที่วุ่นสุดๆ"
+      },
+      "en": {
+        "title": "Keep a Mini Version Ready for Chaotic Days",
+        "body": "Hectic days without a free half-hour often tempt us into scrapping our habits altogether. Pre-decide a tiny two-minute backup—one quick stretch or reading two paragraphs—for whirlwind schedules. A small floor keeps momentum alive through busy seasons."
+      }
+    },
+    {
+      "id": "art_motivation_19",
+      "category": "motivation",
+      "th": {
+        "title": "ให้รางวัลความตั้งใจด้วยความภูมิใจทันทีหลังทำเสร็จ",
+        "body": "สมองจดจำนิสัยที่ตามมาด้วยความรู้สึกดีได้แม่นยำกว่านิสัยที่เต็มไปด้วยความฝืน หลังทำภารกิจเล็กๆ เสร็จ ลองยิ้มให้ตัวเอง ชมตัวเองในใจ หรือชงเครื่องดื่มที่ชอบสักแก้ว การฉลองความพยายามเล็กๆ ช่วยให้พรุ่งนี้อยากกลับมาทำอีก"
+      },
+      "en": {
+        "title": "Acknowledge Effort Right Away with Genuine Pride",
+        "body": "Habits stick much faster when finishing feels warm rather than punishing. Right after completing a modest task, pause to nod in satisfaction, stretch, or enjoy a pleasant sip of tea. Celebrating the effort teaches your brain to welcome tomorrow's round."
+      }
+    },
+    {
+      "id": "art_motivation_20",
+      "category": "motivation",
+      "th": {
+        "title": "ความอยากรู้อยากลองพาไปได้ไกลกว่าการบังคับตัวเอง",
+        "body": "คำว่าต้องทำมักสร้างแรงต่อต้านในใจโดยอัตโนมัติ ลองเปลี่ยนน้ำเสียงในหัวเป็นความอยากทดลอง เช่น ลองดูสิว่าถ้าเดินรับลมสิบนาทีเย็นนี้จะรู้สึกต่างจากเมื่อวานไหม ท่าทีที่เปิดกว้างและสนุกกับการทดลองช่วยให้ลงมือทำง่ายขึ้นมาก"
+      },
+      "en": {
+        "title": "Curiosity Carries You Further Than Harsh Self-Pressure",
+        "body": "Telling yourself you have to do something immediately triggers quiet inner pushback. Reframe the habit as a lighthearted experiment—let us see how an evening stroll feels after a desk day. Playful curiosity keeps you engaged without draining energy."
+      }
+    },
+    {
+      "id": "art_motivation_21",
+      "category": "motivation",
+      "th": {
+        "title": "เริ่มใหม่ได้ทุกชั่วโมง ไม่ต้องรอวันจันทร์",
+        "body": "ถ้าช่วงเช้าหลุดแผนไปบ้าง หลายคนมักคิดว่าวันนี้พังแล้วไว้รอเริ่มใหม่วันจันทร์หน้าดีกว่า จริงๆ แล้วบ่ายสองหรือหกโมงเย็นก็เป็นจุดเริ่มต้นใหม่ที่ยอดเยี่ยมไม่แพ้กัน การดึงตัวเองกลับมาได้ทันทีในวันเดียวกันช่วยประหยัดเวลาไปได้เยอะ"
+      },
+      "en": {
+        "title": "Restart Any Hour Without Waiting for Monday",
+        "body": "When a morning slips off track, it is tempting to write off the whole week and wait for Monday. Yet two in the afternoon is just as valid a fresh start as the first of the month. Gently resetting mid-day builds steady self-leadership."
+      }
+    },
+    {
+      "id": "art_motivation_22",
+      "category": "motivation",
+      "th": {
+        "title": "เตรียมอุปกรณ์ล่วงหน้าตั้งแต่คืนก่อนช่วยลดความลังเล",
+        "body": "ตอนเช้าที่งัวเงีย แม้แต่การต้องเดินหาสมุด ปากกา หรือชุดออกกำลังกายก็อาจทำให้เราเปลี่ยนใจกลับไปนอนต่อ ลองหยิบอุปกรณ์ที่ต้องใช้วางเตรียมไว้ให้พร้อมตั้งแต่ก่อนนอน เมื่อตื่นมาเจอทุกอย่างพร้อมใช้ ก้าวแรกจะลื่นไหลขึ้นมาก"
+      },
+      "en": {
+        "title": "Stage Your Gear the Night Before to Smooth Morning Starts",
+        "body": "When you are still sleepy, hunting for a notebook, pen, or comfortable shirt is enough friction to skip a routine. Lay out whatever you need the evening before so nothing stands between you and starting. Pre-staged tools make morning action automatic."
+      }
+    },
+    {
+      "id": "art_motivation_23",
+      "category": "motivation",
+      "th": {
+        "title": "ทำสม่ำเสมอทีละนิดไปได้ไกลกว่าฮึดหนักแค่วันเดียว",
+        "body": "การทุ่มทำสามชั่วโมงในวันแรกจนหมดแรงแล้วหายไปทั้งเดือนให้ผลน้อยกว่าการทำวันละสิบห้านาทีอย่างสบายใจ จังหวะที่ไม่เร่งร้อนช่วยให้ร่างกายและใจค่อยๆ ปรับตัวจนกลายเป็นส่วนหนึ่งของชีวิตประจำวันอย่างยั่งยืน"
+      },
+      "en": {
+        "title": "Gentle Consistency Outlasts One-Day Heroics",
+        "body": "Going all out for three exhausting hours on day one and disappearing for weeks rarely builds lasting change. Fifteen calm minutes repeated across ordinary days compounds quietly into real skill and stamina. Choose a pace you can still enjoy next month."
+      }
+    },
+    {
+      "id": "art_motivation_24",
+      "category": "motivation",
+      "th": {
+        "title": "จำความรู้สึกโล่งใจหลังทำเรื่องที่ผลัดไว้เสร็จ",
+        "body": "งานที่เราแอบเลี่ยงไว้มักกินพื้นที่ความกังวลในหัวหนักกว่าตอนลงมือทำจริงเสียอีก ลองจดจำความรู้สึกตัวเบาและโล่งอกทันทีที่ทำเรื่องค้างคาจบลง แล้วหยิบความรู้สึกนั้นมาเตือนตัวเองในครั้งหน้าที่เริ่มลังเล"
+      },
+      "en": {
+        "title": "Remember the Quiet Relief After Finishing a Dreaded Task",
+        "body": "Avoiding a small chore usually costs far more mental weight than doing it ever takes. Pay close attention to the lightness you feel the moment an overdue task is finally done. Recalling that clean relief makes starting next time much easier."
+      }
+    },
+    {
+      "id": "art_motivation_25",
+      "category": "motivation",
+      "th": {
+        "title": "อนุญาตให้ตัวเองสนุกกับก้าวเล็กๆ ระหว่างทางด้วย",
+        "body": "ถ้ามัวแต่รอมีความสุขในวันที่ถึงเส้นชัย ช่วงเวลาระหว่างทางจะดูยาวนานและเหนื่อยล้าเกินไป ลองหาความสุขเล็กๆ จากขั้นตอนประจำวัน เช่น เสียงปากกาเขียนลงกระดาษ ลมเย็นตอนเดิน หรือความภูมิใจที่ทำเสร็จอีกหนึ่งวัน"
+      },
+      "en": {
+        "title": "Let Yourself Enjoy the Small Steps Along the Way",
+        "body": "Postponing all satisfaction until you reach a distant finish line turns everyday growth into a slog. Savor small textures along the journey—a smooth pen on paper, a cool evening breeze, or ticking off one honest effort. Joy along the path makes staying the course natural."
+      }
+    },
+    {
+      "id": "art_rest_recovery_01",
+      "category": "rest_recovery",
+      "th": {
+        "title": "การพักคือส่วนหนึ่งของความก้าวหน้า ไม่ใช่การถอยหลัง",
+        "body": "หลายคนรู้สึกผิดทุกครั้งที่หยุดพักราวกับกำลังเสียเวลาเปล่า ทั้งที่ร่างกายและสมองต้องการช่วงหยุดเพื่อซ่อมแซมและจัดระเบียบสิ่งที่เรียนรู้มา การพักอย่างตั้งใจจึงไม่ใช่ศัตรูของความสำเร็จ แต่เป็นฐานที่ทำให้เดินต่อได้ไกล"
+      },
+      "en": {
+        "title": "Rest Is Part of Progress, Not a Step Backward",
+        "body": "Taking a break can trigger unnecessary guilt when culture glorifies nonstop hustle. Yet both muscles and minds consolidate learning and rebuild stamina only when given real downtime. Purposeful rest is the foundation that keeps steady progress possible."
+      }
+    },
+    {
+      "id": "art_rest_recovery_02",
+      "category": "rest_recovery",
+      "th": {
+        "title": "วางแผนวันเบาๆ ล่วงหน้าก่อนจะหมดแรงจริง",
+        "body": "อย่ารอให้เหนื่อยจนลุกไม่ไหวแล้วค่อยบังคับตัวเองให้พัก ลองกำหนดวันเบาๆ ไว้ในตารางประจำสัปดาห์ล่วงหน้า เพื่อลดความเข้มข้นของงานและกิจกรรมลงบ้าง การพักก่อนแบตหมดเกลี้ยงช่วยให้ฟื้นตัวได้ไวกว่ามาก"
+      },
+      "en": {
+        "title": "Schedule a Lighter Day Before Burnout Arrives",
+        "body": "Waiting until you feel completely drained before slowing down makes recovery take twice as long. Penciling one gentler day into your weekly calendar lets your body and focus recharge ahead of exhaustion. Planned breathing room keeps energy steadier all month."
+      }
+    },
+    {
+      "id": "art_rest_recovery_03",
+      "category": "rest_recovery",
+      "th": {
+        "title": "พักสายตาจากจอด้วยการมองไกลเป็นระยะ",
+        "body": "การจ้องตัวหนังสือและหน้าจอระยะใกล้ต่อเนื่องหลายชั่วโมงทำให้กล้ามเนื้อตาล้าและตาแห้ง ลองละสายตามองวัตถุที่อยู่ไกลออกไปราวหกเมตรนานสักยี่สิบวินาทีพร้อมกะพริบตาช้าๆ ทุกครั้งที่ทำงานผ่านไปสักพัก ดวงตาจะรู้สึกสบายขึ้นมาก"
+      },
+      "en": {
+        "title": "Rest Tired Eyes with Brief Distant-Gaze Pauses",
+        "body": "Focusing on close screens hour after hour tires tiny eye muscles and slows down blinking. Every so often, look across the room or out a window at something twenty feet away for twenty seconds and blink slowly. Regular visual pauses keep eyes feeling fresh."
+      }
+    },
+    {
+      "id": "art_rest_recovery_04",
+      "category": "rest_recovery",
+      "th": {
+        "title": "วันที่กล้ามเนื้อเมื่อยล้า ให้พักหรือยืดเบาๆ ไม่ต้องฝืน",
+        "body": "หลังวันที่เดินเยอะหรือออกแรงมากกว่าปกติ อาการตึงเมื่อยคือสัญญาณว่าร่างกายกำลังฟื้นตัว แทนที่จะฝืนซ้ำหนักๆ ในวันถัดไป ลองเปลี่ยนเป็นเดินช้าๆ ยืดเหยียดเบาๆ หรือพักเต็มวันให้ร่างกายซ่อมแซมตัวเองได้อย่างสบาย"
+      },
+      "en": {
+        "title": "Give Sore Muscles Gentle Motion or Full Rest",
+        "body": "Heavy soreness after an active day is a helpful signal that your body is repairing and adapting. Instead of forcing another demanding session immediately, opt for an easy stroll, light stretching, or a full rest day. Patient recovery lets strength return smoothly."
+      }
+    },
+    {
+      "id": "art_rest_recovery_05",
+      "category": "rest_recovery",
+      "th": {
+        "title": "รู้จักความเหนื่อยจากการเข้าสังคมแล้วให้เวลาชาร์จเงียบๆ",
+        "body": "แม้จะเป็นคนที่ชอบเจอเพื่อน การคุยงาน ประชุม หรือพบปะผู้คนต่อเนื่องหลายวันก็ดึงพลังใจไปได้มาก หากเริ่มรู้สึกไม่อยากตอบใครหรือหงุดหงิดง่าย ลองอนุญาตให้ตัวเองอยู่เงียบๆ คนเดียวสักชั่วโมงเพื่อชาร์จแบตข้างในกลับมา"
+      },
+      "en": {
+        "title": "Honor Social Fatigue with Quiet Solo Recharge",
+        "body": "Even warm gatherings and friendly meetings draw real energy after several crowded days in a row. When you start feeling prickly or talked out, give yourself an unapologetic hour of solitude with zero conversations. Quiet space restores warmth for the people you love."
+      }
+    },
+    {
+      "id": "art_rest_recovery_06",
+      "category": "rest_recovery",
+      "th": {
+        "title": "ปิดการแจ้งเตือนสักหนึ่งชั่วโมงช่วงเย็น",
+        "body": "เสียงติ๊งและแรงสั่นจากมือถือทำให้สมองตื่นตัวรอตอบสนองอยู่ตลอดเวลาแม้จะเป็นเวลาเลิกงานแล้ว ลองเปิดโหมดห้ามรบกวนสักหนึ่งชั่วโมงช่วงค่ำเพื่อให้ตัวเองได้กินข้าว อาบน้ำ หรือนั่งเล่นโดยไม่มีใครเคาะเรียกผ่านหน้าจอ"
+      },
+      "en": {
+        "title": "Take One Notification-Free Hour Each Evening",
+        "body": "Constant pings and screen buzzes keep your attention on standby long after the workday ends. Switch on Do Not Disturb for one evening hour while cooking, eating, or relaxing. Uninterrupted quiet helps your mind truly clock out."
+      }
+    },
+    {
+      "id": "art_rest_recovery_07",
+      "category": "rest_recovery",
+      "th": {
+        "title": "แยกให้ออกระหว่างไถจอยาวๆ กับการพักที่ชาร์จพลังจริง",
+        "body": "บางครั้งเรานอนไถฟีดโซเชียลสองชั่วโมงเต็มแต่พอวางมือถือกลับรู้สึกมึนหัวและเหนื่อยกว่าเดิม นั่นเพราะสมองยังต้องรับข้อมูลและอารมณ์ไม่หยุด ลองสลับมาพักแบบเงียบๆ อย่างงีบสั้น ฟังเพลง หรือยืดเส้น แล้วสังเกตความต่างของความสดชื่น"
+      },
+      "en": {
+        "title": "Notice Restorative Rest Versus Endless Scrolling",
+        "body": "Two hours of scrolling fast feeds often leaves your head fuzzier than when you sat down. Even though your body is still, your mind keeps processing endless clips and comparisons. Try swapping thirty minutes for quiet music, stretching, or closed-eye rest and notice the difference."
+      }
+    },
+    {
+      "id": "art_rest_recovery_08",
+      "category": "rest_recovery",
+      "th": {
+        "title": "มีงานอดิเรกช้าๆ ที่ทำเพื่อความเพลินไม่เน้นผลงาน",
+        "body": "ชีวิตผู้ใหญ่เต็มไปด้วยกิจกรรมที่ถูกวัดผลด้วยตัวเลขและเวลา การมีงานอดิเรกช้าๆ อย่างระบายสี ต่อจิ๊กซอว์ ปลูกต้นไม้ หรือทำขนมแบบไม่ต้องโพสต์อวดใคร ช่วยให้สมองได้เล่นสนุกและพักจากความกดดันได้อย่างดีเยี่ยม"
+      },
+      "en": {
+        "title": "Keep One Slow Hobby with Zero Performance Goals",
+        "body": "Modern schedules turn almost everything into metrics, deadlines, and outputs. Spending time on an unhurried hobby—sketching, puzzling, gardening, or knitting purely for fun—gives your brain room to breathe. Doing something badly just for joy is deeply restorative."
+      }
+    },
+    {
+      "id": "art_rest_recovery_09",
+      "category": "rest_recovery",
+      "th": {
+        "title": "ออกไปนั่งรับลมและแดดอ่อนๆ นอกบ้านสักสิบนาที",
+        "body": "การอุดอู้อยู่ในห้องสี่เหลี่ยมตลอดทั้งวันทำให้ความรู้สึกทึมและล้าสะสมง่าย ลองออกไปนั่งตรงระเบียง สนามหญ้า หรือม้านั่งใต้ร่มไม้สักสิบนาทีตอนเช้าหรือเย็น รับสายลมอ่อนๆ และเสียงนกร้องช่วยรีเฟรชความรู้สึกได้ดีมาก"
+      },
+      "en": {
+        "title": "Sit Outside in Fresh Air and Shade for Ten Minutes",
+        "body": "Staying indoors under artificial bulbs from dawn to dusk quietly dulls your senses. Step onto a porch, balcony, or park bench for ten minutes to feel the breeze and hear natural outdoor sounds. Fresh air lifts indoor staleness effortlessly."
+      }
+    },
+    {
+      "id": "art_rest_recovery_10",
+      "category": "rest_recovery",
+      "th": {
+        "title": "ฟังเสียงหาวตอนบ่ายเป็นสัญญาณให้ผ่อนจังหวะลงบ้าง",
+        "body": "เมื่อร่างกายเริ่มหาวซ้ำๆ ตาปรือ หรืออ่านประโยคเดิมวนสามรอบ นั่นคือคำเตือนที่ซื่อสัตย์ว่ากำลังต้องการพักเบรก แทนที่จะอัดแรงฝืนต่อทันที ลองหยุดพักห้าถึงสิบนาทีแล้วค่อยกลับมาทำต่อ คุณจะประหยัดแรงได้มากกว่า"
+      },
+      "en": {
+        "title": "Treat Repeated Yawns as an Honest Cue to Slow Down",
+        "body": "When you catch yourself yawning repeatedly or rereading the same paragraph three times, your energy is asking for a breather. Pushing harder through fog usually produces tiny returns and thicker fatigue. A brief ten-minute pause restores pace far better."
+      }
+    },
+    {
+      "id": "art_rest_recovery_11",
+      "category": "rest_recovery",
+      "th": {
+        "title": "คลายฝ่าเท้าที่เดินมาทั้งวันด้วยการนวดเบาๆ",
+        "body": "ฝ่าเท้าแบกรับน้ำหนักเราทุกก้าวตั้งแต่เช้าจรดเย็นแต่มักเป็นจุดสุดท้ายที่ได้พัก ลองนั่งเก้าอี้แล้วใช้มือนวดคลึงอุ้งเท้าและนิ้วเท้าช้าๆ หรือกลิ้งฝ่าเท้าบนขวดน้ำเย็นเบาๆ สักสองนาที ความเมื่อยล้าทั้งตัวจะผ่อนคลายลงตามไปด้วย"
+      },
+      "en": {
+        "title": "Soothe Tired Feet After a Long Day Standing",
+        "body": "Your feet carry you through every errand yet rarely receive gentle care in return. Sit comfortably and massage your arches with your thumbs, or roll your sole lightly over a cool water bottle for two minutes. Relaxing your feet softens tension all the way up your legs."
+      }
+    },
+    {
+      "id": "art_rest_recovery_12",
+      "category": "rest_recovery",
+      "th": {
+        "title": "พักเอนหลังช่วงบ่ายวันหยุดแบบไม่ต้องรู้สึกผิด",
+        "body": "วันหยุดไม่ได้มีไว้เคลียร์งานบ้านให้หมดทุกมุมจนเหนื่อยกว่าวันทำงาน ลองอนุญาตให้ตัวเองเอนหลังอ่านหนังสือ ฟังเพลง หรือหลับตาสบายๆ ช่วงบ่ายวันเสาร์อาทิตย์สักครึ่งชั่วโมงโดยไม่ต้องคอยคิดว่าควรไปทำอะไรให้คุ้มค่า"
+      },
+      "en": {
+        "title": "Take a Guilt-Free Quiet Rest on Weekend Afternoons",
+        "body": "Weekends can easily fill up with errands until Sunday night feels more exhausting than Friday. Claim thirty unscheduled afternoon minutes to lounge, daydream, or listen to a calm album without trying to be useful. Pure downtime refuels the week ahead."
+      }
+    },
+    {
+      "id": "art_rest_recovery_13",
+      "category": "rest_recovery",
+      "th": {
+        "title": "สลับวันที่ลุยหนักกับวันที่ผ่อนคลายให้สมดุล",
+        "body": "เหมือนกับจังหวะดนตรีที่มีทั้งท่อนหนักและท่อนเบา ชีวิตที่ยั่งยืนก็ต้องการจังหวะขึ้นลงที่พอดี หากวันนี้คุณใช้แรงกายหรือแรงสมองหนักเต็มที่ พรุ่งนี้ลองลดความเข้มข้นลงสักระดับเพื่อให้ร่างกายได้ดูดซับและฟื้นฟูเต็มที่"
+      },
+      "en": {
+        "title": "Alternate Demanding Days with Gentler Recovery Days",
+        "body": "Like music with loud and soft passages, sustainable routines thrive on natural contrast. After a heavily demanding day of work or active exercise, plan a noticeably lighter pace the next day. Ebb and flow keep your stamina steady over long stretches."
+      }
+    },
+    {
+      "id": "art_rest_recovery_14",
+      "category": "rest_recovery",
+      "th": {
+        "title": "ประคบอุ่นหรืออาบน้ำอุ่นคลายบ่าที่ตึงสะสม",
+        "body": "ความล้าจากสัปดาห์อันยาวนานมักไปกองรวมกันที่บ่าและต้นคอจนรู้สึกแข็งตึง ลองใช้ผ้าชุบน้ำอุ่นบิดหมาดวางพาดบนไหล่หรือเปิดน้ำอุ่นไหลผ่านบ่าเบาๆ สักสองสามนาที ความอุ่นอ่อนโยนช่วยให้กล้ามเนื้อที่เกร็งค่อยๆ คลายตัว"
+      },
+      "en": {
+        "title": "Use Gentle Warmth to Soften Stiff Shoulders",
+        "body": "A busy week tends to settle directly into tight knots across your upper back and shoulders. Drape a warm, wrung-out towel over your shoulders or let warm shower water rinse your neck calmly for a few minutes. Soothing warmth invites stiff muscles to let go."
+      }
+    },
+    {
+      "id": "art_rest_recovery_15",
+      "category": "rest_recovery",
+      "th": {
+        "title": "วางการวัดผลชั่วคราวในวันที่ใจต้องการแค่พัก",
+        "body": "ตัวเลขสถิติและรายการเช็กลิสต์มีประโยชน์มากในการสร้างนิสัย แต่บางวันที่ใจล้าจัด การจ้องแต่ตัวเลขอาจกลายเป็นความกดดัน ลองอนุญาตให้ตัวเองพักจากการวัดผลสักวันหนึ่งแล้วใช้ชีวิตตามความสบายใจ เมื่อพร้อมแล้วค่อยกลับมาดูใหม่"
+      },
+      "en": {
+        "title": "Step Back from Metrics When Your Mind Needs Air",
+        "body": "Checklists and streaks are helpful guides, yet on deeply tiring days staring at numbers can feel heavy. Give yourself permission to enjoy one unmeasured rest day focused purely on comfort and ease. Your routines will still be waiting warmly tomorrow."
+      }
+    },
+    {
+      "id": "art_rest_recovery_16",
+      "category": "rest_recovery",
+      "th": {
+        "title": "เสียงหัวเราะและเรื่องขำขันคือตัวช่วยฟื้นพลังชั้นดี",
+        "body": "การฟื้นฟูร่างกายไม่ได้มีแค่นอนนิ่งๆ เท่านั้น การได้หัวเราะเต็มเสียงกับคลิปตลก การ์ตูนเบาสมอง หรือคุยเรื่องขำๆ กับเพื่อนสนิทช่วยคลายความตึงเครียดที่ค้างอยู่ในอกและเติมความสดใสกลับคืนมาได้อย่างรวดเร็ว"
+      },
+      "en": {
+        "title": "Let Genuine Laughter Recharge Mental Energy",
+        "body": "Recovery does not always mean sitting in silence. Watching a lighthearted comedy clip, trading jokes with a friend, or reading a witty comic strips away lingering tension fast. A good laugh leaves both your shoulders and spirits noticeably lighter."
+      }
+    },
+    {
+      "id": "art_rest_recovery_17",
+      "category": "rest_recovery",
+      "th": {
+        "title": "อ่านหรือฟังเรื่องที่ให้ความสุขล้วนๆ ไม่ต้องเน้นสาระ",
+        "body": "หากทั้งวันคุณต้องอ่านเอกสารงาน ข่าวสาร หรือหนังสือพัฒนาตัวเองจนหัวเต็ม ลองหยิบการ์ตูน นิยายแฟนตาซี หรือฟังเรื่องเล่าชวนยิ้มดูบ้าง การปล่อยสมองให้เพลินกับเรื่องแต่งที่ไร้แรงกดดันช่วยเติมจินตนาการและความผ่อนคลายได้ดี"
+      },
+      "en": {
+        "title": "Read Something Purely for Delight, Not Self-Improvement",
+        "body": "Spending all day absorbing reports, textbooks, and advice articles can leave your brain feeling overstuffed. Pick up a cozy novel, comic, or playful travel story with zero educational agenda. Pure entertainment refreshes imagination and lifts mental fatigue."
+      }
+    },
+    {
+      "id": "art_rest_recovery_18",
+      "category": "rest_recovery",
+      "th": {
+        "title": "จัดมุมสบายๆ ในห้องไว้สำหรับนั่งพักใจโดยเฉพาะ",
+        "body": "ไม่จำเป็นต้องมีบ้านหลังใหญ่ แค่หมอนอิงนุ่มๆ ผ้าคลุมผืนโปรด หรือเก้าอี้มุมห้องที่มีแสงอบอุ่นก็พอแล้ว การมีมุมหนึ่งที่ไม่เกี่ยวกับงานหรือการบ้านช่วยให้ทุกครั้งที่ไปนั่งตรงนั้น ร่างกายรู้ได้ทันทีว่าถึงเวลาผ่อนคลายแล้ว"
+      },
+      "en": {
+        "title": "Create One Cozy Corner Dedicated to Unwinding",
+        "body": "You do not need a whole spare room—one cushioned chair, a soft throw, and a warm lamp are plenty. Keep work folders and bills away from that little spot so it remains a clear signal of safety and comfort. Sitting there quickly cues your mind to relax."
+      }
+    },
+    {
+      "id": "art_rest_recovery_19",
+      "category": "rest_recovery",
+      "th": {
+        "title": "วันไหนแบตหมดจริงๆ ยอมปล่อยงานบ้านบางอย่างไว้พรุ่งนี้ได้",
+        "body": "ในเย็นวันที่เหนื่อยจนตาจะปิด การฝืนยืนพับผ้าหรือถูพื้นจนดึกอาจทำให้วันรุ่งขึ้นยิ่งล้ากว่าเดิม กองผ้าที่รออีกคืนไม่ได้ทำให้โลกพัง ลองเลือกทำเฉพาะสิ่งที่จำเป็นจริงๆ แล้วพาตัวเองไปนอนพักให้เต็มอิ่มจะคุ้มกว่ามาก"
+      },
+      "en": {
+        "title": "Let Non-Urgent Chores Wait One Night When Depleted",
+        "body": "Forcing yourself to fold laundry or scrub floors past midnight on an exhausting day steals energy from tomorrow. An unfolded basket or a few rinsed dishes can safely wait until morning. Choosing rest when your battery is empty is wise self-care."
+      }
+    },
+    {
+      "id": "art_rest_recovery_20",
+      "category": "rest_recovery",
+      "th": {
+        "title": "นอนราบกับพื้นหายใจสบายๆ สามนาทีคลายแผ่นหลัง",
+        "body": "หลังนั่งหลังขดหรือยืนทั้งวัน การนอนหงายบนเสื่อหรือพรมโดยชันเข่าขึ้นเล็กน้อยแล้ววางมือบนหน้าท้องช่วยให้แผ่นหลังได้วางน้ำหนักลงเต็มที่ หลับตาหายใจเข้าออกสบายๆ แค่สามนาทีก็รู้สึกเหมือนได้รีเซ็ตกระดูกสันหลังทั้งแนว"
+      },
+      "en": {
+        "title": "Lie Flat on a Mat with Bent Knees for Three Minutes",
+        "body": "After hours of sitting or standing, lying on your back on a soft rug with bent knees lets your whole spine unload gravity. Rest your palms gently over your ribs and breathe quietly for three minutes. This simple floor pause deeply eases lower-back tiredness."
+      }
+    },
+    {
+      "id": "art_rest_recovery_21",
+      "category": "rest_recovery",
+      "th": {
+        "title": "จิบเครื่องดื่มยามเช้าช้าๆ ในวันว่างแบบไม่ต้องรีบ",
+        "body": "วันทำงานเรามักรีบซดกาแฟหรือน้ำอุ่นพร้อมเช็กตารางไปด้วย ลองใช้เช้าวันหยุดสักสิบนาทีนั่งจิบเครื่องดื่มอุ่นๆ ริมหน้าต่างโดยไม่หยิบมือถือขึ้นมาดู ปล่อยสายตามองแสงเช้าและลิ้มรสช้าๆ เป็นการเปิดวันที่อ่อนโยนมาก"
+      },
+      "en": {
+        "title": "Savor a Slow Morning Cup Without Checking Your Phone",
+        "body": "Weekday mornings rush by in a blur of calendars and quick sips. On a calmer morning, spend ten unhurried minutes sipping tea, coffee, or warm water near a window with your phone left in another room. Gentle starts set a peaceful tone all day."
+      }
+    },
+    {
+      "id": "art_rest_recovery_22",
+      "category": "rest_recovery",
+      "th": {
+        "title": "ให้หูและเสียงได้พักความเงียบหลังอยู่ในที่พลุกพล่าน",
+        "body": "เสียงรถติด ห้างสรรพสินค้า หรือการพูดคุยต่อเนื่องหลายชั่วโมงทำให้ประสาทหูและลำคอล้าได้โดยไม่รู้ตัว เมื่อกลับถึงบ้านลองยังไม่รีบเปิดทีวีหรือเพลงดังๆ ปล่อยให้ห้องเงียบสงบสักสิบห้านาทีพร้อมจิบน้ำอุ่นช่วยฟื้นความสบายได้ไว"
+      },
+      "en": {
+        "title": "Give Your Ears and Voice Quiet After Crowded Days",
+        "body": "Loud traffic, bustling malls, and nonstop talking quietly wear down both your hearing and vocal cords. When you step back home, resist turning on the TV immediately and enjoy fifteen minutes of quiet with warm water. Acoustic stillness feels surprisingly healing."
+      }
+    },
+    {
+      "id": "art_rest_recovery_23",
+      "category": "rest_recovery",
+      "th": {
+        "title": "รดน้ำต้นไม้หรือสัมผัสธรรมชาติใกล้ตัวช่วยฟื้นใจ",
+        "body": "การได้จับดิน รดน้ำต้นไม้ริมระเบียง หรือสังเกตใบอ่อนที่เพิ่งแตกยอดช่วยดึงเราออกจากโลกดิจิทัลได้ดีมาก กิจกรรมเงียบๆ ที่เชื่อมต่อกับสิ่งมีชีวิตช้าๆ ช่วยให้หัวใจที่เร่งรีบค่อยๆ กลับมาเต้นในจังหวะที่อบอุ่นขึ้น"
+      },
+      "en": {
+        "title": "Water a Plant or Touch Real Greenery to Unwind",
+        "body": "Tending a potted herb on a windowsill, misting leaves, or spotting new buds gently pulls you away from digital noise. Slow hands-on care for living greenery reminds your mind that growth happens quietly. Even two minutes with plants softens a hectic evening."
+      }
+    },
+    {
+      "id": "art_rest_recovery_24",
+      "category": "rest_recovery",
+      "th": {
+        "title": "ยอมรับจังหวะที่ช้าลงในช่วงเปลี่ยนผ่านของชีวิต",
+        "body": "ช่วงย้ายบ้าน เปลี่ยนงาน สอบใหญ่ หรืออากาศเปลี่ยน พลังงานของคนเราย่อมแกว่งและเหนื่อยง่ายกว่าปกติ ไม่จำเป็นต้องเคี่ยวเข็ญให้ตัวเองทำได้เท่าช่วงที่ชีวิตลงตัวทุกอย่าง การลดสปีดลงชั่วคราวคือวิธีประคองตัวเองให้ผ่านช่วงเปลี่ยนผ่านอย่างปลอดภัย"
+      },
+      "en": {
+        "title": "Honor Slower Energy During Busy Life Transitions",
+        "body": "Moving homes, starting a new role, or weathering big seasonal shifts quietly eats up background mental energy. Expecting peak output during a major transition only adds unnecessary strain. Allowing a gentler gear helps you cross changing seasons intact."
+      }
+    },
+    {
+      "id": "art_rest_recovery_25",
+      "category": "rest_recovery",
+      "th": {
+        "title": "วัดคุณค่าของวันพักจากความใจดีที่คุณมอบให้ตัวเอง",
+        "body": "วันพักที่ดีไม่จำเป็นต้องมีตารางสปาหรูหรือทริปต่างจังหวัดเสมอไป แค่ได้นอนพอ กินของอุ่นๆ ยืดตัวเบาๆ และพูดกับตัวเองอย่างอ่อนโยนโดยไม่เร่งรีบก็เพียงพอแล้ว ความสบายใจที่เกิดขึ้นในวันธรรมดาคือการฟื้นฟูที่แท้จริง"
+      },
+      "en": {
+        "title": "Measure a Good Rest Day by How Kindly You Treated Yourself",
+        "body": "Meaningful recovery does not require a weekend resort or elaborate itinerary. Getting enough sleep, eating warm food, stretching lightly, and speaking gently to yourself count as real restoration. Simple kindness on an ordinary day refills more than luxury ever could."
+      }
+    }
+  ]
+}
