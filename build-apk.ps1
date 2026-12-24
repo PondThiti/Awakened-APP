@@ -13,7 +13,7 @@ $env:GRADLE_USER_HOME = $gradleHome
 $env:GRADLE_OPTS = "-Djava.net.preferIPv4Stack=true"
 $env:PATH = "$jdkDir\bin;$sdkDir\platform-tools;$env:PATH"
 
-$appVersion = "0.11.3"
+$appVersion = "0.11.4"
 $debugApkFileName = "Awakened-v$appVersion-android-debug.apk"
 $releaseApkFileName = "Awakened-v$appVersion-release-key.apk"
 Write-Host "Refreshing Android autolinking cache..."

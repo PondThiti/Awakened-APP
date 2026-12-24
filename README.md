@@ -1,6 +1,6 @@
 # Awakened
 
-[![Version](https://img.shields.io/badge/version-0.11.3-FFB88A?style=flat-square&labelColor=16142B)](https://github.com/PondThiti/Awakened-APP/releases)
+[![Version](https://img.shields.io/badge/version-0.11.4-FFB88A?style=flat-square&labelColor=16142B)](https://github.com/PondThiti/Awakened-APP/releases)
 [![Platform](https://img.shields.io/badge/platform-Android%207.0%2B%20(API%2024)-6EE7B7?style=flat-square&labelColor=16142B)](https://github.com/PondThiti/Awakened-APP/releases)
 [![Stack](https://img.shields.io/badge/Expo%2052-React%20Native%200.76-FFE3CC?style=flat-square&labelColor=16142B)](#เทคโนโลยีที่ใช้จริง-tech-stack)
 [![Credits & Licenses](https://img.shields.io/badge/licenses-Open%20Source%20(CREDITS.md)-9A4D1C?style=flat-square&labelColor=16142B)](./CREDITS.md)
@@ -20,7 +20,7 @@
 
 ### สถานะตอนนี้
 
-**เวอร์ชัน `0.11.3`** (`versionCode 15`) — แอป Android (React Native 0.76.7 + Expo 52 + TypeScript + Native Kotlin) แบบออฟไลน์ 100%, จัดระเบียบหน้าแรกและทุกหน้าจอให้เห็นเควสต์วันนี้ทันทีโดยไม่ต้องเลื่อนบนจอ 360×800dp, เพิ่มตัวเลือก **ขนาดหน้าจอ UI (`0.9 / 1.0 / 1.15 / 1.3`, Beta)**, ยกระดับ **System Mode (Beta)** เป็นธีมเต็มแอปพร้อมหน้าต่าง **NOTIFICATION / STATUS** แบบโฮโลแกรมมีแอนิเมชัน, เพิ่มระบบ **แรงค์และเพดานรายค่าสถานะ `E → S+` (สูงสุด 999)** สำหรับ `STR / VIT / INT / WIL`, ปรับการค้นหาอาหารให้แสดงเฉพาะชื่ออาหาร (ไม่ติดชื่อร้าน/แบรนด์) และทำความสะอาดไฟล์ใน repository
+**เวอร์ชัน `0.11.4`** (`versionCode 16`) — แอป Android (React Native 0.76.7 + Expo 52 + TypeScript + Native Kotlin) แบบออฟไลน์ 100%, เพิ่มตัวเลือก **สลับรูปแบบหน้าจอ New / Classic (`Beta`)** พร้อมพรีวิวจิ๋วและหน้าต่างเลือกครั้งเดียวสำหรับผู้ใช้เดิมที่อัปเดตจาก `<= 0.11.3`, เพิ่มคลัง **200 บทความ + 200 แผนวันนี้ (~15 นาที)** ครบ 8 หมวด (TH/EN) พร้อมระบบ **สุ่มไม่ซ้ำ (Shuffle Bag)** ที่เปลี่ยนใหม่ทุกวันตามเวลาเครื่องและสำรองลง JSON ได้ คงทุกฟีเจอร์จาก `0.11.3` (ขนาดหน้าจอ UI, System Mode ธีมเต็มแอป, แรงค์รายค่าสถานะ `E → S+`, ค้นหาอาหารล้วน) ครบทั้งสองเลย์เอาต์
 
 📖 **อ่านเอกสารออกแบบเพิ่มเติมได้ที่ [สเปกและเอกสารออกแบบ](./topic/Awakened.md)**
 
@@ -45,7 +45,8 @@
   - **ธีมเต็มแอป & หน้าต่างโฮโลแกรม:** เมื่อเปิด System Mode ทั้งแอปจะสลับเป็นธีม dark navy + แสงสีฟ้าไซแอน + ขอบขาว-ฟ้าบาง (และคืนค่าธีม/สีหลักเดิมทันทีเมื่อปิด) พร้อมหน้าต่าง **NOTIFICATION** และ **STATUS** ที่มีแอนิเมชันเปิด/ปิด 3 ขั้น (เคารพ `reduceEffects`, ไม่มี idle loop), แถบแคปซูล HP/MP และ Fatigue (`Beta` — คำนวณจากข้อมูลจริงของผู้เล่น) รวมถึงระบบคิวเหตุการณ์ (`priority`, `dedupeKey`, `expiresAtMs`, `systemEventHistory`, `quietHours`, `soundMapping`) และป้องกันการแสดงซ้อนหน้าจอนาฬิกาปลุก
   - **Schema v2 Migration (`src/data/migrations.ts`):** อัปเกรดโครงสร้างบันทึกข้อมูลแบบปลอดภัย รักษาข้อมูลเดิมครบ 100% และรองรับไฟล์สำรอง JSON ทั้งรุ่น v1 และ v2
   - คงหน้าต่างสถานะ `STR / VIT / INT / WIL` พร้อม **แรงค์รายค่าสถานะ `E → S+` (เพดาน 999)**, ฉายา และ **เควสต์ฉุกเฉินแบบจับเวลา** โดยใช้กฎเควสต์และบทลงโทษเดิม ไม่เพิ่มบทลงโทษให้หนักขึ้น วันพักยังใช้ได้ และตอนอยู่นอกแอปใช้แจ้งเตือนปกติเท่านั้น
-- **หน้าตั้งค่า 5 หมวด, ขนาดหน้าจอ UI (`Beta`) & แปลภาษา TH/EN รวมศูนย์:** แยกเป็น 5 กลุ่มกระชับ (หน้าตา / การแจ้งเตือน / ความปลอดภัย / ข้อมูล / เกี่ยวกับและอัปเดต) รองรับปรับขนาด UI (**เล็ก / ปกติ / ใหญ่ / ใหญ่พิเศษ** ผ่าน shared tokens โดยคงปุ่ม ≥ 48dp และไม่ตัดสระไทยที่ฟอนต์ 1.3), ซ่อนคำอธิบายยาวในปุ่ม `(i)` และรวมศูนย์ข้อความแปลทั้ง TypeScript และ Android XML
+- **หน้าตั้งค่า 5 หมวด, เลย์เอาต์ New / Classic (`Beta`), ขนาดหน้าจอ UI (`Beta`) & แปลภาษา TH/EN รวมศูนย์:** แยกเป็น 5 กลุ่มกระชับ (หน้าตา / การแจ้งเตือน / ความปลอดภัย / ข้อมูล / เกี่ยวกับและอัปเดต) สลับเลย์เอาต์ **ใหม่ (New)** หรือ **คลาสสิก (Classic)** ได้ทันทีพร้อมพรีวิวและบันทึกในไฟล์สำรอง, รองรับปรับขนาด UI (**เล็ก / ปกติ / ใหญ่ / ใหญ่พิเศษ** ผ่าน shared tokens โดยคงปุ่ม ≥ 48dp และไม่ตัดสระไทยที่ฟอนต์ 1.3), ซ่อนคำอธิบายยาวในปุ่ม `(i)` และรวมศูนย์ข้อความแปลทั้ง TypeScript และ Android XML
+- **บทความและแผนวันนี้ (200 บทความ + 200 แผน, ระบบสุ่มไม่ซ้ำ TH/EN):** การ์ดหน้าแรกแสดงบทความสั้นและแผน 3 ขั้นตอน (~15 นาที) แยกถุงสุ่มไม่ซ้ำกันครบ 8 หมวดดูแลสุขภาวะทั่วไป เปลี่ยนใหม่ทุกวันตามเวลาเครื่อง คงเดิมเมื่อปิดเปิดแอปใหม่ในวันเดียวกัน กด **อ่านบทความถัดไป** และ **แผนถัดไป** ได้อิสระ พร้อมคำแนะนำปรับแผนอัตโนมัติ (Adaptive Recommendation) และสำรองลำดับในไฟล์ JSON (ไม่บวก XP จากแผน)
 - **อัปเดตในแอปผ่าน GitHub Releases (จับคู่ลายเซ็นอัตโนมัติ):** เช็กเวอร์ชันล่าสุดจาก GitHub Releases สาธารณะอัตโนมัติไม่เกินวันละครั้ง (ปิดได้) + ปุ่มเช็กเองในเมนู **อัปเดตแอป** เดียว, ตรวจจับลายเซ็นของแอปในเครื่อง (`Debug` / `Release Key`) แล้วเลือกไฟล์ APK ที่ตรงกันให้อัตโนมัติ, ดาวน์โหลดพร้อมแถบความคืบหน้า และ **ตรวจ SHA-256 กับ `SHA256SUMS.txt` ทั้งตอนโหลดและก่อนเปิดตัวติดตั้ง** (ไม่มี token ฝังในแอป)
 - **ฐานข้อมูลอาหารไทยออฟไลน์ (236 รายการ) + ค้นหาออนไลน์เสริม (Open Food Facts ODbL):** แสดงเฉพาะชื่ออาหารล้วนไม่ติดชื่อร้านหรือแบรนด์ (เก็บแบรนด์ไว้เฉพาะในคำค้นลับ), ค้นหาชื่อไทย/อังกฤษและกรองตามหมวดหมู่ ปรับจำนวนหน่วยบริโภคได้อิสระ แสดง kcal โปรตีน คาร์โบไฮเดรต ไขมัน แหล่งข้อมูล และป้าย "ค่าประมาณ" อ้างอิงจาก USDA FoodData Central (CC0) และ Open Food Facts (ODbL) พร้อมปุ่มเสริม **"ค้นหาเพิ่มเติมออนไลน์"** เฉพาะเมื่อผู้ใช้กดเอง
 - **ฟีเจอร์ Life RPG ครบชุด:** Dashboard แบบโฟกัสจุดเดียว (หัวกระชับ, เควสต์วันนี้ขึ้นบนสุด, เครื่องมือเสริมในปุ่ม More, การ์ดรองพับได้), Activity Log & XP Ledger, Workout & Pomodoro Timer, Quest & Trophy Room (virtualized `FlatList`), ระบบแรงค์รายค่าสถานะ `E..S+` (0–999) + Rank Carousel (`E` ถึง `SS` + แรงค์ลับ), Journal & Mood Calendar, WheelTimePicker 12h/24h และ App Lock (PIN 4/6 หลัก + ลายนิ้วมือ)
@@ -69,17 +70,17 @@
 
 ### วิธีติดตั้งและอัปเกรด
 
-> **อัปเกรดจาก `v0.11.2` เป็น `v0.11.3` โดยไม่ต้องลบแอป:**
+> **อัปเกรดจาก `v0.11.3` เป็น `v0.11.4` โดยไม่ต้องลบแอป:**
 > - **อัปเดตในแอป:** เข้า **โปรไฟล์ → ตั้งค่า → อัปเดตแอป** ระบบจะจับคู่ไฟล์ APK ให้ตรงกับลายเซ็นของแอปในเครื่องโดยอัตโนมัติและตรวจ SHA-256 ก่อนติดตั้ง
 > - **ติดตั้งเองจาก GitHub Releases:**
->   - **`Awakened-v0.11.3-android-debug.apk` (Debug · `debug.keystore` v2):** ติดตั้งทับ `v0.11.2` / `v0.11.1` สาย debug หรือ `v0.10.9` ได้ทันทีโดยไม่ต้องลบแอป
->   - **`Awakened-v0.11.3-release-key.apk` (Release Key · v3):** ติดตั้งทับ `v0.11.2` / `v0.11.1` / `v0.11.0` สาย Release Key ได้โดยตรงโดยไม่ต้องลบแอป
+>   - **`Awakened-v0.11.4-android-debug.apk` (Debug · `debug.keystore` v2):** ติดตั้งทับ `v0.11.3` / `v0.11.2` / `v0.11.1` สาย debug หรือ `v0.10.9` ได้ทันทีโดยไม่ต้องลบแอป
+>   - **`Awakened-v0.11.4-release-key.apk` (Release Key · v3):** ติดตั้งทับ `v0.11.3` / `v0.11.2` / `v0.11.1` / `v0.11.0` สาย Release Key ได้โดยตรงโดยไม่ต้องลบแอป
 
 #### ขั้นตอนติดตั้ง APK จาก GitHub Releases
-1. ไปที่หน้า [GitHub Releases](https://github.com/PondThiti/Awakened-APP/releases) แล้วดาวน์โหลด **`Awakened-v0.11.3-android-debug.apk`** (ไฟล์หลัก) หรือ **`Awakened-v0.11.3-release-key.apk`** (สาย Release Key) พร้อม `SHA256SUMS.txt`
+1. ไปที่หน้า [GitHub Releases](https://github.com/PondThiti/Awakened-APP/releases) แล้วดาวน์โหลด **`Awakened-v0.11.4-android-debug.apk`** (ไฟล์หลัก) หรือ **`Awakened-v0.11.4-release-key.apk`** (สาย Release Key) พร้อม `SHA256SUMS.txt`
 2. ตรวจสอบ checksum (ตัวเลือกเสริมบนคอมพิวเตอร์):
    ```powershell
-   Get-FileHash .\Awakened-v0.11.3-android-debug.apk -Algorithm SHA256
+   Get-FileHash .\Awakened-v0.11.4-android-debug.apk -Algorithm SHA256
    ```
    เทียบค่าแฮชที่ได้กับไฟล์ `SHA256SUMS.txt`
 3. เปิดไฟล์ `.apk` บนเครื่อง Android และอนุญาต **ติดตั้งแอปที่ไม่รู้จัก (Install unknown apps)** เพื่อติดตั้ง
@@ -161,16 +162,16 @@ Awakened/
 │   ├── features/                 # Home, Track, Train, Journey, Profile, Settings (5 groups + AppUpdateModal), Characters (6 SVG companions), SystemMode, Onboarding
 │   ├── l10n/                     # คำแปลไทย/อังกฤษรวมศูนย์ (translations.ts)
 │   └── services/                 # Central scheduler, GitHub appUpdater, Native bridge, Sound, Thai Food DB & Open Food Facts client
-├── scripts/                      # sync-widget-tokens.mjs, generate-character-assets.mjs
+├── scripts/                      # sync-widget-tokens.mjs, generate-character-assets.mjs, validate-daily-content.mjs
 ├── android/                      # Native Kotlin (7 Widgets, AlarmActivity, IconSwitcher, AppUpdater + FileProvider, Biometrics, CSPRNG) & keystore.properties.example
-├── test/                         # ชุดทดสอบ Vitest (18 suites / 124 tests)
+├── test/                         # ชุดทดสอบ Vitest (21 suites / 136 tests)
 └── topic/                        # เอกสารสเปกการออกแบบระบบ
 ```
 
 ### ข้อจำกัดที่ทราบ (Known Limitations)
 
-- **ฟีเจอร์สถานะ `Beta` ใน `v0.11.3`:** ค่า HP/MP/Fatigue ในหน้าต่าง System **STATUS** (คำนวณแบบ deterministic จากบันทึกจริงในแอป ไม่ใช่เซนเซอร์ชีวภาพ), **System Mode** ธีมเต็มแอปและหน้าต่างโฮโลแกรมมีแอนิเมชัน (รอทดสอบบนเครื่อง Android จริง และหน้าจอควบคุมเชิงลึก **System Control Center** สำหรับ Quiet Hours/per-kind toggles/ประวัติมีแผนเปิดตัวใน Milestone 2), และ **ขนาดหน้าจอ UI (UI Size)** (ตรวจผ่าน unit test แล้ว รอทดสอบบนเครื่อง Android จริงที่เปิด System Font Scale 1.3)
-- การทดสอบพฤติกรรมรันไทม์บนเครื่อง Android จริง (เช่น การอัปเกรดทับ `0.11.2 → 0.11.3`, การรับ broadcast หลังรีบูตเครื่อง, เสียง/การสั่นบนฮาร์ดแวร์ และหน้าจอนาฬิกาปลุกบนหน้าจอล็อก) ยังไม่สามารถรันอัตโนมัติในสภาพแวดล้อมบิลด์แบบไม่มีอุปกรณ์เชื่อมต่อได้ (ตรวจผ่าน unit tests และ Gradle build แล้ว)
+- **ฟีเจอร์สถานะ `Beta` ใน `v0.11.4`:** ตัวสลับ **รูปแบบหน้าจอ New / Classic (`Layout`)** (ตรวจผ่าน unit tests แล้ว รอทดสอบการแสดงผลบนเครื่อง Android จริง), ค่า HP/MP/Fatigue ในหน้าต่าง System **STATUS** (คำนวณแบบ deterministic จากบันทึกจริงในแอป ไม่ใช่เซนเซอร์ชีวภาพ), **System Mode** ธีมเต็มแอปและหน้าต่างโฮโลแกรมมีแอนิเมชัน (รอทดสอบบนเครื่อง Android จริง และหน้าจอควบคุมเชิงลึก **System Control Center** สำหรับ Quiet Hours/per-kind toggles/ประวัติมีแผนเปิดตัวใน Milestone 2), และ **ขนาดหน้าจอ UI (UI Size)** (ตรวจผ่าน unit test แล้ว รอทดสอบบนเครื่อง Android จริงที่เปิด System Font Scale 1.3)
+- การทดสอบพฤติกรรมรันไทม์บนเครื่อง Android จริง (เช่น การอัปเกรดทับ `0.11.3 → 0.11.4`, การรับ broadcast หลังรีบูตเครื่อง, เสียง/การสั่นบนฮาร์ดแวร์ และหน้าจอนาฬิกาปลุกบนหน้าจอล็อก) ยังไม่สามารถรันอัตโนมัติในสภาพแวดล้อมบิลด์แบบไม่มีอุปกรณ์เชื่อมต่อได้ (ตรวจผ่าน unit tests และ Gradle build แล้ว)
 
 ### เอกสารออกแบบ & ประวัติการเปลี่ยนแปลง
 
@@ -196,26 +197,24 @@ Awakened/
 
 > **Offline & Privacy Note:** All user data and core features stay **100% local on your device** (no accounts, no cloud sync, no ads, no analytics/tracking). Internet access is used **only** when checking/downloading official updates from GitHub Releases (auto-check can be disabled in Settings) or when you explicitly tap **"Search more online"** in Food Tracking (Open Food Facts, ODbL).
 
-### What's in `v0.11.3` (`versionCode 15`)
+### What's in `v0.11.4` (`versionCode 16`)
 
-- **Decluttered Home & All Screens:** Compact single-fact header (mascot, name, Lv, rank, one XP bar), consolidated Rest/Light/Vacation/Shield + Stat Filter + Card Customize into one **More** sheet, surfaced **Today's Quests** with a single primary action above the fold on 360×800dp screens, collapsed secondary cards below, and applied the same one-focus / details-on-demand structure across Track, Train, Journey, Profile, and Settings without removing any feature.
-- **UI Size Setting (`Beta`):** Added **Small / Normal / Large / Extra Large (`0.9 / 1.0 / 1.15 / 1.3`)** in **Settings → Appearance** via shared `theme.ui` tokens with a width-adaptive default, Thai vowel-safe line heights at Android font scale 1.3, guaranteed ≥ 48dp touch targets, and persistence (`test/uiScale.test.ts`).
-- **Full-App System Mode Theme & Holographic Windows (`Beta`):** Turning System Mode ON switches the whole app to a dark-navy + electric-cyan theme and cleanly restores the user's previous theme and custom accent when turned OFF; added `SystemWindowFrame.tsx` with a once-per-open 3-stage open/reverse-close animation (respecting `reduceEffects`, zero idle loops); redesigned **NOTIFICATION** and **STATUS** windows with boxed headers, pill-capsule HP/MP bars, segmented Fatigue dial (`Beta`, derived from real player logs), and icon-equipped stat rows.
-- **Per-Stat Ranks & 999 Cap (`STR / VIT / INT / WIL`):** Added `stat_cap: 999` and `stat_ranks` (`E 0-150` through `S+ 900-999`) in `assets/config/xp_config.json` and `statRankEngine.ts`, clamped all `playerStats` updates at 999 without reducing existing values ≤ 999, displayed per-stat rank + progress bar + next threshold in Profile and System Status, and unit-tested boundaries `150/151`, `899/900`, `999/1000` (`test/statRanks.test.ts`, separate from Player Rank).
-- **Food Search Shows Food Only:** Stripped shop/brand names from search results, review form, and saved meal names in `TrackScreen.tsx` and `onlineFoodService.ts`, and removed brand suffixes from 18 display names in `assets/config/thai_foods.json` while keeping all 236 IDs, descriptive parentheses, hidden keywords, and data-source attribution.
-- **Repository Cleanup:** Untracked non-essential local artifacts via `git rm --cached`, updated `.gitignore`, fixed broken README links, and expanded test coverage to **18 suites / 124 tests**.
+- **Classic vs New UI Layout Switcher (`Beta`):** Added **Settings → Appearance → Layout** with schematic previews to switch instantly between **New** (`0.11.3` decluttered layout) and **Classic** (pre-`7c103dd` open layout) without restarting or altering saved data. Existing users upgrading from `<= 0.11.3` see a one-time chooser (dismissing keeps New; new installs default to New without a prompt). All screens share the same state/logic, support all `0.11.3` features (UI size, stat ranks, System Mode theme, food-only search), and keep fixed idle-loop/timer bugs out (`test/uiLayout.test.ts`).
+- **200 Articles & 200 Daily Plans (Offline TH/EN):** Added `assets/config/articles.json` (200 general-wellbeing articles, ≤ 60-char titles, 2–3 sentences) and `assets/config/daily_plans.json` (200 doable 3-step ~15-minute plans), evenly balanced across 8 categories (25 each) and verified by `scripts/validate-daily-content.mjs` (`npm run validate:content`, `test/dailyContent.test.ts`) for exact counts, uniqueness, safety rules, and near-duplicate guards.
+- **No-Repeat Daily Shuffle Bags:** Added `src/core/engine/dailyContentEngine.ts` with independent shuffle bags for articles and plans (200 unique draws per round, rollover item guaranteed different from the previous round's last item), local-day stability across app restarts, date-change rotation, **Next Article** and **Next Plan** buttons alongside the existing adaptive recommendation (zero XP for plans), JSON backup persistence, and resilient unknown/new ID handling (`test/dailyShuffleBag.test.ts`).
+- **Full `0.11.3` Foundation Preserved:** UI Size (`Beta`), full-app holographic System Mode theme & animated NOTIFICATION/STATUS windows (`Beta`), per-stat ranks `E → S+` (hard cap 999), food-only search, and **21 test suites / 136 unit tests**.
 
-### Upgrading to `v0.11.3`
+### Upgrading to `v0.11.4`
 
 - **In-App Updater:** Open **Profile → Settings → App Updates**. Awakened automatically picks the APK matching your installed signing key and verifies SHA-256 before launching Android's installer.
 - **Manual APK Upgrade from GitHub Releases:**
-  - **`Awakened-v0.11.3-android-debug.apk` (`debug.keystore` v2):** Installs directly over `v0.11.2` / `v0.11.1` debug builds (or `v0.10.9`) with all data preserved.
-  - **`Awakened-v0.11.3-release-key.apk` (Private Release Key v3):** Installs directly over `v0.11.2` / `v0.11.1` / `v0.11.0` Release Key builds with all data preserved.
+  - **`Awakened-v0.11.4-android-debug.apk` (`debug.keystore` v2):** Installs directly over `v0.11.3` / `v0.11.2` / `v0.11.1` debug builds (or `v0.10.9`) with all data preserved.
+  - **`Awakened-v0.11.4-release-key.apk` (Private Release Key v3):** Installs directly over `v0.11.3` / `v0.11.2` / `v0.11.1` / `v0.11.0` Release Key builds with all data preserved.
 
 ### Known Limitations
 
-- **Beta Features in `v0.11.3`:** Derived HP/MP/Fatigue vitals inside System **STATUS** (deterministic formula from local logs, not biometric sensors), full-app **System Mode** theme & animated windows (awaiting physical Android verification; dedicated System Control Center UI for Quiet Hours/per-kind toggles/history planned for Milestone 2), and **UI Size** scaling (verified via automated tests, awaiting physical Android verification at System Font Scale 1.3).
-- Live Android hardware/emulator runtime verification (including live `0.11.2 → 0.11.3` in-place upgrade testing, reboot broadcasts, audio/vibration, and lock-screen alarm UI handoff) requires a physical Android device or emulator.
+- **Beta Features in `v0.11.4`:** **Layout switcher (New / Classic)** (unit-tested, awaiting physical phone layout verification), derived HP/MP/Fatigue vitals inside System **STATUS** (deterministic formula from local logs, not biometric sensors), full-app **System Mode** theme & animated windows (awaiting physical Android verification; dedicated System Control Center UI planned for Milestone 2), and **UI Size** scaling (verified via automated tests, awaiting physical Android verification at System Font Scale 1.3).
+- Live Android hardware/emulator runtime verification (including live `0.11.3 → 0.11.4` in-place upgrade testing, reboot broadcasts, audio/vibration, and lock-screen alarm UI handoff) requires a physical Android device or emulator.
 
 ### Permissions Used
 
@@ -230,7 +229,8 @@ Awakened/
   ```bash
   npm install
   npm run typecheck
-  npm test            # 18 suites / 124 unit tests
+  npm run validate:content
+  npm test            # 21 suites / 136 unit tests
   npm run build:apk   # Signed APK + SHA256SUMS.txt on Windows PowerShell
   ```
 

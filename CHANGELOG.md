@@ -5,6 +5,32 @@ All notable changes to **Awakened** (Life RPG), following Semantic Versioning.
 
 ---
 
+## [v0.11.4] - 2026-12-24
+
+เทียบจากเวอร์ชันก่อนหน้า / Compare: [`v0.11.3...v0.11.4`](https://github.com/PondThiti/Awakened-APP/compare/v0.11.3...v0.11.4)
+
+### เพิ่มใหม่ / Added
+- **สลับรูปแบบหน้าจอ Classic / New (`Beta`):**
+  - เพิ่มตัวเลือก **ตั้งค่า → หน้าตา → รูปแบบหน้าจอ (Layout)** ระหว่าง **ใหม่ (New)** (เลย์เอาต์กระชับโฟกัสเควสต์จาก `0.11.3`) และ **คลาสสิก (Classic)** (เลย์เอาต์เดิมก่อน declutter พร้อมแถบกรองค่าสถานะด้านบน การ์ดตัวละครใหญ่ และการเปิดแสดงการ์ดครบทุกส่วน) พร้อมพรีวิวจิ๋วทั้งสองแบบ สลับมีผลทันทีโดยไม่ต้องรีสตาร์ท ไม่กระทบข้อมูล และบันทึกลงไฟล์สำรอง JSON
+  - แสดงหน้าต่างเลือกเลย์เอาต์ **ครั้งเดียวหลังอัปเดต** เฉพาะผู้ใช้เดิมที่อัปเกรดจาก `<= 0.11.3` (กดปิดจะคงแบบ New ไว้ ส่วนเครื่องที่ติดตั้งใหม่จะเริ่มด้วย New โดยไม่เด้งถาม)
+  - ทั้ง 7 ไฟล์หน้าจอที่เปลี่ยนใน `7c103dd` (`AppShell`, `Home`, `Track`, `Train`, `Journey`, `Profile`, `Settings`) ใช้สถานะและลอจิกร่วมกัน รองรับฟีเจอร์ `0.11.3` (ขนาดหน้าจอ UI, แรงค์รายค่าสถานะ `E..S+`, ธีม System Mode, ค้นหาอาหารล้วน) และบทความ/แผนรายวันครบทั้งสองแบบ โดยไม่ดึงบั๊ก idle `Animated.loop` หรือ timer ซ้ำกลับมา (`test/uiLayout.test.ts`)
+  - *EN:* Added **Settings → Appearance → Layout (`Beta`)** to switch instantly between **New** (`0.11.3` decluttered layout) and **Classic** (pre-`7c103dd` full-open layout) with schematic mini-previews, backup persistence, and a one-time upgrade chooser shown only to existing users (dismissing keeps New; fresh installs start on New without a prompt). All screens changed in `7c103dd` share the same state/logic, preserve all `0.11.3` features, and never reintroduce fixed idle loops or duplicate timers (`test/uiLayout.test.ts`).
+- **คลังบทความ 200 เรื่อง & แผนวันนี้ 200 แผน (TH/EN ออฟไลน์ 100%):**
+  - เพิ่ม `assets/config/articles.json` (200 บทความ, หัวข้อ ≤ 60 ตัวอักษร, เนื้อหา 2–3 ประโยค) และ `assets/config/daily_plans.json` (200 แผนวันนี้, 3 ขั้นตอนสั้นๆ รวมราว 15 นาที) แบ่งสมดุลหมวดละ 25 รายการครบ 8 หมวด (`movement`, `sleep`, `water`, `food_habits`, `focus_study`, `stress`, `motivation`, `rest_recovery`) เขียนด้วยภาษาไทยธรรมชาติ เน้นดูแลสุขภาวะทั่วไป ปลอดคำแนะนำทางการแพทย์/ยา/อาหารเสริม/ลดน้ำหนัก/อดอาหาร/ฝืนเจ็บ และไม่มีสถิติแต่งขึ้น
+  - เพิ่มสคริปต์และชุดทดสอบตรวจสอบอัตโนมัติ `scripts/validate-daily-content.mjs` (`npm run validate:content`) และ `test/dailyContent.test.ts` ตรวจจำนวนครบ 200 รายการ, ID/หัวข้อไม่ซ้ำทั้ง TH/EN, ไม่มีช่องว่าง, กฎความปลอดภัย และตรวจคัดกรองเนื้อหาคล้ายกันเกินเกณฑ์ (near-duplicate) ทั้งคู่ภาษา
+  - *EN:* Added 200 offline bilingual articles (`assets/config/articles.json`) and 200 doable ~15-minute 3-step daily plans (`assets/config/daily_plans.json`), evenly distributed across 8 general-wellbeing categories (25 each) with automated validation (`npm run validate:content`, `test/dailyContent.test.ts`) covering exact counts, unique IDs/titles, safety rules, and cross-pair near-duplicate detection.
+- **ระบบสุ่มไม่ซ้ำ (Shuffle Bag) สำหรับบทความและแผนวันนี้:**
+  - เพิ่ม `src/core/engine/dailyContentEngine.ts` แยกถุงสุ่มอิสระสำหรับบทความและแผนวันนี้ สุ่มครบทั้ง 200 รายการโดยไม่ซ้ำแล้วจึงสับรอบใหม่โดยรับประกันว่ารายการแรกของรอบใหม่ไม่ซ้ำกับรายการสุดท้ายของรอบเดิม
+  - เปลี่ยนคู่บทความและแผนใหม่ทุกวันตามเวลาท้องถิ่น คงคู่เดิมเมื่อปิดแล้วเปิดแอปซ้ำในวันเดียวกัน รองรับปุ่ม **อ่านบทความถัดไป ›** และ **แผนถัดไป ›** บนการ์ด "บทความและแผนวันนี้" โดยคงคำแนะนำปรับแผนอัตโนมัติ (Adaptive Recommendation) ไว้ครบและไม่บวก XP เพิ่มสำหรับแผน
+  - บันทึก `remainingIds` และ ID ประจำวันลงเครื่องและในไฟล์สำรอง JSON พร้อมรับมือ ID ที่ไม่รู้จักหรือ ID ใหม่ในอนาคตโดยไม่พังและไม่รีเซ็ตถุงสุ่ม ทดสอบด้วย fake clock และ seeded PRNG (`test/dailyShuffleBag.test.ts`)
+  - *EN:* Added `src/core/engine/dailyContentEngine.ts` with separate no-replacement shuffle bags for articles and daily plans, rollover non-repeat guard, local-day stability across restarts, date-change advancement, **Next Article** and **Next Plan** controls alongside the existing adaptive recommendation (zero XP awarded for plans), backup persistence, resilient unknown/new ID reconciliation, and deterministic fake-clock + seeded-random tests (`test/dailyShuffleBag.test.ts`).
+
+### ปรับปรุงและแก้ไข / Changed & Fixed
+- **อัปเดตเวอร์ชัน `0.11.4` (`versionCode 16`):** ขยายชุดทดสอบเป็น **21 ไฟล์ (136 tests)** คงการอัปเกรดทับจาก `0.11.3` (`applicationId`, signing keys, ชื่อไฟล์ APK, ข้อมูลเดิม และไฟล์สำรอง JSON เก่า) ครบถ้วน
+  - *EN:* Bumped to `0.11.4` (`versionCode 16`), expanded Vitest coverage to **21 suites (136 tests)**, and maintained full in-place upgrade compatibility from `0.11.3` (same `applicationId`, signing keys, APK filenames, saved state, and legacy backup compatibility).
+
+---
+
 ## [v0.11.3] - 2026-12-23
 
 เทียบจากเวอร์ชันก่อนหน้า / Compare: [`v0.11.2...v0.11.3`](https://github.com/PondThiti/Awakened-APP/compare/v0.11.2...v0.11.3)
