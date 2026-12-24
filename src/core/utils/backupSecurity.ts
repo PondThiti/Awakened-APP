@@ -1,6 +1,7 @@
 import { CharacterId, PlayerStats, UserProfile } from '../engine/types';
 import { resolveSystemModePreferences } from '../engine/systemModeEngine';
 import { clampPlayerStats } from '../engine/statRankEngine';
+import { normalizeDailyContentState } from '../engine/dailyContentEngine';
 
 const VALID_CHARACTER_IDS: ReadonlySet<string> = new Set<CharacterId>([
   'inky',
@@ -59,7 +60,7 @@ const PROFILE_OBJECT_KEYS = [
   'systemModeConfig',
 ] as const;
 
-const ROOT_OBJECT_KEYS = ['onboarding', 'playerStats', 'systemEventMeta'] as const;
+const ROOT_OBJECT_KEYS = ['onboarding', 'playerStats', 'systemEventMeta', 'dailyContent'] as const;
 
 const STAT_KEYS = ['STR', 'VIT', 'INT', 'WIL'] as const;
 
@@ -314,6 +315,9 @@ export function validateAndNormalizeBackupJson<T extends { profile: UserProfile 
         : {}),
       ...(isPlainObject(defaultRecord.systemEventMeta) && isPlainObject(rawData.systemEventMeta)
         ? { systemEventMeta: { ...defaultRecord.systemEventMeta, ...rawData.systemEventMeta } }
+        : {}),
+      ...(isPlainObject(rawData.dailyContent)
+        ? { dailyContent: normalizeDailyContentState(rawData.dailyContent) }
         : {}),
       profile: mergedProfile,
     };

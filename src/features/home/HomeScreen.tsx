@@ -45,8 +45,6 @@ import { getCharacterSpeech, resolveCharacterId } from '../characters/characterD
 import { CharacterSvg } from '../characters/CharacterSvg';
 import { CharacterPickerModal } from '../characters/CharacterPickerModal';
 
-const HUMAN_TIP_IDS = ['rest', 'small'] as const;
-
 type NavigateTabFn = (tab: 'home' | 'track' | 'train' | 'journey' | 'profile', subTab?: string) => void;
 
 const QuestRowCard: React.FC<{
@@ -361,6 +359,10 @@ export const HomeScreen: React.FC<{
     workoutPenalty,
     inactivityStatus,
     adaptiveRecommendations,
+    todayArticle,
+    todayDailyPlan,
+    drawNextArticle,
+    drawNextDailyPlan,
     dailyRepeatableXpToday,
     logWater,
     swapDailyQuest,
@@ -380,7 +382,6 @@ export const HomeScreen: React.FC<{
   const [characterPickerOpen, setCharacterPickerOpen] = useState(false);
   const [showVacationPicker, setShowVacationPicker] = useState(false);
   const [selectedStatFilter, setSelectedStatFilter] = useState<'ALL' | PlayerStatKey>('ALL');
-  const [activeTipIdx, setActiveTipIdx] = useState(0);
   const [waterExpanded, setWaterExpanded] = useState(false);
   const [streakExpanded, setStreakExpanded] = useState(false);
   const [statsExpanded, setStatsExpanded] = useState(false);
@@ -481,11 +482,10 @@ export const HomeScreen: React.FC<{
     };
   }, [db.activities, todayKey]);
 
-  const activeTipKey = HUMAN_TIP_IDS[activeTipIdx % HUMAN_TIP_IDS.length];
-  const currentTip =
-    activeTipKey === 'rest'
-      ? { tag: hs.tips.restTag, title: hs.tips.restTitle, body: hs.tips.restBody }
-      : { tag: hs.tips.smallTag, title: hs.tips.smallTitle, body: hs.tips.smallBody };
+  const articleCopy = todayArticle[lang];
+  const articleCategoryLabel = hs.dailyContentCategories[todayArticle.category];
+  const planCopy = todayDailyPlan[lang];
+  const planCategoryLabel = hs.dailyContentCategories[todayDailyPlan.category];
 
   const mascotMood = isRestToday
     ? 'sleep'
@@ -655,6 +655,7 @@ export const HomeScreen: React.FC<{
 
   const tipsCardBodyNode = (
     <View style={!isClassic ? { marginTop: 10 } : undefined}>
+      {/* Daily Article (200-item no-repeat shuffle bag) */}
       <View style={styles.cardHeaderRow}>
         <View
           style={{
@@ -665,20 +666,30 @@ export const HomeScreen: React.FC<{
           }}
         >
           <Text style={{ color: theme.onInverseSurface, fontSize: 10.5, fontWeight: '900' }}>
-            {currentTip.tag}
+            {articleCategoryLabel}
           </Text>
         </View>
         <Pressable
-          onPress={() => setActiveTipIdx((i) => i + 1)}
+          onPress={drawNextArticle}
+          accessibilityRole="button"
+          accessibilityLabel={hs.nextTipBtn}
           style={[
             styles.nextTipChip,
             {
+              minHeight: Math.max(48, theme.ui.controlHeight.sm),
               backgroundColor: theme.surface,
               borderColor: theme.outline,
             },
           ]}
         >
-          <Text style={{ color: theme.onSurface, fontSize: 11.5, fontWeight: '900' }}>
+          <Text
+            style={{
+              color: theme.onSurface,
+              fontSize: theme.ui.font.xs,
+              lineHeight: theme.ui.lineHeight.xs,
+              fontWeight: '900',
+            }}
+          >
             {hs.nextTipBtn}
           </Text>
         </Pressable>
@@ -693,7 +704,7 @@ export const HomeScreen: React.FC<{
           marginTop: 2,
         }}
       >
-        {currentTip.title}
+        {articleCopy.title}
       </Text>
       <Text
         style={{
@@ -704,8 +715,99 @@ export const HomeScreen: React.FC<{
           marginTop: 5,
         }}
       >
-        {currentTip.body}
+        {articleCopy.body}
       </Text>
+
+      {/* Daily Plan (200-item separate no-repeat shuffle bag, 3 short steps, ~15 min, no XP) */}
+      <View
+        style={{
+          marginTop: 12,
+          paddingTop: 10,
+          borderTopWidth: 1.5,
+          borderTopColor: theme.onPrimaryContainer,
+        }}
+      >
+        <View style={styles.cardHeaderRow}>
+          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
+            <Text
+              style={{
+                color: theme.onPrimaryContainer,
+                fontSize: theme.ui.font.xs,
+                lineHeight: theme.ui.lineHeight.xs,
+                fontWeight: '900',
+              }}
+            >
+              {hs.todayPlanHeading}
+            </Text>
+            <View
+              style={{
+                backgroundColor: theme.surface,
+                borderColor: theme.outline,
+                borderWidth: 1,
+                borderRadius: 999,
+                paddingHorizontal: 8,
+                paddingVertical: 2,
+              }}
+            >
+              <Text style={{ color: theme.onSurface, fontSize: 10, fontWeight: '800' }}>
+                {planCategoryLabel}
+              </Text>
+            </View>
+          </View>
+          <Pressable
+            onPress={drawNextDailyPlan}
+            accessibilityRole="button"
+            accessibilityLabel={hs.nextPlanBtn}
+            style={[
+              styles.nextTipChip,
+              {
+                minHeight: Math.max(48, theme.ui.controlHeight.sm),
+                backgroundColor: theme.surface,
+                borderColor: theme.outline,
+              },
+            ]}
+          >
+            <Text
+              style={{
+                color: theme.onSurface,
+                fontSize: theme.ui.font.xs,
+                lineHeight: theme.ui.lineHeight.xs,
+                fontWeight: '900',
+              }}
+            >
+              {hs.nextPlanBtn}
+            </Text>
+          </Pressable>
+        </View>
+
+        <Text
+          style={{
+            color: theme.onPrimaryContainer,
+            fontSize: theme.ui.font.body,
+            lineHeight: theme.ui.lineHeight.body,
+            fontWeight: '900',
+            marginTop: 2,
+          }}
+        >
+          {planCopy.title}
+        </Text>
+
+        <View style={{ marginTop: 6, gap: 4 }}>
+          {planCopy.steps.map((step, idx) => (
+            <Text
+              key={`${todayDailyPlan.id}_s${idx}`}
+              style={{
+                color: theme.onPrimaryContainer,
+                fontSize: theme.ui.font.sm,
+                lineHeight: theme.ui.lineHeight.sm,
+                fontWeight: '700',
+              }}
+            >
+              {idx + 1}. {step}
+            </Text>
+          ))}
+        </View>
+      </View>
 
       {adaptiveRecommendations.slice(0, 1).map((rec) => (
         <View
@@ -1644,7 +1746,7 @@ export const HomeScreen: React.FC<{
                     {hs.tipsAndPlanTitle}
                   </Text>
                   <Text style={{ color: theme.onPrimaryContainer, fontSize: 12, fontWeight: '700' }} numberOfLines={1}>
-                    {currentTip.title}
+                    {articleCopy.title}
                   </Text>
                 </View>
               </View>

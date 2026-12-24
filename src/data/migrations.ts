@@ -1,4 +1,5 @@
 import {
+  DailyContentState,
   PlayerStats,
   SystemEventHistoryEntry,
   SystemEventMeta,
@@ -6,6 +7,7 @@ import {
   UiLayoutMode,
   UserProfile,
 } from '../core/engine/types';
+import { normalizeDailyContentState } from '../core/engine/dailyContentEngine';
 import {
   CURRENT_DB_SCHEMA_VERSION,
   MAX_SYSTEM_EVENT_HISTORY,
@@ -23,6 +25,7 @@ export interface MigratableDatabaseSlice {
   systemEventQueue?: SystemOverlayEvent[];
   systemEventHistory?: SystemEventHistoryEntry[];
   systemEventMeta?: SystemEventMeta;
+  dailyContent?: DailyContentState;
 }
 
 export interface MigrationResult<T extends MigratableDatabaseSlice> {
@@ -145,12 +148,20 @@ export function migrateAwakenedDatabaseState<T extends MigratableDatabaseSlice>(
       ? clampPlayerStats(raw.playerStats, defaultState.playerStats)
       : undefined;
 
+  const normalizedDailyContent =
+    raw.dailyContent !== undefined
+      ? normalizeDailyContentState(raw.dailyContent)
+      : defaultState.dailyContent !== undefined
+      ? normalizeDailyContentState(defaultState.dailyContent)
+      : undefined;
+
   const nextState: T = {
     ...defaultState,
     ...raw,
     schemaVersion: CURRENT_DB_SCHEMA_VERSION,
     profile: mergedProfile,
     ...(clampedStats ? { playerStats: clampedStats } : {}),
+    ...(normalizedDailyContent ? { dailyContent: normalizedDailyContent } : {}),
     systemEventQueue: pruned.active,
     systemEventHistory: nextHistory,
     systemEventMeta: mergedMeta,

@@ -10,6 +10,9 @@ import {
   ActivityRecord,
   CelebrationEvent,
   CustomIntensity,
+  DailyArticleItem,
+  DailyContentState,
+  DailyPlanItem,
   EmergencyQuestState,
   FocusDetail,
   JournalEntry,
@@ -96,6 +99,13 @@ import {
   evaluateAdaptivePlan,
 } from '../core/engine/adaptivePlanEngine';
 import {
+  drawNextDailyArticle as drawNextDailyArticleState,
+  drawNextDailyPlan as drawNextDailyPlanState,
+  ensureDailyContentForDay,
+  getArticleById,
+  getDailyPlanById,
+} from '../core/engine/dailyContentEngine';
+import {
   buildMergedAchievementCelebration,
   computeAchievementMetrics,
   evaluateAchievements,
@@ -173,6 +183,7 @@ export interface AwakenedDatabaseState {
   systemEventQueue?: SystemOverlayEvent[];
   systemEventHistory?: SystemEventHistoryEntry[];
   systemEventMeta?: SystemEventMeta;
+  dailyContent?: DailyContentState;
 }
 
 const DEFAULT_TRAINING_PLAN: TrainingPlanDay[] = [
@@ -333,6 +344,7 @@ function createInitialState(): AwakenedDatabaseState {
     activeEmergencyQuest: null,
     systemEventQueue: [],
     systemEventHistory: [],
+    dailyContent: ensureDailyContentForDay(undefined, todayKey).state,
     systemEventMeta: {
       lastDeadlineWarnedDay: null,
       lastDailyAssignedDay: null,
@@ -372,6 +384,10 @@ export interface AwakenedContextValue {
   workoutPenalty: WorkoutPenaltyResult;
   inactivityStatus: SettleInactivityResult;
   adaptiveRecommendations: AdaptivePlanRecommendation[];
+  todayArticle: DailyArticleItem;
+  todayDailyPlan: DailyPlanItem;
+  drawNextArticle: () => void;
+  drawNextDailyPlan: () => void;
   dailyRepeatableXpToday: number;
   celebrationQueue: CelebrationEvent[];
   dismissCelebration: () => void;
@@ -463,7 +479,7 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const deadlineWarnedDayRef = useRef<string | null>(null);
   const dailyAssignedDayRef = useRef<string | null>(null);
 
-  const todayKey = getLocalDayKey();
+  const [todayKey, setTodayKey] = useState<string>(() => getLocalDayKey());
   const weekKey = getWeekStartDayKey(todayKey, db.profile.weekStartDay);
 
   const applySystemEventsToState = (
@@ -595,6 +611,9 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const sub = AppState.addEventListener('change', (nextState) => {
       if (nextState === 'background' || nextState === 'inactive') {
         flushPersistNow();
+      } else if (nextState === 'active') {
+        const freshDay = getLocalDayKey();
+        setTodayKey((prev) => (prev === freshDay ? prev : freshDay));
       }
     });
     return () => {
@@ -780,6 +799,12 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           completedAt: null,
         }));
         next.weeklyQuestsByWeek = { ...next.weeklyQuestsByWeek, [weekKey]: wQuests };
+        changed = true;
+      }
+
+      const ensuredContent = ensureDailyContentForDay(next.dailyContent, todayKey);
+      if (ensuredContent.changed) {
+        next.dailyContent = ensuredContent.state;
         changed = true;
       }
 
@@ -2887,9 +2912,13 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       DEFAULT_PROFILE,
       Date.now()
     ).state;
+    const ensuredDailyContent = ensureDailyContentForDay(migrated.dailyContent, todayKey).state;
     deadlineWarnedDayRef.current = migrated.systemEventMeta?.lastDeadlineWarnedDay ?? null;
     dailyAssignedDayRef.current = migrated.systemEventMeta?.lastDailyAssignedDay ?? null;
-    setDb(migrated);
+    setDb({
+      ...migrated,
+      dailyContent: ensuredDailyContent,
+    });
     return {
       ok: true,
       message: t(migrated.profile.language).engine.repository.backupRestoredOk,
@@ -3303,6 +3332,36 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const thisWeekQuests = useMemo(
     () => db.weeklyQuestsByWeek[weekKey] ?? EMPTY_QUESTS,
     [db.weeklyQuestsByWeek, weekKey]
+  );
+
+  const drawNextArticle = () => {
+    setDb((prev) => {
+      const res = drawNextDailyArticleState(prev.dailyContent, todayKey);
+      return {
+        ...prev,
+        dailyContent: res.state,
+      };
+    });
+  };
+
+  const drawNextDailyPlan = () => {
+    setDb((prev) => {
+      const res = drawNextDailyPlanState(prev.dailyContent, todayKey);
+      return {
+        ...prev,
+        dailyContent: res.state,
+      };
+    });
+  };
+
+  const todayArticle = useMemo(
+    () => getArticleById(db.dailyContent?.articles.currentId),
+    [db.dailyContent?.articles.currentId]
+  );
+
+  const todayDailyPlan = useMemo(
+    () => getDailyPlanById(db.dailyContent?.plans.currentId),
+    [db.dailyContent?.plans.currentId]
   );
 
   const adaptiveRecommendations = useMemo(
@@ -3754,6 +3813,8 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     importBackupJson,
     deleteCategoryData,
     resetAllData,
+    drawNextArticle,
+    drawNextDailyPlan,
   });
 
   latestActionsRef.current = {
@@ -3808,6 +3869,8 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     importBackupJson,
     deleteCategoryData,
     resetAllData,
+    drawNextArticle,
+    drawNextDailyPlan,
   };
 
   const stableActions = useMemo(
@@ -3898,6 +3961,8 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       deleteCategoryData: (category: 'meals' | 'journals' | 'moods') =>
         latestActionsRef.current.deleteCategoryData(category),
       resetAllData: () => latestActionsRef.current.resetAllData(),
+      drawNextArticle: () => latestActionsRef.current.drawNextArticle(),
+      drawNextDailyPlan: () => latestActionsRef.current.drawNextDailyPlan(),
     }),
     []
   );
@@ -3922,6 +3987,8 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       workoutPenalty,
       inactivityStatus,
       adaptiveRecommendations,
+      todayArticle,
+      todayDailyPlan,
       dailyRepeatableXpToday,
       celebrationQueue,
       systemModeConfig,
@@ -3948,6 +4015,8 @@ export const AwakenedProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       workoutPenalty,
       inactivityStatus,
       adaptiveRecommendations,
+      todayArticle,
+      todayDailyPlan,
       dailyRepeatableXpToday,
       celebrationQueue,
       systemModeConfig,

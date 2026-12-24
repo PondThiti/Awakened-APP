@@ -602,3 +602,49 @@ export interface EmergencyQuestState {
   expiresAtMs: number;
   isRestFriendly: boolean;
 }
+
+export type DailyContentCategory =
+  | 'movement'
+  | 'sleep'
+  | 'water'
+  | 'food_habits'
+  | 'focus_study'
+  | 'stress'
+  | 'motivation'
+  | 'rest_recovery';
+
+export interface DailyArticleLocale {
+  title: string;
+  body: string;
+}
+
+export interface DailyArticleItem {
+  id: string;
+  category: DailyContentCategory;
+  th: DailyArticleLocale;
+  en: DailyArticleLocale;
+}
+
+export interface DailyPlanLocale {
+  title: string;
+  steps: string[];
+}
+
+export interface DailyPlanItem {
+  id: string;
+  category: DailyContentCategory;
+  th: DailyPlanLocale;
+  en: DailyPlanLocale;
+}
+
+export interface ShuffleBagState {
+  remainingIds: string[];
+  currentId: string | null;
+  currentDayKey: string | null;
+  knownCatalogIds?: string[];
+}
+
+export interface DailyContentState {
+  articles: ShuffleBagState;
+  plans: ShuffleBagState;
+}
